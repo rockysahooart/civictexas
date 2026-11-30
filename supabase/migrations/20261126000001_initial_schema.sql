@@ -443,6 +443,14 @@ alter table public.content_reports          enable row level security;
 alter table public.sync_runs                enable row level security;
 alter table public.sync_state               enable row level security;
 
+-- Supabase grants ALL on new public tables to anon and authenticated by
+-- default. Revoke that so the column-level grants below are the only
+-- privileges (e.g. users must not be able to update profiles.role).
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all functions in schema public from anon, authenticated, public;
+grant execute on function public.current_user_role(), public.is_staff() to anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+
 -- Public legislative data: readable by everyone, no account required.
 -- There are no insert/update/delete policies, so only the privileged
 -- ingestion role can write.

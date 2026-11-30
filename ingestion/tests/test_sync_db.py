@@ -57,6 +57,8 @@ def conn():
     url = ADMIN_URL.rsplit("/", 1)[0] + "/civictexas_test"
     with psycopg.connect(url, autocommit=True) as setup:
         setup.execute((ROOT / "supabase/local/supabase_shim.sql").read_text())
+        # Mimic Supabase's default privileges so tests catch over-broad grants.
+        setup.execute("alter default privileges in schema public grant all on tables to anon, authenticated")
         for migration in sorted((ROOT / "supabase/migrations").glob("*.sql")):
             setup.execute(migration.read_text())
     with psycopg.connect(url, prepare_threshold=None) as connection:

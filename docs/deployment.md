@@ -1,38 +1,49 @@
 # Deployment
 
-Nothing in this guide has been done yet. Each step needs an account owner's approval. Every service listed has a free tier, and no paid service is required.
+Status: the waitlist is deployed. Steps 2 to 4 have not been done and need an account owner, because they create accounts and hold credentials. Every service listed has a free tier.
 
 ## 1. Waitlist (already live)
 
-GitHub Pages serves the repository root from `main`: https://rockysahooart.github.io/civictexas/. The `.nojekyll` file tells Pages to serve files as-is. The application directories are also publicly readable through Pages, as they already are on GitHub. They contain no secrets.
+The waitlist is live at https://rockysahooart.github.io/civictexas/. The **Deploy waitlist to GitHub Pages** workflow (`.github/workflows/pages.yml`) publishes only `index.html`, `styles.css`, `script.js` and `assets/`. **Settings → Pages → Source** must be set to **GitHub Actions**.
 
-## 2. Database (Supabase)
+## 2. Database (Supabase, free tier)
 
-1. Create a Supabase project (free tier).
-2. Apply the migrations in `supabase/migrations/` in order, either with the Supabase CLI (`supabase link`, then `supabase db push`) or by pasting each file into the SQL editor. **Do not** run `supabase/local/supabase_shim.sql` on Supabase. It is for plain local PostgreSQL only.
-3. Copy two connection strings from Project Settings → Database:
-   - **Session or direct connection**, for the ingestion job
-   - **Transaction pooler (port 6543)**, for the web app on Vercel
+1. Create a project at https://supabase.com. Choose the region **East US (North Virginia)**, which is close to Vercel's default region, and keep the database password.
+2. Open **Connect** on the project page and copy two connection strings, replacing `[YOUR-PASSWORD]` with your password:
+   - **Session pooler** (port 5432), for migrations and the sync job. The free tier's direct connection is IPv6-only, and GitHub's runners can't reach it, so use the pooler.
+   - **Transaction pooler** (port 6543), for the web app on Vercel.
+3. Apply the migrations in order with `psql` or the SQL editor:
 
-Keep both secret. They go in server-side environment variables only, never in client code or the repository.
+   ```bash
+   for f in supabase/migrations/*.sql; do psql "$SESSION_POOLER_URL" -v ON_ERROR_STOP=1 -f "$f"; done
+   ```
 
-## 3. Scheduled ingestion (GitHub Actions)
+   **Do not** run `supabase/local/supabase_shim.sql` on Supabase. It is for local PostgreSQL only. The first migration revokes Supabase's default table grants, so only the intended privileges remain.
 
-1. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
-2. Add the secret `DATABASE_URL` with the Supabase connection string.
-3. Optionally add the variable `SYNC_SESSIONS`, for example `90R`. The default is `90R`.
-4. Run **Actions → Sync legislative data → Run workflow** once with mode `sample` to load the sample. Then try `full` with a limit.
-5. The schedule (`.github/workflows/sync.yml`) then runs incremental syncs every 6 hours. Edit the cron to change that. The source files generally refresh once a day.
+Keep both connection strings secret. They go only in server-side settings, never in the repository or in `NEXT_PUBLIC_*` variables.
 
-Until the secret exists, the scheduled workflow exits early without doing anything.
+## 3. Scheduled synchronization (GitHub Actions)
 
-## 4. Web app (Vercel)
+1. Store the session pooler string as a repository secret named `DATABASE_URL`. Through **Settings → Secrets and variables → Actions → New repository secret**, or:
 
-1. Import the repository in Vercel and set **Root Directory** to `web`.
-2. Set the environment variables:
-   - `DATABASE_URL`: the transaction pooler connection string
-   - `NEXT_PUBLIC_STALE_AFTER_HOURS`: for example `48`
-3. Deploy. Every route that reads data is rendered on demand, so it shows current database contents.
+   ```bash
+   gh secret set DATABASE_URL --repo rockysahooart/civictexas
+   ```
+
+   The command asks for the value, so it doesn't end up in your shell history.
+2. Optional: add the repository variable `SYNC_SESSIONS` (space-separated, default `90R`).
+3. Load the sample once: **Actions → Sync legislative data → Run workflow** with session `89R`, mode `sample`, then again with `90R`.
+4. Load the whole current session in batches with mode `full`, raising `limit` each time. The sync skips bills it already has, so repeating a run is safe.
+5. From then on, the schedule runs an incremental sync every 6 hours. Edit the cron in `.github/workflows/sync.yml` to change that. Until the secret exists, the scheduled runs exit early without doing anything.
+
+## 4. Web app (Vercel, Hobby plan)
+
+1. At https://vercel.com, choose **Add New → Project** and import `rockysahooart/civictexas`.
+2. Set **Root Directory** to `web`. Vercel detects the framework as Next.js.
+3. Add the environment variables:
+   - `DATABASE_URL`: the transaction pooler string
+   - `NEXT_PUBLIC_STALE_AFTER_HOURS`: `48`
+4. Deploy. Production deploys come from `main`.
 
 ## 5. After deploying
 

@@ -49,4 +49,7 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Searchable directory and bill detail pages with loading, empty, error, stale and not-found states
 - [x] Summarization architecture, validation, review workflow and evaluation set (no provider connected)
 - [x] Anonymous error reporting
-- [x] CI workflow and scheduled sync workflow (sync inactive until configured)
+- [x] CI workflow, passing on clean GitHub runners
+- [x] Scheduled sync workflow (inactive until configured)
+- [x] GitHub Pages publishes only the waitlist files
+- [x] Supabase default grants revoked, with a test that mimics them

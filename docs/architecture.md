@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proof of concept, verified locally on 2026-11-26. Nothing below is deployed yet except the waitlist.
+Status: proof of concept, verified locally on 2026-11-26. CI (clean GitHub runners) passes. Nothing below is deployed yet except the waitlist.
 
 ## Data flow
 
@@ -27,13 +27,13 @@ flowchart LR
 
 | Directory | What it does |
 | --- | --- |
-| `index.html`, `styles.css`, `script.js`, `assets/` | The public waitlist, served by GitHub Pages. Unchanged by the application. `.nojekyll` makes Pages serve files as-is. |
+| `index.html`, `styles.css`, `script.js`, `assets/` | The public waitlist, served by GitHub Pages. Unchanged by the application. `.github/workflows/pages.yml` publishes only these files. |
 | `supabase/migrations/` | Schema, indexes, triggers and row-level security. Plain SQL, compatible with the Supabase CLI. |
 | `supabase/local/supabase_shim.sql` | Local development only. Recreates Supabase's `auth.uid()` and roles on plain PostgreSQL. |
 | `ingestion/` | Python 3.9+ package `civictexas_ingest`. Provider interface, the official TLC provider, status mapping, text extraction, sync orchestration. Only runtime dependency: `psycopg`. |
 | `summarization/` | Python package `civictexas_summarize`. Structured summary schema, prompt, provider interface, citation validator, review workflow, evaluation dataset. No model provider is configured. |
 | `web/` | Next.js 15 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui. Server components query PostgreSQL directly. |
-| `.github/workflows/` | `ci.yml` (tests, lint, build) and `sync.yml` (scheduled incremental sync, inactive until a `DATABASE_URL` secret exists). |
+| `.github/workflows/` | `ci.yml` (tests, lint, build), `sync.yml` (scheduled incremental sync, inactive until a `DATABASE_URL` secret exists) and `pages.yml` (deploys the waitlist only). |
 
 ## Key design decisions
 

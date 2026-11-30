@@ -4,7 +4,7 @@
 
 Civic Texas is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
 
-**Status: Pre-launch, working proof of concept.** The public waitlist is live. The legislative application runs locally: it pulls a sample of real bills from official Texas records into a database, then shows them in a searchable directory with bill detail pages. The application is not deployed yet, and AI summaries are not connected to a model.
+**Status: Pre-launch, working proof of concept, with all tests passing in CI.** The public waitlist is live. The legislative application runs locally: it pulls a sample of real bills from official Texas records into a database, then shows them in a searchable directory with bill detail pages. The application is not deployed yet, and AI summaries are not connected to a model.
 
 **Public waitlist:** https://rockysahooart.github.io/civictexas/
 
@@ -131,7 +131,6 @@ These are the standards the project holds itself to. Where a standard is already
 ```
 .
 ├── index.html, styles.css, script.js, assets/   # Public waitlist (GitHub Pages, unchanged)
-├── .nojekyll                     # Pages serves files as-is
 ├── web/                          # Application (Next.js)
 │   └── src/
 │       ├── app/                  # Routes: /, /bills, /bills/[session]/[billId], /about, /methodology
@@ -150,12 +149,12 @@ These are the standards the project holds itself to. Where a standard is already
 │   └── local/                    # Local-only Supabase stand-in for plain PostgreSQL
 ├── scripts/dev-db.sh             # Start, reset and stop the local database
 ├── docs/                         # Architecture, data sources, deployment, summarization, roadmap
-├── .github/workflows/            # CI and scheduled sync
+├── .github/workflows/            # CI, scheduled sync, and the Pages deploy (waitlist files only)
 ├── .env.example                  # Every environment variable, without real values
 └── pytest.ini
 ```
 
-The waitlist and the application are independent. The waitlist is static files at the root, served by GitHub Pages. The application lives in `web/` and will be hosted separately on Vercel. Neither depends on the other.
+The waitlist and the application are independent. The waitlist is static files at the root. GitHub Pages publishes only those four files (`index.html`, `styles.css`, `script.js`, `assets/`) through `.github/workflows/pages.yml`, so application code, docs and tests are not served. The application lives in `web/` and will be hosted separately on Vercel. Neither depends on the other.
 
 ## Development roadmap
 
@@ -173,7 +172,7 @@ Items are checked only when their implementation has been verified.
 - [x] Data source research ([docs/data-sources.md](docs/data-sources.md))
 - [x] Official data integration (Texas Legislative Council bulk files). Open States and LegiScan are not integrated.
 - [x] Database architecture (migrations, RLS, tested on PostgreSQL 16)
-- [ ] Automated bill synchronization (sync job verified locally; scheduled workflow not yet active)
+- [ ] Automated bill synchronization (sync job verified locally; the scheduled workflow is in place but inactive until a production database is configured)
 
 ### Phase 3: Legislative explorer
 
@@ -287,7 +286,7 @@ The database tests create and drop throwaway databases (`civictexas_test`, `civi
 
 ### GitHub Pages deployment
 
-The waitlist is published from the **`main`** branch, **root (`/`)** folder, at https://rockysahooart.github.io/civictexas/. Every push to `main` redeploys it. The setting is under **Settings → Pages** on GitHub.
+The waitlist is published at https://rockysahooart.github.io/civictexas/ by the **Deploy waitlist to GitHub Pages** workflow. It runs when a push to `main` changes a waitlist file, and can also be started by hand from the Actions tab. **Settings → Pages → Source** is set to **GitHub Actions**.
 
 ### Deploying the application
 

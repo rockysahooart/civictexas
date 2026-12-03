@@ -15,7 +15,10 @@ import { CHAMBER_NAMES, CHAMBER_SEATS, type Chamber, OPEN_STATES, PARTY_ORDER, t
 import { partyAbbreviation } from "@/lib/members";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Legislature" };
+export const metadata: Metadata = {
+  title: "Members of the Legislature",
+  description: "Who holds the seats in the Texas House and Senate, by party and district.",
+};
 
 const CHAMBERS: Chamber[] = ["house", "senate"];
 
@@ -62,7 +65,7 @@ export default async function LegislaturePage({
     if (error instanceof DataUnavailableError)
       return (
         <div className="space-y-6">
-          <h1 className="text-3xl sm:text-4xl">The Legislature</h1>
+          <h1 className="text-3xl sm:text-4xl">Members of the Legislature</h1>
           <DataUnavailable />
         </div>
       );
@@ -75,8 +78,8 @@ export default async function LegislaturePage({
   return (
     <div className="space-y-8">
       <header className="space-y-3">
-        <FilingLabel>Members · Texas Legislature</FilingLabel>
-        <h1 className="text-3xl sm:text-4xl">The Legislature</h1>
+        <FilingLabel>Texas Legislature · House and Senate</FilingLabel>
+        <h1 className="text-3xl sm:text-4xl">Members of the Legislature</h1>
         <p className="max-w-2xl text-ink-muted">
           Who holds the seats in each chamber, by party and district. The House has {CHAMBER_SEATS.house} members and the
           Senate {CHAMBER_SEATS.senate}.
@@ -86,8 +89,6 @@ export default async function LegislaturePage({
           Member party and district come from Open States, not from the official bill records. Where they disagree with
           the official record, the official record wins.
         </p>
-        <HelpNote id="viz.composition" />
-        <HelpNote id="viz.party" />
       </header>
 
       {ignored && (
@@ -118,6 +119,7 @@ export default async function LegislaturePage({
           )}
           <p className="meta text-ink-muted">
             {current.name} · member records checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}
+            {comps.length === 1 && " · The 90th Legislature's members are added after they take office in January 2027."}
             {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-semibold text-warning-ink">(may be out of date)</span>}
           </p>
 
@@ -157,6 +159,12 @@ export default async function LegislaturePage({
                         </div>
                       )}
                     </dl>
+                    {i === 0 && (
+                      <>
+                        <HelpNote id="viz.composition" />
+                        <HelpNote id="viz.party" />
+                      </>
+                    )}
                     <Figure
                       number={`0${i + 1}.1`}
                       title={`${chamber === "house" ? "House" : "Senate"} seats, ${current.name}`}
@@ -223,15 +231,14 @@ export default async function LegislaturePage({
             );
           })}
 
+          {comps.length > 1 && (
           <FolderSection id="history" title="Composition over time" label="03">
             <Figure
               number="03.1"
               title="Party composition by Legislature"
               sources={[{ ...OPEN_STATES, note: "members and party" }]}
               caption={
-                comps.length === 1
-                  ? `Member records are available for the ${current.name} only. The 90th Legislature's members are added after they take office in January 2027.`
-                  : `Member records for ${comps.length} Legislatures.`
+`Member records for ${comps.length} Legislatures.`
               }
             >
               <CompositionComparison
@@ -242,6 +249,7 @@ export default async function LegislaturePage({
               />
             </Figure>
           </FolderSection>
+          )}
 
           <SystemNotice title="Not included on this page">
             <ul className="ml-5 list-disc space-y-1">

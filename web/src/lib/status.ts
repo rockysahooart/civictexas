@@ -32,7 +32,7 @@ export function statusExplanation(status: string, billType: string): string {
   switch (status) {
     case "signed":
     case "became_law_without_signature":
-      return "This bill completed the legislative process. Check the effective date in the bill's history or text.";
+      return "This bill completed the legislative process and became law. Becoming law doesn't always mean it is in effect: see the effective date the official history records.";
     case "filed_with_secretary_of_state":
       return "This proposed constitutional amendment passed the Legislature. It takes effect only if approved by voters.";
     case "vetoed":

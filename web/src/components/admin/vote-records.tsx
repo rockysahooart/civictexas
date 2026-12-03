@@ -1,24 +1,20 @@
 import { FilingLabel } from "@/components/admin/filing-label";
 import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
-import { Figure } from "@/components/viz/figure";
-import { PartyBreakdown } from "@/components/viz/party-breakdown";
-import { SeatChart } from "@/components/viz/seat-chart";
+import { RecordVoteDetails } from "@/components/viz/record-vote-details";
 import { VoteTally } from "@/components/viz/vote-tally";
 import type { CommitteeRow, FloorVote } from "@/lib/bills";
 import { formatDate } from "@/lib/format";
 import {
   HOUSE_JOURNAL,
-  OPEN_STATES,
   type Chamber,
-  type Seat,
   VOTE_KIND_LABELS,
   classifyVote,
   outcomeExplanation,
   voteOutcome,
   voteThreshold,
 } from "@/lib/legislature";
-import { groupByChoice, listMatchesTotals, memberLabel } from "@/lib/members";
+import { listMatchesTotals } from "@/lib/members";
 
 const chamberName = (c: string) => (c === "house" ? "House" : "Senate");
 const slug = (s: string) => s.replace(/[^a-zA-Z0-9]/g, "");
@@ -72,21 +68,13 @@ export function RecordVoteList({
     const threshold = voteThreshold(kind, billType, chamber, v);
     const listOk = v.records.length > 0 && listMatchesTotals(v, v.records);
     const id = slug(`${v.chamber}${v.source_reference}`);
-    const seats: Seat[] = v.records.map((r) => ({
-      key: r.voter_name,
-      name: r.voter_name,
-      party: r.party,
-      district: r.district,
-      choice: r.choice,
-      hasRecord: true,
-    }));
     const voteSource = v.source_url ? { label: `House Journal, ${v.source_reference}`, url: v.source_url } : HOUSE_JOURNAL;
 
     return (
       <li key={`${v.chamber}-${v.source_reference}`} id={`vote-${id}`} className="space-y-2 py-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span className="meta font-semibold">
-            {chamberName(v.chamber)} {v.source_reference}
+            {chamberName(v.chamber)} record vote {v.source_reference.replace(/^RV#/, "")}
           </span>
           <span className="meta text-ink-muted">{formatDate(v.vote_date)}</span>
           <span className="filing-label border border-rule px-1.5 py-0.5 text-ink-muted">{VOTE_KIND_LABELS[kind]}</span>
@@ -132,53 +120,17 @@ export function RecordVoteList({
         )}
 
         {v.records.length > 0 && (
-          <details>
-            <summary className="min-h-11 py-2 text-sm font-semibold">
-              {listOk ? "Seat diagram and member votes" : "Member list as printed"}
-              <span className="sr-only"> for {v.source_reference}</span>
-            </summary>
-            <div className="space-y-3 pt-1">
-              {listOk && (
-                <Figure
-                  number={`02.${i + 1}`}
-                  title={`${chamberName(v.chamber)} ${v.source_reference}: ${VOTE_KIND_LABELS[kind].toLowerCase()}`}
-                  sources={[
-                    { label: voteSource.label, url: voteSource.url, note: "votes, official" },
-                    { label: OPEN_STATES.label, url: OPEN_STATES.url, note: "party and district" },
-                  ]}
-                  caption={
-                    <>
-                      {v.records.length} members listed in the journal: {v.yeas} yeas, {v.nays ?? 0} nays,{" "}
-                      {v.present_not_voting ?? 0} present not voting, {v.absent ?? 0} absent or excused.
-                    </>
-                  }
-                >
-                  <SeatChart
-                    seats={seats}
-                    chamber={chamber}
-                    sessionLabel={sessionLabel}
-                    modes={["vote", "party", "participation", "district"]}
-                    initialMode="vote"
-                    label={`${chamberName(v.chamber)} record vote ${v.source_reference}`}
-                    voteSource={voteSource}
-                    memberSource={OPEN_STATES}
-                  />
-                  <PartyBreakdown seats={seats} caption="Recorded votes by party" />
-                </Figure>
-              )}
-              <div className="space-y-2 text-sm">
-                <p className="filing-label text-ink-muted">Every member, by recorded vote</p>
-                {groupByChoice(v.records).map((g) => (
-                  <div key={g.choice}>
-                    <p className="filing-label text-ink">
-                      {g.label} ({g.records.length})
-                    </p>
-                    <p>{g.records.map((r) => memberLabel(r.voter_name, r.party, r.district)).join("; ")}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </details>
+          <RecordVoteDetails
+            records={v.records.map((r) => ({ voter_name: r.voter_name, party: r.party, district: r.district, choice: r.choice }))}
+            listOk={listOk}
+            chamber={chamber}
+            sessionLabel={sessionLabel}
+            reference={v.source_reference}
+            figureNumber={`02.${i + 1}`}
+            figureTitle={`${chamberName(v.chamber)} record vote ${v.source_reference.replace(/^RV#/, "")}: ${VOTE_KIND_LABELS[kind].toLowerCase()}`}
+            counts={{ yeas: v.yeas, nays: v.nays, present_not_voting: v.present_not_voting, absent: v.absent }}
+            voteSource={voteSource}
+          />
         )}
       </li>
     );

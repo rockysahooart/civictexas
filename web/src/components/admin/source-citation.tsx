@@ -5,7 +5,7 @@ export function SourceCitation({ label, href, kind = "official" }: { label: stri
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5 text-sm">
       <FilingLabel as="span">{kind === "official" ? "Official source" : "Supplementary source"}</FilingLabel>
-      <a href={href} className="link break-all">
+      <a href={href} className="link inline-flex min-h-11 items-center break-all">
         {label}
       </a>
     </span>

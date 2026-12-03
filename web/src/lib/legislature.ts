@@ -279,7 +279,7 @@ export const VOTE_CATEGORIES: Category[] = [
 
 export const PARTY_CATEGORIES: Category[] = [
   { key: "Democratic", label: "Democratic", color: "var(--party-dem)", fill: "solid", description: "Democratic Party." },
-  { key: "Republican", label: "Republican", color: "var(--party-rep)", fill: "hatch", description: "Republican Party." },
+  { key: "Republican", label: "Republican", color: "var(--party-rep)", fill: "solid", description: "Republican Party." },
   { key: "other_party", label: "Other party", color: "var(--party-other)", fill: "dots", description: "Another party." },
   {
     key: "party_unknown",

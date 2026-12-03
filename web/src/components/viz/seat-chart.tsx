@@ -55,6 +55,7 @@ export function SeatChart({
   const [active, setActive] = useState(0);
   const wide = useRef<SVGSVGElement>(null);
   const narrow = useRef<SVGSVGElement>(null);
+  const readout = useRef<HTMLDivElement>(null);
 
   const categories = categoriesFor(mode);
   const byKey = new Map(categories.map((c) => [c.key, c]));
@@ -73,6 +74,21 @@ export function SeatChart({
     ];
     const vote = s.choice ? `: ${CHOICE_LABELS[s.choice] ?? s.choice}` : "";
     return parts.join(", ") + vote;
+  }
+
+  /**
+   * Keep a focused seat clear of the sticky masthead and of the sticky seat
+   * readout at the bottom of small screens (WCAG 2.4.11). Browsers don't scroll
+   * SVG elements into view on focus, and wouldn't know about the readout.
+   */
+  function keepClear(el: Element) {
+    const b = el.getBoundingClientRect();
+    const panel = readout.current?.getBoundingClientRect();
+    const bottomLimit = panel && readout.current && getComputedStyle(readout.current).position === "sticky" ? Math.min(panel.top, innerHeight) : innerHeight;
+    const topLimit = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const behavior: ScrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (b.bottom > bottomLimit - 8) scrollBy({ top: b.bottom - bottomLimit + 24, behavior });
+    else if (b.top < topLimit + 8) scrollBy({ top: b.top - topLimit - 24, behavior });
   }
 
   function move(to: number, svg: SVGSVGElement | null) {
@@ -122,6 +138,7 @@ export function SeatChart({
             setSelected(selected === i ? null : i);
           }}
           onKeyDown={(e) => onKeyDown(e, i, layout)}
+          onFocus={(e) => keepClear(e.currentTarget)}
           className="cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-ink focus-visible:outline-solid"
         >
           <Mark prefix={ids} category={cat} x={p.x} y={p.y} r={r} selected={selected === i} />
@@ -190,6 +207,7 @@ export function SeatChart({
       <Legend prefix={prefix} items={counts} title={`Key · ${SEAT_MODE_LABELS[mode]}`} />
 
       <div
+        ref={readout}
         aria-live="polite"
         className="sticky bottom-0 z-10 -mx-3 border-t-2 border-ink bg-paper px-3 py-2 sm:static sm:mx-0 sm:border sm:border-rule"
       >

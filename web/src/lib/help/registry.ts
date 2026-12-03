@@ -432,7 +432,7 @@ const ENTRIES: HelpEntry[] = [
     id: "viz.symbols",
     term: "Reading the marks",
     short:
-      "Votes use green (yea, solid) and brown (nay, hatched); open gray marks are members who didn't vote yea or nay. Party uses blue (Democratic, solid) and red (Republican, hatched). The two color sets never mix, and each mark also has its own pattern.",
+      "Votes use green (yea, solid) and brown (nay, hatched); open gray marks are members who didn't vote yea or nay. Party uses solid blue (Democratic) and solid red (Republican). The two color sets never mix. Every vote mark also has its own pattern, and every seat's party is named in the key, the seat details and the member list.",
     source: METHODOLOGY,
     contexts: ["votes", "people"],
     reviewed: REVIEWED,

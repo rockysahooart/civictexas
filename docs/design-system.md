@@ -11,11 +11,15 @@ Tokens live in [`web/src/app/globals.css`](../web/src/app/globals.css). Componen
 | Archive paper | `#F3F0E7` | Page background (`--paper`) |
 | Manila | `#DCC79D` | Folder tabs, the current stage, selected filters (`--folder`) |
 | Printing ink | `#25251F` | Text, strong rules, primary buttons, focus ring (13.5:1 on paper) |
-| Administrative red | `#963F35` | Help Mode margin rule, stopped-status stamps. Links use the deeper `#7E3229` (7.8:1) |
+| Administrative red | `#8B3A30` | Help Mode margin rule, stopped-status stamps (6.7:1 on paper, 4.6:1 on manila). Links use the deeper `#7E3229` (7.8:1) |
 | Institutional green | `#465747` | Enacted stamps (6.8:1) |
-| Filing gray | `#A9A396` | Decorative rules only. At 2.2:1 it is never used for text or control borders |
+| Filing gray | `#8A8478` | Rules that separate rows or outline figures, notices and tabs (3.3:1 on paper, 3.5:1 on surface). Not for text |
 
-Semantic tokens add `--surface` (records laid on the desk), `--surface-sunken`, `--ink-muted` (`#55534A`, 6.8:1), `--control-border` (`#7D776A`, 3.9:1, meets non-text contrast), notice, warning, error and success pairs (each 7:1 or better), stamp tones, Help Mode marginalia (`--help-bg`) and amendment markup colors. Ratios are noted next to each token.
+Semantic tokens add `--surface` (records laid on the desk), `--surface-sunken`, `--ink-muted` (`#4E4C44`, 7.6:1 on paper, 5.2:1 on manila), `--control-border` (`#7D776A`, 3.9:1, meets non-text contrast), notice, warning, error and success pairs (each 7:1 or better), stamp tones, Help Mode marginalia (`--help-bg`) and amendment markup colors. Ratios are noted next to each token.
+
+Contrast was re-checked in the December 2026 audit: administrative red was 4.2:1 on manila (fails normal text), filing gray 2.2:1 (borders that identify figures and tabs were too faint) and secondary ink 4.7:1 on manila (passing, no margin). All three were darkened at the token, so every component changed together. See [audits/accessibility-audit.md](audits/accessibility-audit.md).
+
+The selected folder tab carries a 3px ink top edge as well as the manila fill, so selection doesn't depend on a fill difference of 1.3:1.
 
 Color never carries meaning alone: stamps have words, amendment markup is also underlined or struck through, and progress steps have ■/□ marks and screen-reader text.
 
@@ -73,7 +77,7 @@ Party and vote never share a color.
 | System | Category | Color | Fill |
 | --- | --- | --- | --- |
 | Party | Democratic | `--party-dem` #2B5B8F | solid |
-| Party | Republican | `--party-rep` #B03A2E | hatched |
+| Party | Republican | `--party-rep` #B43A35 | solid |
 | Party | Other party | `--party-other` #6A4F7A | dotted |
 | Vote | Yea | `--vote-yea` (institutional green) | solid |
 | Vote | Nay | `--vote-nay` #7A5410 | hatched |
@@ -82,7 +86,7 @@ Party and vote never share a color.
 | Vote | Excused | `--vote-other` | open with slash |
 | Both | No member record / not matched | `--viz-none` | dashed outline |
 
-Every category has its own fill as well as its color, so the figures work in grayscale and for color-blind readers. All marks are at least 3:1 against paper. In forced-colors mode the marks keep their fills.
+Vote categories each have their own fill as well as their color, so vote figures work in grayscale and for color-blind readers. Democratic and Republican are both solid, at the same size, opacity and weight, so neither party looks visually heavier (decided December 2026). Their hues stay distinct for the common color-vision deficiencies (checked by simulation), but not in full grayscale, so party is never conveyed by color alone: the key labels each party with its count, every seat has an accessible name with its party, the details panel names it, and each figure has an equivalent member table or list. All marks are at least 3:1 against paper. In forced-colors mode the marks keep their fills.
 
 ### Rules
 

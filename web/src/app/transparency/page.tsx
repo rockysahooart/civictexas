@@ -208,8 +208,8 @@ export default function TransparencyPage() {
             marked as having no record.
           </li>
           <li>
-            Party and vote use separate colors, and every category also has its own pattern, so no figure depends on color
-            alone. Each figure states its numbers in words and lists its sources.
+            Party and vote use separate colors. Vote categories also have their own patterns, and party is always named in the
+            key, the seat details and the member list, so no figure depends on color alone. Each figure states its numbers in words and lists its sources.
           </li>
           <li>
             A line for the votes needed appears only where the Texas Legislative Council&apos;s guide gives the rule and

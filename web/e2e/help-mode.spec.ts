@@ -21,7 +21,10 @@ test.describe("Help Mode", () => {
     await page.waitForTimeout(200);
     const before = await page.evaluate(() => ({ url: location.href, y: scrollY, session: (document.querySelector("#session") as HTMLSelectElement).value }));
     const requests: string[] = [];
-    page.on("request", (r) => requests.push(r.url()));
+    // Next.js prefetches links as they scroll into view; those aren't caused by the toggle.
+    page.on("request", (r) => {
+      if (!r.headers()["next-router-prefetch"]) requests.push(r.url());
+    });
     await page.getByRole("button", { name: "Help Mode" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await expect(page.getByRole("status").filter({ hasText: "Help Mode on" })).toBeVisible();

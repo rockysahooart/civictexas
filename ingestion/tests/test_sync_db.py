@@ -227,3 +227,71 @@ def test_restricted_roles(conn):
     # (Whether civictexas_web may SET ROLE to other roles depends on the login
     # user, so it is checked against a real login, not in this superuser test.)
     conn.execute("reset role")
+
+
+TEST_URL = ADMIN_URL.rsplit("/", 1)[0] + "/civictexas_test" if ADMIN_URL else None
+
+
+class KillingProvider(FixtureProvider):
+    """Terminates the sync's database session the first time a given bill is fetched,
+    like a Supabase password reset or pooler restart does."""
+
+    def __init__(self, conn, kill_on):
+        super().__init__()
+        xml = (OFFICIAL / "90R_HB_101.xml").read_bytes()
+        self.bills[BillRef("90R", "HB", 102)] = xml.replace(b'bill="90(R) HB 101"', b'bill="90(R) HB 102"')  # SYNTHETIC
+        self.pid = conn.info.backend_pid
+        self.kill_on = kill_on
+        self.killed = False
+        self.fetched = []
+
+    def fetch_bill(self, ref):
+        self.fetched.append(ref)
+        if ref == self.kill_on and not self.killed:
+            self.killed = True
+            with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+                admin.execute("select pg_terminate_backend(%s)", (self.pid,))
+        return super().fetch_bill(ref)
+
+
+def test_sync_reconnects_after_connection_is_terminated(conn):
+    refs = [BillRef("90R", "HB", 101), BillRef("90R", "HB", 102)]
+    provider = KillingProvider(conn, kill_on=refs[1])
+    result = sync_bills(conn, provider, "90R", refs, mode="full", fetch_documents=False,
+                        reconnect=lambda: psycopg.connect(TEST_URL, prepare_threshold=None), sleep=lambda s: None)
+    assert provider.killed and result.reconnects == 1
+    assert result.status == "succeeded" and result.changed == 2 and not result.errors
+    live = result.conn
+    assert count(live, "select count(*) from bills where session_id = '90R'") == 2
+    assert count(live, "select status from sync_runs where mode = 'full'") == "succeeded"
+    live.close()
+
+
+def test_without_reconnect_a_lost_connection_still_stops_the_run(conn):
+    refs = [BillRef("90R", "HB", 101), BillRef("90R", "HB", 102)]
+    with pytest.raises(psycopg.OperationalError):
+        sync_bills(conn, KillingProvider(conn, kill_on=refs[1]), "90R", refs, mode="full", fetch_documents=False)
+
+
+def test_full_sync_resumes_by_skipping_recently_synced_bills(conn):
+    provider = FixtureProvider()
+    ref = BillRef("90R", "HB", 101)
+    sync_bills(conn, provider, "90R", [ref], mode="full", fetch_documents=False)
+    calls = []
+    provider.fetch_bill = lambda r: calls.append(r) or FixtureProvider.fetch_bill(provider, r)
+    result = sync_bills(conn, provider, "90R", [ref], mode="full", fetch_documents=False, resume_within_hours=6)
+    assert calls == [] and result.skipped_recent == 1 and result.seen == 0
+    result = sync_bills(conn, provider, "90R", [ref], mode="full", fetch_documents=False, resume_within_hours=0)
+    assert calls == [ref]
+
+
+def test_stale_running_runs_are_closed(conn):
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    conn.execute("insert into sync_runs (source_id, session_id, mode, status, started_at)"
+                 " values ('tlc_ftp', '90R', 'full', 'running', now() - interval '5 hours'),"
+                 "        ('tlc_ftp', '90R', 'full', 'running', now() - interval '10 minutes')")
+    conn.commit()
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    rows = conn.execute("select status, errors from sync_runs where mode = 'full' order by started_at").fetchall()
+    assert rows[0][0] == "failed" and "interrupted" in rows[0][1][0]["error"]
+    assert rows[1][0] == "running"  # a recent run may still be alive; leave it alone

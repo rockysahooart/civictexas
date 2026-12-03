@@ -33,7 +33,7 @@ The waitlist is live at https://rockysahooart.github.io/civictexas/. The **Deplo
 
    To rotate one password: `ingestion/.venv/bin/python scripts/create_prod_credentials.py civictexas_web` (or `civictexas_ingest`), then update Vercel or the GitHub secret.
 
-Keep all connection strings secret. The admin (`postgres`) strings are only for migrations and this script, and never go into GitHub or Vercel. Resetting the admin password in Supabase ends open database sessions, including a running sync; restart the sync afterwards. They go only in server-side settings, never in the repository or in `NEXT_PUBLIC_*` variables.
+Keep all connection strings secret. The admin (`postgres`) strings are only for migrations and this script, and never go into GitHub or Vercel. Resetting the admin password in Supabase ends open database sessions. A running sync reconnects on its own and carries on. They go only in server-side settings, never in the repository or in `NEXT_PUBLIC_*` variables.
 
 ## 3. Scheduled synchronization (GitHub Actions)
 

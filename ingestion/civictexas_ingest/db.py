@@ -204,6 +204,30 @@ def store_document(conn: psycopg.Connection, bill_id: str, doc: DocumentRef, raw
 
 # --- sync bookkeeping -------------------------------------------------------
 
+# Longer than the sync workflow's 180-minute timeout, so a live run is never touched.
+STALE_RUN_HOURS = 4
+
+
+def close_stale_runs(conn: psycopg.Connection, source_id: str, session_id: str) -> int:
+    """Mark runs left 'running' by a crashed or killed job as failed."""
+    count = conn.execute(
+        "update sync_runs set status = 'failed', finished_at = now(), "
+        "errors = errors || '[{\"error\": \"interrupted: the job stopped before finishing\"}]'::jsonb "
+        "where source_id = %s and session_id = %s and status = 'running' "
+        "and started_at < now() - make_interval(hours => %s)",
+        (source_id, session_id, STALE_RUN_HOURS)).rowcount
+    conn.commit()
+    return count
+
+
+def recently_synced(conn: psycopg.Connection, session_id: str, hours: float) -> set:
+    """(bill_type, bill_number) of bills confirmed against the source within `hours`."""
+    rows = conn.execute(
+        "select bill_type, bill_number from bills where session_id = %s "
+        "and last_synced_at > now() - make_interval(secs => %s)", (session_id, hours * 3600)).fetchall()
+    return {(r[0], r[1]) for r in rows}
+
+
 def start_run(conn: psycopg.Connection, source_id: str, session_id: str, mode: str) -> str:
     run_id = conn.execute(
         "insert into sync_runs (source_id, session_id, mode) values (%s, %s, %s) returning id",

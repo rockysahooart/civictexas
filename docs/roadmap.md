@@ -7,7 +7,7 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Supabase project with migrations and restricted roles ([deployment.md](deployment.md))
 - [x] Production sync on GitHub Actions, with reconnection and resume
 - [x] App deployed on Vercel at https://civictexas-seven.vercel.app and checked in a production QA pass
-- [ ] Full 90R import complete (in progress on 2026-12-03)
+- [x] Full 90R import complete (1,820 bills, 2026-12-03)
 - [ ] Connect the waitlist to a form service
 - [ ] Choose a license
 - [x] Rate-limit anonymous error reports (database-enforced)

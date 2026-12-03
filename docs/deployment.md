@@ -81,6 +81,10 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 | Mobile | No horizontal scrolling at 375px. No console errors. |
 | Security headers | `Content-Security-Policy: frame-ancestors 'none'; …`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` and HSTS. `X-Powered-By` removed. |
 | Sync recovery | Database session killed mid-sync: the run reconnected and finished with no errors. A rerun skipped already-synced bills and created no duplicates. |
+| 90R full import | Finished 2026-12-03 09:30 UTC (run 47062946813) as `partial`: 1,820 bills processed. 3 bills (HB 182, HB 903, SB 261) failed after 4 attempts each because the state's FTP server kept resetting the connection. They were synced separately at 09:31 UTC with no errors. Earlier attempts were interrupted only by two admin password resets, and no records were lost. |
+| Scheduled-path sync | Incremental run on `main` (47070051821, commit `cb60ccc`, with the reconnect and resume code) succeeded: 45 changed bills checked, all current, 0 errors. |
+| Final production counts | 1,835 bills (90R: 1,254 HB, 445 SB, 63 HJR, 12 SJR, 16 HCR, 2 SCR, 26 HR; 89R: 15-bill sample), 1,914 stored documents (1,873 bill texts, 41 fiscal notes), 1,873 bill versions, 4,340 official actions. |
+| Website freshness | Home page shows 90R with 1,820 bills and 89R with 15 bills, each with its last successful sync time. Every bill page shows its own last sync time. |
 | Waitlist | Unchanged. GitHub Pages serves only the waitlist files. |
 | Error reports | Filed only through `submit_content_report()`. Limits: 5 per submitter per hour, 20 per record per day, 200 in total per hour. The target must exist. Direct inserts are refused, including through Supabase's REST API. Submitters are identified by a daily-rotating IP hash, never the raw IP. Verified on production. |
 
@@ -96,6 +100,8 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 
 - A bill URL that doesn't exist (for example `/bills/89R/HB9999`) shows the not-found page but returns HTTP 200, not 404. The response starts streaming the loading state before the lookup finishes.
 - The 89th Legislature has only a 15-bill sample. Member-level floor votes and legislator party and district are not shown.
+- A session's "last successful sync" on the home page is the latest successful run of any kind for that session, including a run of a few specific bills. Each bill's own sync time is exact.
+- A bill whose fetch fails in a full run is retried by the next full run, or by an incremental run when the state lists it as changed. Failures are listed in `sync_runs.errors`.
 - The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.
 - No license chosen yet. Waitlist signups are not connected to a form service.
 

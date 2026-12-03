@@ -1,6 +1,6 @@
 # Deployment
 
-Status: the waitlist is deployed. Steps 2 to 4 have not been done and need an account owner, because they create accounts and hold credentials. Every service listed has a free tier.
+Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://civictexas-seven.vercel.app. Every service is on a free tier.
 
 ## 1. Waitlist (already live)
 
@@ -20,11 +20,24 @@ The waitlist is live at https://rockysahooart.github.io/civictexas/. The **Deplo
 
    **Do not** run `supabase/local/supabase_shim.sql` on Supabase. It is for local PostgreSQL only. The first migration revokes Supabase's default table grants, so only the intended privileges remain.
 
-Keep both connection strings secret. They go only in server-side settings, never in the repository or in `NEXT_PUBLIC_*` variables.
+4. Create the restricted application logins. The third migration creates two roles without login rights; this script enables login with generated passwords and writes their connection strings to the git-ignored `.env.production.local` (it needs `SUPABASE_SESSION_URL` and `SUPABASE_TRANSACTION_URL` there). Passwords are never printed.
+
+   ```bash
+   ingestion/.venv/bin/python scripts/create_prod_credentials.py
+   ```
+
+   | Login | Can do | Used by |
+   | --- | --- | --- |
+   | `civictexas_ingest` (session pooler) | Write legislative and sync tables only. Cannot read reports or profiles, or edit stored official text. | GitHub Actions secret `DATABASE_URL` |
+   | `civictexas_web` (transaction pooler) | Nothing directly. Can only switch to the public `anon` role, so RLS applies. | Vercel `DATABASE_URL` |
+
+   To rotate one password: `ingestion/.venv/bin/python scripts/create_prod_credentials.py civictexas_web` (or `civictexas_ingest`), then update Vercel or the GitHub secret.
+
+Keep all connection strings secret. The admin (`postgres`) strings are only for migrations and this script, and never go into GitHub or Vercel. Resetting the admin password in Supabase ends open database sessions, including a running sync; restart the sync afterwards. They go only in server-side settings, never in the repository or in `NEXT_PUBLIC_*` variables.
 
 ## 3. Scheduled synchronization (GitHub Actions)
 
-1. Store the session pooler string as a repository secret named `DATABASE_URL`. Through **Settings → Secrets and variables → Actions → New repository secret**, or:
+1. Store `INGEST_DATABASE_URL` (the restricted sync login) as a repository secret named `DATABASE_URL`. Through **Settings → Secrets and variables → Actions → New repository secret**, or:
 
    ```bash
    gh secret set DATABASE_URL --repo rockysahooart/civictexas
@@ -41,9 +54,10 @@ Keep both connection strings secret. They go only in server-side settings, never
 1. At https://vercel.com, choose **Add New → Project** and import `rockysahooart/civictexas`.
 2. Set **Root Directory** to `web`. Vercel detects the framework as Next.js.
 3. Add the environment variables:
-   - `DATABASE_URL`: the transaction pooler string
+   - `DATABASE_URL`: `WEB_DATABASE_URL` (the restricted web login on the transaction pooler)
    - `NEXT_PUBLIC_STALE_AFTER_HOURS`: `48`
-4. Deploy. Production deploys come from `main`.
+4. Deploy. Production deploys come from `main`. After changing an environment variable, redeploy for it to take effect.
+5. If pages show "Legislative data is unavailable", check the Vercel function logs for `[civictexas] database error code=...`. `28P01` means the password in `DATABASE_URL` is wrong or outdated.
 
 ## 5. After deploying
 

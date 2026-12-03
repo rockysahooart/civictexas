@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import { errorCode, isUnavailable } from "./db-errors";
 
 // Server-side only. DATABASE_URL is never exposed to the browser.
 //
@@ -15,8 +16,11 @@ type Tx = postgres.TransactionSql;
 const globalForDb = globalThis as unknown as { civictexasSql?: Sql };
 
 function client(): Sql {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new DataUnavailableError("DATABASE_URL is not configured");
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) {
+    console.error("[civictexas] DATABASE_URL is not set");
+    throw new DataUnavailableError("DATABASE_URL is not configured");
+  }
   if (!globalForDb.civictexasSql) {
     globalForDb.civictexasSql = postgres(url, {
       max: 5,
@@ -36,8 +40,9 @@ export async function asPublic<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     })) as T;
   } catch (error) {
     if (error instanceof DataUnavailableError) throw error;
-    const code = (error as { code?: string }).code;
-    if (code === "ECONNREFUSED" || code === "ENOTFOUND" || code === "CONNECT_TIMEOUT") {
+    // Log only the error code: messages can contain connection details.
+    console.error(`[civictexas] database error code=${errorCode(error)}`);
+    if (isUnavailable(error)) {
       throw new DataUnavailableError("The legislative database is unreachable");
     }
     throw error;

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseAmendmentMarkup, truncateForDisplay } from "./bill-text";
+import { isUnavailable } from "./db-errors";
 import { isStale } from "./format";
 import { billsHref, parseBillFilters, parseBillNumber, parseBillSlug } from "./search-params";
 import { STATUS_LABELS, billStepIndex, statusExplanation } from "./status";
@@ -101,5 +102,18 @@ describe("freshness", () => {
     expect(isStale(new Date("2026-11-26T00:00:00Z"), now, 48)).toBe(false);
     expect(isStale(new Date("2026-11-20T00:00:00Z"), now, 48)).toBe(true);
     expect(isStale(null, now, 48)).toBe(true);
+  });
+});
+
+describe("database error classification", () => {
+  it("treats login and connection failures as unavailable", () => {
+    for (const code of ["28P01", "28000", "ECONNREFUSED", "ENOTFOUND", "08006", "57P01", "CONNECT_TIMEOUT"]) {
+      expect(isUnavailable({ code })).toBe(true);
+    }
+  });
+  it("lets query bugs surface as errors", () => {
+    expect(isUnavailable({ code: "42P01" })).toBe(false); // undefined table
+    expect(isUnavailable({ code: "42501" })).toBe(false); // permission denied
+    expect(isUnavailable(new Error("x"))).toBe(false);
   });
 });

@@ -110,7 +110,7 @@ export type StatusGuidance = {
   standingLabel: string;
   stage: string;
   stageExplanation: string;
-  /** Things the record doesn't show yet. Each is a fact about our data, not a prediction. */
+  /** Things this record doesn't show. Each is a fact about our data, not a prediction. */
   missing: string[];
 };
 
@@ -152,10 +152,10 @@ export function statusGuidance(input: {
   }
 
   const missing: string[] = [];
-  if (!input.hasText) missing.push("We haven't stored the bill text yet; the official links still work.");
+  if (!input.hasText) missing.push("The bill text isn't shown here; the official links still work.");
   if (!input.hasFiscalNote && !isSimpleOrConcurrentResolution(input.billType))
     missing.push("No fiscal note has been published for this measure.");
-  if (input.hasRecordVotes) missing.push("How each member voted on this bill isn't shown yet; the House and Senate Journals are the official record.");
+  if (input.hasRecordVotes) missing.push("How each member voted on this bill isn't shown here; the House and Senate Journals are the official record.");
   if (input.stale) missing.push("This record hasn't been checked against the official source recently.");
 
   return { standing, standingLabel: STANDING_LABELS[standing], stage, stageExplanation, missing };

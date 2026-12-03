@@ -1,0 +1,329 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { COVERAGE } from "@/config/coverage";
+import { staleAfterHours } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: TRANSPARENCY.label,
+  description: `Where ${BRAND.name}'s legislative records come from, how often they are updated, how statuses and votes are presented, and how to report an error.`,
+};
+
+const SECTIONS = [
+  { id: "independence", label: "Independence and neutrality" },
+  { id: "sources", label: "Sources" },
+  { id: "coverage", label: "Coverage" },
+  { id: "sync", label: "Updates and freshness" },
+  { id: "status", label: "How status is described" },
+  { id: "votes", label: "Voting records" },
+  { id: "figures", label: "Seat and vote figures" },
+  { id: "help-mode", label: "Help Mode" },
+  { id: "summaries", label: "Explanations and AI" },
+  { id: "accuracy", label: "Accuracy and review" },
+  { id: "corrections", label: "Reporting errors and corrections" },
+  { id: "privacy", label: "Privacy" },
+  { id: "disclaimer", label: "Legal disclaimer" },
+];
+
+function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  const label = SECTIONS.find((s) => s.id === id)!.label;
+  return (
+    <section className="scroll-mt-24 space-y-3" aria-labelledby={id}>
+      <h2 id={id} className="scroll-mt-24 border-b-2 border-ink pb-1 text-2xl">
+        {label}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export default function TransparencyPage() {
+  const staleHours = staleAfterHours();
+  return (
+    <article className="max-w-3xl space-y-10">
+      <header className="space-y-3">
+        <h1 className="text-3xl sm:text-4xl">{TRANSPARENCY.label}</h1>
+        <p className="text-xl text-ink-muted">
+          Where our records come from, how current they are, how we present them and what they don&apos;t include.
+        </p>
+      </header>
+
+      <nav aria-labelledby="contents" className="border-y border-rule py-3">
+        <h2 id="contents" className="filing-label text-ink-muted">
+          On this page
+        </h2>
+        <ol className="mt-2 grid gap-x-6 text-sm sm:grid-cols-2">
+          {SECTIONS.map((s, i) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center gap-2 sm:min-h-9">
+                <span className="font-meta text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <Section id="independence">
+        <p>
+          {BRAND.name} is an independent, nonpartisan project. It is <strong>not affiliated</strong> with the State of
+          Texas, the Texas Legislature, the Texas Legislative Council, any government agency or any political party, and
+          it does not use official seals or state branding. It receives no funding from campaigns, parties or advocacy
+          groups.
+        </p>
+        <p>
+          We do not endorse or oppose legislation, parties or legislators. Records are presented in the order and wording
+          the official sources use. We don&apos;t rank bills by importance, predict outcomes or describe anyone&apos;s
+          motives.
+        </p>
+      </Section>
+
+      <Section id="sources">
+        <p>
+          Bills, their history, text, authors, sponsors, committee actions and fiscal notes come from the{" "}
+          <a href="https://capitol.texas.gov/billlookup/filedownloads.aspx" className="link">
+            Texas Legislative Council&apos;s published data files
+          </a>
+          , the same records behind{" "}
+          <a href={OFFICIAL_SITE.url} className="link">
+            {OFFICIAL_SITE.name}
+          </a>
+          . These official files are our source of truth. We use them rather than copying the Legislature&apos;s web
+          pages, as the Council asks automated users to do.
+        </p>
+        <p>
+          House floor vote totals and each member&apos;s House vote come from the official{" "}
+          <a href="https://journals.house.texas.gov/" className="link">
+            House Journal
+          </a>
+          , matched to the record votes in each bill&apos;s history by record number.
+        </p>
+        <p>
+          <strong>Supplementary source.</strong> Each member&apos;s party and district come from{" "}
+          <a href="https://openstates.org/" className="link">
+            Open States
+          </a>
+          , which compiles them from public records. They are not part of the official bill record, they are labeled
+          wherever they appear, and they are shown only for the Legislature in which the member held that seat. Where Open
+          States and the official record disagree, the official record wins.
+        </p>
+        <p>
+          The Council states that it makes no representation as to the completeness, timeliness or accuracy of its data
+          files. Every bill page links to its official page so you can confirm important details.
+        </p>
+      </Section>
+
+      <Section id="coverage">
+        {/* Older links pointed to #limits. */}
+        <span id="limits" className="block scroll-mt-24" aria-hidden="true" />
+        <ul className="ml-5 list-disc space-y-2">
+          <li>{COVERAGE.sessions}</li>
+          <li>Earlier Legislatures are not included. A bill you can&apos;t find here may still exist on the official site.</li>
+          <li>
+            Member records (party and district) are available for the 89th Legislature. Members of the 90th Legislature
+            are added after they take office in January 2027.
+          </li>
+          <li>
+            Bill analyses are linked rather than reproduced. Very long bill versions are shown in part, with a link to the
+            full official text.
+          </li>
+          <li>District maps and committee membership are not included.</li>
+        </ul>
+      </Section>
+
+      <Section id="sync">
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Records are checked against the official files {COVERAGE.frequency}. Only bills the Council lists as recently
+            changed are downloaded again. The Council generally refreshes its files once a day, so this site is{" "}
+            <strong>not real time</strong>.
+          </li>
+          <li>
+            Each bill page shows when the official source last changed the record and when we last checked it. If a record
+            hasn&apos;t been checked for more than {staleHours} hours, the page says it may be out of date.
+          </li>
+          <li>
+            Every version of a bill&apos;s text (introduced, committee report, engrossed, enrolled) is kept. If the
+            official text of a version changes, the earlier copy is preserved and the page says the text has changed.
+          </li>
+          <li>House record votes appear once the House publishes that day&apos;s final journal.</li>
+        </ul>
+      </Section>
+
+      <Section id="status">
+        <p>
+          A bill&apos;s status comes only from the actions in its official history, using fixed rules published with our{" "}
+          <a href={BRAND.repositoryUrl} className="link">
+            source code
+          </a>
+          . For example, a bill is shown as having passed both chambers only when the second chamber passes it without
+          changes, or when both chambers agree on the same text. If no rule applies, the status is shown as unknown rather
+          than guessed.
+        </p>
+        <p>
+          <strong>Proposed is never described as law.</strong> A bill becomes law only after it passes both chambers in
+          the same form and the Governor signs it or lets it become law without a signature. Proposed constitutional
+          amendments also need voter approval. When a regular session ends, bills that hadn&apos;t passed both chambers
+          are shown as not passed.
+        </p>
+        <p>
+          <strong>Effective dates are never calculated.</strong> We show the effective date only as the official history
+          records it, such as &ldquo;Effective on 9/1/25&rdquo; or &ldquo;Effective immediately&rdquo;. When the history
+          says &ldquo;See remarks for effective date&rdquo;, the date varies by section or depends on a condition, and the
+          page says to read the enrolled text. When no date is recorded, the page says so.
+        </p>
+      </Section>
+
+      <Section id="votes">
+        <ul className="ml-5 list-disc space-y-2">
+          <li>Committee votes are shown as totals. Committee members&apos; individual votes are not included.</li>
+          <li>
+            House record votes show totals and each member&apos;s vote from the House Journal, with names as the journal
+            prints them. A member list is shown only when it adds up to the journal&apos;s totals; otherwise only the
+            totals appear.
+          </li>
+          <li>
+            Senate member votes are not included. The official{" "}
+            <a href="https://journals.senate.texas.gov/" className="link">
+              Senate Journal
+            </a>{" "}
+            is the record.
+          </li>
+          <li>
+            Many votes are taken by voice, with no individual record. A bill with no record vote isn&apos;t missing
+            information.
+          </li>
+          <li>The result shown is the official wording. We never decide from the counts whether something passed.</li>
+        </ul>
+      </Section>
+
+      <Section id="figures">
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each mark is one member. Semicircles are a conceptual arrangement grouped by party and then district, not the
+            chamber&apos;s seating chart.
+          </li>
+          <li>
+            A missing record is never shown as a vote, an absence or a vacancy. Seats we have no member record for are
+            marked as having no record.
+          </li>
+          <li>
+            Party and vote use separate colors, and every category also has its own pattern, so no figure depends on color
+            alone. Each figure states its numbers in words and lists its sources.
+          </li>
+          <li>
+            A line for the votes needed appears only where the Texas Legislative Council&apos;s guide gives the rule and
+            the record shows it applies: a simple majority to pass a bill, and four-fifths to suspend the three-day rule.
+            For joint resolutions and amendments the rule depends on facts the record doesn&apos;t include, so it is
+            explained in words.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="help-mode">
+        <p>
+          Help Mode adds definitions, reading guides and status explanations next to the records. Turn it on or off with
+          the Help Mode button at the top of every page. Your choice is remembered on this device, and switching never
+          reloads the page or changes your search.
+        </p>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Explanations are written by people from the Texas Legislative Council&apos;s{" "}
+            <a href="https://tlc.texas.gov/docs/legref/glossary.pdf" className="link">
+              Glossary of Legislative Terms
+            </a>{" "}
+            and{" "}
+            <a href="https://tlc.texas.gov/docs/legref/legislativeprocess.pdf" className="link">
+              The Legislative Process in Texas
+            </a>
+            . Each note shows its source and the date it was last reviewed.
+          </li>
+          <li>Help Mode never predicts whether a bill will pass and never treats passage as enactment.</li>
+          <li>Notes sit beside the official text. They never replace or reword it.</li>
+          <li>Essential facts and limitations are always shown, with Help Mode on or off.</li>
+        </ul>
+      </Section>
+
+      <Section id="summaries">
+        <p>
+          <strong>This site does not publish AI-generated content.</strong> Status labels come from fixed rules, Help Mode
+          notes are written by people, and bill text is the official text.
+        </p>
+        <p>We do not publish plain-language summaries of individual bills. If we do in the future, each one will:</p>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>be written from one specific official version of the bill and cite the sections it relies on;</li>
+          <li>keep facts apart from likely effects, which will be labeled as interpretation;</li>
+          <li>say whether it was produced with AI and when it was reviewed by a person against the official text;</li>
+          <li>be withdrawn when the bill text changes.</li>
+        </ul>
+        <p>The official text is always the authority.</p>
+      </Section>
+
+      <Section id="accuracy">
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each official record is checked when it is downloaded. Records that can&apos;t be read correctly are rejected
+            rather than stored.
+          </li>
+          <li>
+            Vote totals are shown member by member only when the member list adds up to the official totals.
+          </li>
+          <li>
+            Automated tests check the status rules, vote classifications and figures against real records on every
+            proposed change to the site.
+          </li>
+          <li>
+            Mistakes are still possible, in the official data or in our processing. For anything with legal or financial
+            consequences, rely on the official record.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="corrections">
+        <p>
+          Every bill page has a <strong>Report a problem with this information</strong> form at the bottom. No account is
+          needed. Reports are stored privately for review; we don&apos;t publish a response time.
+        </p>
+        <p>
+          For problems that aren&apos;t about one bill, open an issue in the{" "}
+          <a href={BRAND.issuesUrl} className="link">
+            public issue tracker
+          </a>
+          .
+        </p>
+        <p>
+          If an error comes from our processing, we correct it at the source so every affected page is fixed. If it comes
+          from the official data, the record here changes when the official record changes. We never edit official text
+          or official actions.
+        </p>
+      </Section>
+
+      <Section id="privacy">
+        <ul className="ml-5 list-disc space-y-2">
+          <li>No account is needed, and there are no advertising, analytics or tracking scripts.</li>
+          <li>
+            One cookie remembers whether Help Mode is on. Your last bill search is kept in this browser tab so the
+            &ldquo;Back to results&rdquo; link works; it is cleared when the tab closes.
+          </li>
+          <li>
+            When you send a report, we store what you wrote and a code derived from your network address that changes
+            every day. It is used only to limit abuse; your address itself is not stored.
+          </li>
+          <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>
+          <li>Like any website, our hosting provider processes requests in order to deliver pages.</li>
+        </ul>
+      </Section>
+
+      <Section id="disclaimer">
+        <p>
+          The information on this site is for general understanding and is not legal advice. It may be incomplete or out
+          of date. The official records of the Texas Legislature are the authority; for decisions with legal or financial
+          consequences, consult them or a qualified professional.
+        </p>
+        <p>
+          Read more <Link href="/about" className="link">about {BRAND.name}</Link>.
+        </p>
+      </Section>
+    </article>
+  );
+}

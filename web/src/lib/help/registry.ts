@@ -5,6 +5,9 @@
 // and never write their own explanations of the legislative process.
 // See docs/help-mode.md for how to add or change an entry.
 
+import { BRAND, TRANSPARENCY } from "@/config/brand";
+import { COVERAGE } from "@/config/coverage";
+
 export type HelpContext = "directory" | "bill" | "status" | "document" | "votes" | "people" | "system" | "search";
 
 export type HelpSource = { label: string; url: string };
@@ -33,7 +36,7 @@ export const TLC_PROCESS: HelpSource = {
   url: "https://tlc.texas.gov/docs/legref/legislativeprocess.pdf",
 };
 const LBB_FISCAL: HelpSource = { label: "Legislative Budget Board, Fiscal Notes", url: "https://www.lbb.texas.gov/Fiscal_Notes.aspx" };
-const METHODOLOGY: HelpSource = { label: "Civic Texas methodology", url: "/methodology" };
+const METHODOLOGY: HelpSource = { label: `${BRAND.name}, ${TRANSPARENCY.label}`, url: TRANSPARENCY.path };
 const TX_CONST_ART3: HelpSource = { label: "Texas Constitution, Article III", url: "https://statutes.capitol.texas.gov/Docs/CN/htm/CN.3.htm" };
 const HOUSE_JOURNAL: HelpSource = { label: "Journal of the House of Representatives", url: "https://journals.house.texas.gov/" };
 
@@ -317,7 +320,7 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "search.empty",
     term: "No results",
-    short: "Try fewer words, remove a filter, or check the session. This site holds the 90th Legislature and only a sample of the 89th.",
+    short: `Try fewer words, remove a filter, or check the session. This site holds ${COVERAGE.short}.`,
     source: METHODOLOGY,
     contexts: ["search"],
     reviewed: REVIEWED,
@@ -328,7 +331,7 @@ const ENTRIES: HelpEntry[] = [
     id: "system.stale",
     term: "Out-of-date record",
     short: "This copy hasn't been checked against the official source recently. The official page may have newer actions.",
-    long: "Records are copied from the Texas Legislative Council's bulk files on a schedule. If a sync fails or is delayed, records age until the next successful run.",
+    long: `Records are checked against the Texas Legislative Council's official files ${COVERAGE.frequency}. If a check is delayed, records age until the next successful one.`,
     source: METHODOLOGY,
     contexts: ["system"],
     reviewed: REVIEWED,
@@ -336,7 +339,7 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "system.unavailable",
     term: "Data unavailable",
-    short: "Our database could not be reached. This does not affect the official records, which remain available on Texas Legislature Online.",
+    short: "We can't load legislative records right now. The official records are not affected and remain available on Texas Legislature Online.",
     source: METHODOLOGY,
     contexts: ["system"],
     reviewed: REVIEWED,
@@ -360,15 +363,15 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "system.coverage",
     term: "Coverage",
-    short: "This site holds bills filed for the 90th Legislature and a small sample of the 89th. A bill missing here may still exist.",
+    short: `This site holds ${COVERAGE.short}. A bill missing here may still exist on the official site.`,
     source: METHODOLOGY,
     contexts: ["system", "search", "directory"],
     reviewed: REVIEWED,
   },
   {
     id: "system.missing-text",
-    term: "Text not stored",
-    short: "We haven't stored this version's text yet. The official HTML and PDF links still work.",
+    term: "Text not shown",
+    short: "This version's text isn't shown here. The official HTML and PDF links still work.",
     source: METHODOLOGY,
     contexts: ["system", "document"],
     reviewed: REVIEWED,
@@ -376,7 +379,7 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "system.missing-votes",
     term: "Member votes",
-    short: "House member votes are copied from the official House Journal once the House publishes that day's final journal, and a member list is shown only when it adds up to the journal's totals. Senate member votes aren't included yet.",
+    short: "House member votes are copied from the official House Journal once the House publishes that day's final journal, and a member list is shown only when it adds up to the journal's totals. Senate member votes are not included; the Senate Journal is the official record.",
     source: METHODOLOGY,
     contexts: ["system", "votes"],
     reviewed: REVIEWED,
@@ -384,7 +387,7 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "system.report",
     term: "Reporting a problem",
-    short: "Reports go to a review queue. No account is needed and we don't store your IP address. There is a limit of a few reports per hour.",
+    short: "Reports are stored privately for review. No account is needed and your network address isn't stored. There is a limit of a few reports per hour.",
     source: METHODOLOGY,
     contexts: ["system"],
     reviewed: REVIEWED,
@@ -474,7 +477,7 @@ const ENTRIES: HelpEntry[] = [
     id: "viz.unavailable",
     term: "Why a vote may have no seats",
     short:
-      "Seats are drawn only from a member list printed in the House Journal that adds up to its totals. If there's no list yet, or it doesn't add up, we show the totals alone rather than invent who voted how. Senate member votes aren't loaded yet.",
+      "Seats are drawn only from a member list printed in the House Journal that adds up to its totals. If there's no list, or it doesn't add up, we show the totals alone rather than guess who voted how. Senate member votes are not included.",
     source: METHODOLOGY,
     contexts: ["votes", "system"],
     reviewed: REVIEWED,

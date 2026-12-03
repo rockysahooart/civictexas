@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
-import { OFFICIAL_SITE } from "@/config/brand";
+import { OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { COVERAGE } from "@/config/coverage";
 import { formatDateTime, isStale, relativeAge, staleAfterHours } from "@/lib/format";
 
 export function StaleNotice({ lastSynced }: { lastSynced: Date | null }) {
@@ -10,9 +11,10 @@ export function StaleNotice({ lastSynced }: { lastSynced: Date | null }) {
     <div className="space-y-2">
       <SystemNotice tone="warning" title="This record may be out of date">
         <p>
-          It was last checked against the official source{" "}
+          We last checked it against the official source{" "}
           {lastSynced ? `${relativeAge(lastSynced)} (${formatDateTime(lastSynced)})` : "at an unknown time"}, longer than
-          our {staleAfterHours()}-hour target. The official record may have newer actions.
+          our {staleAfterHours()}-hour target. Everything below is as of that check; the official page linked under
+          Sources may have newer actions.
         </p>
       </SystemNotice>
       <HelpNote id="system.stale" />
@@ -23,21 +25,20 @@ export function StaleNotice({ lastSynced }: { lastSynced: Date | null }) {
 export function DataUnavailable() {
   return (
     <div className="space-y-2">
-      <SystemNotice tone="error" role="alert" title="Legislative data is unavailable right now">
+      <SystemNotice tone="error" role="alert" title="Legislative records can't be loaded right now">
         <p>
-          We couldn&apos;t reach our database. Every bill is still available on{" "}
+          This is a problem on our side; the official records are not affected. Every bill is available on{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
-          , the official source. You can also reload this page in a few minutes.
+          .
+        </p>
+        <p>
+          Try reloading this page in a few minutes. Meanwhile, <Link href={TRANSPARENCY.path} className="link">{TRANSPARENCY.label}</Link>{" "}
+          and <Link href="/about" className="link">About</Link> still work.
         </p>
       </SystemNotice>
-      <HelpNote id="system.unavailable">
-        <p>
-          What still works: the <Link href="/methodology" className="link">methodology</Link> and{" "}
-          <Link href="/about" className="link">about</Link> pages, and the official site above.
-        </p>
-      </HelpNote>
+      <HelpNote id="system.unavailable" />
     </div>
   );
 }
@@ -48,8 +49,10 @@ export function CoverageNotice({ className }: { className?: string }) {
     <div className={className}>
       <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm">
         <span className="filing-label mr-2 text-accent-deep">Coverage</span>
-        Bills filed for the 90th Legislature (2027) and a small sample of the 89th. Updated from official records every
-        few hours, not in real time.
+        {COVERAGE.sessions} Checked against official records {COVERAGE.frequency}, not in real time.{" "}
+        <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
+          What&apos;s included
+        </Link>
       </p>
       <HelpNote id="system.coverage" className="mt-2" />
     </div>

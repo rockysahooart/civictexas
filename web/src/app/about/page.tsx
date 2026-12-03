@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND } from "@/config/brand";
+import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { COVERAGE } from "@/config/coverage";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description: `What ${BRAND.name} is, what it offers and how it stays independent.`,
+};
 
 export default function AboutPage() {
   return (
@@ -10,67 +14,78 @@ export default function AboutPage() {
       <header className="space-y-3">
         <h1 className="text-3xl sm:text-4xl">About {BRAND.name}</h1>
         <p className="text-xl text-ink-muted">
-          An independent, nonpartisan civic technology project that makes Texas state legislation easier to follow and
-          understand.
+          An independent, nonpartisan guide to bills in the Texas Legislature, built from official records.
         </p>
       </header>
 
-      <section className="space-y-3">
-        <h2 className="border-b-2 border-ink pb-1 text-2xl">Mission</h2>
+      <section className="space-y-3" aria-labelledby="purpose">
+        <h2 id="purpose" className="border-b-2 border-ink pb-1 text-2xl">
+          Purpose
+        </h2>
         <p>
-          Civic Texas exists to narrow the distance between Texans and their state government. We bring official
-          legislative records into one readable place so anyone can see what has been filed, what has changed and where
-          a bill stands, without needing to know how the Legislature&apos;s systems work.
+          Laws passed in Austin affect schools, taxes, health care, roads and much more, but the official records can be
+          hard to follow. {BRAND.name} brings those records into one readable place so anyone can see what has been filed,
+          what has changed, what became law and when it takes effect, without needing to know how the Legislature&apos;s
+          systems work.
         </p>
         <ul className="ml-5 list-disc space-y-1">
           <li>
-            <strong>Transparency:</strong> every fact links back to the official record.
+            <strong>Sourced:</strong> every fact links back to the official record.
           </li>
           <li>
-            <strong>Civic education:</strong> plain explanations of how the process works.
+            <strong>Explained:</strong> Help Mode defines legislative terms and shows how to read a bill.
           </li>
           <li>
-            <strong>Accessibility:</strong> plain language and pages built to WCAG 2.2 AA.
+            <strong>Accessible:</strong> plain language and pages built to the WCAG 2.2 AA standard.
           </li>
           <li>
-            <strong>Informed participation:</strong> context for forming your own views.
-          </li>
-          <li>
-            <strong>Neutrality:</strong> we do not endorse or oppose legislation, parties or legislators.
+            <strong>Neutral:</strong> we do not endorse or oppose legislation, parties or legislators.
           </li>
         </ul>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="border-b-2 border-ink pb-1 text-2xl">Independence</h2>
+      <section className="space-y-3" aria-labelledby="offers">
+        <h2 id="offers" className="border-b-2 border-ink pb-1 text-2xl">
+          What you can do here
+        </h2>
+        <ul className="ml-5 list-disc space-y-1">
+          <li>Search bills by number, keyword, subject, chamber, session or status.</li>
+          <li>Follow each bill&apos;s official history, from filing to the Governor&apos;s action.</li>
+          <li>Read every version of a bill&apos;s text, with additions and removals marked.</li>
+          <li>See committee vote totals and, for the House, how each member voted on record votes.</li>
+          <li>See whether a bill became law and the effective date the official history records.</li>
+          <li>See each chamber&apos;s party composition.</li>
+          <li>Report a problem with any bill record, without an account.</li>
+        </ul>
         <p>
-          Civic Texas is <strong>not affiliated</strong> with the State of Texas, the Texas Legislature, the Texas
-          Legislative Council, any government agency or any political party. We do not use official seals or branding.
-          The information here is for general understanding and is not legal advice.
-        </p>
-        <p>
-          Comments and feedback from the community, when they are added, will represent the views of the people who post
-          them, and will always be shown separately from official records.
+          {COVERAGE.sessions} The site doesn&apos;t offer accounts, email alerts, comments or plain-language summaries of
+          individual bills. <Link href={`${TRANSPARENCY.path}#coverage`} className="link">See full coverage</Link>.
         </p>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="border-b-2 border-ink pb-1 text-2xl">Where things stand</h2>
+      <section className="space-y-3" aria-labelledby="independence">
+        <h2 id="independence" className="border-b-2 border-ink pb-1 text-2xl">
+          Independence
+        </h2>
         <p>
-          This is an early proof of concept with a small sample of real bills. It shows how official data flows from the
-          Legislature&apos;s published files into a searchable directory. Accounts, notifications, AI summaries and
-          community discussion are not available yet.
+          {BRAND.name} is <strong>not affiliated</strong> with the State of Texas, the Texas Legislature, the Texas
+          Legislative Council, any government agency or any political party. We do not use official seals or state
+          branding. The official source of record is{" "}
+          <a href={OFFICIAL_SITE.url} className="link">
+            {OFFICIAL_SITE.name}
+          </a>
+          . Nothing here is legal advice.
         </p>
         <p>
-          Read the{" "}
-          <Link href="/methodology" className="link">
-            methodology
-          </Link>{" "}
-          or see the{" "}
-          <a href="https://github.com/rockysahooart/civictexas" className="link">
-            source code on GitHub
-          </a>
-          .
+          Read how records are sourced, updated and checked in{" "}
+          <Link href={TRANSPARENCY.path} className="link">
+            {TRANSPARENCY.label}
+          </Link>
+          . The site&apos;s{" "}
+          <a href={BRAND.repositoryUrl} className="link">
+            source code
+          </a>{" "}
+          is public.
         </p>
       </section>
     </article>

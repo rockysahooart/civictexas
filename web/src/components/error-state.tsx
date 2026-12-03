@@ -17,13 +17,14 @@ export function ErrorState({ reset, digest }: { reset: () => void; digest?: stri
       </h1>
       <SystemNotice tone="error" role="alert" title="Something went wrong on our side">
         <p>
-          The official records are not affected. You can try again, or look up the bill on{" "}
+          The official records are not affected, and other pages on this site may still work. Try again, or look up the
+          bill on{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
           .
         </p>
-        {digest && <p className="meta">Reference: {digest}</p>}
+        {digest && <p className="meta">If you report this, include reference {digest}.</p>}
       </SystemNotice>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={() => reset()} className="button">

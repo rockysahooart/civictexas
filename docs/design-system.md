@@ -101,6 +101,23 @@ Every category has its own fill as well as its color, so the figures work in gra
 - The details panel is a polite live region. On phones it sticks to the bottom of the screen while the figure is in view.
 - Hit areas are at least 24px (WCAG 2.5.8) at every width. Every figure is followed by a plain list of every member.
 
+## Disclosures and system states
+
+Disclosures are administrative metadata, not banners. One component per job:
+
+| Need | Component | Visible with Help Mode off |
+| --- | --- | --- |
+| Coverage of the whole site | `CoverageNotice` (accent rule, "Coverage" label, link to `/transparency#coverage`) | Yes |
+| Record older than the stale target | `StaleNotice` (warning `SystemNotice`) | Yes |
+| Records can't be loaded | `DataUnavailable` (error `SystemNotice`: what happened, what still works, what to do) | Yes |
+| Page failed | `ErrorState` (focus moves to the heading, real retry, path to the bill index) | Yes |
+| Supplementary source | Inline "Supplementary" label or caption sentence beside the data | Yes |
+| Missing item in a record | One sentence where the item would be ("This version's text isn't shown here") | Yes |
+| Why something is missing, definitions | `HelpNote` | No (Help Mode only) |
+
+Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md). Coverage wording comes from
+`config/coverage.ts`; never restate it by hand.
+
 ## Layout and interaction
 
 - Mobile first. Tested at 320, 360, 390, 430, 768, 1440 and 1920px wide.

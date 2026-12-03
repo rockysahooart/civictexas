@@ -12,6 +12,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The methodology page became Sources and transparency. Fragments (#sources,
+  // #status, #summaries …) are kept by the browser across the redirect.
+  async redirects() {
+    return [{ source: "/methodology", destination: "/transparency", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

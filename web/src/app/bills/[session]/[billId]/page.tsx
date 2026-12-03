@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TRANSPARENCY } from "@/config/brand";
 import { notFound } from "next/navigation";
 import { ActivityTimeline } from "@/components/admin/activity-timeline";
 import { DossierNav } from "@/components/admin/dossier-nav";
@@ -181,7 +182,7 @@ export default async function BillDetailPage({
             </p>
             {guidance.missing.length > 0 && (
               <>
-                <p className="font-semibold">Not shown in this record yet:</p>
+                <p className="font-semibold">Not in this record:</p>
                 <ul className="ml-4 list-disc">
                   {guidance.missing.map((m) => (
                     <li key={m}>{m}</li>
@@ -259,8 +260,11 @@ export default async function BillDetailPage({
             <p className="text-sm text-ink-muted">
               {hasMemberVotes
                 ? "Counts and member votes are from the official House Journal, with names as the journal prints them. Party and district are from Open States. "
-                : "How each member voted is published in the House and Senate Journals and isn't shown here for this bill yet. "}
-              Senate member votes aren&apos;t included yet.
+                : "Individual member votes for this bill are not shown here; the House and Senate Journals are the official record. "}
+              Senate member votes are not included.{" "}
+              <Link href={`${TRANSPARENCY.path}#votes`} className="link">
+                About voting records
+              </Link>
             </p>
           )}
           <HelpNote id="viz.status">
@@ -334,8 +338,8 @@ export default async function BillDetailPage({
                   <BillText text={text} officialUrl={selected.html_url} />
                 ) : (
                   <div className="space-y-2">
-                    <SystemNotice title="We haven't stored the text of this version yet">
-                      <p>Read it on the official site using the links above.</p>
+                    <SystemNotice title="This version's text isn't shown here">
+                      <p>Read it on the official site using the Official HTML or PDF link above.</p>
                     </SystemNotice>
                     <HelpNote id="system.missing-text" />
                   </div>
@@ -372,26 +376,17 @@ export default async function BillDetailPage({
           )}
         </div>
 
-        <div className="space-y-2 border-t border-rule pt-4">
-          <FilingLabel>Plain-language summary</FilingLabel>
-          {summaries.length === 0 ? (
-            <p className="text-sm">
-              No reviewed summary is available for this bill. Summaries are published only after a person checks them
-              against the official text. See the{" "}
-              <Link href="/methodology#summaries" className="link">
-                methodology
-              </Link>
-              .
-            </p>
-          ) : (
-            summaries.map((s) => (
+        {summaries.length > 0 && (
+          <div className="space-y-2 border-t border-rule pt-4">
+            <FilingLabel>Plain-language summary</FilingLabel>
+            {summaries.map((s) => (
               <div key={s.id} className="space-y-3">
                 <SummaryView summary={s} />
                 <ReportForm targetType="ai_summary" targetId={s.id} />
               </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </FolderSection>
 
       {/* 9–10: sources and freshness */}

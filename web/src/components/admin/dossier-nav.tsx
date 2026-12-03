@@ -1,6 +1,7 @@
 /**
  * In-page index of dossier sections. On mobile it is a horizontally scrolling
- * row of tabs that stays under the masthead; each tab is 44px tall.
+ * row of tabs that stays under the masthead; each tab is 44px tall. The right
+ * edge fades so readers can see the row continues.
  */
 export function DossierNav({ items }: { items: { id: string; label: string }[] }) {
   return (
@@ -8,7 +9,7 @@ export function DossierNav({ items }: { items: { id: string; label: string }[] }
       aria-label="Sections of this record"
       className="sticky top-[var(--masthead-h)] z-20 -mx-4 border-b border-rule bg-paper px-4 sm:-mx-6 sm:px-6"
     >
-      <ul className="flex gap-1 overflow-x-auto py-1 [scrollbar-width:thin]">
+      <ul className="flex gap-1 overflow-x-auto py-1 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:thin] sm:pr-0 sm:[mask-image:none]">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <a

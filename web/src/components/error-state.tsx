@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
-import { OFFICIAL_SITE } from "@/config/brand";
+import { BRAND, OFFICIAL_SITE } from "@/config/brand";
 
 /** Shared error boundary view: says what happened, what still works, and offers a real retry. */
 export function ErrorState({ reset, digest }: { reset: () => void; digest?: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    document.title = `This page couldn't be loaded · ${BRAND.name}`;
+    heading.current?.focus();
+  }, []);
   return (
     <div className="space-y-4">
       <h1 ref={heading} tabIndex={-1} className="text-2xl sm:text-3xl">

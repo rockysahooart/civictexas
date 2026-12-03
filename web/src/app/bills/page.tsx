@@ -204,10 +204,13 @@ export default async function BillsPage({
             {filters.q && <span className="font-normal"> for “{filters.q}”</span>}
           </h2>
           <p className="meta text-ink-muted">
-            {freshness
-              .filter((f) => f.last_successful_at)
-              .map((f) => `${f.session_id} checked ${formatDateTime(f.last_successful_at)}`)
-              .join(" · ") || "Not yet checked against the official source"}
+            {(() => {
+              // The oldest check across sessions, so the line never overstates freshness.
+              const checks = freshness.map((f) => f.last_successful_at).filter(Boolean) as (string | Date)[];
+              if (checks.length === 0) return "Not yet checked against the official source";
+              const oldest = checks.reduce((a, b) => (new Date(a) < new Date(b) ? a : b));
+              return `Checked against the official source ${formatDateTime(oldest)}`;
+            })()}
           </p>
         </div>
 

@@ -34,8 +34,14 @@ export function DataUnavailable() {
           .
         </p>
         <p>
-          Try reloading this page in a few minutes. Meanwhile, <Link href={TRANSPARENCY.path} className="link">{TRANSPARENCY.label}</Link>{" "}
+          Try again in a few minutes. Meanwhile, <Link href={TRANSPARENCY.path} className="link">{TRANSPARENCY.label}</Link>{" "}
           and <Link href="/about" className="link">About</Link> still work.
+        </p>
+        {/* An empty href reloads the current address, query included. */}
+        <p>
+          <a href="" className="button mt-1 inline-flex">
+            Reload this page
+          </a>
         </p>
       </SystemNotice>
       <HelpNote id="system.unavailable" />

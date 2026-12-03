@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-lg leading-tight font-bold tracking-tight">{BRAND.name}</span>
-                <span className="hidden font-meta text-[0.6875rem] text-ink-muted sm:block">
+                <span className="hidden font-meta text-[0.6875rem] text-ink-muted md:block">
                   File {BRAND.fileCode} · Independent · Nonpartisan
                 </span>
               </span>
@@ -71,7 +71,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <FolderTabs items={NAV} />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+        <main id="main" className="mx-auto min-h-[100svh] w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
           {children}
         </main>
         <footer className="border-t-2 border-ink bg-surface-sunken text-sm">

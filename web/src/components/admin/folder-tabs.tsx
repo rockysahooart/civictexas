@@ -14,7 +14,7 @@ export function FolderTabs({ items }: { items: TabItem[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="-mb-px">
-      <ul className="flex gap-1">
+      <ul className="flex flex-wrap gap-1">
         {items.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
@@ -23,9 +23,9 @@ export function FolderTabs({ items }: { items: TabItem[] }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-col justify-center border border-b-0 px-3 pt-1.5 pb-1 text-sm font-semibold no-underline sm:min-w-28 sm:px-4",
+                  "flex min-h-11 flex-col justify-center border border-b-0 px-1.5 pt-1.5 pb-1 text-[0.8125rem] font-semibold no-underline min-[400px]:px-3 sm:px-5 sm:text-sm",
                   active
-                    ? "relative z-10 border-folder-edge bg-folder text-ink"
+                    ? "relative z-10 border-folder-edge border-t-ink border-t-[3px] bg-folder text-ink"
                     : "border-rule bg-surface-sunken text-ink hover:bg-folder/60",
                 )}
               >

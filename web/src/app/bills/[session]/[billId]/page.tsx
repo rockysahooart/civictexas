@@ -58,6 +58,46 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return { title: parsed ? `${parsed.billType} ${parsed.number} (${p.session})` : "Bill" };
 }
 
+const SUBJECTS_SHOWN = 8;
+
+function SubjectChip({ subject }: { subject: string }) {
+  return (
+    <li>
+      <Link
+        href={`/bills?topic=${encodeURIComponent(subject)}`}
+        className="inline-flex min-h-11 items-center border border-control bg-surface px-2.5 text-sm no-underline hover:bg-folder"
+      >
+        {subject.replace(/\s*\([A-Z]\d+\)$/, "")}
+      </Link>
+    </li>
+  );
+}
+
+/** Subjects link to the index filtered by that subject. Long lists show the first few. */
+function SubjectList({ subjects }: { subjects: string[] }) {
+  const head = subjects.slice(0, SUBJECTS_SHOWN);
+  const rest = subjects.slice(SUBJECTS_SHOWN);
+  return (
+    <div className="space-y-1.5">
+      <ul className="flex flex-wrap gap-1.5">
+        {head.map((s) => (
+          <SubjectChip key={s} subject={s} />
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details>
+          <summary className="min-h-11 py-2 text-sm font-semibold">Show {rest.length} more subjects</summary>
+          <ul className="flex flex-wrap gap-1.5">
+            {rest.map((s) => (
+              <SubjectChip key={s} subject={s} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 export default async function BillDetailPage({
   params,
   searchParams,
@@ -117,6 +157,15 @@ export default async function BillDetailPage({
           </div>
           <StatusStamp status={bill.status} size="lg" />
         </div>
+
+        <div className="space-y-1">
+          <FilingLabel>
+            Official <Term id="term.caption">caption</Term>
+            {bill.caption_version ? ` · ${bill.caption_version} version` : ""}
+          </FilingLabel>
+          <p className="max-w-3xl font-document text-lg leading-relaxed sm:text-xl">{bill.caption}</p>
+        </div>
+
 
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-3">
@@ -193,13 +242,6 @@ export default async function BillDetailPage({
           </HelpNote>
         </div>
 
-        <div className="space-y-1">
-          <FilingLabel>
-            Official <Term id="term.caption">caption</Term>
-            {bill.caption_version ? ` · ${bill.caption_version} version` : ""}
-          </FilingLabel>
-          <p className="max-w-3xl font-document text-lg leading-relaxed sm:text-xl">{bill.caption}</p>
-        </div>
         <StaleNotice lastSynced={bill.last_synced_at} />
       </header>
 
@@ -220,18 +262,7 @@ export default async function BillDetailPage({
             <FilingLabel>
               <Term id="term.subjects">Subjects</Term> ({bill.subjects.length})
             </FilingLabel>
-            <ul className="flex flex-wrap gap-1.5">
-              {bill.subjects.map((s) => (
-                <li key={s}>
-                  <Link
-                    href={`/bills?topic=${encodeURIComponent(s)}`}
-                    className="inline-flex min-h-9 items-center border border-control bg-surface px-2 text-sm no-underline hover:bg-folder"
-                  >
-                    {s.replace(/\s*\([A-Z]\d+\)$/, "")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <SubjectList subjects={bill.subjects} />
           </div>
         )}
         {bill.companions && (
@@ -316,12 +347,12 @@ export default async function BillDetailPage({
                     Showing the <strong>{selected.description}</strong> version.
                   </p>
                   {selected.html_url && (
-                    <a href={selected.html_url} className="link">
+                    <a href={selected.html_url} className="link inline-flex min-h-11 items-center">
                       Official HTML
                     </a>
                   )}
                   {selected.pdf_url && (
-                    <a href={selected.pdf_url} className="link">
+                    <a href={selected.pdf_url} className="link inline-flex min-h-11 items-center">
                       Official PDF
                     </a>
                   )}

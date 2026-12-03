@@ -12,10 +12,10 @@
   --archive-paper: #f3f0e7;
   --manila: #dcc79d;
   --printing-ink: #25251f; /* 13.5:1 */
-  --admin-red: #963f35; /* 6.0:1; 4.2:1 on manila: large text only there */
+  --admin-red: #8b3a30; /* 6.7:1; 4.6:1 on manila */
   --admin-red-deep: #7e3229; /* 7.8:1; 5.4:1 on manila */
   --institutional-green: #465747; /* 6.8:1 */
-  --filing-gray: #a9a396; /* 2.2:1: decorative rules only, never text or control borders */
+  --filing-gray: #8a8478; /* 3.3:1 (3.5:1 on surface): rules that separate or outline components stay visible */
 
   /* Surfaces */
   --paper: var(--archive-paper);
@@ -26,7 +26,7 @@
 
   /* Text */
   --ink: var(--printing-ink);
-  --ink-muted: #55534a; /* 6.8:1 on paper, 4.7:1 on manila */
+  --ink-muted: #4e4c44; /* 7.6:1 on paper, 5.2:1 on manila */
   --ink-inverse: var(--archive-paper);
 
   /* Lines */
@@ -70,12 +70,13 @@
 
   /*
    * Legislative figures. Party and vote are separate systems: party uses the
-   * conventional blue and red; votes never use red or blue. Every category
-   * also has its own fill pattern, so color is never the only cue.
+   * conventional blue and red, both solid; votes never use red or blue. Vote
+   * categories also have their own fill patterns. Party is never shown by color
+   * alone: legends, seat labels, the details panel and member tables name it.
    * All are 3:1 or better against paper (non-text contrast).
    */
   --party-dem: #2b5b8f; /* 6.2:1 */
-  --party-rep: #b03a2e; /* 5.3:1 */
+  --party-rep: #b43a35; /* 5.1:1; solid, same weight as Democratic */
   --party-other: #6a4f7a; /* 6.1:1 */
   --vote-yea: var(--institutional-green); /* 6.8:1 */
   --vote-nay: #7a5410; /* 5.9:1, hatched */
@@ -307,6 +308,14 @@ html[data-help="on"] .help-off-only {
   }
   .seat-mark {
     forced-color-adjust: none;
+  }
+  /* Selection is drawn with fills, which forced colors remove. Use system colors. */
+  [aria-pressed="true"],
+  [aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
   }
 }
 

@@ -24,7 +24,7 @@ export function Term({ id, children }: { id: string; children: React.ReactNode }
           onKeyDown={(e) => {
             if (e.key === "Escape") setOpen(false);
           }}
-          className="cursor-help underline decoration-accent decoration-dotted decoration-2 underline-offset-4"
+          className="cursor-help underline decoration-accent decoration-dotted decoration-2 underline-offset-4 [letter-spacing:inherit] [text-transform:inherit]"
         >
           {children}
           <span className="sr-only"> (definition)</span>

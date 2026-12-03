@@ -102,7 +102,7 @@ export default async function Home() {
                   <li key={i} className="grid grid-cols-[auto_1fr] gap-x-3 py-2.5">
                     <Link
                       href={`/bills/${a.session_id}/${billSlug(a.bill_type, a.bill_number)}`}
-                      className="font-meta text-sm font-semibold underline decoration-rule decoration-2 underline-offset-4 hover:decoration-accent"
+                      className="inline-flex min-h-11 items-start font-meta text-sm font-semibold underline decoration-rule decoration-2 underline-offset-4 hover:decoration-accent"
                     >
                       {a.identifier}
                       <span className="sr-only">, {a.session_id}</span>
@@ -184,7 +184,7 @@ export default async function Home() {
                   return (
                     <tr key={s.id} className="border-b border-rule align-top">
                       <th scope="row" className="py-1.5 pr-3 text-left font-normal">{s.name}</th>
-                      <td className="meta py-1.5 pr-3">{s.bill_count}</td>
+                      <td className="meta py-1.5 pr-3">{Number(s.bill_count).toLocaleString("en-US")}</td>
                       <td className="meta py-1.5">
                         {f?.last_successful_at ? formatDateTime(f.last_successful_at) : "Not yet checked"}
                         {f?.last_successful_at && stale && <span className="ml-1 font-semibold text-warning-ink">(stale)</span>}

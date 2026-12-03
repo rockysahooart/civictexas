@@ -170,11 +170,12 @@ def test_row_level_security(conn):
     conn.rollback()
     # ...but can report an inaccurate summary.
     as_role(conn, "anon")
-    conn.execute("insert into content_reports (target_type, target_id, reason, details)"
-                 " values ('ai_summary', gen_random_uuid(), 'inaccurate', 'Section 2 is misdescribed')")
+    assert count(conn, "select submit_content_report('bill_data', %s, 'inaccurate', 'Section 2 is misdescribed',"
+                       " 'abcdef0123456789')", bill_id) == "ok"
+    # Direct inserts are not allowed; reports go through the rate-limited function.
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
-        conn.execute("insert into content_reports (target_type, target_id, reason, status)"
-                     " values ('ai_summary', gen_random_uuid(), 'inaccurate', 'resolved')")
+        conn.execute("insert into content_reports (target_type, target_id, reason, details)"
+                     " values ('bill_data', %s, 'inaccurate', 'bypassing the limits')", (bill_id,))
     conn.rollback()
 
     # Users only see their own saved bills.
@@ -295,3 +296,19 @@ def test_stale_running_runs_are_closed(conn):
     rows = conn.execute("select status, errors from sync_runs where mode = 'full' order by started_at").fetchall()
     assert rows[0][0] == "failed" and "interrupted" in rows[0][1][0]["error"]
     assert rows[1][0] == "running"  # a recent run may still be alive; leave it alone
+
+
+def test_report_rate_limits(conn):
+    sync_bills(conn, FixtureProvider(), "90R", [BillRef("90R", "HB", 101)], mode="sample", fetch_documents=False)
+    bill_id = conn.execute("select id from bills").fetchone()[0]
+    conn.commit()
+    submit = "select submit_content_report(%s, %s, 'other', 'A test report about this bill', %s)"
+    as_role(conn, "anon")
+    results = [count(conn, submit, "bill_data", bill_id, "a" * 32) for _ in range(6)]
+    assert results == ["ok"] * 5 + ["rate_limited"]                     # 5 per submitter per hour
+    assert count(conn, submit, "bill_data", bill_id, "b" * 32) == "ok"   # a different submitter is fine
+    assert count(conn, submit, "bill_data", "00000000-0000-0000-0000-000000000000", "c" * 32) == "invalid"
+    assert count(conn, submit, "ai_summary", bill_id, "c" * 32) == "invalid"  # not an approved summary
+    assert count(conn, submit, "bill_data", bill_id, "not-a-hash") == "invalid"
+    conn.commit()
+    assert count(conn, "select count(*) from content_reports") == 6

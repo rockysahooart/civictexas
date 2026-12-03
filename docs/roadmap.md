@@ -10,9 +10,11 @@ In priority order. An item is checked only when it has been implemented and veri
 - [ ] Full 90R import complete (in progress on 2026-12-03)
 - [ ] Connect the waitlist to a form service
 - [ ] Choose a license
-- [ ] Rate-limit anonymous error reports
+- [x] Rate-limit anonymous error reports (database-enforced)
 
-## Milestone 2: Complete official data
+## Milestone 2: Complete official data (Phase 3 starting point)
+
+- [ ] Plan the Next.js 16 upgrade (clears the deferred PostCSS advisory)
 
 - [ ] Store bill analyses (linked now, not stored)
 - [ ] Add member-level floor votes, from the House and Senate journals or a supplementary provider ([data-sources.md](data-sources.md))

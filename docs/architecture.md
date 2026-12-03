@@ -32,7 +32,7 @@ flowchart LR
 | `supabase/local/supabase_shim.sql` | Local development only. Recreates Supabase's `auth.uid()` and roles on plain PostgreSQL. |
 | `ingestion/` | Python 3.9+ package `civictexas_ingest`. Provider interface, the official TLC provider, status mapping, text extraction, sync orchestration. Only runtime dependency: `psycopg`. |
 | `summarization/` | Python package `civictexas_summarize`. Structured summary schema, prompt, provider interface, citation validator, review workflow, evaluation dataset. No model provider is configured. |
-| `web/` | Next.js 15 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui. Server components query PostgreSQL directly. |
+| `web/` | Next.js 16 (App Router, Turbopack builds), React 19, TypeScript, Tailwind CSS 4, shadcn/ui. Server components query PostgreSQL directly. |
 | `.github/workflows/` | `ci.yml` (tests, lint, build), `sync.yml` (scheduled incremental sync, inactive until a `DATABASE_URL` secret exists) and `pages.yml` (deploys the waitlist only). |
 
 ## Key design decisions

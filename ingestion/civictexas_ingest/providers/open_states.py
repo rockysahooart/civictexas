@@ -215,8 +215,15 @@ class FloorVote:
 
 
 def session_identifier(tlc_session: str) -> str:
-    """TLC '89R' -> Open States '89'; '891' (first called session) -> '891'."""
-    return tlc_session[:-1] if tlc_session.endswith("R") else tlc_session
+    """TLC session code -> Open States session identifier.
+
+    Open States names regular sessions '81'..'88' without a suffix but '89R',
+    '90R' from the 89th Legislature on; called sessions are the same ('891').
+    Source: openstates-scrapers scrapers/tx/__init__.py.
+    """
+    if tlc_session.endswith("R") and int(tlc_session[:-1]) <= 88:
+        return tlc_session[:-1]
+    return tlc_session
 
 
 def parse_bill_votes(payload: dict) -> List[FloorVote]:

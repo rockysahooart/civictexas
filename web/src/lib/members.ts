@@ -36,3 +36,16 @@ export function groupByChoice<T extends { choice: string }>(records: T[]): { cho
   return CHOICE_ORDER.map((choice) => ({ choice, label: CHOICE_LABELS[choice], records: records.filter((r) => r.choice === choice) }))
     .filter((g) => g.records.length > 0);
 }
+
+type Totals = { yeas: number | null; nays: number | null; present_not_voting: number | null; absent: number | null };
+
+/** True when the member list agrees with the published totals (absent includes excused). */
+export function listMatchesTotals(totals: Totals, records: { choice: string }[]): boolean {
+  const n = (choices: string[]) => records.filter((r) => choices.includes(r.choice)).length;
+  return (
+    n(["yea"]) === (totals.yeas ?? 0) &&
+    n(["nay"]) === (totals.nays ?? 0) &&
+    n(["present_not_voting"]) === (totals.present_not_voting ?? 0) &&
+    n(["absent", "excused"]) === (totals.absent ?? 0)
+  );
+}

@@ -5,9 +5,12 @@ name: Sync legislative data
 # once a day, so more than a few runs a day adds load without adding freshness.
 # Requires the repository secret DATABASE_URL (Supabase connection string).
 # Sessions: repository variable SYNC_SESSIONS (space-separated, default "90R").
-# After each sync, supplementary Open States data is added: member party and
-# district (no key needed; skipped when unchanged) and member-level floor votes
-# (only when the OPEN_STATES_API_KEY secret is set).
+# After each sync: member party and district from Open States (no key needed;
+# skipped when unchanged), then House record-vote counts and member votes from
+# the official House Journal (journals.house.texas.gov; 1 request per second).
+# Open States member-level floor votes are NOT imported automatically: a December 2026 check against the House
+# Journal found garbled voter names, missing absences and a misfiled vote (see
+# docs/data-sources.md). Run `enrich --votes` by hand only for review.
 
 on:
   schedule:
@@ -77,10 +80,10 @@ jobs:
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             python -m civictexas_ingest sync --session "$SESSION" --mode "$MODE" --limit "$LIMIT" --force
-            python -m civictexas_ingest enrich --session "$SESSION" --members --votes || echo "enrichment failed (official data unaffected)"
+            python -m civictexas_ingest enrich --session "$SESSION" --members --journal-votes || echo "enrichment failed (official data unaffected)"
           else
             for session in $SESSIONS; do
               python -m civictexas_ingest sync --session "$session" --mode incremental
-              python -m civictexas_ingest enrich --session "$session" --members --votes || echo "enrichment failed (official data unaffected)"
+              python -m civictexas_ingest enrich --session "$session" --members --journal-votes || echo "enrichment failed (official data unaffected)"
             done
           fi

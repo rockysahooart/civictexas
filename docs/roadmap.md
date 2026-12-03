@@ -17,7 +17,9 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Next.js 16 upgrade (clears the PostCSS advisory; `npm audit` reports 0 vulnerabilities)
 
 - [ ] Store bill analyses (linked now, not stored)
-- [ ] Add member-level floor votes from Open States (built and tested; turns on once the `OPEN_STATES_API_KEY` secret is added)
+- [x] House member-level floor votes from the official House Journal (counts and every member's vote for each TLC record vote; all 148 record votes in the 89R sample checked)
+- [ ] Senate member-level floor votes from the Senate Journal. TLC gives Senate record votes no number, so matching a journal vote to a bill needs its own design.
+- [x] Open States vote import hardened and kept off (its Texas member lists failed the journal check)
 - [x] Add legislator party and district from Open States, per Legislature, labeled as non-authoritative
 - [ ] Add special sessions automatically
 - [ ] Version comparison view (diff between two versions)

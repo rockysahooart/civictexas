@@ -36,10 +36,14 @@ def main(argv=None) -> int:
     s.add_argument("--resume-hours", type=float, default=None,
                    help="full mode: skip bills confirmed within this many hours (default 6; 0 disables)")
     s.add_argument("-v", "--verbose", action="store_true")
-    e = sub.add_parser("enrich", help="add supplementary member details and floor votes from Open States")
+    e = sub.add_parser("enrich", help="add member details (Open States) and member-level floor votes (House Journal)")
     e.add_argument("--session", required=True)
     e.add_argument("--members", action="store_true", help="party and district from the Open States people repository")
-    e.add_argument("--votes", action="store_true", help="member-level floor votes (needs OPEN_STATES_API_KEY)")
+    e.add_argument("--votes", action="store_true",
+                   help="Open States member votes (needs OPEN_STATES_API_KEY; for manual review only)")
+    e.add_argument("--journal-votes", action="store_true",
+                   help="House record votes: counts and member votes from the official House Journal")
+    e.add_argument("--max-votes", type=int, default=500, help="journal votes: maximum record votes this run")
     e.add_argument("--force", action="store_true", help="re-read member data even if unchanged")
     e.add_argument("--max-bills", type=int, default=100, help="votes: maximum bills to fetch this run")
     e.add_argument("-v", "--verbose", action="store_true")
@@ -102,8 +106,8 @@ def _enrich(args, config) -> int:
     from .enrich import enrich_members, enrich_votes
     from .providers.open_states import OpenStatesPeople, OpenStatesVotes
 
-    if not (args.members or args.votes):
-        print("Choose --members and/or --votes", file=sys.stderr)
+    if not (args.members or args.votes or args.journal_votes):
+        print("Choose --members, --journal-votes and/or --votes", file=sys.stderr)
         return 2
     status = 0
     with db.connect(config.database_url) as conn:
@@ -125,10 +129,30 @@ def _enrich(args, config) -> int:
                                       config.open_states_api_key)
                 r = enrich_votes(conn, api, args.session, max_bills=args.max_bills)
                 print(f"{args.session} votes: {r.status} - {r.bills} bills, {r.votes} floor votes, "
-                      f"{r.member_votes} member votes, {len(r.errors)} errors")
+                      f"{r.member_votes} member votes, {len(r.not_found)} not in Open States, "
+                      f"{len(r.warnings)} data warnings, {len(r.errors)} errors"
+                      + (f"; stopped: {r.stopped}" if r.stopped else ""))
+                for warning in r.warnings:
+                    print(f"  warning: {warning}")
                 for error in r.errors:
                     print(f"  error: {error}", file=sys.stderr)
                 status = 0 if r.status != "failed" else 1
+        if args.journal_votes:
+            from .journal_votes import enrich_house_journal_votes
+            from .providers.house_journal import HouseJournal
+            journal = HouseJournal(Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
+                                           timeout=config.request_timeout_seconds), args.session)
+            r = enrich_house_journal_votes(conn, journal, args.session, max_votes=args.max_votes)
+            print(f"{args.session} journal votes: {r.status} - {r.votes} record votes, {r.member_votes} member votes, "
+                  f"{len(r.unmatched)} names not linked, {len(r.not_found)} not in a published journal yet, "
+                  f"{len(r.warnings)} withheld lists, {len(r.errors)} errors, {journal.fetches()} pages fetched"
+                  + (f"; stopped: {r.stopped}" if r.stopped else ""))
+            for warning in r.warnings:
+                print(f"  warning: {warning}")
+            for error in r.errors:
+                print(f"  error: {error}", file=sys.stderr)
+            if r.status == "failed":
+                status = 1
     return status
 
 

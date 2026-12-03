@@ -31,6 +31,7 @@ class FixtureProvider(LegislativeProvider):
 
     def __init__(self):
         self.bills = {BillRef("89R", "HB", 2): (OFFICIAL / "89R_HB_2.xml").read_bytes(),
+                      BillRef("89R", "HB", 4): (OFFICIAL / "89R_HB_4.xml").read_bytes(),
                       BillRef("90R", "HB", 101): (OFFICIAL / "90R_HB_101.xml").read_bytes()}
         self.documents = {}
         self.default_document = (OFFICIAL / "90R_HB00101I.htm").read_bytes()
@@ -334,11 +335,13 @@ class FakePeople:
 
 
 class FakeVotes:
-    def __init__(self, votes):
-        self.votes, self.calls = votes, []
+    def __init__(self, votes, fail=None):
+        self.votes, self.calls, self.fail = votes, [], fail or {}
 
     def bill_votes(self, session, identifier):
         self.calls.append(identifier)
+        if identifier in self.fail:
+            raise self.fail[identifier]
         return self.votes
 
 
@@ -404,4 +407,116 @@ def test_ingest_role_can_enrich(conn):
     r = enrich_votes(conn, FakeVotes([FloorVote("openstates:v", "senate", None, "passage", None, {"yea": 1},
                                                 [MemberVote("Creighton", "ocd-person/creighton", "yea")])]), "89R")
     assert r.status == "succeeded" and r.member_votes == 1
+    conn.execute("reset role")
+
+
+def _two_bills(conn):
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2), BillRef("89R", "HB", 4)],
+               mode="sample", fetch_documents=False)
+
+
+def test_vote_enrichment_stops_on_rejected_key(conn):
+    from civictexas_ingest.fetch import PermanentFetchError
+    _two_bills(conn)
+    api = FakeVotes([], fail={"HB 2": PermanentFetchError("https://v3.openstates.org/x: HTTP Error 401", 401)})
+    r = enrich_votes(conn, api, "89R")
+    assert r.status == "failed" and "API key rejected" in r.stopped and api.calls == ["HB 2"]   # HB 4 not tried
+    assert conn.execute("select status from sync_runs where id = %s", (r.run_id,)).fetchone()[0] == "failed"
+    assert count(conn, "select count(*) from votes where source_id = 'open_states'") == 0
+
+
+def test_vote_enrichment_stops_when_rate_limited_and_resumes_later(conn):
+    from civictexas_ingest.fetch import RateLimitedError
+    _two_bills(conn)
+    vote = FloorVote("openstates:v4", "house", None, "passage", "pass", {"yea": 1}, [MemberVote("Hall", None, "yea")])
+    api = FakeVotes([vote], fail={"HB 4": RateLimitedError("https://v3.openstates.org/x: 429", 429)})
+    r = enrich_votes(conn, api, "89R")
+    assert (r.status, r.bills) == ("partial", 1) and "rate limited" in r.stopped
+    api.fail = {}
+    r2 = enrich_votes(conn, api, "89R")
+    assert (r2.status, r2.bills) == ("succeeded", 1) and api.calls[-1] == "HB 4"    # only the bill left over
+
+
+def test_vote_enrichment_records_missing_bills_and_omits_conflicts(conn):
+    from civictexas_ingest.fetch import PermanentFetchError
+    _two_bills(conn)
+    vote = FloorVote("openstates:v", "house", date(2025, 4, 17), "passage", "pass", {"yea": 2, "nay": 0},
+                     [MemberVote("Hall", None, "yea"), MemberVote("Hall", None, "nay"), MemberVote("Bell", None, "yea")])
+    api = FakeVotes([vote], fail={"HB 4": PermanentFetchError("https://v3.openstates.org/x: HTTP Error 404", 404)})
+    r = enrich_votes(conn, api, "89R")
+    assert r.status == "succeeded" and r.not_found == ["HB 4"] and r.errors == []
+    assert any("conflicting choices for Hall" in w for w in r.warnings)
+    assert dict(conn.execute("select voter_name, choice from vote_records").fetchall()) == {"Bell": "yea"}
+    assert conn.execute("select yeas, nays from votes where source_id = 'open_states'").fetchone() == (2, 0)
+    notes = conn.execute("select notes from sync_runs where id = %s", (r.run_id,)).fetchone()[0]
+    assert "not in Open States: HB 4" in notes and "conflicting" in notes
+
+
+# --- House Journal record votes -------------------------------------------------
+
+def _journal(texts=None):
+    from tests.test_house_journal import FakeDays, _read
+    from civictexas_ingest.providers.house_journal import HouseJournal
+    from civictexas_ingest.fetch import Fetcher
+    body = lambda name: _read(name).split("<body>", 1)[1]
+    from datetime import timedelta
+    earlier = {d: date(2025, 1, 14) + timedelta(days=d) for d in range(1, 45)}   # days 1-44: Jan 15 - Feb 27
+    days = FakeDays({**earlier, 45: date(2025, 4, 16), 46: date(2025, 4, 17)},
+                    texts=texts or {45: body("89RDAY45_excerpt.HTM"), 46: body("89RDAY46_excerpt.HTM")})
+    return HouseJournal(Fetcher(min_interval=0, opener=days.opener), "89R", max_day=100), days
+
+
+def test_journal_votes_fill_official_rows_and_member_lists(conn):
+    from civictexas_ingest.journal_votes import enrich_house_journal_votes
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    enrich_members(conn, FakePeople([_term("Brad Buckley", "Buckley", "Brad", "house", "54", "Republican",
+                                           "ocd-person/buckley")]), "89R")
+    official_refs = conn.execute("select count(*) from votes where source_id = 'tlc_ftp'").fetchone()[0]
+    journal, days = _journal()
+    r = enrich_house_journal_votes(conn, journal, "89R")
+    # HB 2 cites 17 House record votes; the excerpts print RV#230, #240 and #303.
+    assert (r.status, r.votes) == ("succeeded", 3) and len(r.not_found) == 14 and r.warnings == []
+    row = conn.execute("select yeas, nays, present_not_voting, absent, counts_source_id, source_url, source_id "
+                       "from votes where source_reference = 'RV#303'").fetchone()
+    assert row == (142, 5, 0, 3, "tx_house_journal",
+                   "https://journals.house.texas.gov/hjrnl/89r/html/89RDAY46FINAL.HTM", "tlc_ftp")
+    assert conn.execute("select count(*) from votes where source_id = 'tlc_ftp'").fetchone()[0] == official_refs
+    records = conn.execute(
+        "select r.choice, count(*) from vote_records r join votes v on v.id = r.vote_id "
+        "where v.source_reference = 'RV#303' group by 1 order by 1").fetchall()
+    assert records == [("absent", 1), ("excused", 2), ("nay", 5), ("yea", 142)]
+    linked = conn.execute("select l.display_name from vote_records r join legislators l on l.id = r.legislator_id "
+                          "join votes v on v.id = r.vote_id where v.source_reference = 'RV#303'").fetchall()
+    assert linked == [("Buckley",)]                              # only exact, unique matches are linked
+    assert r.member_votes == 142 + 5 + 3 + (113 + 21 + 1 + 15) + (144 + 4 + 2)
+    # Done votes aren't fetched again, and an official re-sync keeps the journal counts.
+    requests = len(days.requests)
+    r2 = enrich_house_journal_votes(conn, journal, "89R")
+    assert r2.votes == 0 and len(r2.not_found) == 14
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    assert conn.execute("select yeas from votes where source_reference = 'RV#303'").fetchone() == (142,)
+    as_role(conn, "anon")
+    assert count(conn, "select count(*) from vote_records") == r.member_votes
+    conn.rollback()
+
+
+def test_journal_lists_that_do_not_add_up_are_withheld(conn):
+    from tests.test_house_journal import _read
+    from civictexas_ingest.journal_votes import enrich_house_journal_votes
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    broken = _read("89RDAY46_excerpt.HTM").split("<body>", 1)[1].replace("Cain; ", "")   # 5 nays printed, 4 listed
+    journal, _ = _journal({46: broken})
+    r = enrich_house_journal_votes(conn, journal, "89R")
+    assert r.votes == 1 and r.member_votes == 0
+    assert any("nay: journal total 5 but 4 names listed; member list withheld" in w for w in r.warnings)
+    assert conn.execute("select nays from votes where source_reference = 'RV#303'").fetchone() == (5,)
+    assert count(conn, "select count(*) from vote_records") == 0
+
+
+def test_ingest_role_can_store_journal_votes(conn):
+    from civictexas_ingest.journal_votes import enrich_house_journal_votes
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    conn.execute("set role civictexas_ingest")
+    r = enrich_house_journal_votes(conn, _journal()[0], "89R")
+    assert r.votes == 3 and r.status == "succeeded"
     conn.execute("reset role")

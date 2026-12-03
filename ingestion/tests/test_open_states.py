@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from civictexas_ingest.fetch import Fetcher
-from civictexas_ingest.providers.open_states import (OpenStatesVotes, PersonTerm, legislature_for, legislature_start,
+from civictexas_ingest.providers.open_states import (FloorVote, MemberVote, OpenStatesVotes, PersonTerm, legislature_for, legislature_start,
                                                      legislatures_served, match_member, parse_bill_votes,
                                                      parse_person, session_identifier)
 
@@ -99,7 +99,8 @@ def test_parse_bill_votes():
     assert (v.source_ref, v.chamber, str(v.vote_date), v.result) == ("openstates:ocd-vote/1", "house", "2025-04-17", "pass")
     assert v.counts == {"yea": 2, "nay": 1, "absent": 1}
     assert [(m.voter_name, m.choice) for m in v.member_votes][2] == ("Perez, Mary Ann", "nay")
-    assert session_identifier("89R") == "89" and session_identifier("891") == "891"
+    # Open States: '88' for the 88th regular session, '89R' from the 89th on; called sessions unchanged.
+    assert [session_identifier(s) for s in ("88R", "89R", "90R", "891", "883")] == ["88", "89R", "90R", "891", "883"]
 
 
 def test_api_key_is_sent_as_header_not_url():
@@ -111,7 +112,72 @@ def test_api_key_is_sent_as_header_not_url():
 
     fetcher = Fetcher(min_interval=0, opener=opener, headers={"X-API-KEY": "secret-key"})
     OpenStatesVotes(fetcher, "secret-key").bill_votes("89R", "HB 2")
-    assert seen["url"] == "https://v3.openstates.org/bills/tx/89/HB%202?include=votes"
+    assert seen["url"] == "https://v3.openstates.org/bills/tx/89R/HB%202?include=votes"
     assert "secret-key" not in seen["url"] and seen["headers"]["X-API-KEY"] == "secret-key"
     with pytest.raises(RuntimeError):
         OpenStatesVotes(Fetcher(min_interval=0), "secret-key")             # key must travel as a header
+
+
+def _http_error(code, retry_after=None):
+    import email.message
+    import urllib.error
+    headers = email.message.Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError("https://v3.openstates.org/x", code, "err", headers, None)
+
+
+def test_429_waits_for_retry_after_then_succeeds():
+    sleeps, calls = [], []
+
+    def opener(url, timeout, headers=None):
+        calls.append(url)
+        if len(calls) == 1:
+            raise _http_error(429, "30")
+        return b"{}"
+
+    fetcher = Fetcher(min_interval=0, opener=opener, sleep=sleeps.append, headers={"X-API-KEY": "k"})
+    assert fetcher.get("https://v3.openstates.org/x") == b"{}"
+    assert len(calls) == 2 and max(sleeps) >= 30
+
+
+def test_429_that_persists_raises_rate_limited_and_retry_after_is_capped():
+    from civictexas_ingest.fetch import MAX_RETRY_AFTER_SECONDS, RateLimitedError
+    sleeps = []
+
+    def opener(url, timeout, headers=None):
+        raise _http_error(429, "999999")
+
+    fetcher = Fetcher(min_interval=0, max_retries=2, opener=opener, sleep=sleeps.append, headers={"X-API-KEY": "k"})
+    with pytest.raises(RateLimitedError) as caught:
+        fetcher.get("https://v3.openstates.org/x")
+    assert caught.value.status == 429 and len(sleeps) == 2 and max(sleeps) <= MAX_RETRY_AFTER_SECONDS + 1
+    assert "k" not in str(caught.value).replace("https://v3.openstates.org/x", "")   # key never in errors
+
+
+def test_auth_failure_is_permanent_and_keeps_status():
+    from civictexas_ingest.fetch import PermanentFetchError
+
+    def opener(url, timeout, headers=None):
+        raise _http_error(401)
+
+    with pytest.raises(PermanentFetchError) as caught:
+        Fetcher(min_interval=0, opener=opener, headers={"X-API-KEY": "secret-key"}).get("https://v3.openstates.org/x")
+    assert caught.value.status == 401 and "secret-key" not in str(caught.value)
+
+
+def test_check_vote_conflicts_duplicates_and_totals():
+    from civictexas_ingest.enrich import check_vote
+    vote = FloorVote("openstates:v", "house", None, "passage", "pass", {"yea": 2, "nay": 1, "excused": 1}, [
+        MemberVote("Able", None, "yea"), MemberVote("Able", None, "yea"),           # duplicate, same choice
+        MemberVote("Baker", None, "yea"), MemberVote("Baker", None, "nay"),         # conflict
+        MemberVote("Cole", None, "nay"), MemberVote("Diaz", None, "excused"),
+    ])
+    records, warnings = check_vote(vote)
+    assert [(r.voter_name, r.choice) for r in records] == [("Able", "yea"), ("Cole", "nay"), ("Diaz", "excused")]
+    assert any("conflicting choices for Baker" in w for w in warnings)
+    assert any(w.startswith("yea: total 2 but 1 names") for w in warnings)
+    clean = FloorVote("openstates:w", "house", None, "passage", "pass", {"yea": 1, "absent": 1},
+                      [MemberVote("Able", None, "yea"), MemberVote("Cole", None, "absent")])
+    assert check_vote(clean)[1] == []
+    assert "no totals published" in check_vote(FloorVote("openstates:z", "house", None, "x", None, {}, []))[1]

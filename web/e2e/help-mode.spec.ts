@@ -72,7 +72,8 @@ test.describe("Help Mode", () => {
     await expect(page.getByRole("complementary", { name: /Help:/ })).toHaveCount(0);
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.reload();
-    expect(await page.getByRole("complementary", { name: /Help:/ }).count()).toBeGreaterThan(3);
+    // Later sections can stream in after load, so wait rather than count once.
+    await expect.poll(() => page.getByRole("complementary", { name: /Help:/ }).count()).toBeGreaterThan(3);
     // Essential information never depends on Help Mode.
     await page.context().addCookies([{ name: "ct_help", value: "off", url: baseURL! }]);
     await page.reload();

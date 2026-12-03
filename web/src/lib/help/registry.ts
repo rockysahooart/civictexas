@@ -373,8 +373,8 @@ const ENTRIES: HelpEntry[] = [
   },
   {
     id: "system.missing-votes",
-    term: "Member votes not shown",
-    short: "Record votes are listed by number. How each member voted is in the House and Senate Journals, which we don't import yet.",
+    term: "Member votes",
+    short: "House member votes are copied from the official House Journal once the House publishes that day's final journal, and a member list is shown only when it adds up to the journal's totals. Senate member votes aren't included yet.",
     source: METHODOLOGY,
     contexts: ["system", "votes"],
     reviewed: REVIEWED,

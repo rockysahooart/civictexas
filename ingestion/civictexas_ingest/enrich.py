@@ -9,14 +9,14 @@ import logging
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import psycopg
 
 from . import db
-from .fetch import FetchError
-from .providers.open_states import (SOURCE_ID, FloorVote, OpenStatesPeople, OpenStatesVotes, PersonTerm,
-                                    match_member, normalize_name)
+from .fetch import FetchError, PermanentFetchError, RateLimitedError
+from .providers.open_states import (SOURCE_ID, FloorVote, MemberVote, OpenStatesPeople, OpenStatesVotes,
+                                    PersonTerm, match_member, normalize_name)
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +31,9 @@ class EnrichResult:
     votes: int = 0
     member_votes: int = 0
     skipped: bool = False
+    not_found: List[str] = field(default_factory=list)   # bills Open States does not have
+    warnings: List[str] = field(default_factory=list)    # data-quality findings, imported with care
+    stopped: Optional[str] = None                        # why the run stopped early, if it did
     errors: List[dict] = field(default_factory=list)
 
 
@@ -44,7 +47,8 @@ def legislature_of(session_id: str) -> int:
 
 def _finish(conn: psycopg.Connection, result: EnrichResult, session_id: str, seen: int, changed: int,
             notes: str, cursor: Optional[str]) -> EnrichResult:
-    result.status = "partial" if result.errors else "succeeded"
+    if result.status != "failed":
+        result.status = "partial" if result.errors or result.stopped else "succeeded"
     db.finish_run(conn, result.run_id, result.status, seen, changed, 0, result.errors, notes=notes)
     db.save_sync_state(conn, SOURCE_ID, session_id, result.run_id, cursor if result.status == "succeeded" else None)
     return result
@@ -119,6 +123,38 @@ def _voter_legislator(conn, vote: FloorVote, number: int, cache: Dict) -> Dict[s
     return mapping
 
 
+def check_vote(vote: FloorVote) -> Tuple[List[MemberVote], List[str]]:
+    """Data-quality checks on one vote event before it is stored.
+
+    - A voter listed twice with different choices is a conflict: neither entry
+      is stored (we will not guess), and it is reported.
+    - A voter listed twice with the same choice is stored once.
+    - Totals that disagree with the member list are reported; both are stored
+      as published, and the page says when the list is incomplete.
+    """
+    warnings: List[str] = []
+    by_voter: Dict[str, List[MemberVote]] = defaultdict(list)
+    for mv in vote.member_votes:
+        by_voter[mv.voter_name].append(mv)
+    records: List[MemberVote] = []
+    for name, entries in by_voter.items():
+        if len({e.choice for e in entries}) > 1:
+            warnings.append(f"conflicting choices for {name} ({', '.join(sorted({e.choice for e in entries}))}); omitted")
+        else:
+            records.append(entries[0])
+    listed: Dict[str, int] = defaultdict(int)
+    for r in records:
+        listed["absent" if r.choice == "excused" else r.choice] += 1
+    totals = dict(vote.counts)
+    totals["absent"] = totals.get("absent", 0) + totals.pop("excused", 0)
+    for choice in sorted(set(totals) | set(listed)):
+        if totals.get(choice, 0) != listed.get(choice, 0):
+            warnings.append(f"{choice}: total {totals.get(choice, 0)} but {listed.get(choice, 0)} names listed")
+    if not vote.counts:
+        warnings.append("no totals published")
+    return records, warnings
+
+
 def enrich_votes(conn: psycopg.Connection, api: OpenStatesVotes, session_id: str,
                  max_bills: int = 100) -> EnrichResult:
     """Fetch member-level floor votes for bills whose official history records a floor vote."""
@@ -137,9 +173,31 @@ def enrich_votes(conn: psycopg.Connection, api: OpenStatesVotes, session_id: str
         """, (session_id, SOURCE_ID, SOURCE_ID, max_bills)).fetchall()
     cache: Dict = {}
     for bill_id, identifier in bills:
+        label = f"{session_id} {identifier}"
         try:
             floor_votes = api.bill_votes(session_id, identifier)
+        except PermanentFetchError as error:
+            if error.status in (401, 403):
+                # A rejected key fails every request: stop instead of repeating it.
+                result.status, result.stopped = "failed", f"API key rejected (HTTP {error.status})"
+                result.errors.append({"bill": label, "error": f"HTTP {error.status}: API key rejected"})
+                break
+            if error.status == 404:
+                result.not_found.append(identifier)
+                continue
+            result.errors.append({"bill": label, "error": f"{type(error).__name__}: {error}"})
+            continue
+        except RateLimitedError:
+            result.stopped = "rate limited; remaining bills are left for the next run"
+            result.errors.append({"bill": label, "error": "HTTP 429: rate limit reached"})
+            break
+        except (FetchError, ValueError, KeyError, json.JSONDecodeError) as error:
+            result.errors.append({"bill": label, "error": f"{type(error).__name__}: {error}"})
+            continue
+        try:
             for vote in floor_votes:
+                records, warnings = check_vote(vote)
+                result.warnings += [f"{identifier} {vote.source_ref}: {w}" for w in warnings]
                 c = vote.counts
                 vote_id = conn.execute(
                     """
@@ -158,23 +216,27 @@ def enrich_votes(conn: psycopg.Connection, api: OpenStatesVotes, session_id: str
                      vote.source_ref, SOURCE_ID, SOURCE_ID)).fetchone()[0]
                 conn.execute("delete from vote_records where vote_id = %s", (vote_id,))
                 mapping = _voter_legislator(conn, vote, number, cache)
-                for mv in vote.member_votes:
+                for mv in records:
                     conn.execute(
                         "insert into vote_records (vote_id, legislator_id, voter_name, choice, source_id) "
-                        "values (%s, %s, %s, %s, %s) on conflict (vote_id, voter_name) do update set "
-                        "legislator_id = excluded.legislator_id, choice = excluded.choice",
+                        "values (%s, %s, %s, %s, %s)",
                         (vote_id, mapping.get(mv.voter_name), mv.voter_name, mv.choice, SOURCE_ID))
                 result.votes += 1
-                result.member_votes += len(vote.member_votes)
+                result.member_votes += len(records)
             conn.execute("update votes set updated_at = now() where bill_id = %s and source_id = %s",
                          (bill_id, SOURCE_ID))
             conn.commit()
             result.bills += 1
-        except (FetchError, ValueError, KeyError, json.JSONDecodeError, psycopg.Error) as error:
+        except psycopg.Error as error:
             conn.rollback()
-            # FetchError messages contain only the URL; the API key travels in a header.
-            result.errors.append({"bill": f"{session_id} {identifier}", "error": f"{type(error).__name__}: {error}"})
+            result.errors.append({"bill": label, "error": f"{type(error).__name__}: {error}"})
     notes = (f"{result.bills} of {len(bills)} bills fetched; {result.votes} floor votes, "
              f"{result.member_votes} member votes")
+    if result.not_found:
+        notes += f"; not in Open States: {', '.join(result.not_found[:20])}"
+    if result.stopped:
+        notes += f"; stopped: {result.stopped}"
+    if result.warnings:
+        notes += f"; {len(result.warnings)} data warnings: {'; '.join(result.warnings[:10])}"
     log.warning(notes)
     return _finish(conn, result, session_id, len(bills), result.bills, notes, None)

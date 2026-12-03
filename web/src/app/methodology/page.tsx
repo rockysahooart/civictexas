@@ -27,13 +27,17 @@ export default function MethodologyPage() {
           as the Council asks automated users to do.
         </p>
         <p>
-          Two details the bulk files don&apos;t include come from{" "}
+          Floor vote counts and each member&apos;s House vote come from the official{" "}
+          <a href="https://journals.house.texas.gov/" className="link">
+            House Journal
+          </a>
+          , matched to the record votes in the bill history by record number. Two details the bulk files don&apos;t
+          include come from{" "}
           <a href="https://openstates.org/" className="link">
             Open States
           </a>
-          , which compiles them from public records: each member&apos;s party and district, and how each member voted
-          on the floor, taken from the House and Senate journals. These are labeled wherever they appear. Party and
-          district are shown only for the Legislature in which the member held that seat. Where Open States disagrees
+          , which compiles them from public records: each member&apos;s party and district. This is labeled wherever it
+          appears, and is shown only for the Legislature in which the member held that seat. Where Open States disagrees
           with the official record, the official record wins.
         </p>
         <p>
@@ -149,8 +153,9 @@ export default function MethodologyPage() {
         <ul className="ml-5 list-disc space-y-2">
           <li>Bills filed for the 90th Legislature are loaded, but the 89th Legislature has only a small sample.</li>
           <li>
-            Member-by-member floor votes appear only once Open States has compiled them from the journals. Floor votes for
-            the 90th Legislature begin when it convenes in January 2027.
+            House record votes show the counts and each member&apos;s vote from the official House Journal, with names as
+            the journal prints them. A member list is shown only when it adds up to the journal&apos;s totals. Senate
+            member votes are not included yet. A vote appears once the House publishes that day&apos;s final journal.
           </li>
           <li>
             Party and district appear only when a member can be matched with certainty to the Open States record for that

@@ -155,7 +155,7 @@ export function statusGuidance(input: {
   if (!input.hasText) missing.push("We haven't stored the bill text yet; the official links still work.");
   if (!input.hasFiscalNote && !isSimpleOrConcurrentResolution(input.billType))
     missing.push("No fiscal note has been published for this measure.");
-  if (input.hasRecordVotes) missing.push("How each member voted is published in the House and Senate Journals, not here yet.");
+  if (input.hasRecordVotes) missing.push("How each member voted on this bill isn't shown yet; the House and Senate Journals are the official record.");
   if (input.stale) missing.push("This record hasn't been checked against the official source recently.");
 
   return { standing, standingLabel: STANDING_LABELS[standing], stage, stageExplanation, missing };

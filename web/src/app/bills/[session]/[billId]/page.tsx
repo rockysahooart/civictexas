@@ -10,7 +10,7 @@ import { SourceCitation } from "@/components/admin/source-citation";
 import { StatusStamp } from "@/components/admin/status-stamp";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { VersionNav } from "@/components/admin/version-nav";
-import { CommitteeVotes, MemberVotes, RecordVoteList } from "@/components/admin/vote-records";
+import { CommitteeVotes, RecordVoteList } from "@/components/admin/vote-records";
 import { BillText, BillTextLegend } from "@/components/bill-text";
 import { HelpNote, HelpPanel } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
@@ -69,7 +69,8 @@ export default async function BillDetailPage({
   if (data === "unavailable") return <DataUnavailable />;
   if (!data) notFound();
 
-  const { bill, sponsors, actions, committees, floorVotes, memberVotes, versions, fiscalNotes, summaries } = data;
+  const { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries } = data;
+  const hasMemberVotes = floorVotes.some((v) => v.records.length > 0);
   const selected =
     versions.find((v) => v.version_code === sp.version?.toUpperCase()) ?? versions[versions.length - 1] ?? null;
   const text = selected?.document_id ? await getDocumentText(selected.document_id) : null;
@@ -82,12 +83,12 @@ export default async function BillDetailPage({
     billType: bill.bill_type,
     hasText: Boolean(text),
     hasFiscalNote: fiscalNotes.length > 0,
-    hasRecordVotes: floorVotes.length > 0 && memberVotes.length === 0,
+    hasRecordVotes: floorVotes.length > 0 && !hasMemberVotes,
     stale: isStale(bill.last_synced_at),
   });
   const effective = effectiveDateInfo(guidance.standing, actions);
   const effectiveText = effectiveDateExplanation(effective);
-  const hasVotes = committees.length > 0 || floorVotes.length > 0 || memberVotes.length > 0;
+  const hasVotes = committees.length > 0 || floorVotes.length > 0;
   const step = billStepIndex(bill.status);
   const stopped = bill.status === "vetoed" || bill.status === "not_passed_session_ended";
 
@@ -252,17 +253,13 @@ export default async function BillDetailPage({
             </div>
           )}
           {floorVotes.length > 0 && <RecordVoteList votes={floorVotes} />}
-          {memberVotes.length > 0 ? (
-            <MemberVotes
-              events={memberVotes}
-              sourceNote="Member votes are from Open States, which compiles them from the House and Senate journals. The journals are the official record."
-            />
-          ) : (
-            floorVotes.length > 0 && (
-              <p className="text-sm text-ink-muted">
-                How each member voted is published in the House and Senate Journals and isn&apos;t shown here yet.
-              </p>
-            )
+          {floorVotes.length > 0 && (
+            <p className="text-sm text-ink-muted">
+              {hasMemberVotes
+                ? "Counts and member votes are from the official House Journal, with names as the journal prints them. Party and district are from Open States. "
+                : "How each member voted is published in the House and Senate Journals and isn't shown here for this bill yet. "}
+              Senate member votes aren&apos;t included yet.
+            </p>
           )}
           <HelpNote id="system.missing-votes" />
         </FolderSection>

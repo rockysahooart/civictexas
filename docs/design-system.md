@@ -53,6 +53,54 @@ Utility classes: `.link`, `.meta`, `.filing-label`, `.control` (44px form contro
 
 Corners are square (2px). There are no shadows, gradients or decorative icons.
 
+## Legislative figures
+
+Seats, chamber composition and votes are always drawn as figures as well as written out. The figures are part of the design system, not decoration. Code: `web/src/components/viz/` and the pure logic in [`web/src/lib/legislature.ts`](../web/src/lib/legislature.ts).
+
+| Component | Shows | Used on |
+| --- | --- | --- |
+| `Figure` | Numbered frame ("Fig. 02.1"), title, caption with the numbers in words, and sources | Every figure |
+| `SeatChart` | One mark per member, as a conceptual semicircle (640px and wider) or a compact grid (phones). Selectable seats with a details panel. Modes: recorded vote, party, participation, district | Record votes, `/legislature` |
+| `VoteTally` | Official totals as one bar, with the passage threshold marked when the rule is verified | Every record vote and committee vote with totals |
+| `PartyBreakdown` | Recorded votes by party, as a table with a small bar per party | Record votes with a member list |
+| `CompositionComparison` | Party composition per chamber across Legislatures, bars of equal length | `/legislature` |
+| `Legend`, `Mark`, `MarkDefs` | Shared marks and their key | All figures |
+
+### Two color systems
+
+Party and vote never share a color.
+
+| System | Category | Color | Fill |
+| --- | --- | --- | --- |
+| Party | Democratic | `--party-dem` #2B5B8F | solid |
+| Party | Republican | `--party-rep` #B03A2E | hatched |
+| Party | Other party | `--party-other` #6A4F7A | dotted |
+| Vote | Yea | `--vote-yea` (institutional green) | solid |
+| Vote | Nay | `--vote-nay` #7A5410 | hatched |
+| Vote | Present, not voting | `--vote-other` #6B665A | open with dot |
+| Vote | Absent | `--vote-other` | open |
+| Vote | Excused | `--vote-other` | open with slash |
+| Both | No member record / not matched | `--viz-none` | dashed outline |
+
+Every category has its own fill as well as its color, so the figures work in grayscale and for color-blind readers. All marks are at least 3:1 against paper. In forced-colors mode the marks keep their fills.
+
+### Rules
+
+- **Never invent votes.** Seats are drawn only from a House Journal member list that adds up to the journal's totals. Otherwise the totals stand alone. A seat without a record is "no member record", never a yea, nay, absence or vacancy.
+- **Conceptual layout.** Every semicircle says it is grouped by party and district and is not the chamber's seating chart.
+- **Stable positions.** Seats are ordered by party, then district. Switching modes recolors the same seats and keeps the selected one.
+- **What was voted on.** Each vote is labeled final passage, second reading, amendment, concurrence, conference report, rule suspension or procedural, from the official wording. Most record votes are not final passage.
+- **Thresholds only when verified.** From the Texas Legislative Council's guide: a bill passes by a simple majority, and suspending the three-day rule takes four-fifths of members present and voting. Joint resolutions (two-thirds of all members if they propose a constitutional amendment, otherwise a majority) and amendments (majority on second reading, two-thirds of members present on third) are explained in words with no line, because the record doesn't say which rule applies. Procedural motions, concurrence and conference reports get no threshold.
+- **Outcome as recorded.** The result is the official wording ("Amendment tabled"), with a plain explanation. Counts are never used to decide whether something passed.
+- **Neutral.** Figures and help describe counts. They never describe motives or positions.
+
+### Interaction
+
+- Seats are SVG elements with `role="button"`, an accessible name ("Buckley, Republican, District 54: Yea") and `aria-pressed`.
+- One tab stop per diagram. Arrow keys move between seats (up and down move by row in the grid), Home and End jump, Enter or Space selects, Escape clears.
+- The details panel is a polite live region. On phones it sticks to the bottom of the screen while the figure is in view.
+- Hit areas are at least 24px (WCAG 2.5.8) at every width. Every figure is followed by a plain list of every member.
+
 ## Layout and interaction
 
 - Mobile first. Tested at 320, 360, 390, 430, 768, 1440 and 1920px wide.
@@ -68,6 +116,7 @@ Corners are square (2px). There are no shadows, gradients or decorative icons.
 
 - `responsive.spec.ts`: every page at every width with Help Mode on and off. Checks for no horizontal overflow, no console or hydration errors, and 44px targets.
 - `accessibility.spec.ts`: axe-core (WCAG 2.2 A and AA rules) at 390 and 1440px, Help Mode on and off, with every disclosure opened. Also reduced motion and 200% text.
+- `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 
 ```bash

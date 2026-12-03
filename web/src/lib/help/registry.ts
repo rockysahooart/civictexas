@@ -34,6 +34,8 @@ export const TLC_PROCESS: HelpSource = {
 };
 const LBB_FISCAL: HelpSource = { label: "Legislative Budget Board, Fiscal Notes", url: "https://www.lbb.texas.gov/Fiscal_Notes.aspx" };
 const METHODOLOGY: HelpSource = { label: "Civic Texas methodology", url: "/methodology" };
+const TX_CONST_ART3: HelpSource = { label: "Texas Constitution, Article III", url: "https://statutes.capitol.texas.gov/Docs/CN/htm/CN.3.htm" };
+const HOUSE_JOURNAL: HelpSource = { label: "Journal of the House of Representatives", url: "https://journals.house.texas.gov/" };
 
 const REVIEWED = "2026-12-03";
 
@@ -391,6 +393,97 @@ const ENTRIES: HelpEntry[] = [
     id: "system.party-district",
     term: "Party and district",
     short: "Party and district come from Open States, not the official bill record, and are shown only for the Legislature the member served in.",
+    source: METHODOLOGY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+  // Legislative figures: seats, roll calls and composition.
+  {
+    id: "viz.seats",
+    term: "How seats are drawn",
+    short:
+      "Each mark is one member. The semicircle is a conceptual arrangement grouped by party and then district, not the chamber's actual seating chart. The Texas House has 150 seats and the Senate 31.",
+    source: TX_CONST_ART3,
+    contexts: ["votes", "people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.party",
+    term: "Party affiliation",
+    short:
+      "The member's party for that Legislature, as recorded by Open States. Party isn't part of the official bill or vote records, so it's labeled as supplementary. It says nothing about how a member will vote.",
+    source: METHODOLOGY,
+    contexts: ["votes", "people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.question",
+    term: "What was voted on",
+    short:
+      "A record vote is on one question, quoted from the official history: an amendment, a motion, a stage such as second reading, or final passage. Most record votes are not on final passage.",
+    source: HOUSE_JOURNAL,
+    contexts: ["votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.symbols",
+    term: "Reading the marks",
+    short:
+      "Votes use green (yea, solid) and brown (nay, hatched); open gray marks are members who didn't vote yea or nay. Party uses blue (Democratic, solid) and red (Republican, hatched). The two color sets never mix, and each mark also has its own pattern.",
+    source: METHODOLOGY,
+    contexts: ["votes", "people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.choices",
+    term: "Vote classifications",
+    short:
+      "Yea is a vote for the question and nay a vote against it. Present, not voting means the member was there but didn't vote. Absent and excused members weren't recorded as present. Only yeas and nays decide most questions.",
+    source: HOUSE_JOURNAL,
+    contexts: ["votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.threshold",
+    term: "Votes needed",
+    short:
+      "Different questions need different margins: a simple majority to pass a bill, two-thirds of all members for a proposed constitutional amendment, two-thirds of members present for an amendment on third reading, and four-fifths to suspend the three-day rule. We mark a line only when the record shows which rule applies.",
+    source: TLC_PROCESS,
+    contexts: ["votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.outcome",
+    term: "Did it carry?",
+    short:
+      "The result is the official wording, such as \"Passed\" or \"Amendment tabled\". Tabling an amendment means the motion to set it aside carried, so the amendment was not added.",
+    source: HOUSE_JOURNAL,
+    contexts: ["votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.status",
+    term: "Votes and the bill's status",
+    short:
+      "A single vote is one step. A bill becomes law only after both chambers pass the same text and the Governor signs it or lets it become law; the status at the top of this page says where it stands.",
+    source: TLC_PROCESS,
+    contexts: ["votes", "status"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.unavailable",
+    term: "Why a vote may have no seats",
+    short:
+      "Seats are drawn only from a member list printed in the House Journal that adds up to its totals. If there's no list yet, or it doesn't add up, we show the totals alone rather than invent who voted how. Senate member votes aren't loaded yet.",
+    source: METHODOLOGY,
+    contexts: ["votes", "system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "viz.composition",
+    term: "Chamber composition",
+    short:
+      "Composition counts members by party for one Legislature. A seat with no member record isn't necessarily vacant: members can change during a session, and some may not be matched.",
     source: METHODOLOGY,
     contexts: ["people"],
     reviewed: REVIEWED,

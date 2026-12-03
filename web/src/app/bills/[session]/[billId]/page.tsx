@@ -252,7 +252,9 @@ export default async function BillDetailPage({
               <CommitteeVotes committees={committees} />
             </div>
           )}
-          {floorVotes.length > 0 && <RecordVoteList votes={floorVotes} />}
+          {floorVotes.length > 0 && (
+            <RecordVoteList votes={floorVotes} billType={bill.bill_type} sessionLabel={bill.session_name} />
+          )}
           {floorVotes.length > 0 && (
             <p className="text-sm text-ink-muted">
               {hasMemberVotes
@@ -261,7 +263,12 @@ export default async function BillDetailPage({
               Senate member votes aren&apos;t included yet.
             </p>
           )}
-          <HelpNote id="system.missing-votes" />
+          <HelpNote id="viz.status">
+            <p className="mt-1">
+              Current status: <strong>{STANDING_LABELS[guidance.standing]}</strong>.
+            </p>
+          </HelpNote>
+          <HelpNote id="viz.unavailable" />
         </FolderSection>
       )}
 

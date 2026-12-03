@@ -182,6 +182,7 @@ Items are checked only when their implementation has been verified.
 - [x] Original document viewing
 - [x] Help Mode: definitions, reading guides and status guidance from official sources ([docs/help-mode.md](docs/help-mode.md))
 - [x] Administrative Modernism design system ([docs/design-system.md](docs/design-system.md))
+- [x] Legislative figures: chamber seats, roll-call votes and party breakdowns ([docs/design-system.md](docs/design-system.md#legislative-figures))
 
 ### Phase 4: AI-powered comprehension
 

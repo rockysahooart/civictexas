@@ -31,6 +31,8 @@ from .providers.base import LegislativeProvider, ValidationError
 from .status import derive_status
 
 log = logging.getLogger(__name__)
+# Progress lines are always shown (the CLI sets this logger to INFO).
+progress_log = logging.getLogger(__name__ + ".progress")
 
 
 @dataclass
@@ -47,6 +49,17 @@ class SyncResult:
 
 
 MAX_RECONNECTS = 5
+PROGRESS_EVERY = 25
+
+
+def _progress(result: "SyncResult", total: Optional[int], final: bool = False) -> None:
+    failed = len({e["bill"] for e in result.errors if "document" not in e})
+    pending = f", {total - result.seen - result.skipped_recent} pending" if total is not None else ""
+    progress_log.info(
+            "%s: %d processed (%d changed, %d failed), %d skipped as recently synced%s, "
+            "%d documents added, %d reconnects",
+            "finished" if final else "progress", result.seen, result.changed, failed,
+            result.skipped_recent, pending, result.documents_added, result.reconnects)
 
 
 def _connection_lost(conn: psycopg.Connection, error: Exception) -> bool:
@@ -80,8 +93,11 @@ def sync_bills(conn: psycopg.Connection, provider: LegislativeProvider, session_
     run_id = db.start_run(conn, provider.source_id, session_id, mode)
     result = SyncResult(run_id=run_id, status="running")
     recent = db.recently_synced(conn, session_id, resume_within_hours) if resume_within_hours > 0 else set()
+    total = len(refs) if isinstance(refs, (list, tuple)) else None
 
     for ref in refs:
+        if result.seen and result.seen % PROGRESS_EVERY == 0:
+            _progress(result, total)
         if (ref.bill_type, ref.bill_number) in recent:
             result.skipped_recent += 1
             continue
@@ -125,6 +141,7 @@ def sync_bills(conn: psycopg.Connection, provider: LegislativeProvider, session_
     else:
         result.status = "partial" if result.errors else "succeeded"
 
+    _progress(result, total, final=True)
     notes = f"skipped {result.skipped_recent} recently synced; reconnects {result.reconnects}"
     db.finish_run(conn, run_id, result.status, result.seen, result.changed, result.documents_added, result.errors,
                   notes=notes)

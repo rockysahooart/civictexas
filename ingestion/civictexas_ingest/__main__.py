@@ -39,6 +39,7 @@ def main(argv=None) -> int:
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("civictexas_ingest.sync.progress").setLevel(logging.INFO)
     config = Config.from_env()
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
                       timeout=config.request_timeout_seconds)

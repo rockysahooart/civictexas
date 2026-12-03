@@ -43,7 +43,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
 | Plain-language, source-grounded bill summaries | Validation, review workflow and evaluation built. No model connected. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
-| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. Member-level floor votes are not shown: Open States' Texas member lists failed a check against the official journals, so the import is off until a journal-based source is built. |
+| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. House record votes show counts and each member's vote from the official House Journal. Senate member votes are not included yet. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
 | Legislative impact explanations | Planned, as part of summaries |
 | Personalized bill tracking and notifications | Database tables only |
@@ -170,7 +170,7 @@ Items are checked only when their implementation has been verified.
 ### Phase 2: Legislative data infrastructure
 
 - [x] Data source research ([docs/data-sources.md](docs/data-sources.md))
-- [x] Official data integration (Texas Legislative Council bulk files). Open States supplies member party and district. Its floor votes are off pending a journal-based source.
+- [x] Official data integration (Texas Legislative Council bulk files). Open States supplies member party and district. House member-level floor votes come from the official House Journal.
 - [x] Database architecture (migrations, RLS, tested on PostgreSQL 16)
 - [x] Automated bill synchronization (every 6 hours on GitHub Actions; reconnects after dropped connections and resumes interrupted runs)
 

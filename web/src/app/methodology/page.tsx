@@ -146,6 +146,33 @@ export default function MethodologyPage() {
         </ul>
       </section>
 
+      <section className="space-y-3" aria-labelledby="figures">
+        <h2 id="figures" className="border-b-2 border-ink pb-1 text-2xl">
+          Seat and vote figures
+        </h2>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each mark is one member. Semicircles are a conceptual arrangement grouped by party and then district, not the
+            chamber&apos;s seating chart.
+          </li>
+          <li>
+            A record vote is drawn seat by seat only when the House Journal&apos;s member list adds up to its totals.
+            Otherwise we show the totals alone. A missing record is never shown as a vote, an absence or a vacancy.
+          </li>
+          <li>
+            Party and vote use separate colors: blue and red for party, green and brown for yea and nay, and open gray
+            marks for members who didn&apos;t vote yea or nay. Each category also has its own pattern.
+          </li>
+          <li>
+            A line for the votes needed appears only where the Texas Legislative Council&apos;s guide gives the rule and
+            the record shows it applies: a simple majority to pass a bill, and four-fifths to suspend the three-day rule.
+            For joint resolutions and amendments the rule depends on facts the record doesn&apos;t include, so it is
+            explained in words instead.
+          </li>
+          <li>The result is the official wording. We never decide from the counts whether something passed.</li>
+        </ul>
+      </section>
+
       <section className="space-y-3" aria-labelledby="limits">
         <h2 id="limits" className="border-b-2 border-ink pb-1 text-2xl">
           Known limitations

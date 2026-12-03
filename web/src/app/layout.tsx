@@ -24,8 +24,9 @@ export const viewport: Viewport = { themeColor: "#f3f0e7", width: "device-width"
 
 const NAV = [
   { href: "/bills", label: "Bills", code: "01" },
-  { href: "/methodology", label: "Method", code: "02" },
-  { href: "/about", label: "About", code: "03" },
+  { href: "/legislature", label: "Members", code: "02" },
+  { href: "/methodology", label: "Method", code: "03" },
+  { href: "/about", label: "About", code: "04" },
 ];
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

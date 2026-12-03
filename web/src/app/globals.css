@@ -68,6 +68,21 @@
   --text-removed-bg: #f2e3df;
   --text-removed-ink: #6a2920;
 
+  /*
+   * Legislative figures. Party and vote are separate systems: party uses the
+   * conventional blue and red; votes never use red or blue. Every category
+   * also has its own fill pattern, so color is never the only cue.
+   * All are 3:1 or better against paper (non-text contrast).
+   */
+  --party-dem: #2b5b8f; /* 6.2:1 */
+  --party-rep: #b03a2e; /* 5.3:1 */
+  --party-other: #6a4f7a; /* 6.1:1 */
+  --vote-yea: var(--institutional-green); /* 6.8:1 */
+  --vote-nay: #7a5410; /* 5.9:1, hatched */
+  --vote-other: #6b665a; /* 5.0:1, open marks */
+  --viz-neutral: var(--ink-muted);
+  --viz-none: var(--control-border); /* 3.9:1, dashed */
+
   /* Height of the sticky masthead bar; sticky in-page navigation sits below it. */
   --masthead-h: 3.75rem;
 
@@ -290,6 +305,19 @@ html[data-help="on"] .help-off-only {
   .ledger {
     background-image: none;
   }
+  .seat-mark {
+    forced-color-adjust: none;
+  }
+}
+
+/* Seat selection: a mechanical, quick state change; none with reduced motion. */
+.seat-mark {
+  transition: opacity 120ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seat-mark {
+    transition: none;
+  }
 }
 
 @media print {
@@ -297,4 +325,27 @@ html[data-help="on"] .help-off-only {
   .no-print {
     display: none !important;
   }
+}
+
+/* Tally bars: the same fills as seat marks, drawn in CSS so the bar keeps a fixed height. */
+.tally-bar {
+  forced-color-adjust: none;
+}
+.tally-solid {
+  background: var(--c);
+}
+.tally-hatch {
+  background: repeating-linear-gradient(45deg, var(--c) 0 2px, var(--surface) 2px 4px);
+}
+.tally-dots {
+  background: var(--surface) radial-gradient(circle, var(--c) 0 2px, transparent 2.5px) center / 8px 8px repeat-x;
+}
+.tally-outline,
+.tally-dashed,
+.tally-slash {
+  background: var(--surface);
+}
+.tally-dashed {
+  outline: 1px dashed var(--c);
+  outline-offset: -3px;
 }

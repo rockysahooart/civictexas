@@ -38,13 +38,14 @@ type HelpEntry = {
 };
 ```
 
-The registry has 41 entries:
+The registry has 51 entries:
 
 - **Terms:** filed, referred, committee substitute, amendment, engrossed, enrolled, introduced, passed, enacted, vetoed, effective date, author, coauthor, sponsor, cosponsor, fiscal note, legislative session, record vote, caption, joint resolution, companion and subjects.
 - **Guides:** status and history.
 - **Reading:** bill structure, amendment markup, repealers, the effective-date clause and versions.
 - **Search:** bill numbers versus keywords, filters and empty results.
 - **System:** stale data, unavailable data, errors, offline, coverage, missing text, missing votes, reports, and party and district.
+- **Figures:** how seats are drawn, party affiliation, what was voted on, reading the marks, vote classifications, votes needed, whether it carried, votes and the bill's status, why a vote may have no seats, and chamber composition.
 
 ### Sources
 

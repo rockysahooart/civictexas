@@ -7,7 +7,7 @@ test.describe("Bill dossier", () => {
     await expect(page.getByText("Signed by the Governor").first()).toBeVisible();
     await expect(page.getByText("Buckley (R, District 54), Bernal (D, District 123), Guillen (R, District 31)")).toBeVisible();
     await expect(page.getByText("Creighton (R, District 4)")).toBeVisible();
-    await expect(page.getByText("House RV#303")).toBeAttached();
+    await expect(page.locator("#vote-houseRV303")).toBeAttached();
     await expect(page.getByText(/Party and district for the 89th Legislature are from Open States/)).toBeVisible();
   });
 

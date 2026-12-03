@@ -20,6 +20,25 @@ Every page says what happened, what still works and what to do next. No state bl
 | Report: network failure | Bill page | "Nothing was sent…"; the typed text is kept | `system-states.spec.ts` |
 | Report: success | Bill page | "Your report was received" status message | `system-states.spec.ts` |
 
+## Legislative figures
+
+| Situation | What the figure does | Test |
+| --- | --- | --- |
+| Member list adds up to the journal totals | Seat diagram, party breakdown and full member list | `figures.spec.ts` |
+| Member list doesn't add up | Totals only, a warning, and the list as printed; no seat diagram | `legislature.test.ts` (categories) |
+| Totals but no member list (Senate, committees) | Totals bar only | — |
+| Record vote with no totals | Says the history lists it without totals | — |
+| Name not linked to a member | Seat drawn with "party not matched" and "district not matched" | `legislature.test.ts` |
+| Fewer member records than seats | Extra seats drawn as "no member record", with a caption saying this doesn't mean vacant | `figures.spec.ts` |
+| More member records than seats (mid-session changes) | All records drawn; caption explains | — |
+| Joint resolution or amendment vote | Threshold explained in words, no line | `legislature.test.ts` |
+| Procedural, concurrence or conference vote | No threshold | `legislature.test.ts` |
+| Legislature not loaded (`/legislature?legislature=…`) | Warning, then the latest loaded Legislature | — |
+| No member records at all | "No member records yet" | — |
+| Member data stale | "(may be out of date)" next to the check time | — |
+| Database unavailable | The standard outage notice | `system-states.spec.ts` (other pages) |
+| District maps, committee membership | Listed under "Not shown yet" | — |
+
 ## Running the state tests
 
 Outage tests need a second app started with an unreachable database. Report tests need a third app on a local, disposable database. They never send reports to production.

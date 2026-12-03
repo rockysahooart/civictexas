@@ -36,7 +36,8 @@ test.describe("Help Mode", () => {
 
   test("keeps the reading position in a long record", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/bills/89R/HB2");
+    // Wait for streamed sections, or the page grows after we scroll.
+    await page.goto("/bills/89R/HB2", { waitUntil: "networkidle" });
     await page.evaluate(() => scrollTo(0, 2600));
     const probe = () => page.evaluate(() => {
       // The top reading line, just below the sticky bars (the same line the toggle anchors).
@@ -77,7 +78,7 @@ test.describe("Help Mode", () => {
     // Essential information never depends on Help Mode.
     await page.context().addCookies([{ name: "ct_help", value: "off", url: baseURL! }]);
     await page.reload();
-    await expect(page.getByText("Enacted — became law")).toBeVisible();
+    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
     await expect(page.getByText("Texas Legislature Online: HB 2 (89R)")).toBeVisible();
     await expect(page.locator("#status").getByText("Effective date", { exact: true }).first()).toBeVisible();
   });
@@ -100,7 +101,7 @@ test.describe("Help Mode", () => {
   test("status guidance matches the official record", async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.goto("/bills/89R/HB2");
-    await expect(page.getByText("Enacted — became law")).toBeVisible();
+    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
     await expect(page.getByText(/official history says "See remarks for effective date"/)).toBeVisible();
     await page.goto("/bills/90R/HB101");
     await expect(page.getByText("Proposed — not law")).toBeVisible();

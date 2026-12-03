@@ -61,6 +61,8 @@ The web app, Python pipeline and database constraint share one status list, and 
 
 **Help Mode is server-rendered and switched by CSS.** A cookie sets `data-help` on `<html>` during server rendering; help content is always in the HTML and hidden by CSS when off. Switching flips one attribute, so it can't reset a search, refetch data or cause a hydration mismatch. All explanations come from one reviewed, cited registry (`web/src/lib/help/registry.ts`). See [help-mode.md](help-mode.md).
 
+**Legislative figures are computed from the record, never assumed.** `web/src/lib/legislature.ts` holds pure functions for seat layout, vote classification, outcomes and thresholds, each tied to a cited rule; it returns null rather than guess. `/legislature` shows chamber composition from member terms; bill pages draw each House record vote from the House Journal member list. See [design-system.md](design-system.md#legislative-figures).
+
 **Generated explanations have a separate, labeled slot.** `web/src/lib/explanations.ts` and `ExplanationFrame` define how a future reviewed explanation is shown: cited, with provenance and uncertainties, visibly apart from official text. No model is connected.
 
 ## Ingestion details

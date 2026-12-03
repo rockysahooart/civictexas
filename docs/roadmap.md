@@ -33,6 +33,10 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Help Mode with a reviewed, cited registry ([help-mode.md](help-mode.md))
 - [x] Clear loading, empty, error, outage, offline and report states ([system-states.md](system-states.md))
 - [x] Playwright and axe tests across seven widths, Help Mode on and off
+- [x] Legislative figures: seat diagrams, roll-call charts, party breakdowns, thresholds and chamber composition
+- [ ] Senate member votes (Senate Journal)
+- [ ] Committee membership and committee member votes
+- [ ] District maps from verified boundaries
 - [ ] Run the Playwright suite in CI (needs a database service in the workflow)
 - [ ] Return HTTP 404 for missing bill pages
 

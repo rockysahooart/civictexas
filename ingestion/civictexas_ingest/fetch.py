@@ -22,8 +22,8 @@ class PermanentFetchError(FetchError):
     """Raised for errors that retrying will not fix (e.g. 404 / missing file)."""
 
 
-def _default_opener(url: str, timeout: float) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def _default_opener(url: str, timeout: float, headers: Optional[dict] = None) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
@@ -43,9 +43,10 @@ class Fetcher:
         max_retries: int = 3,
         backoff_base: float = 2.0,
         timeout: float = 60.0,
-        opener: Optional[Callable[[str, float], bytes]] = None,
+        opener: Optional[Callable[..., bytes]] = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        headers: Optional[dict] = None,
     ):
         self.min_interval = min_interval
         self.max_retries = max_retries
@@ -55,6 +56,8 @@ class Fetcher:
         self._sleep = sleep
         self._clock = clock
         self._last_request: Optional[float] = None
+        # Sent with every request (e.g. an API key header). Never included in errors.
+        self.headers = headers or {}
         self.request_count = 0
 
     def _wait_for_slot(self) -> None:
@@ -78,6 +81,8 @@ class Fetcher:
             self._wait_for_slot()
             self.request_count += 1
             try:
+                if self.headers:
+                    return self._open(url, self.timeout, self.headers)
                 return self._open(url, self.timeout)
             except Exception as error:  # noqa: BLE001 - classify below
                 if self._is_permanent(error):

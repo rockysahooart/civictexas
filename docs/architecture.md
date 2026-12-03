@@ -79,6 +79,15 @@ The web app, Python pipeline and database constraint share one status list, and 
 | Version detection | `bill_versions` from the history XML, plus a content hash per document snapshot |
 | Configurable frequency | Cron in `sync.yml` and `SYNC_MIN_INTERVAL_MINUTES` |
 
+## Supplementary data (Open States)
+
+`civictexas_ingest enrich` adds data the official files lack. It never edits official rows.
+
+| Data | Source | Storage | Rules |
+| --- | --- | --- | --- |
+| Member party and district | [openstates/people](https://github.com/openstates/people) (CC0), read only when its Texas data changes | `legislator_terms`, one row per member per Legislature | Matched to official display names by exact surname, then alternate names, then first name or nickname. Ambiguous names are left unmatched rather than guessed. Never shown for a Legislature the member wasn't serving in. |
+| Member-level floor votes | Open States API v3 (`OPEN_STATES_API_KEY`, sent as a header) | `votes` rows with `source_id = 'open_states'`, plus `vote_records` | Fetched only for bills whose official history records a floor vote, and refetched when the official record changes. Official record-vote references stay separate. Voters who can't be matched are kept by name. |
+
 ## Deviations from the proposed stack
 
 | Proposed | Implemented | Why |

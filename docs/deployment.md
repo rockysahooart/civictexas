@@ -45,6 +45,7 @@ Keep all connection strings secret. The admin (`postgres`) strings are only for 
 
    The command asks for the value, so it doesn't end up in your shell history.
 2. Optional: add the repository variable `SYNC_SESSIONS` (space-separated, default `90R`).
+3. Optional: add the secret `OPEN_STATES_API_KEY` (free: sign up at https://open.pluralpolicy.com and create an API key) to turn on member-level floor votes. Member party and district need no key. The workflow uses its own `GITHUB_TOKEN` to read the public Open States people repository.
 3. Load the sample once: **Actions → Sync legislative data → Run workflow** with session `89R`, mode `sample`, then again with `90R`.
 4. Load the whole current session in batches with mode `full`, raising `limit` each time. The sync skips bills it already has, so repeating a run is safe.
 5. From then on, the schedule runs an incremental sync every 6 hours. Edit the cron in `.github/workflows/sync.yml` to change that. Until the secret exists, the scheduled runs exit early without doing anything.
@@ -99,7 +100,7 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 ### Known limitations
 
 - A bill URL that doesn't exist (for example `/bills/89R/HB9999`) shows the not-found page but returns HTTP 200, not 404. The response starts streaming the loading state before the lookup finishes.
-- The 89th Legislature has only a 15-bill sample. Member-level floor votes and legislator party and district are not shown.
+- The 89th Legislature has only a 15-bill sample. Party and district come from Open States, and only for members matched with certainty. Member-level floor votes need the `OPEN_STATES_API_KEY` secret. Neither exists for the 90th Legislature until it convenes in January 2027.
 - A session's "last successful sync" on the home page is the latest successful run of any kind for that session, including a run of a few specific bills. Each bill's own sync time is exact.
 - A bill whose fetch fails in a full run is retried by the next full run, or by an incremental run when the state lists it as changed. Failures are listed in `sync_runs.errors`.
 - The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.

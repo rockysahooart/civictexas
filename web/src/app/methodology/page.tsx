@@ -27,9 +27,14 @@ export default function MethodologyPage() {
           as the Council asks automated users to do.
         </p>
         <p>
-          Third-party services such as Open States and LegiScan republish official records. We may use them later for
-          details the bulk files don&apos;t include, such as member-by-member floor votes. Where they disagree with the
-          official record, the official record wins.
+          Two details the bulk files don&apos;t include come from{" "}
+          <a href="https://openstates.org/" className="text-sienna underline">
+            Open States
+          </a>
+          , which compiles them from public records: each member&apos;s party and district, and how each member voted
+          on the floor, taken from the House and Senate journals. These are labeled wherever they appear. Party and
+          district are shown only for the Legislature in which the member held that seat. Where Open States disagrees
+          with the official record, the official record wins.
         </p>
         <p>
           The Council states that it makes no representation as to the completeness, timeliness or accuracy of the bulk
@@ -115,11 +120,12 @@ export default function MethodologyPage() {
         <ul className="ml-5 list-disc space-y-2">
           <li>Bills filed for the 90th Legislature are loaded, but the 89th Legislature has only a small sample.</li>
           <li>
-            Committee vote totals are shown, but member-by-member floor votes are not available in the bulk files and are
-            not shown yet.
+            Member-by-member floor votes appear only once Open States has compiled them from the journals. Floor votes for
+            the 90th Legislature begin when it convenes in January 2027.
           </li>
           <li>
-            Legislator names appear as the official records list them. Party and district information is not shown yet.
+            Party and district appear only when a member can be matched with certainty to the Open States record for that
+            Legislature. Members of the 90th Legislature are added after they take office.
           </li>
           <li>Bill analyses are linked but not stored. Very long bill versions are shown in part, with a link to the full official text.</li>
         </ul>

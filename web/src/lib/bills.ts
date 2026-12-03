@@ -108,7 +108,13 @@ export type BillDetail = BillListItem & {
   source_license_notes: string | null;
 };
 
-export type Sponsor = { display_name: string; role: string; chamber: string };
+export type Sponsor = {
+  display_name: string;
+  role: string;
+  chamber: string;
+  party: string | null; // supplementary (Open States), for this bill's Legislature only
+  district: string | null;
+};
 export type Action = {
   sequence: number;
   action_code: string | null;
@@ -127,6 +133,19 @@ export type CommitteeRow = {
   absent: number | null;
 };
 export type FloorVote = { chamber: string; vote_date: string | null; motion: string | null; source_reference: string };
+export type MemberVoteRecord = { voter_name: string; choice: string; party: string | null; district: string | null };
+export type MemberVoteEvent = {
+  id: string;
+  chamber: string;
+  vote_date: string | null;
+  motion: string | null;
+  result: string | null;
+  yeas: number | null;
+  nays: number | null;
+  present_not_voting: number | null;
+  absent: number | null;
+  records: MemberVoteRecord[];
+};
 export type Version = {
   id: string;
   version_code: string;
@@ -156,6 +175,7 @@ export type BillPage = {
   actions: Action[];
   committees: CommitteeRow[];
   floorVotes: FloorVote[];
+  memberVotes: MemberVoteEvent[];
   versions: Version[];
   fiscalNotes: FiscalNote[];
   summaries: Summary[];
@@ -175,9 +195,12 @@ export async function getBill(session: string, billType: string, number: number)
       where b.session_id = ${session} and b.bill_type = ${billType} and b.bill_number = ${number}`;
     if (!bill) return null;
 
-    const [sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries] = await Promise.all([
+    const legislature = Number(/^(\d{2,3})/.exec(session)?.[1] ?? 0);
+    const [sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries, memberVoteRows, recordRows] = await Promise.all([
       tx<Sponsor[]>`
-        select l.display_name, s.role, l.chamber from bill_sponsors s join legislators l on l.id = s.legislator_id
+        select l.display_name, s.role, l.chamber, t.party, t.district
+        from bill_sponsors s join legislators l on l.id = s.legislator_id
+        left join legislator_terms t on t.legislator_id = l.id and t.legislature_number = ${legislature}
         where s.bill_id = ${bill.id} order by array_position(array['author','sponsor','coauthor','cosponsor'], s.role), s.position`,
       tx<Action[]>`
         select sequence, action_code, actor, action_date::text, description, comment
@@ -189,7 +212,7 @@ export async function getBill(session: string, billType: string, number: number)
         where r.bill_id = ${bill.id} order by c.chamber = ${bill.chamber} desc`,
       tx<FloorVote[]>`
         select chamber, vote_date::text, motion, source_reference from votes
-        where bill_id = ${bill.id} and vote_type = 'floor' order by vote_date nulls last`,
+        where bill_id = ${bill.id} and vote_type = 'floor' and source_id = 'tlc_ftp' order by vote_date nulls last`,
       tx<Version[]>`
         select v.id, v.version_code, v.description, v.ordinal, v.html_url, v.pdf_url,
                d.id as document_id, d.retrieved_at, d.content_hash,
@@ -208,8 +231,21 @@ export async function getBill(session: string, billType: string, number: number)
         select s.id, v.version_code, s.model_id, s.provider, s.generated_at, s.reviewed_at, s.content
         from ai_summaries s join bill_versions v on v.id = s.bill_version_id
         where s.bill_id = ${bill.id} order by v.ordinal desc`,
+      tx<Omit<MemberVoteEvent, "records">[]>`
+        select id, chamber, vote_date::text, motion, result, yeas, nays, present_not_voting, absent from votes
+        where bill_id = ${bill.id} and vote_type = 'floor' and source_id = 'open_states'
+        order by vote_date nulls last, chamber`,
+      tx<(MemberVoteRecord & { vote_id: string })[]>`
+        select r.vote_id, r.voter_name, r.choice, t.party, t.district
+        from vote_records r join votes v on v.id = r.vote_id
+        left join legislator_terms t on t.legislator_id = r.legislator_id and t.legislature_number = ${legislature}
+        where v.bill_id = ${bill.id} and v.source_id = 'open_states' order by r.voter_name`,
     ]);
-    return { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries };
+    const memberVotes = memberVoteRows.map((event) => ({
+      ...event,
+      records: recordRows.filter((r) => r.vote_id === event.id),
+    }));
+    return { bill, sponsors, actions, committees, floorVotes, memberVotes, versions, fiscalNotes, summaries };
   });
 }
 

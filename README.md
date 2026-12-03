@@ -43,7 +43,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
 | Plain-language, source-grounded bill summaries | Validation, review workflow and evaluation built. No model connected. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
-| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. Member-level floor votes are built and turn on once an Open States API key is added. |
+| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. Member-level floor votes are not shown: Open States' Texas member lists failed a check against the official journals, so the import is off until a journal-based source is built. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
 | Legislative impact explanations | Planned, as part of summaries |
 | Personalized bill tracking and notifications | Database tables only |
@@ -62,7 +62,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Database | Supabase PostgreSQL (production), PostgreSQL 16 (local) | **Live** |
 | Authentication | Supabase Auth | Proposed (schema and RLS ready) |
 | Data ingestion | Python (standard library plus `psycopg`) | **Implemented** |
-| Legislative data | Texas Legislative Council bulk files (official) | **Implemented**. Open States and LegiScan are planned as supplements. |
+| Legislative data | Texas Legislative Council bulk files (official) | **Implemented**. Open States supplies member party and district. LegiScan is not used. |
 | AI summarization | Provider-agnostic interface | Architecture **implemented**. No provider connected. |
 | Search | PostgreSQL full-text search | **Implemented** |
 | Automation | GitHub Actions | **Live**: CI, and a sync every 6 hours |
@@ -170,7 +170,7 @@ Items are checked only when their implementation has been verified.
 ### Phase 2: Legislative data infrastructure
 
 - [x] Data source research ([docs/data-sources.md](docs/data-sources.md))
-- [x] Official data integration (Texas Legislative Council bulk files). Open States and LegiScan are not integrated.
+- [x] Official data integration (Texas Legislative Council bulk files). Open States supplies member party and district. Its floor votes are off pending a journal-based source.
 - [x] Database architecture (migrations, RLS, tested on PostgreSQL 16)
 - [x] Automated bill synchronization (every 6 hours on GitHub Actions; reconnects after dropped connections and resumes interrupted runs)
 

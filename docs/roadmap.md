@@ -17,7 +17,7 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Next.js 16 upgrade (clears the PostCSS advisory; `npm audit` reports 0 vulnerabilities)
 
 - [ ] Store bill analyses (linked now, not stored)
-- [ ] Add member-level floor votes from Open States (built and tested; turns on once the `OPEN_STATES_API_KEY` secret is added)
+- [ ] Member-level floor votes. The Open States import is built and hardened (rate limits, auth, data checks) but is **off**: its Texas member lists failed a check against the official journals (garbled names, missing absences, a misfiled vote). Recommended next step: parse the official House and Senate journal HTML for record votes (decision pending).
 - [x] Add legislator party and district from Open States, per Legislature, labeled as non-authoritative
 - [ ] Add special sessions automatically
 - [ ] Version comparison view (diff between two versions)

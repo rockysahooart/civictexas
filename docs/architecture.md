@@ -86,7 +86,16 @@ The web app, Python pipeline and database constraint share one status list, and 
 | Data | Source | Storage | Rules |
 | --- | --- | --- | --- |
 | Member party and district | [openstates/people](https://github.com/openstates/people) (CC0), read only when its Texas data changes | `legislator_terms`, one row per member per Legislature | Matched to official display names by exact surname, then alternate names, then first name or nickname. Ambiguous names are left unmatched rather than guessed. Never shown for a Legislature the member wasn't serving in. |
-| Member-level floor votes | Open States API v3 (`OPEN_STATES_API_KEY`, sent as a header) | `votes` rows with `source_id = 'open_states'`, plus `vote_records` | Fetched only for bills whose official history records a floor vote, and refetched when the official record changes. Official record-vote references stay separate. Voters who can't be matched are kept by name. |
+| Member-level floor votes (**off**) | Open States API v3 (`OPEN_STATES_API_KEY`, sent as a header) | `votes` rows with `source_id = 'open_states'`, plus `vote_records` | Not run by the scheduled sync. The December 2026 check against the official journals failed (see below). The code remains for manual review runs. |
+
+### Open States vote import: safeguards and findings
+
+- **Session ids:** Open States names Texas regular sessions `81`–`88` without a suffix but `89R`, `90R` from the 89th Legislature on. Called sessions use the TLC code (`891`).
+- **Rate limits:** Open States publishes no limits. The fetcher waits one second between requests, honors `Retry-After` on HTTP 429 (capped at 5 minutes), and raises `RateLimitedError` if the limit persists. The run then stops, and the next run resumes with the bills left over.
+- **Authentication:** the key travels only in the `X-API-KEY` header, never in URLs or errors. A 401 or 403 stops the run at once as `failed`.
+- **Missing bills:** a 404 is recorded as "not in Open States," not as an error.
+- **Data checks before storing:** a voter listed twice with different choices is omitted and reported. Totals that disagree with the member list are reported, and the bill page says so.
+- **Findings (89R sample, 10 bills, 105 vote events, 5,904 member entries):** yea and nay totals matched the journals on the votes checked. For example, HB 2 Record 303 was 142–5 in both, and the Senate's 31–0 also matched. However, 32 events had no member list and 36 had lists that disagreed with their totals. 274 entries could not be matched to a member. Many of them were not names at all, such as truncated names ("Hernande", "Olcot") and journal headings ("Absent", "Excused", "Present"). Absences were missing from the totals: Record 303 shows 0 absent instead of 3. One House vote was also filed under the Senate as 122–13. The import was removed from production the same day. Official records were untouched.
 
 ## Deviations from the proposed stack
 

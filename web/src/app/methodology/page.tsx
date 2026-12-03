@@ -31,9 +31,8 @@ export default function MethodologyPage() {
           <a href="https://openstates.org/" className="text-sienna underline">
             Open States
           </a>
-          , which compiles them from public records: each member&apos;s party and district, and how each member voted
-          on the floor, taken from the House and Senate journals. These are labeled wherever they appear. Party and
-          district are shown only for the Legislature in which the member held that seat. Where Open States disagrees
+          , which compiles them from public records: each member&apos;s party and district. This is labeled wherever it
+          appears, and is shown only for the Legislature in which the member held that seat. Where Open States disagrees
           with the official record, the official record wins.
         </p>
         <p>
@@ -120,8 +119,9 @@ export default function MethodologyPage() {
         <ul className="ml-5 list-disc space-y-2">
           <li>Bills filed for the 90th Legislature are loaded, but the 89th Legislature has only a small sample.</li>
           <li>
-            Member-by-member floor votes appear only once Open States has compiled them from the journals. Floor votes for
-            the 90th Legislature begin when it convenes in January 2027.
+            Member-by-member floor votes are not shown yet. We tested Open States&apos; Texas vote data against the
+            House and Senate journals, and its member lists did not match the official record closely enough to publish.
+            Each record vote links to its official reference; the journals are the official record.
           </li>
           <li>
             Party and district appear only when a member can be matched with certainty to the Open States record for that

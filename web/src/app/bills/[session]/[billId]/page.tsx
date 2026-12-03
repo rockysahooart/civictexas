@@ -9,7 +9,7 @@ import { SummaryView } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { groupByChoice, memberLabel, resultLabel } from "@/lib/members";
+import { groupByChoice, listMatchesTotals, memberLabel, resultLabel } from "@/lib/members";
 import { parseBillSlug } from "@/lib/search-params";
 import { statusExplanation } from "@/lib/status";
 import { ReportForm } from "./report-form";
@@ -186,6 +186,15 @@ export default async function BillDetailPage({
                       {v.yeas ?? 0} yeas, {v.nays ?? 0} nays, {v.present_not_voting ?? 0} present not voting,{" "}
                       {v.absent ?? 0} absent or excused
                     </p>
+                    {v.records.length > 0 && !listMatchesTotals(v, v.records) && (
+                      <p className="text-sm text-ink-soft">
+                        The member list below does not match these totals in the source data. Check the journal for
+                        the official record.
+                      </p>
+                    )}
+                    {v.records.length === 0 && (
+                      <p className="text-sm text-ink-soft">The source has totals but no member-by-member list for this vote.</p>
+                    )}
                     {v.records.length > 0 && (
                       <details>
                         <summary className="cursor-pointer text-sm font-medium">How each member voted</summary>

@@ -31,6 +31,7 @@ class FixtureProvider(LegislativeProvider):
 
     def __init__(self):
         self.bills = {BillRef("89R", "HB", 2): (OFFICIAL / "89R_HB_2.xml").read_bytes(),
+                      BillRef("89R", "HB", 4): (OFFICIAL / "89R_HB_4.xml").read_bytes(),
                       BillRef("90R", "HB", 101): (OFFICIAL / "90R_HB_101.xml").read_bytes()}
         self.documents = {}
         self.default_document = (OFFICIAL / "90R_HB00101I.htm").read_bytes()
@@ -334,11 +335,13 @@ class FakePeople:
 
 
 class FakeVotes:
-    def __init__(self, votes):
-        self.votes, self.calls = votes, []
+    def __init__(self, votes, fail=None):
+        self.votes, self.calls, self.fail = votes, [], fail or {}
 
     def bill_votes(self, session, identifier):
         self.calls.append(identifier)
+        if identifier in self.fail:
+            raise self.fail[identifier]
         return self.votes
 
 
@@ -405,3 +408,45 @@ def test_ingest_role_can_enrich(conn):
                                                 [MemberVote("Creighton", "ocd-person/creighton", "yea")])]), "89R")
     assert r.status == "succeeded" and r.member_votes == 1
     conn.execute("reset role")
+
+
+def _two_bills(conn):
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2), BillRef("89R", "HB", 4)],
+               mode="sample", fetch_documents=False)
+
+
+def test_vote_enrichment_stops_on_rejected_key(conn):
+    from civictexas_ingest.fetch import PermanentFetchError
+    _two_bills(conn)
+    api = FakeVotes([], fail={"HB 2": PermanentFetchError("https://v3.openstates.org/x: HTTP Error 401", 401)})
+    r = enrich_votes(conn, api, "89R")
+    assert r.status == "failed" and "API key rejected" in r.stopped and api.calls == ["HB 2"]   # HB 4 not tried
+    assert conn.execute("select status from sync_runs where id = %s", (r.run_id,)).fetchone()[0] == "failed"
+    assert count(conn, "select count(*) from votes where source_id = 'open_states'") == 0
+
+
+def test_vote_enrichment_stops_when_rate_limited_and_resumes_later(conn):
+    from civictexas_ingest.fetch import RateLimitedError
+    _two_bills(conn)
+    vote = FloorVote("openstates:v4", "house", None, "passage", "pass", {"yea": 1}, [MemberVote("Hall", None, "yea")])
+    api = FakeVotes([vote], fail={"HB 4": RateLimitedError("https://v3.openstates.org/x: 429", 429)})
+    r = enrich_votes(conn, api, "89R")
+    assert (r.status, r.bills) == ("partial", 1) and "rate limited" in r.stopped
+    api.fail = {}
+    r2 = enrich_votes(conn, api, "89R")
+    assert (r2.status, r2.bills) == ("succeeded", 1) and api.calls[-1] == "HB 4"    # only the bill left over
+
+
+def test_vote_enrichment_records_missing_bills_and_omits_conflicts(conn):
+    from civictexas_ingest.fetch import PermanentFetchError
+    _two_bills(conn)
+    vote = FloorVote("openstates:v", "house", date(2025, 4, 17), "passage", "pass", {"yea": 2, "nay": 0},
+                     [MemberVote("Hall", None, "yea"), MemberVote("Hall", None, "nay"), MemberVote("Bell", None, "yea")])
+    api = FakeVotes([vote], fail={"HB 4": PermanentFetchError("https://v3.openstates.org/x: HTTP Error 404", 404)})
+    r = enrich_votes(conn, api, "89R")
+    assert r.status == "succeeded" and r.not_found == ["HB 4"] and r.errors == []
+    assert any("conflicting choices for Hall" in w for w in r.warnings)
+    assert dict(conn.execute("select voter_name, choice from vote_records").fetchall()) == {"Bell": "yea"}
+    assert conn.execute("select yeas, nays from votes where source_id = 'open_states'").fetchone() == (2, 0)
+    notes = conn.execute("select notes from sync_runs where id = %s", (r.run_id,)).fetchone()[0]
+    assert "not in Open States: HB 4" in notes and "conflicting" in notes

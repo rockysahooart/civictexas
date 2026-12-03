@@ -125,7 +125,11 @@ def _enrich(args, config) -> int:
                                       config.open_states_api_key)
                 r = enrich_votes(conn, api, args.session, max_bills=args.max_bills)
                 print(f"{args.session} votes: {r.status} - {r.bills} bills, {r.votes} floor votes, "
-                      f"{r.member_votes} member votes, {len(r.errors)} errors")
+                      f"{r.member_votes} member votes, {len(r.not_found)} not in Open States, "
+                      f"{len(r.warnings)} data warnings, {len(r.errors)} errors"
+                      + (f"; stopped: {r.stopped}" if r.stopped else ""))
+                for warning in r.warnings:
+                    print(f"  warning: {warning}")
                 for error in r.errors:
                     print(f"  error: {error}", file=sys.stderr)
                 status = 0 if r.status != "failed" else 1

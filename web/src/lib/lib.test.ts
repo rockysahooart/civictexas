@@ -130,3 +130,13 @@ describe("member labels", () => {
     expect(groups.map((g) => [g.label, g.records.length])).toEqual([["Yea", 2], ["Nay", 1]]);
   });
 });
+
+describe("member list vs totals", () => {
+  it("flags lists that disagree with published totals", async () => {
+    const { listMatchesTotals } = await import("./members");
+    const totals = { yeas: 2, nays: 1, present_not_voting: 0, absent: 1 };
+    expect(listMatchesTotals(totals, [{ choice: "yea" }, { choice: "yea" }, { choice: "nay" }, { choice: "excused" }])).toBe(true);
+    expect(listMatchesTotals(totals, [{ choice: "yea" }, { choice: "nay" }, { choice: "absent" }])).toBe(false);
+    expect(listMatchesTotals({ yeas: null, nays: null, present_not_voting: null, absent: null }, [])).toBe(true);
+  });
+});

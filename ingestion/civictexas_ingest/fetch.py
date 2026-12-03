@@ -17,9 +17,30 @@ USER_AGENT = "CivicTexasIngest/0.1 (+https://github.com/rockysahooart/civictexas
 class FetchError(Exception):
     """Raised when a resource could not be fetched after all retries."""
 
+    def __init__(self, message: str, status: Optional[int] = None):
+        super().__init__(message)
+        self.status = status  # HTTP status code, when there was one
+
 
 class PermanentFetchError(FetchError):
     """Raised for errors that retrying will not fix (e.g. 404 / missing file)."""
+
+
+class RateLimitedError(FetchError):
+    """Raised when the server kept answering 429 Too Many Requests after all retries."""
+
+
+MAX_RETRY_AFTER_SECONDS = 300.0
+
+
+def _retry_after(error: Exception) -> Optional[float]:
+    """Seconds from a Retry-After header (delta-seconds form), if present and sane."""
+    headers = getattr(error, "headers", None)
+    value = headers.get("Retry-After") if headers is not None else None
+    try:
+        return min(max(float(value), 0.0), MAX_RETRY_AFTER_SECONDS) if value is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _default_opener(url: str, timeout: float, headers: Optional[dict] = None) -> bytes:
@@ -35,6 +56,8 @@ class Fetcher:
       so we never hammer a government server.
     - Transient failures are retried with exponential backoff and jitter.
     - HTTP 404 / FTP "file not found" responses are not retried.
+    - HTTP 429 waits for the server's Retry-After (capped) before retrying and
+      raises RateLimitedError if the limit persists, so callers can stop early.
     """
 
     def __init__(
@@ -85,11 +108,15 @@ class Fetcher:
                     return self._open(url, self.timeout, self.headers)
                 return self._open(url, self.timeout)
             except Exception as error:  # noqa: BLE001 - classify below
+                status = error.code if isinstance(error, urllib.error.HTTPError) else None
                 if self._is_permanent(error):
-                    raise PermanentFetchError(f"{url}: {error}") from error
+                    raise PermanentFetchError(f"{url}: {error}", status) from error
                 if attempt >= self.max_retries:
-                    raise FetchError(f"{url}: failed after {attempt + 1} attempts: {error}") from error
+                    cls = RateLimitedError if status == 429 else FetchError
+                    raise cls(f"{url}: failed after {attempt + 1} attempts: {error}", status) from error
                 delay = self.backoff_base ** attempt + random.uniform(0, 0.5)
+                if status == 429:
+                    delay = max(delay, _retry_after(error) or 0.0)
                 log.warning("fetch failed (%s), retrying in %.1fs: %s", error, delay, url)
                 self._sleep(delay)
                 attempt += 1

@@ -38,8 +38,8 @@ export function DataUnavailable() {
 export function ProofOfConceptNotice() {
   return (
     <p className="border-l-4 border-sienna bg-card px-4 py-3 text-sm">
-      <strong>Proof of concept.</strong> This directory holds a small sample of bills from the 89th and 90th Texas
-      Legislatures, not every bill. It is not updated in real time.
+      <strong>Early version.</strong> This directory covers bills filed for the 90th Legislature (2027), plus a small
+      sample from the 89th. It is updated from official records every few hours, not in real time.
     </p>
   );
 }

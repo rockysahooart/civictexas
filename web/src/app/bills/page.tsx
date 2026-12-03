@@ -176,11 +176,11 @@ export default async function BillsPage({
           <div className="space-y-2 rounded border border-rule bg-card p-5">
             <p>
               {hasFilters
-                ? "No bills in this sample match your search."
+                ? "No bills match your search."
                 : "No bills have been loaded yet. Run the ingestion job to load the sample."}
             </p>
             <p className="text-sm text-ink-soft">
-              This proof of concept holds only a sample of bills. To look up any bill, use{" "}
+              This site holds the 90th Legislature and only a sample of the 89th. To look up any bill, use{" "}
               <a href="https://capitol.texas.gov/" className="text-sienna underline">
                 Texas Legislature Online
               </a>

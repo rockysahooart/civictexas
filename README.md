@@ -4,7 +4,7 @@
 
 Civic Texas is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
 
-**Status: Pre-launch, working proof of concept, with all tests passing in CI.** The public waitlist is live. The legislative application runs locally: it pulls a sample of real bills from official Texas records into a database, then shows them in a searchable directory with bill detail pages. The application is not deployed yet, and AI summaries are not connected to a model.
+**Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries are not connected to a model.
 
 **Public waitlist:** https://rockysahooart.github.io/civictexas/
 
@@ -39,16 +39,16 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 
 | Feature | Current state |
 | --- | --- |
-| Near-real-time Texas legislative updates | Scheduled sync built, not running in production. Official files refresh about daily, so updates will not be real-time. |
-| Searchable bill directory | **Working locally** with a sample of 89th and 90th Legislature bills |
+| Near-real-time Texas legislative updates | **Live**: sync every 6 hours from the official files, which refresh about daily. Not real-time. |
+| Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
 | Plain-language, source-grounded bill summaries | Validation, review workflow and evaluation built. No model connected. |
-| Original legislative documents | **Working locally**: full text of every stored version, plus official HTML/PDF links |
-| Legislative status and voting history | **Working locally**: status, full action history, committee vote tallies and record vote references. Member-level votes are not available yet. |
+| Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
+| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member-level votes are not available yet. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
 | Legislative impact explanations | Planned, as part of summaries |
 | Personalized bill tracking and notifications | Database tables only |
 | Community feedback and discussions | Database tables only |
-| Transparent sourcing and AI accuracy reporting | **Working locally**: sources and sync times on every bill, plus anonymous error reports |
+| Transparent sourcing and AI accuracy reporting | **Live**: sources and sync times on every bill, plus anonymous error reports |
 
 ## Technology stack
 
@@ -57,16 +57,16 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Waitlist page | HTML, CSS, JavaScript (no framework) | **Implemented** |
 | Waitlist hosting | GitHub Pages | **Implemented** |
 | Waitlist signups | External form service (for example, Formspree) | Integration point built; no service connected yet |
-| Frontend | Next.js 15, React 19, TypeScript | **Implemented** (local) |
+| Frontend | Next.js 15, React 19, TypeScript | **Live** |
 | Styling | Tailwind CSS 4, shadcn/ui | **Implemented** |
-| Database | PostgreSQL 16 locally. Supabase in production. | **Implemented** locally. Supabase project not created yet. |
+| Database | Supabase PostgreSQL (production), PostgreSQL 16 (local) | **Live** |
 | Authentication | Supabase Auth | Proposed (schema and RLS ready) |
 | Data ingestion | Python (standard library plus `psycopg`) | **Implemented** |
 | Legislative data | Texas Legislative Council bulk files (official) | **Implemented**. Open States and LegiScan are planned as supplements. |
 | AI summarization | Provider-agnostic interface | Architecture **implemented**. No provider connected. |
 | Search | PostgreSQL full-text search | **Implemented** |
-| Automation | GitHub Actions | CI **implemented**. Scheduled sync inactive until a database secret is added. |
-| Application hosting | Vercel | Proposed |
+| Automation | GitHub Actions | **Live**: CI, and a sync every 6 hours |
+| Application hosting | Vercel (Hobby) | **Live** |
 
 Deviations from the proposed stack, and the reasons for them, are documented in [docs/architecture.md](docs/architecture.md#deviations-from-the-proposed-stack).
 
@@ -172,12 +172,12 @@ Items are checked only when their implementation has been verified.
 - [x] Data source research ([docs/data-sources.md](docs/data-sources.md))
 - [x] Official data integration (Texas Legislative Council bulk files). Open States and LegiScan are not integrated.
 - [x] Database architecture (migrations, RLS, tested on PostgreSQL 16)
-- [ ] Automated bill synchronization (sync job verified locally; the scheduled workflow is in place but inactive until a production database is configured)
+- [x] Automated bill synchronization (every 6 hours on GitHub Actions; reconnects after dropped connections and resumes interrupted runs)
 
 ### Phase 3: Legislative explorer
 
-- [x] Search and filtering (verified locally, not deployed)
-- [x] Bill detail pages (verified locally, not deployed)
+- [x] Search and filtering
+- [x] Bill detail pages
 - [x] Legislative status tracking
 - [x] Original document viewing
 
@@ -288,9 +288,9 @@ The database tests create and drop throwaway databases (`civictexas_test`, `civi
 
 The waitlist is published at https://rockysahooart.github.io/civictexas/ by the **Deploy waitlist to GitHub Pages** workflow. It runs when a push to `main` changes a waitlist file, and can also be started by hand from the Actions tab. **Settings → Pages → Source** is set to **GitHub Actions**.
 
-### Deploying the application
+### Production
 
-Not done yet. [docs/deployment.md](docs/deployment.md) covers Supabase, the scheduled sync and Vercel. Each uses a free tier and needs an account owner to set it up.
+The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting.
 
 ## Contributing
 

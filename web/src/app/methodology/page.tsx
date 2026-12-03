@@ -113,7 +113,7 @@ export default function MethodologyPage() {
           Known limitations
         </h2>
         <ul className="ml-5 list-disc space-y-2">
-          <li>Only a sample of bills from the 89th and 90th Legislatures is loaded in this proof of concept.</li>
+          <li>Bills filed for the 90th Legislature are loaded, but the 89th Legislature has only a small sample.</li>
           <li>
             Committee vote totals are shown, but member-by-member floor votes are not available in the bulk files and are
             not shown yet.

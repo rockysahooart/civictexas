@@ -2,14 +2,15 @@
 
 In priority order. An item is checked only when it has been implemented and verified.
 
-## Milestone 1: Go live with the proof of concept (next)
+## Milestone 1: Go live (done 2026-12-03, except where noted)
 
-- [ ] Create the Supabase project and apply the migrations ([deployment.md](deployment.md))
-- [ ] Add the `DATABASE_URL` secret and run the sample sync from GitHub Actions
-- [ ] Deploy `web/` to Vercel and check every route against the live database
-- [ ] Run a full 90R sync in batches, and confirm run times and that `sync_runs` shows no errors
+- [x] Supabase project with migrations and restricted roles ([deployment.md](deployment.md))
+- [x] Production sync on GitHub Actions, with reconnection and resume
+- [x] App deployed on Vercel at https://civictexas-seven.vercel.app and checked in a production QA pass
+- [ ] Full 90R import complete (in progress on 2026-12-03)
 - [ ] Connect the waitlist to a form service
 - [ ] Choose a license
+- [ ] Rate-limit anonymous error reports
 
 ## Milestone 2: Complete official data
 

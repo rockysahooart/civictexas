@@ -65,6 +65,38 @@ Keep all connection strings secret. The admin (`postgres`) strings are only for 
 - Confirm in Supabase that the `anon` role cannot read `ai_summaries` rows that aren't approved. The migration enforces this, and `ingestion/tests/test_sync_db.py` tests it.
 - Watch `sync_runs` for `partial` or `failed` runs.
 
+## Production verification (2026-12-03)
+
+QA pass against https://civictexas-seven.vercel.app after merging PR #3.
+
+| Area | Result |
+| --- | --- |
+| Deployment | Vercel deploy of `main` succeeded. `/`, `/bills` and bill pages return 200 with live data. |
+| Database permissions | 13 checks through the Supabase poolers passed. The web login is refused direct table access, writes and role switching. As `anon` it reads bills and can file a report, but cannot read reports or unapproved summaries. The sync login cannot read reports or profiles. |
+| Legislative accuracy | 8 of 8 randomly sampled records (including 89R HB 2 and SB 3) match the official TLC XML on caption, last action, action count, authors and versions. Statuses verified for signed (HB 2), vetoed (SB 3), died in conference (HB 4) and filed with the Secretary of State (HJR 1). |
+| Search and filters | Bill number, keyword, session, chamber, status and topic filters, sorting, pagination and the empty state all return correct results. |
+| Bill details | Official caption, status with explanation, sponsors, committee votes, action history, version text, fiscal notes, official links and sync times. |
+| Freshness | Each bill shows its last sync time. A session shows a sync time on the home page only after a complete run finishes. |
+| Accessibility | axe-core (WCAG 2.2 AA rules): 0 violations on 10 production routes. |
+| Mobile | No horizontal scrolling at 375px. No console errors. |
+| Security headers | `Content-Security-Policy: frame-ancestors 'none'; …`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` and HSTS. `X-Powered-By` removed. |
+| Sync recovery | Database session killed mid-sync: the run reconnected and finished with no errors. A rerun skipped already-synced bills and created no duplicates. |
+| Waitlist | Unchanged. GitHub Pages serves only the waitlist files. |
+| Error reports | Filed only through `submit_content_report()`. Limits: 5 per submitter per hour, 20 per record per day, 200 in total per hour. The target must exist. Direct inserts are refused, including through Supabase's REST API. Submitters are identified by a daily-rotating IP hash, never the raw IP. Verified on production. |
+
+### Dependency advisories (reassessed 2026-12-03)
+
+| Advisory | Where | Status |
+| --- | --- | --- |
+| `cross-spawn` command injection on Windows batch files (GHSA-ghv9-86vm-4v8m, critical) | Pulled in by the `shadcn` CLI | **Fixed**: upgraded to 7.1.2. `shadcn` moved to build-time dependencies. |
+| PostCSS source-map path traversal and stringify issues (GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849, GHSA-fxqj-rqcc-2cmp, GHSA-qx2v-qp2m-jg93) | PostCSS 8.4.31 pinned inside Next.js 15.5.29, the latest 15.x | **Deferred.** These need attacker-controlled CSS or source maps processed at build time. This app processes only its own stylesheets during the build and never runs PostCSS on user input at runtime, so they are not exploitable here. The only fix is Next.js 16 (PostCSS 8.5.23), a major upgrade with breaking changes. That belongs in a planned upgrade with full regression testing, not a stability release. Re-check at each phase start and upgrade before accepting user-supplied styling. |
+
+### Known limitations
+
+- The 89th Legislature has only a 15-bill sample. Member-level floor votes and legislator party and district are not shown.
+- The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.
+- No license chosen yet. Waitlist signups are not connected to a form service.
+
 ## Secrets checklist
 
 | Secret | Where it lives | Never |

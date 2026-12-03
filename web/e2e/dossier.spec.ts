@@ -31,7 +31,8 @@ test.describe("Bill dossier", () => {
   test("version switching keeps the reader in the documents section", async ({ page }) => {
     await page.goto("/bills/89R/HB2");
     const versions = page.getByRole("navigation", { name: "Bill versions" }).getByRole("link");
-    expect(await versions.count()).toBeGreaterThan(1);
+    // The documents section can stream in after load on a remote server.
+    await expect(versions.nth(1)).toBeVisible();
     await versions.first().click();
     await expect(page).toHaveURL(/version=.+#text/);
     await expect(versions.first()).toHaveAttribute("aria-current", "page");

@@ -94,6 +94,7 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 
 ### Known limitations
 
+- A bill URL that doesn't exist (for example `/bills/89R/HB9999`) shows the not-found page but returns HTTP 200, not 404. The response starts streaming the loading state before the lookup finishes.
 - The 89th Legislature has only a 15-bill sample. Member-level floor votes and legislator party and district are not shown.
 - The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.
 - No license chosen yet. Waitlist signups are not connected to a form service.

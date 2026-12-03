@@ -165,7 +165,7 @@ def current_document_hashes(conn: psycopg.Connection, bill_id: str) -> Dict[Tupl
 
 
 def store_document(conn: psycopg.Connection, bill_id: str, doc: DocumentRef, raw: bytes,
-                   source_id: str) -> bool:
+                   source_id: str, content: Optional[str] = None, plain_text: Optional[str] = None) -> bool:
     """Store a document snapshot. Returns True if a new snapshot was added.
 
     Unchanged content is not duplicated. Changed content becomes a new row and
@@ -177,8 +177,9 @@ def store_document(conn: psycopg.Connection, bill_id: str, doc: DocumentRef, raw
         "and version_code = %s and is_current", (bill_id, doc.doc_type, doc.version_code)).fetchone()
     if existing and existing[1] == content_hash:
         return False
-    html = decode_html(raw)
-    plain = html_to_text(html)
+    # HTML by default; callers pass extracted text for other formats (e.g. PDF).
+    html = content if content is not None else decode_html(raw)
+    plain = plain_text if plain_text is not None else html_to_text(html)
     version_id = None
     if doc.doc_type == "bill_text":
         row = conn.execute("select id from bill_versions where bill_id = %s and version_code = %s",

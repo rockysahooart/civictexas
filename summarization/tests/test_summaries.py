@@ -133,3 +133,32 @@ def test_summary_lifecycle(conn):
     assert public_summaries(conn) == 0
     assert conn.execute("select review_status from ai_summaries where id = %s",
                         (result.summary_id,)).fetchone()[0] == "superseded"
+
+
+def test_no_summary_from_placeholder_or_pdf_text(conn):
+    version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
+    good = StaticProvider({"HB 101": REFERENCE})
+    doc_id, bill_id, bv_id, text = conn.execute(
+        "select id, bill_id, bill_version_id, plain_text from source_documents"
+        " where doc_type = 'bill_text' and is_current").fetchone()
+
+    def replace_current(url, plain):
+        conn.execute("update source_documents set is_current = false where bill_version_id = %s", (bv_id,))
+        conn.execute(
+            "insert into source_documents (bill_id, bill_version_id, doc_type, version_code, source_id, source_url,"
+            " content_hash, raw_content, plain_text, supersedes_id)"
+            " values (%s, %s, 'bill_text', 'I', 'tlc_ftp', %s, md5(%s), %s, %s, %s)",
+            (bill_id, bv_id, url, plain, plain, plain, doc_id))
+
+    # SYNTHETIC: the official HTML is TLC's placeholder.
+    replace_current("synthetic://HB00101I.HTM",
+                    "This version is not currently available. Please see the PDF for the content of this bill.")
+    with pytest.raises(LookupError, match="placeholder"):
+        generate_summary(conn, version_id, good)
+    conn.rollback()
+    # SYNTHETIC: the current text was read from the official PDF.
+    replace_current("synthetic://HB00101I.pdf", text)
+    with pytest.raises(LookupError, match="PDF"):
+        generate_summary(conn, version_id, good)
+    conn.rollback()
+    assert good.calls == 0

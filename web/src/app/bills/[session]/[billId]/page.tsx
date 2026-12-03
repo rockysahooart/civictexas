@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TRANSPARENCY } from "@/config/brand";
+import { OfficialPdf } from "@/components/admin/official-pdf";
 import { notFound } from "next/navigation";
 import { ActivityTimeline } from "@/components/admin/activity-timeline";
 import { DossierNav } from "@/components/admin/dossier-nav";
@@ -356,7 +357,11 @@ export default async function BillDetailPage({
                       Official PDF
                     </a>
                   )}
-                  {selected.retrieved_at && <span className="meta text-ink-muted">Retrieved {formatDateTime(selected.retrieved_at)}</span>}
+                  {selected.retrieved_at && text && (
+                    <span className="meta text-ink-muted">
+                      {selected.text_source === "pdf" ? "Text read from the official PDF" : "Retrieved"} {formatDateTime(selected.retrieved_at)}
+                    </span>
+                  )}
                 </div>
                 <HelpNote id={versionHelpId(selected.description)} />
                 {selected.snapshot_count > 1 && (
@@ -364,13 +369,52 @@ export default async function BillDetailPage({
                     <p>We keep every copy ({selected.snapshot_count} so far). The text below is the latest.</p>
                   </SystemNotice>
                 )}
-                <BillTextLegend />
                 {text ? (
-                  <BillText text={text} officialUrl={selected.html_url} />
+                  <>
+                    {selected.text_source === "pdf" && (
+                      <div className="space-y-2">
+                        <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm">
+                          <span className="filing-label mr-2 text-accent-deep">Read from the PDF</span>
+                          The Legislature has published this version only as a PDF, so this text was read from it.
+                          Line breaks follow the printed page. Additions and removals are marked as the PDF shows them;
+                          check the{" "}
+                          {selected.pdf_url ? (
+                            <a href={selected.pdf_url} className="link">
+                              official PDF
+                            </a>
+                          ) : (
+                            "official PDF"
+                          )}{" "}
+                          before relying on exact wording.
+                        </p>
+                        <HelpNote id="document.pdf-text" />
+                      </div>
+                    )}
+                    <BillTextLegend />
+                    <BillText text={text} officialUrl={selected.html_url} />
+                  </>
+                ) : selected.pdf_url ? (
+                  <div className="space-y-3">
+                    <SystemNotice title={selected.placeholder ? "This version is published as a PDF" : "This version's text isn't shown here"}>
+                      <p>
+                        {selected.placeholder
+                          ? "The Legislature hasn't published web text for this version, and its PDF couldn't be read reliably as text here. The official PDF below is the published version; nothing on this page replaces it."
+                          : "The official PDF below is the published version."}
+                      </p>
+                    </SystemNotice>
+                    <OfficialPdf url={selected.pdf_url} title={`${bill.identifier}, ${selected.description} version`} />
+                    <HelpNote id="document.pdf-only" />
+                  </div>
                 ) : (
                   <div className="space-y-2">
                     <SystemNotice title="This version's text isn't shown here">
-                      <p>Read it on the official site using the Official HTML or PDF link above.</p>
+                      <p>
+                        No web text or PDF link is listed for this version. The{" "}
+                        <a href={bill.official_url} className="link">
+                          official bill page
+                        </a>{" "}
+                        may have it.
+                      </p>
                     </SystemNotice>
                     <HelpNote id="system.missing-text" />
                   </div>
@@ -385,19 +429,25 @@ export default async function BillDetailPage({
             <Term id="term.fiscal-note">Fiscal notes</Term>
           </FilingLabel>
           {fiscalNotes.length === 0 ? (
-            <p className="text-sm">No fiscal note has been published for this measure.</p>
+            <p className="text-sm">
+              The official record lists no fiscal note for this measure.
+              {isBillLike ? " Fiscal notes are usually added when a committee considers a bill." : ""}
+            </p>
           ) : (
             <ul className="divide-y divide-rule border-y border-rule">
               {fiscalNotes.map((f) => (
                 <li key={f.version_code} className="flex flex-wrap items-center gap-x-4 py-1.5 text-sm">
                   <span className="font-semibold">{f.description}</span>
+                  {!f.html_url && !f.pdf_url && (
+                    <span className="text-ink-muted">Listed in the official record, with no document link published.</span>
+                  )}
                   {f.html_url && (
-                    <a href={f.html_url} className="link inline-flex min-h-11 items-center">
+                    <a href={f.html_url} className="link inline-flex min-h-11 min-w-11 items-center">
                       HTML
                     </a>
                   )}
                   {f.pdf_url && (
-                    <a href={f.pdf_url} className="link inline-flex min-h-11 items-center">
+                    <a href={f.pdf_url} className="link inline-flex min-h-11 min-w-11 items-center">
                       PDF
                     </a>
                   )}

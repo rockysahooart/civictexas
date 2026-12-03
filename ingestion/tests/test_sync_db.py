@@ -32,7 +32,8 @@ class FixtureProvider(LegislativeProvider):
     def __init__(self):
         self.bills = {BillRef("89R", "HB", 2): (OFFICIAL / "89R_HB_2.xml").read_bytes(),
                       BillRef("89R", "HB", 4): (OFFICIAL / "89R_HB_4.xml").read_bytes(),
-                      BillRef("90R", "HB", 101): (OFFICIAL / "90R_HB_101.xml").read_bytes()}
+                      BillRef("90R", "HB", 101): (OFFICIAL / "90R_HB_101.xml").read_bytes(),
+                      BillRef("90R", "HB", 1344): (OFFICIAL / "90R_HB_1344.xml").read_bytes()}
         self.documents = {}
         self.default_document = (OFFICIAL / "90R_HB00101I.htm").read_bytes()
 
@@ -520,3 +521,48 @@ def test_ingest_role_can_store_journal_votes(conn):
     r = enrich_house_journal_votes(conn, _journal()[0], "89R")
     assert r.votes == 3 and r.status == "succeeded"
     conn.execute("reset role")
+
+
+HB1344_HTML = "ftp://ftp.legis.state.tx.us/bills/90R/billtext/HTML/house_bills/HB01300_HB01399/HB01344I.HTM"
+HB1344_PDF = "ftp://ftp.legis.state.tx.us/bills/90R/billtext/pdf/house_bills/HB01300_HB01399/HB01344I.pdf"
+
+
+def test_placeholder_falls_back_to_pdf_then_html(conn):
+    from civictexas_ingest.documents import recover_documents
+
+    provider = FixtureProvider()
+    provider.documents[HB1344_HTML] = (OFFICIAL / "90R_HB01344I.htm").read_bytes()  # official placeholder
+    provider.documents[HB1344_PDF] = (OFFICIAL / "90R_HB01344I.pdf").read_bytes()
+    ref = BillRef("90R", "HB", 1344)
+    sync_bills(conn, provider, "90R", [ref], mode="sample")
+
+    rows = conn.execute("select source_url, is_current, plain_text from source_documents"
+                        " where doc_type = 'bill_text' order by is_current").fetchall()
+    assert len(rows) == 2  # placeholder kept as a record, PDF text current
+    assert "not currently available" in rows[0][2] and rows[0][1] is False
+    assert rows[1][0] == HB1344_PDF and rows[1][1] is True
+    assert "BE IT ENACTED" in rows[1][2] and "H.B. No. 1344" in rows[1][2]
+
+    # Retrying with the same PDF stores nothing new.
+    again = recover_documents(conn, provider, "90R", max_bytes=5_000_000)
+    assert again.checked == 1 and again.recovered_pdf == 1
+    assert count(conn, "select count(*) from source_documents where doc_type = 'bill_text'") == 2
+
+    # SYNTHETIC: the Legislature publishes real HTML for the version.
+    provider.documents[HB1344_HTML] = provider.default_document
+    done = recover_documents(conn, provider, "90R", max_bytes=5_000_000)
+    assert done.recovered_html == 1
+    current = conn.execute("select source_url from source_documents where doc_type = 'bill_text' and is_current").fetchall()
+    assert current == [(HB1344_HTML,)]
+    assert count(conn, "select count(*) from source_documents where doc_type = 'bill_text'") == 3
+    # Nothing left to recover.
+    assert recover_documents(conn, provider, "90R", max_bytes=5_000_000).checked == 0
+
+
+def test_unreadable_pdf_keeps_placeholder(conn):
+    provider = FixtureProvider()
+    provider.documents[HB1344_HTML] = (OFFICIAL / "90R_HB01344I.htm").read_bytes()
+    provider.documents[HB1344_PDF] = b"%PDF-1.4 SYNTHETIC not a real document"
+    sync_bills(conn, provider, "90R", [BillRef("90R", "HB", 1344)], mode="sample")
+    rows = conn.execute("select source_url, is_current from source_documents where doc_type = 'bill_text'").fetchall()
+    assert rows == [(HB1344_HTML, True)]

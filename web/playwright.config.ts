@@ -1,0 +1,20 @@
+import { defineConfig } from "@playwright/test";
+
+// Browser tests run against a running server; they never start one or touch a
+// database themselves. See docs/design-system.md, "Testing".
+//   E2E_BASE_URL         read-only app (default http://localhost:3400)
+//   E2E_UNAVAILABLE_URL  app started with an unreachable DATABASE_URL (optional)
+//   E2E_WRITE_URL        app on a disposable local database, for report submissions (optional)
+// Uses the installed Chrome (channel "chrome"), so no browser download is needed.
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 60_000,
+  fullyParallel: true,
+  workers: 4,
+  reporter: [["list"]],
+  use: {
+    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3400",
+    channel: "chrome",
+    trace: "off",
+  },
+});

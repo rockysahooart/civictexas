@@ -33,3 +33,40 @@ export function truncateForDisplay(text: string, max = MAX_RENDERED_CHARS): { te
   if (opensDel > 0) shown += "-]";
   return { text: shown, truncated: true };
 }
+
+// ---- Section navigation (guided reading) -----------------------------------
+// Bills number their parts "SECTION 1.", "SECTION 2.", sometimes "SECTION 1.01."
+// inside "ARTICLE 1." headings. These anchors are navigation only; the text is
+// never changed.
+
+const SECTION_HEADING = /^[ \t]*(SECTION|ARTICLE)[ \t]+(\d+[A-Z]?(?:\.\d+)?)\./gm;
+
+export type SectionMark = { id: string; label: string };
+export type AnchoredSegment = Segment | { kind: "anchor"; id: string; label: string };
+
+function anchorId(kind: string, number: string): string {
+  return `${kind === "ARTICLE" ? "art" : "sec"}-${number.replace(/\./g, "-")}`;
+}
+
+/** Splits segments at section headings and inserts anchors before them. */
+export function withSectionAnchors(segments: Segment[]): { segments: AnchoredSegment[]; sections: SectionMark[] } {
+  const out: AnchoredSegment[] = [];
+  const sections: SectionMark[] = [];
+  const seen = new Set<string>();
+  for (const segment of segments) {
+    let last = 0;
+    for (const match of segment.text.matchAll(SECTION_HEADING)) {
+      const id = anchorId(match[1], match[2]);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const index = match.index ?? 0;
+      if (index > last) out.push({ kind: segment.kind, text: segment.text.slice(last, index) });
+      const label = `${match[1] === "ARTICLE" ? "Article" : "Section"} ${match[2]}`;
+      out.push({ kind: "anchor", id, label });
+      sections.push({ id, label });
+      last = index;
+    }
+    if (last < segment.text.length) out.push({ kind: segment.kind, text: segment.text.slice(last) });
+  }
+  return { segments: out, sections };
+}

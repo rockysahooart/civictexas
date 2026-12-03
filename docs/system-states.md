@@ -1,0 +1,43 @@
+# System states
+
+Every page says what happened, what still works and what to do next. No state blames the visitor, and no state hides the official source. Tests are in `web/e2e/`.
+
+| State | Where | What the visitor sees | Test |
+| --- | --- | --- | --- |
+| Loading | `/bills` | "Retrieving records…" placeholders shaped like the results | — |
+| Empty results | `/bills` | "No bills match this search", the bill number if one was typed, a link to search again without filters, coverage note | `directory.spec.ts` |
+| Invalid search parameters | `/bills` | Results for the usable criteria and a warning naming the ignored parameters | `directory.spec.ts` |
+| Page out of range | `/bills?page=999` | "There is no page N for this search" and a link to page 1 | `directory.spec.ts` |
+| Missing bill | `/bills/[session]/[id]` | "Bill not in our index", coverage help and a link to Texas Legislature Online | `dossier.spec.ts` |
+| Missing bill text | Bill page | Notice that the text isn't stored yet; official document links remain | — |
+| Partial coverage | Home, `/bills` | Always-visible coverage notice (90th Legislature loaded, 89th sampled) | `responsive.spec.ts` (renders) |
+| Stale data | Bill page, home | "This record may be out of date" with the last check time | — |
+| Database unavailable | All data pages | "Legislative data is unavailable right now", a link to the official source, HTTP status below 500 | `system-states.spec.ts` |
+| Offline | All pages | "You appear to be offline" banner, which clears on reconnect | `system-states.spec.ts` |
+| Server error | All pages | Focused heading, "Try again", link to the bill index and an error reference | — |
+| Report: invalid | Bill page | What to fix; the typed text is kept | `dossier.spec.ts` |
+| Report: rate limited | Bill page | "Too many reports…"; the typed text is kept | `system-states.spec.ts` |
+| Report: network failure | Bill page | "Nothing was sent…"; the typed text is kept | `system-states.spec.ts` |
+| Report: success | Bill page | "Your report was received" status message | `system-states.spec.ts` |
+
+## Running the state tests
+
+Outage tests need a second app started with an unreachable database. Report tests need a third app on a local, disposable database. They never send reports to production.
+
+```bash
+cd web && DATABASE_URL=postgresql://nobody@127.0.0.1:1/none npx next start -p 3401
+```
+
+```bash
+cd web && DATABASE_URL=postgresql://postgres@localhost:54329/civictexas npx next start -p 3402
+```
+
+```bash
+cd web && E2E_UNAVAILABLE_URL=http://localhost:3401 E2E_WRITE_URL=http://localhost:3402 npx playwright test
+```
+
+## Known gaps
+
+- A missing bill page returns HTTP 200 with the not-found content (a soft 404). Next.js streams the page before the bill lookup finishes.
+- Loading, server-error, stale and missing-text states are not covered by automated tests.
+- Stale-data notices depend on the sync's last successful run. There is no alerting yet.

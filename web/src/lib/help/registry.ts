@@ -1,0 +1,421 @@
+// Help Mode content registry: the only place legislative explanations live.
+//
+// Every entry is written from an authoritative source (cited on the entry),
+// reviewed on the date shown, and kept short. Components look entries up by id
+// and never write their own explanations of the legislative process.
+// See docs/help-mode.md for how to add or change an entry.
+
+export type HelpContext = "directory" | "bill" | "status" | "document" | "votes" | "people" | "system" | "search";
+
+export type HelpSource = { label: string; url: string };
+
+export type HelpEntry = {
+  /** Stable identifier. Never reuse or rename: links and tests depend on it. */
+  id: string;
+  /** The word or phrase as it appears in the interface. */
+  term: string;
+  /** One sentence, shown inline. */
+  short: string;
+  /** Optional longer explanation, shown on request. */
+  long?: string;
+  source: HelpSource;
+  contexts: HelpContext[];
+  /** ISO date this entry was last checked against its source. */
+  reviewed: string;
+};
+
+export const TLC_GLOSSARY: HelpSource = {
+  label: "Texas Legislative Council, Glossary of Legislative Terms",
+  url: "https://tlc.texas.gov/docs/legref/glossary.pdf",
+};
+export const TLC_PROCESS: HelpSource = {
+  label: "Texas Legislative Council, The Legislative Process in Texas",
+  url: "https://tlc.texas.gov/docs/legref/legislativeprocess.pdf",
+};
+const LBB_FISCAL: HelpSource = { label: "Legislative Budget Board, Fiscal Notes", url: "https://www.lbb.texas.gov/Fiscal_Notes.aspx" };
+const METHODOLOGY: HelpSource = { label: "Civic Texas methodology", url: "/methodology" };
+
+const REVIEWED = "2026-12-03";
+
+const ENTRIES: HelpEntry[] = [
+  // ---- Terms -------------------------------------------------------------
+  {
+    id: "term.filed",
+    term: "Filed",
+    short: "The bill has been formally introduced in the House or Senate. It is a proposal, not a law.",
+    long: "Bills can be filed before a regular session begins (prefiling) and until the filing deadline, the 60th day of the session, with exceptions. Every filed bill receives a number that stays the same throughout the process.",
+    source: TLC_GLOSSARY,
+    contexts: ["status", "bill", "directory"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.referred",
+    term: "Referred to committee",
+    short: "The bill was sent to a committee for study. No bill can be considered by the full chamber until a committee has considered it.",
+    long: "Referral happens at the bill's first reading. The committee may hold a hearing, change the bill, or leave it pending. Many bills never leave committee.",
+    source: TLC_GLOSSARY,
+    contexts: ["status", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.committee-substitute",
+    term: "Committee substitute",
+    short: "A new version of the bill written by a committee to replace the original. It must keep the same subject.",
+    long: "Committee substitutes are often labeled with \"CS\", as in CSHB 2. When a substitute is adopted, the substitute text is what moves forward.",
+    source: TLC_GLOSSARY,
+    contexts: ["document", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.amendment",
+    term: "Amendment",
+    short: "A proposed change to a bill, offered in committee or by any member during second or third reading.",
+    long: "Adopted amendments are folded into the next printed version of the bill. On third reading, adopting an amendment takes a two-thirds vote of members present.",
+    source: TLC_GLOSSARY,
+    contexts: ["document", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.engrossed",
+    term: "Engrossed",
+    short: "The version passed by the chamber where the bill was filed, with that chamber's amendments included. It goes next to the other chamber.",
+    source: TLC_GLOSSARY,
+    contexts: ["document", "status"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.enrolled",
+    term: "Enrolled",
+    short: "The final version passed by both chambers in identical form, prepared for signature and sent to the Governor.",
+    long: "An enrolled bill is not yet law. The Governor may sign it, veto it, or let it become law without signing.",
+    source: TLC_GLOSSARY,
+    contexts: ["document", "status"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.introduced",
+    term: "Introduced",
+    short: "The version of the bill as it was originally filed.",
+    source: TLC_GLOSSARY,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.passed",
+    term: "Passed",
+    short: "Approved by a vote of the full chamber. Passing one chamber, or even both, does not make a bill law.",
+    long: "A bill must pass both chambers in identical form, then be signed by the Governor or allowed to become law without a signature. Only then is it enacted.",
+    source: TLC_PROCESS,
+    contexts: ["status", "votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.enacted",
+    term: "Enacted",
+    short: "The bill completed the legislative process and became law. Enacted does not always mean in effect yet.",
+    long: "An enacted bill takes effect on its effective date, which may be later than the day it was signed. Some parts of a law can take effect on different dates.",
+    source: TLC_GLOSSARY,
+    contexts: ["status"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.vetoed",
+    term: "Vetoed",
+    short: "The Governor rejected the bill. It did not become law unless both chambers override the veto by a two-thirds vote.",
+    long: "Vetoes issued after the Legislature adjourns cannot be overridden.",
+    source: TLC_PROCESS,
+    contexts: ["status"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.effective-date",
+    term: "Effective date",
+    short: "The date a law becomes binding. It is usually stated in the bill itself, often in its last section.",
+    long: "If a bill states no date, it takes effect on the 91st day after the session's final adjournment. A bill can take effect earlier only if it received a two-thirds vote of all members of each chamber; otherwise an \"immediate\" effective date falls back to the default. Bills can also take effect on a condition, such as voters approving a constitutional amendment.",
+    source: TLC_PROCESS,
+    contexts: ["status", "document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.author",
+    term: "Author",
+    short: "The legislator who files the bill and guides it through the chamber where it was filed.",
+    long: "The Senate allows several primary authors; the House allows one, plus up to four joint authors.",
+    source: TLC_GLOSSARY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.coauthor",
+    term: "Coauthor",
+    short: "A member of the same chamber whom the author authorized to join the bill. There is no limit on coauthors.",
+    source: TLC_GLOSSARY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.sponsor",
+    term: "Sponsor",
+    short: "The legislator in the other chamber who guides the bill after it passes the chamber where it was filed.",
+    source: TLC_GLOSSARY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.cosponsor",
+    term: "Cosponsor",
+    short: "A member of the other chamber who joins the sponsor in guiding the bill there.",
+    source: TLC_GLOSSARY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.fiscal-note",
+    term: "Fiscal note",
+    short: "An estimate by the Legislative Budget Board of a bill's likely cost or savings to the state and local governments.",
+    long: "Fiscal notes are estimates, prepared for each version that needs one. They are not a judgment of whether a bill is good policy.",
+    source: LBB_FISCAL,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.session",
+    term: "Legislative session",
+    short: "The period when the Legislature meets. Regular sessions start in January of odd-numbered years and last up to 140 days.",
+    long: "The Governor can call special (called) sessions of up to 30 days. Codes here combine the Legislature and session: 89R is the 89th Legislature's regular session; 891 is its first called session.",
+    source: TLC_GLOSSARY,
+    contexts: ["search", "directory", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.record-vote",
+    term: "Record vote",
+    short: "A vote in which each member's vote is recorded by name in the House or Senate Journal.",
+    long: "The number shown (for example RV#303) is the House's record vote number. The journals are the official record of how each member voted.",
+    source: TLC_GLOSSARY,
+    contexts: ["votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.caption",
+    term: "Caption",
+    short: "The official one-sentence description of what the bill is about. It gives notice of the subject, not a full summary.",
+    source: TLC_GLOSSARY,
+    contexts: ["bill", "directory"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.joint-resolution",
+    term: "Joint resolution",
+    short: "A measure (HJR or SJR) that proposes a change to the Texas Constitution. It does not go to the Governor; voters must approve it.",
+    source: TLC_GLOSSARY,
+    contexts: ["status", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.companion",
+    term: "Companion bill",
+    short: "A bill filed in the other chamber that is identical or very similar. Companions let both chambers work on the same idea at once.",
+    source: TLC_GLOSSARY,
+    contexts: ["bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "term.subjects",
+    term: "Subjects",
+    short: "Index terms the Texas Legislative Council assigns to each bill. They describe the topic, not the bill's effect.",
+    source: METHODOLOGY,
+    contexts: ["bill", "search"],
+    reviewed: REVIEWED,
+  },
+
+  // ---- Guides for parts of a record -----------------------------------------
+  {
+    id: "guide.status",
+    term: "Reading the status",
+    short: "The stamp shows the latest status in the official history. Passing a chamber, or both, is not the same as becoming law.",
+    long: "A bill becomes law only after both chambers pass the same text and the Governor signs it or lets it become law without a signature. Proposed constitutional amendments (joint resolutions) also need voter approval. Statuses here are derived from the official actions; the official record is the authority.",
+    source: TLC_PROCESS,
+    contexts: ["status", "bill"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "guide.history",
+    term: "Reading the history",
+    short: "Each line is an official action, worded exactly as the Legislature recorded it, with the chamber where it happened.",
+    long: "With Help Mode on, actions that use a defined term are underlined: select one for its meaning. Abbreviations such as RV# (record vote number) refer to the House and Senate Journals.",
+    source: TLC_PROCESS,
+    contexts: ["bill"],
+    reviewed: REVIEWED,
+  },
+
+  // ---- Reading a bill ------------------------------------------------------
+  {
+    id: "reading.structure",
+    term: "How a bill is organized",
+    short: "A bill opens with its caption and the enacting clause, then numbered SECTIONs. Each section usually amends, adds to, or repeals a specific part of Texas law.",
+    long: "Sections often name the code being changed, for example \"Section 12.104, Education Code, is amended\". The last sections usually state the effective date. Use the section list to jump between sections.",
+    source: TLC_PROCESS,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "reading.markup",
+    term: "Added and removed language",
+    short: "Underlined text would be added to existing law. Struck-through text would be removed. Plain text is existing law shown for context.",
+    long: "In a new section that adds law outright, the whole section may be new without underlining. This markup shows proposed changes; it is not the law as it stands today unless the bill was enacted and is in effect.",
+    source: TLC_PROCESS,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "reading.repealer",
+    term: "Repealer",
+    short: "A section that repeals (removes) existing law, usually listing the provisions it removes.",
+    source: TLC_GLOSSARY,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "reading.effective-clause",
+    term: "Effective-date section",
+    short: "Look near the end of the bill for \"This Act takes effect\". Dates can depend on the vote a bill received or on a condition.",
+    source: TLC_PROCESS,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "reading.versions",
+    term: "Versions",
+    short: "Each printed stage of the bill: Introduced, Committee Report, Engrossed, Senate Committee Report and Enrolled. Later versions include adopted changes.",
+    long: "Read the latest version to see the current proposal. Compare versions on the official site to see what changed; side-by-side comparison here is planned.",
+    source: TLC_PROCESS,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+
+  // ---- Searching -----------------------------------------------------------
+  {
+    id: "search.number-vs-keyword",
+    term: "Bill number or keyword",
+    short: "Type a bill number like HB 2 or SB 31 to go straight to that bill. Any other words search captions and subjects.",
+    long: "Bill numbers work with or without spaces or periods (HB2, H.B. 2). Keyword search matches word forms, so \"tax\" also finds \"taxes\". Use quotes for an exact phrase.",
+    source: METHODOLOGY,
+    contexts: ["search"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "search.filters",
+    term: "Filters",
+    short: "Narrow results by session, the chamber where a bill was filed, its current status, or a subject. Filters combine.",
+    source: METHODOLOGY,
+    contexts: ["search"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "search.empty",
+    term: "No results",
+    short: "Try fewer words, remove a filter, or check the session. This site holds the 90th Legislature and only a sample of the 89th.",
+    source: METHODOLOGY,
+    contexts: ["search"],
+    reviewed: REVIEWED,
+  },
+
+  // ---- System conditions ---------------------------------------------------
+  {
+    id: "system.stale",
+    term: "Out-of-date record",
+    short: "This copy hasn't been checked against the official source recently. The official page may have newer actions.",
+    long: "Records are copied from the Texas Legislative Council's bulk files on a schedule. If a sync fails or is delayed, records age until the next successful run.",
+    source: METHODOLOGY,
+    contexts: ["system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.unavailable",
+    term: "Data unavailable",
+    short: "Our database could not be reached. This does not affect the official records, which remain available on Texas Legislature Online.",
+    source: METHODOLOGY,
+    contexts: ["system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.error",
+    term: "Something went wrong",
+    short: "An error occurred on our side while loading this page. Trying again often works. The official site is unaffected.",
+    source: METHODOLOGY,
+    contexts: ["system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.offline",
+    term: "Connection problem",
+    short: "Your device seems to be offline. Pages you already opened stay readable; reconnect to load new records.",
+    source: METHODOLOGY,
+    contexts: ["system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.coverage",
+    term: "Coverage",
+    short: "This site holds bills filed for the 90th Legislature and a small sample of the 89th. A bill missing here may still exist.",
+    source: METHODOLOGY,
+    contexts: ["system", "search", "directory"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.missing-text",
+    term: "Text not stored",
+    short: "We haven't stored this version's text yet. The official HTML and PDF links still work.",
+    source: METHODOLOGY,
+    contexts: ["system", "document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.missing-votes",
+    term: "Member votes not shown",
+    short: "Record votes are listed by number. How each member voted is in the House and Senate Journals, which we don't import yet.",
+    source: METHODOLOGY,
+    contexts: ["system", "votes"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.report",
+    term: "Reporting a problem",
+    short: "Reports go to a review queue. No account is needed and we don't store your IP address. There is a limit of a few reports per hour.",
+    source: METHODOLOGY,
+    contexts: ["system"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "system.party-district",
+    term: "Party and district",
+    short: "Party and district come from Open States, not the official bill record, and are shown only for the Legislature the member served in.",
+    source: METHODOLOGY,
+    contexts: ["people"],
+    reviewed: REVIEWED,
+  },
+];
+
+export const HELP_REGISTRY: ReadonlyMap<string, HelpEntry> = new Map(ENTRIES.map((e) => [e.id, e]));
+
+export function helpEntry(id: string): HelpEntry {
+  const entry = HELP_REGISTRY.get(id);
+  if (!entry) throw new Error(`Unknown help entry: ${id}`);
+  return entry;
+}
+
+export function allHelpEntries(): HelpEntry[] {
+  return [...ENTRIES];
+}
+
+/** Help entry for a bill version description, e.g. "Engrossed" -> term.engrossed. */
+export function versionHelpId(description: string): string {
+  const d = description.toLowerCase();
+  if (d.includes("enrolled")) return "term.enrolled";
+  if (d.includes("engrossed")) return "term.engrossed";
+  if (d.includes("introduced")) return "term.introduced";
+  // A committee report version may or may not be a committee substitute, so it
+  // gets the general explanation of versions rather than a guess.
+  return "reading.versions";
+}

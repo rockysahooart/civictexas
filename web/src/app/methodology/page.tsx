@@ -6,21 +6,21 @@ export default function MethodologyPage() {
   return (
     <article className="max-w-3xl space-y-10">
       <header className="space-y-3">
-        <h1 className="text-4xl">Methodology</h1>
-        <p className="text-xl text-ink-soft">Where our data comes from, how we process it and what its limits are.</p>
+        <h1 className="text-3xl sm:text-4xl">Methodology</h1>
+        <p className="text-xl text-ink-muted">Where our data comes from, how we process it and what its limits are.</p>
       </header>
 
       <section className="space-y-3" aria-labelledby="sources">
-        <h2 id="sources" className="text-2xl">
+        <h2 id="sources" className="border-b-2 border-ink pb-1 text-2xl">
           Data sources
         </h2>
         <p>
           All legislative records on this site come from the{" "}
-          <a href="https://capitol.texas.gov/billlookup/filedownloads.aspx" className="text-sienna underline">
+          <a href="https://capitol.texas.gov/billlookup/filedownloads.aspx" className="link">
             Texas Legislative Council&apos;s bulk downloads
           </a>{" "}
           (ftp.legis.state.tx.us), the same data behind{" "}
-          <a href="https://capitol.texas.gov/" className="text-sienna underline">
+          <a href="https://capitol.texas.gov/" className="link">
             Texas Legislature Online
           </a>
           . These official files are our source of truth. We use them instead of scraping the Legislature&apos;s website,
@@ -28,7 +28,7 @@ export default function MethodologyPage() {
         </p>
         <p>
           Two details the bulk files don&apos;t include come from{" "}
-          <a href="https://openstates.org/" className="text-sienna underline">
+          <a href="https://openstates.org/" className="link">
             Open States
           </a>
           , which compiles them from public records: each member&apos;s party and district, and how each member voted
@@ -43,7 +43,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="sync">
-        <h2 id="sync" className="text-2xl">
+        <h2 id="sync" className="border-b-2 border-ink pb-1 text-2xl">
           How records are updated
         </h2>
         <ul className="ml-5 list-disc space-y-2">
@@ -67,7 +67,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="status">
-        <h2 id="status" className="text-2xl">
+        <h2 id="status" className="border-b-2 border-ink pb-1 text-2xl">
           How we describe a bill&apos;s status
         </h2>
         <p>
@@ -85,7 +85,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="space-y-3" aria-labelledby="summaries">
-        <h2 id="summaries" className="text-2xl">
+        <h2 id="summaries" className="border-b-2 border-ink pb-1 text-2xl">
           Plain-language summaries
         </h2>
         <p>
@@ -113,8 +113,37 @@ export default function MethodologyPage() {
         </ul>
       </section>
 
+      <section className="space-y-3" aria-labelledby="help-mode">
+        <h2 id="help-mode" className="border-b-2 border-ink pb-1 text-2xl">
+          Help Mode
+        </h2>
+        <p>
+          Help Mode adds reference notes, definitions and reading guides next to records. Turn it on or off with the
+          Help Mode button at the top of every page; your choice is saved in a cookie on this device, and switching never
+          reloads the page or changes your search.
+        </p>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Every explanation comes from one reviewed list, written from the Texas Legislative Council&apos;s{" "}
+            <a href="https://tlc.texas.gov/docs/legref/glossary.pdf" className="link">
+              Glossary of Legislative Terms
+            </a>{" "}
+            and{" "}
+            <a href="https://tlc.texas.gov/docs/legref/legislativeprocess.pdf" className="link">
+              The Legislative Process in Texas
+            </a>
+            . Each note shows its source and the date it was last reviewed.
+          </li>
+          <li>
+            Status guidance is derived from the official actions only. It never predicts whether a bill will pass, and
+            it never treats passage as enactment.
+          </li>
+          <li>Help Mode uses no AI. Notes sit beside the official text and never replace or reword it.</li>
+        </ul>
+      </section>
+
       <section className="space-y-3" aria-labelledby="limits">
-        <h2 id="limits" className="text-2xl">
+        <h2 id="limits" className="border-b-2 border-ink pb-1 text-2xl">
           Known limitations
         </h2>
         <ul className="ml-5 list-disc space-y-2">

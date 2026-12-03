@@ -1,31 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityTimeline } from "@/components/admin/activity-timeline";
+import { DossierNav } from "@/components/admin/dossier-nav";
+import { FilingLabel } from "@/components/admin/filing-label";
+import { FolderSection } from "@/components/admin/folder-section";
+import { LegislatorList } from "@/components/admin/legislator-list";
+import { SourceCitation } from "@/components/admin/source-citation";
+import { StatusStamp } from "@/components/admin/status-stamp";
+import { SystemNotice } from "@/components/admin/system-notice";
+import { VersionNav } from "@/components/admin/version-nav";
+import { CommitteeVotes, MemberVotes, RecordVoteList } from "@/components/admin/vote-records";
 import { BillText, BillTextLegend } from "@/components/bill-text";
+import { HelpNote, HelpPanel } from "@/components/help/help-note";
+import { Term } from "@/components/help/term";
 import { DataUnavailable, StaleNotice } from "@/components/notices";
-import { StatusBadge } from "@/components/status-badge";
-import { StatusProgress } from "@/components/status-progress";
+import { BackToResults } from "@/components/search-context";
 import { SummaryView } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { groupByChoice, memberLabel, resultLabel } from "@/lib/members";
+import { formatDate, formatDateTime, isStale } from "@/lib/format";
+import { versionHelpId } from "@/lib/help/registry";
+import {
+  STANDING_LABELS,
+  effectiveDateExplanation,
+  effectiveDateInfo,
+  isJointResolution,
+  statusGuidance,
+} from "@/lib/help/status-guidance";
 import { parseBillSlug } from "@/lib/search-params";
-import { statusExplanation } from "@/lib/status";
+import { BILL_STEPS, billStepIndex, statusExplanation } from "@/lib/status";
+import { cn } from "@/lib/utils";
 import { ReportForm } from "./report-form";
 
 export const dynamic = "force-dynamic";
 
 type Params = { session: string; billId: string };
 
-const ROLE_LABELS: Record<string, string> = {
-  author: "Authors",
-  coauthor: "Coauthors",
-  sponsor: "Sponsors",
-  cosponsor: "Cosponsors",
-};
-const ACTOR_LABELS: Record<string, string> = { house: "House", senate: "Senate", executive: "Governor", other: "" };
-const VISIBLE_ACTIONS = 12;
+const VISIBLE_ACTIONS = 10;
+const ACTOR: Record<string, string> = { house: "House", senate: "Senate", executive: "Governor", other: "" };
 
 async function load(params: Params): Promise<BillPage | null | "unavailable"> {
   const parsed = parseBillSlug(params.billId);
@@ -60,431 +73,347 @@ export default async function BillDetailPage({
   const selected =
     versions.find((v) => v.version_code === sp.version?.toUpperCase()) ?? versions[versions.length - 1] ?? null;
   const text = selected?.document_id ? await getDocumentText(selected.document_id) : null;
-  const sponsorGroups = Object.keys(ROLE_LABELS)
-    .map((role) => ({
-      role,
-      names: sponsors.filter((s) => s.role === role).map((s) => memberLabel(s.display_name, s.party, s.district)),
-    }))
-    .filter((g) => g.names.length > 0);
-  const isBillLike = !["HR", "SR"].includes(bill.bill_type);
+  const isBillLike = !["HR", "SR", "HCR", "SCR"].includes(bill.bill_type);
   const hasMemberDetails = sponsors.some((s) => s.party || s.district);
   const lastAction = actions[actions.length - 1];
+  const newestFirst = [...actions].reverse();
+  const guidance = statusGuidance({
+    status: bill.status,
+    billType: bill.bill_type,
+    hasText: Boolean(text),
+    hasFiscalNote: fiscalNotes.length > 0,
+    hasRecordVotes: floorVotes.length > 0 && memberVotes.length === 0,
+    stale: isStale(bill.last_synced_at),
+  });
+  const effective = effectiveDateInfo(guidance.standing, actions);
+  const effectiveText = effectiveDateExplanation(effective);
+  const hasVotes = committees.length > 0 || floorVotes.length > 0 || memberVotes.length > 0;
+  const step = billStepIndex(bill.status);
+  const stopped = bill.status === "vetoed" || bill.status === "not_passed_session_ended";
+
+  const sections = [
+    { id: "status", label: "Status" },
+    { id: "people", label: "Legislators" },
+    ...(hasVotes ? [{ id: "votes", label: "Votes" }] : []),
+    { id: "history", label: "History" },
+    { id: "text", label: "Documents" },
+    { id: "sources", label: "Sources" },
+  ];
 
   return (
-    <article className="space-y-10">
-      <nav aria-label="Breadcrumb" className="text-sm">
-        <Link href="/bills" className="underline">
-          Bills
-        </Link>{" "}
-        <span aria-hidden="true">/</span> {bill.session_name}
-      </nav>
+    <article className="space-y-8">
+      <BackToResults />
 
-      {/* ---- Official facts ---- */}
-      <header className="space-y-4">
-        <p className="text-sm font-semibold tracking-wider text-ink-soft uppercase">{bill.session_name}</p>
-        <h1 className="text-4xl sm:text-5xl">{bill.identifier}</h1>
-        <p className="max-w-3xl font-serif text-xl leading-snug sm:text-2xl">{bill.caption}</p>
-        <p className="text-sm text-ink-soft">
-          Official caption{bill.caption_version ? `, ${bill.caption_version} version` : ""}.
-        </p>
-        <div className="max-w-3xl space-y-2 border-l-4 border-sienna bg-card p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-semibold">Current status</span>
-            <StatusBadge status={bill.status} className="text-sm" />
-            {bill.status_date && <span className="text-sm text-ink-soft">as of {formatDate(bill.status_date)}</span>}
+      {/* 1–4: identity, status, latest action, caption */}
+      <header id="status" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-ink pb-3">
+          <div>
+            <FilingLabel>
+              {bill.session_name} · Filed in the {bill.chamber === "house" ? "House" : "Senate"}
+            </FilingLabel>
+            <h1 className="mt-1 font-meta text-4xl font-semibold tracking-tight sm:text-5xl">{bill.identifier}</h1>
           </div>
-          <p className="text-sm">{statusExplanation(bill.status, bill.bill_type)}</p>
-          {isBillLike && <StatusProgress status={bill.status} />}
-          {lastAction && (
-            <p className="text-sm text-ink-soft">
-              Last official action: {lastAction.description} ({formatDate(lastAction.action_date)})
+          <StatusStamp status={bill.status} size="lg" />
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+          <div className="space-y-3">
+            <p className="font-semibold">{STANDING_LABELS[guidance.standing]}</p>
+            <p className="max-w-prose">{statusExplanation(bill.status, bill.bill_type)}</p>
+            {bill.status_date && <p className="meta text-ink-muted">Status as of {formatDate(bill.status_date)}</p>}
+
+            {isBillLike && step > 0 && (
+              <ol aria-label="Legislative progress" className="grid grid-cols-4 border border-rule-strong">
+                {BILL_STEPS.map((s, i) => {
+                  const pos = i + 1;
+                  const reached = pos <= step;
+                  const current = pos === step;
+                  return (
+                    <li
+                      key={s.key}
+                      className={cn(
+                        "min-w-0 border-r border-rule px-1.5 py-2 text-center text-[0.75rem] leading-tight [overflow-wrap:anywhere] [hyphens:auto] last:border-r-0 sm:text-sm",
+                        reached ? (current && stopped ? "bg-surface-sunken font-semibold" : current ? "bg-folder font-semibold" : "bg-surface") : "text-ink-muted",
+                      )}
+                    >
+                      <span aria-hidden="true" className="block font-meta text-[0.625rem]">
+                        {reached ? "■" : "□"}
+                      </span>
+                      {s.label}
+                      <span className="sr-only">{current ? " (current stage)" : reached ? " (reached)" : " (not reached)"}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+
+            {lastAction && (
+              <div className="border-l-4 border-ink bg-surface px-3 py-2">
+                <FilingLabel>Latest official action</FilingLabel>
+                <p>
+                  <span className="meta">{formatDate(lastAction.action_date)}</span>
+                  {ACTOR[lastAction.actor] ? ` · ${ACTOR[lastAction.actor]}` : ""} · {lastAction.description}
+                  {lastAction.comment && <span className="meta text-ink-muted"> — {lastAction.comment}</span>}
+                </p>
+              </div>
+            )}
+
+            {guidance.standing === "enacted" && effectiveText && (
+              <div className="border-l-4 border-green bg-success px-3 py-2 text-success-ink">
+                <FilingLabel className="text-success-ink">
+                  <Term id="term.effective-date">Effective date</Term>
+                </FilingLabel>
+                <p className="text-sm">{effectiveText}</p>
+              </div>
+            )}
+            {isJointResolution(bill.bill_type) && (
+              <p className="text-sm">
+                This is a <Term id="term.joint-resolution">joint resolution</Term>: a proposed amendment to the Texas
+                Constitution. It never goes to the Governor and takes effect only if voters approve it.
+              </p>
+            )}
+          </div>
+
+          <HelpNote id="guide.status" className="self-start">
+            <p>
+              <strong>Where this stands:</strong> {guidance.stage}. {guidance.stageExplanation}
             </p>
-          )}
+            {guidance.missing.length > 0 && (
+              <>
+                <p className="font-semibold">Not shown in this record yet:</p>
+                <ul className="ml-4 list-disc">
+                  {guidance.missing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </HelpNote>
+        </div>
+
+        <div className="space-y-1">
+          <FilingLabel>
+            Official <Term id="term.caption">caption</Term>
+            {bill.caption_version ? ` · ${bill.caption_version} version` : ""}
+          </FilingLabel>
+          <p className="max-w-3xl font-document text-lg leading-relaxed sm:text-xl">{bill.caption}</p>
         </div>
         <StaleNotice lastSynced={bill.last_synced_at} />
       </header>
 
-      <section aria-labelledby="people" className="space-y-3">
-        <h2 id="people" className="border-b border-foreground pb-2 text-2xl">
-          Sponsors and details
-        </h2>
-        <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-[12rem_1fr]">
-          {sponsorGroups.map((g) => (
-            <div key={g.role} className="contents">
-              <dt className="font-semibold">{ROLE_LABELS[g.role]}</dt>
-              <dd>
-                {g.names.length > 8 ? (
-                  <details>
-                    <summary className="cursor-pointer">
-                      {g.names.slice(0, 5).join(", ")} and {g.names.length - 5} more
-                    </summary>
-                    <p className="mt-1">{g.names.join(", ")}</p>
-                  </details>
-                ) : (
-                  g.names.join(", ")
-                )}
-              </dd>
-            </div>
-          ))}
-          {committees.length > 0 && (
-            <>
-              <dt className="font-semibold">Committees</dt>
-              <dd>
-                <ul className="space-y-1">
-                  {committees.map((c) => (
-                    <li key={`${c.chamber}-${c.name}`}>
-                      {c.chamber === "house" ? "House" : "Senate"} {c.name}
-                      {c.status ? ` — ${c.status}` : ""}
-                      {c.yeas !== null && (
-                        <span className="text-ink-soft">
-                          {" "}
-                          (committee vote: {c.yeas} ayes, {c.nays} nays, {c.present_not_voting} present not voting,{" "}
-                          {c.absent} absent)
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </>
-          )}
-          {floorVotes.length > 0 && (
-            <>
-              <dt className="font-semibold">Record votes</dt>
-              <dd>
-                <Collapsible items={floorVotes} visible={3} noun="record votes">
-                  {(v) => (
-                    <li key={`${v.chamber}-${v.source_reference}`}>
-                      {v.chamber === "house" ? "House" : "Senate"} {v.source_reference}, {formatDate(v.vote_date)}
-                      {v.motion ? ` (${v.motion})` : ""}
-                    </li>
-                  )}
-                </Collapsible>
-                {memberVotes.length === 0 && (
-                  <p className="mt-1 text-sm text-ink-soft">
-                    Member-by-member votes are published in the House and Senate journals and are not available here
-                    for this bill yet.
-                  </p>
-                )}
-              </dd>
-            </>
-          )}
-          {memberVotes.length > 0 && (
-            <>
-              <dt className="font-semibold">Member votes</dt>
-              <dd className="space-y-4">
-                {memberVotes.map((v) => (
-                  <div key={v.id} className="space-y-1">
-                    <p>
-                      <span className="font-medium">
-                        {v.chamber === "house" ? "House" : "Senate"} vote, {formatDate(v.vote_date)}
-                      </span>
-                      {v.motion ? `: ${v.motion}` : ""}
-                      {resultLabel(v.result) ? ` (${resultLabel(v.result)})` : ""}
-                    </p>
-                    <p className="text-sm text-ink-soft">
-                      {v.yeas ?? 0} yeas, {v.nays ?? 0} nays, {v.present_not_voting ?? 0} present not voting,{" "}
-                      {v.absent ?? 0} absent or excused
-                    </p>
-                    {v.records.length > 0 && (
-                      <details>
-                        <summary className="cursor-pointer text-sm font-medium">How each member voted</summary>
-                        <div className="mt-2 space-y-2 text-sm">
-                          {groupByChoice(v.records).map((g) => (
-                            <div key={g.choice}>
-                              <p className="font-semibold">
-                                {g.label} ({g.records.length})
-                              </p>
-                              <p>{g.records.map((r) => memberLabel(r.voter_name, r.party, r.district)).join(", ")}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                ))}
-                <p className="text-sm text-ink-soft">
-                  Member votes are from Open States, which compiles them from the House and Senate journals. The
-                  journals are the official record.
-                </p>
-              </dd>
-            </>
-          )}
-          {bill.subjects.length > 0 && (
-            <>
-              <dt className="font-semibold">Subjects</dt>
-              <dd>
-                <Collapsible items={bill.subjects} visible={10} noun="subjects" listClassName="flex flex-wrap gap-2">
-                  {(s) => (
-                    <li key={s}>
-                      <Link
-                        href={`/bills?topic=${encodeURIComponent(s)}`}
-                        className="inline-block rounded-sm border border-rule bg-card px-2 py-0.5 text-sm hover:border-sienna"
-                      >
-                        {s.replace(/\s*\([A-Z]\d+\)$/, "")}
-                      </Link>
-                    </li>
-                  )}
-                </Collapsible>
-              </dd>
-            </>
-          )}
-          {bill.companions && (
-            <>
-              <dt className="font-semibold">Companion bills</dt>
-              <dd>{bill.companions}</dd>
-            </>
-          )}
-        </dl>
+      <DossierNav items={sections} />
+
+      {/* 5: legislators */}
+      <FolderSection id="people" title="Legislators and subjects" label="01">
+        <LegislatorList sponsors={sponsors} />
         {hasMemberDetails && (
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-ink-muted">
             Party and district for the {bill.session_name.split(",")[0]} are from Open States and are not part of the
             official bill record.
           </p>
         )}
-      </section>
+        <HelpNote id="system.party-district" />
+        {bill.subjects.length > 0 && (
+          <div className="space-y-1.5">
+            <FilingLabel>
+              <Term id="term.subjects">Subjects</Term> ({bill.subjects.length})
+            </FilingLabel>
+            <ul className="flex flex-wrap gap-1.5">
+              {bill.subjects.map((s) => (
+                <li key={s}>
+                  <Link
+                    href={`/bills?topic=${encodeURIComponent(s)}`}
+                    className="inline-flex min-h-9 items-center border border-control bg-surface px-2 text-sm no-underline hover:bg-folder"
+                  >
+                    {s.replace(/\s*\([A-Z]\d+\)$/, "")}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {bill.companions && (
+          <p className="text-sm">
+            <FilingLabel as="span">
+              <Term id="term.companion">Companion bills</Term>
+            </FilingLabel>{" "}
+            <span className="meta">{bill.companions}</span>
+          </p>
+        )}
+      </FolderSection>
 
-      <section aria-labelledby="history" className="space-y-3">
-        <h2 id="history" className="border-b border-foreground pb-2 text-2xl">
-          Legislative history
-        </h2>
-        <p className="text-sm text-ink-soft">{actions.length} official actions, newest first.</p>
-        <ActionsTable actions={[...actions].reverse().slice(0, VISIBLE_ACTIONS)} />
+      {/* 6: votes */}
+      {hasVotes && (
+        <FolderSection id="votes" title="Votes" label="02">
+          {committees.length > 0 && (
+            <div className="space-y-1">
+              <FilingLabel>Committees</FilingLabel>
+              <CommitteeVotes committees={committees} />
+            </div>
+          )}
+          {floorVotes.length > 0 && <RecordVoteList votes={floorVotes} />}
+          {memberVotes.length > 0 ? (
+            <MemberVotes
+              events={memberVotes}
+              sourceNote="Member votes are from Open States, which compiles them from the House and Senate journals. The journals are the official record."
+            />
+          ) : (
+            floorVotes.length > 0 && (
+              <p className="text-sm text-ink-muted">
+                How each member voted is published in the House and Senate Journals and isn&apos;t shown here yet.
+              </p>
+            )
+          )}
+          <HelpNote id="system.missing-votes" />
+        </FolderSection>
+      )}
+
+      {/* 7: history */}
+      <FolderSection id="history" title="Legislative history" label="03">
+        <p className="meta text-ink-muted">{actions.length} official actions, newest first</p>
+        <HelpNote id="guide.history" />
+        <ActivityTimeline actions={newestFirst.slice(0, VISIBLE_ACTIONS)} />
         {actions.length > VISIBLE_ACTIONS && (
           <details>
-            <summary className="cursor-pointer font-medium">Show {actions.length - VISIBLE_ACTIONS} earlier actions</summary>
-            <ActionsTable actions={[...actions].reverse().slice(VISIBLE_ACTIONS)} />
+            <summary className="min-h-11 py-2 font-semibold">Show {actions.length - VISIBLE_ACTIONS} earlier actions</summary>
+            <ActivityTimeline actions={newestFirst.slice(VISIBLE_ACTIONS)} start={VISIBLE_ACTIONS} />
           </details>
         )}
-      </section>
+      </FolderSection>
 
-      <section aria-labelledby="text" className="space-y-4">
-        <h2 id="text" className="border-b border-foreground pb-2 text-2xl">
-          Bill text
-        </h2>
+      {/* 8: documents */}
+      <FolderSection id="text" title="Documents" label="04">
         {versions.length === 0 ? (
           <p>No text has been published for this measure yet.</p>
         ) : (
-          <>
-            <nav aria-label="Bill versions">
-              <ul className="flex flex-wrap gap-2">
-                {versions.map((v) => {
-                  const active = v.version_code === selected?.version_code;
-                  return (
-                    <li key={v.id}>
-                      <Link
-                        href={`?version=${v.version_code}#text`}
-                        aria-current={active ? "page" : undefined}
-                        className={
-                          active
-                            ? "inline-block rounded-sm border border-foreground bg-foreground px-3 py-1 text-sm text-background"
-                            : "inline-block rounded-sm border border-rule bg-card px-3 py-1 text-sm hover:border-foreground"
-                        }
-                      >
-                        {v.description}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          <div className="space-y-4">
+            <HelpPanel title="How to read a bill">
+              <p>
+                A bill opens with its caption and the enacting clause (&ldquo;BE IT ENACTED BY THE LEGISLATURE OF THE STATE
+                OF TEXAS&rdquo;), then numbered SECTIONs. Each section usually amends, adds to or repeals a specific part of
+                Texas law.
+              </p>
+              <p>
+                Choose a version below. The last one listed is the most recent. <Term id="reading.versions">Versions</Term>{" "}
+                record the bill as it moved:{" "}
+                <Term id="term.introduced">Introduced</Term>, committee reports, <Term id="term.engrossed">Engrossed</Term>{" "}
+                and <Term id="term.enrolled">Enrolled</Term>.
+              </p>
+            </HelpPanel>
+            <VersionNav versions={versions} selected={selected?.version_code ?? null} />
             {selected && (
               <div className="space-y-3">
-                <p className="text-sm">
-                  Showing the <strong>{selected.description}</strong> version.{" "}
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                  <p>
+                    Showing the <strong>{selected.description}</strong> version.
+                  </p>
                   {selected.html_url && (
-                    <a href={selected.html_url} className="text-sienna underline">
+                    <a href={selected.html_url} className="link">
                       Official HTML
                     </a>
                   )}
                   {selected.pdf_url && (
-                    <>
-                      {" · "}
-                      <a href={selected.pdf_url} className="text-sienna underline">
-                        Official PDF
-                      </a>
-                    </>
+                    <a href={selected.pdf_url} className="link">
+                      Official PDF
+                    </a>
                   )}
-                  {selected.retrieved_at && (
-                    <span className="text-ink-soft"> · Retrieved {formatDateTime(selected.retrieved_at)}</span>
-                  )}
-                  {selected.snapshot_count > 1 && (
-                    <span className="text-ink-soft">
-                      {" "}
-                      · The official text of this version has changed since we first stored it ({selected.snapshot_count}{" "}
-                      copies kept).
-                    </span>
-                  )}
-                </p>
+                  {selected.retrieved_at && <span className="meta text-ink-muted">Retrieved {formatDateTime(selected.retrieved_at)}</span>}
+                </div>
+                <HelpNote id={versionHelpId(selected.description)} />
+                {selected.snapshot_count > 1 && (
+                  <SystemNotice title="The official text of this version has changed since we first stored it">
+                    <p>We keep every copy ({selected.snapshot_count} so far). The text below is the latest.</p>
+                  </SystemNotice>
+                )}
                 <BillTextLegend />
                 {text ? (
                   <BillText text={text} officialUrl={selected.html_url} />
                 ) : (
-                  <p className="rounded border border-rule bg-card p-4">
-                    We haven&apos;t stored the text of this version yet. Read it on the official site using the links
-                    above.
-                  </p>
+                  <div className="space-y-2">
+                    <SystemNotice title="We haven't stored the text of this version yet">
+                      <p>Read it on the official site using the links above.</p>
+                    </SystemNotice>
+                    <HelpNote id="system.missing-text" />
+                  </div>
                 )}
               </div>
             )}
-          </>
+          </div>
         )}
-      </section>
 
-      <section aria-labelledby="fiscal" className="space-y-3">
-        <h2 id="fiscal" className="border-b border-foreground pb-2 text-2xl">
-          Fiscal notes
-        </h2>
-        {fiscalNotes.length === 0 ? (
-          <p>No fiscal note has been published for this measure.</p>
-        ) : (
-          <>
-            <p className="text-sm text-ink-soft">
-              Fiscal notes are prepared by the Legislative Budget Board and estimate a bill&apos;s cost to the state and
-              local governments.
-            </p>
-            <ul className="space-y-1">
+        <div className="space-y-2 border-t border-rule pt-4">
+          <FilingLabel>
+            <Term id="term.fiscal-note">Fiscal notes</Term>
+          </FilingLabel>
+          {fiscalNotes.length === 0 ? (
+            <p className="text-sm">No fiscal note has been published for this measure.</p>
+          ) : (
+            <ul className="divide-y divide-rule border-y border-rule">
               {fiscalNotes.map((f) => (
-                <li key={f.version_code}>
-                  {f.description}:{" "}
+                <li key={f.version_code} className="flex flex-wrap items-center gap-x-4 py-1.5 text-sm">
+                  <span className="font-semibold">{f.description}</span>
                   {f.html_url && (
-                    <a href={f.html_url} className="text-sienna underline">
+                    <a href={f.html_url} className="link inline-flex min-h-11 items-center">
                       HTML
                     </a>
                   )}
                   {f.pdf_url && (
-                    <>
-                      {" · "}
-                      <a href={f.pdf_url} className="text-sienna underline">
-                        PDF
-                      </a>
-                    </>
+                    <a href={f.pdf_url} className="link inline-flex min-h-11 items-center">
+                      PDF
+                    </a>
                   )}
                 </li>
               ))}
             </ul>
-          </>
-        )}
-      </section>
+          )}
+        </div>
 
-      {/* ---- AI explanations: visually and structurally separate from official facts ---- */}
-      <section aria-labelledby="summary" className="space-y-3 rounded border-2 border-dashed border-rule p-5">
-        <h2 id="summary" className="text-2xl">
-          Plain-language summary
-        </h2>
-        {summaries.length === 0 ? (
-          <p>
-            No reviewed summary is available for this bill yet. Summaries are generated from the official text and
-            published only after a person has checked them against it. See the{" "}
-            <Link href="/methodology#summaries" className="text-sienna underline">
-              methodology
-            </Link>
-            .
-          </p>
-        ) : (
-          summaries.map((s) => (
-            <div key={s.id} className="space-y-3">
-              <SummaryView summary={s} />
-              <ReportForm targetType="ai_summary" targetId={s.id} />
-            </div>
-          ))
-        )}
-      </section>
+        <div className="space-y-2 border-t border-rule pt-4">
+          <FilingLabel>Plain-language summary</FilingLabel>
+          {summaries.length === 0 ? (
+            <p className="text-sm">
+              No reviewed summary is available for this bill. Summaries are published only after a person checks them
+              against the official text. See the{" "}
+              <Link href="/methodology#summaries" className="link">
+                methodology
+              </Link>
+              .
+            </p>
+          ) : (
+            summaries.map((s) => (
+              <div key={s.id} className="space-y-3">
+                <SummaryView summary={s} />
+                <ReportForm targetType="ai_summary" targetId={s.id} />
+              </div>
+            ))
+          )}
+        </div>
+      </FolderSection>
 
-      <section aria-labelledby="sources" className="space-y-3">
-        <h2 id="sources" className="border-b border-foreground pb-2 text-2xl">
-          Sources and freshness
-        </h2>
-        <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[14rem_1fr]">
-          <dt className="font-semibold">Official bill page</dt>
+      {/* 9–10: sources and freshness */}
+      <FolderSection id="sources" title="Sources and freshness" label="05" tone="plain">
+        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
+          <dt className="filing-label pt-0.5 text-ink">Official page</dt>
           <dd>
-            <a href={bill.official_url} className="text-sienna underline break-all">
-              Texas Legislature Online: {bill.identifier} ({bill.session_id})
-            </a>
+            <SourceCitation label={`Texas Legislature Online: ${bill.identifier} (${bill.session_id})`} href={bill.official_url} />
           </dd>
-          <dt className="font-semibold">Data source</dt>
+          <dt className="filing-label pt-0.5 text-ink">Data source</dt>
           <dd>
-            {bill.source_name}.{" "}
-            <span className="break-all text-ink-soft">{bill.source_url}</span>
+            {bill.source_name}. <span className="meta break-all text-ink-muted">{bill.source_url}</span>
           </dd>
-          <dt className="font-semibold">Source last updated</dt>
-          <dd>{formatDateTime(bill.source_updated_at)}</dd>
-          <dt className="font-semibold">Last synchronized</dt>
-          <dd>{formatDateTime(bill.last_synced_at)}</dd>
+          <dt className="filing-label pt-0.5 text-ink">Source updated</dt>
+          <dd className="meta">{formatDateTime(bill.source_updated_at)}</dd>
+          <dt className="filing-label pt-0.5 text-ink">Last checked</dt>
+          <dd className="meta">{formatDateTime(bill.last_synced_at)}</dd>
           {bill.source_license_notes && (
             <>
-              <dt className="font-semibold">Source disclaimer</dt>
-              <dd className="text-ink-soft">{bill.source_license_notes}</dd>
+              <dt className="filing-label pt-0.5 text-ink">Source disclaimer</dt>
+              <dd className="text-ink-muted">{bill.source_license_notes}</dd>
             </>
           )}
         </dl>
         <ReportForm targetType="bill_data" targetId={bill.id} />
-      </section>
+      </FolderSection>
     </article>
-  );
-}
-
-function ActionsTable({ actions }: { actions: BillPage["actions"] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[32rem] border-collapse text-sm">
-        <caption className="sr-only">Official actions</caption>
-        <thead>
-          <tr className="border-b border-rule text-left">
-            <th scope="col" className="py-2 pr-4 font-semibold">
-              Date
-            </th>
-            <th scope="col" className="py-2 pr-4 font-semibold">
-              Where
-            </th>
-            <th scope="col" className="py-2 font-semibold">
-              Action
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {actions.map((a) => (
-            <tr key={a.sequence} className="border-b border-rule/60 align-top">
-              <td className="py-2 pr-4 whitespace-nowrap">{formatDate(a.action_date)}</td>
-              <td className="py-2 pr-4">{ACTOR_LABELS[a.actor]}</td>
-              <td className="py-2">
-                {a.description}
-                {a.comment && <span className="text-ink-soft"> — {a.comment}</span>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Collapsible<T>({
-  items,
-  visible,
-  noun,
-  listClassName = "space-y-1",
-  children,
-}: {
-  items: T[];
-  visible: number;
-  noun: string;
-  listClassName?: string;
-  children: (item: T) => React.ReactNode;
-}) {
-  const head = items.slice(0, visible);
-  const rest = items.slice(visible);
-  return (
-    <>
-      <ul className={listClassName}>{head.map(children)}</ul>
-      {rest.length > 0 && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-sm font-medium">
-            Show {rest.length} more {noun}
-          </summary>
-          <ul className={`mt-2 ${listClassName}`}>{rest.map(children)}</ul>
-        </details>
-      )}
-    </>
   );
 }

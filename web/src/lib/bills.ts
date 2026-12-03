@@ -44,7 +44,7 @@ export async function getFreshness(): Promise<Freshness[]> {
       left join sync_state st on st.session_id = s.id and st.source_id = 'tlc_ftp'
       left join lateral (
         select status, finished_at from sync_runs
-        where session_id = s.id order by started_at desc limit 1) r on true
+        where session_id = s.id and source_id = 'tlc_ftp' order by started_at desc limit 1) r on true
       order by s.legislature_number desc`,
   );
 }
@@ -132,18 +132,20 @@ export type CommitteeRow = {
   present_not_voting: number | null;
   absent: number | null;
 };
-export type FloorVote = { chamber: string; vote_date: string | null; motion: string | null; source_reference: string };
 export type MemberVoteRecord = { voter_name: string; choice: string; party: string | null; district: string | null };
-export type MemberVoteEvent = {
+/** An official record vote. Counts and member votes are filled from the House Journal when available. */
+export type FloorVote = {
   id: string;
   chamber: string;
   vote_date: string | null;
   motion: string | null;
-  result: string | null;
+  source_reference: string;
   yeas: number | null;
   nays: number | null;
   present_not_voting: number | null;
   absent: number | null;
+  counts_source_id: string | null;
+  source_url: string | null;
   records: MemberVoteRecord[];
 };
 export type Version = {
@@ -175,7 +177,6 @@ export type BillPage = {
   actions: Action[];
   committees: CommitteeRow[];
   floorVotes: FloorVote[];
-  memberVotes: MemberVoteEvent[];
   versions: Version[];
   fiscalNotes: FiscalNote[];
   summaries: Summary[];
@@ -196,7 +197,7 @@ export async function getBill(session: string, billType: string, number: number)
     if (!bill) return null;
 
     const legislature = Number(/^(\d{2,3})/.exec(session)?.[1] ?? 0);
-    const [sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries, memberVoteRows, recordRows] = await Promise.all([
+    const [sponsors, actions, committees, floorVoteRows, versions, fiscalNotes, summaries, recordRows] = await Promise.all([
       tx<Sponsor[]>`
         select l.display_name, s.role, l.chamber, t.party, t.district
         from bill_sponsors s join legislators l on l.id = s.legislator_id
@@ -210,9 +211,12 @@ export async function getBill(session: string, billType: string, number: number)
         from bill_committee_referrals r join committees c on c.id = r.committee_id
         left join votes v on v.bill_id = r.bill_id and v.committee_id = c.id and v.vote_type = 'committee'
         where r.bill_id = ${bill.id} order by c.chamber = ${bill.chamber} desc`,
-      tx<FloorVote[]>`
-        select chamber, vote_date::text, motion, source_reference from votes
-        where bill_id = ${bill.id} and vote_type = 'floor' and source_id = 'tlc_ftp' order by vote_date nulls last`,
+      tx<Omit<FloorVote, "records">[]>`
+        select id, chamber, vote_date::text, motion, source_reference, yeas, nays, present_not_voting, absent,
+               counts_source_id, source_url
+        from votes
+        where bill_id = ${bill.id} and vote_type = 'floor' and source_id = 'tlc_ftp'
+        order by vote_date desc nulls last, nullif(regexp_replace(source_reference, '[^0-9]', '', 'g'), '')::int desc nulls last`,
       tx<Version[]>`
         select v.id, v.version_code, v.description, v.ordinal, v.html_url, v.pdf_url,
                d.id as document_id, d.retrieved_at, d.content_hash,
@@ -231,21 +235,16 @@ export async function getBill(session: string, billType: string, number: number)
         select s.id, v.version_code, s.model_id, s.provider, s.generated_at, s.reviewed_at, s.content
         from ai_summaries s join bill_versions v on v.id = s.bill_version_id
         where s.bill_id = ${bill.id} order by v.ordinal desc`,
-      tx<Omit<MemberVoteEvent, "records">[]>`
-        select id, chamber, vote_date::text, motion, result, yeas, nays, present_not_voting, absent from votes
-        where bill_id = ${bill.id} and vote_type = 'floor' and source_id = 'open_states'
-        order by vote_date nulls last, chamber`,
+      // Member votes as printed in the official House Journal (names as printed; party and district per term).
       tx<(MemberVoteRecord & { vote_id: string })[]>`
         select r.vote_id, r.voter_name, r.choice, t.party, t.district
         from vote_records r join votes v on v.id = r.vote_id
         left join legislator_terms t on t.legislator_id = r.legislator_id and t.legislature_number = ${legislature}
-        where v.bill_id = ${bill.id} and v.source_id = 'open_states' order by r.voter_name`,
+        where v.bill_id = ${bill.id} and v.source_id = 'tlc_ftp' and r.source_id = 'tx_house_journal'
+        order by r.voter_name`,
     ]);
-    const memberVotes = memberVoteRows.map((event) => ({
-      ...event,
-      records: recordRows.filter((r) => r.vote_id === event.id),
-    }));
-    return { bill, sponsors, actions, committees, floorVotes, memberVotes, versions, fiscalNotes, summaries };
+    const floorVotes = floorVoteRows.map((vote) => ({ ...vote, records: recordRows.filter((r) => r.vote_id === vote.id) }));
+    return { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries };
   });
 }
 

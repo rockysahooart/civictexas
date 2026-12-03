@@ -9,7 +9,7 @@ import { SummaryView } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { groupByChoice, listMatchesTotals, memberLabel, resultLabel } from "@/lib/members";
+import { groupByChoice, listMatchesTotals, memberLabel } from "@/lib/members";
 import { parseBillSlug } from "@/lib/search-params";
 import { statusExplanation } from "@/lib/status";
 import { ReportForm } from "./report-form";
@@ -56,7 +56,7 @@ export default async function BillDetailPage({
   if (data === "unavailable") return <DataUnavailable />;
   if (!data) notFound();
 
-  const { bill, sponsors, actions, committees, floorVotes, memberVotes, versions, fiscalNotes, summaries } = data;
+  const { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries } = data;
   const selected =
     versions.find((v) => v.version_code === sp.version?.toUpperCase()) ?? versions[versions.length - 1] ?? null;
   const text = selected?.document_id ? await getDocumentText(selected.document_id) : null;
@@ -152,69 +152,59 @@ export default async function BillDetailPage({
             <>
               <dt className="font-semibold">Record votes</dt>
               <dd>
-                <Collapsible items={floorVotes} visible={3} noun="record votes">
+                <Collapsible items={floorVotes} visible={3} noun="record votes" listClassName="space-y-3">
                   {(v) => (
-                    <li key={`${v.chamber}-${v.source_reference}`}>
-                      {v.chamber === "house" ? "House" : "Senate"} {v.source_reference}, {formatDate(v.vote_date)}
-                      {v.motion ? ` (${v.motion})` : ""}
+                    <li key={`${v.chamber}-${v.source_reference}`} className="space-y-1">
+                      <p>
+                        {v.chamber === "house" ? "House" : "Senate"} {v.source_reference}, {formatDate(v.vote_date)}
+                        {v.motion ? ` (${v.motion})` : ""}
+                      </p>
+                      {v.yeas !== null && (
+                        <p className="text-sm text-ink-soft">
+                          {v.yeas} yeas, {v.nays ?? 0} nays, {v.present_not_voting ?? 0} present not voting,{" "}
+                          {v.absent ?? 0} absent or excused
+                          {v.source_url && (
+                            <>
+                              {" "}
+                              (
+                              <a href={v.source_url} className="text-sienna underline">
+                                House Journal<span className="sr-only">, {v.source_reference}</span>
+                              </a>
+                              )
+                            </>
+                          )}
+                        </p>
+                      )}
+                      {v.records.length > 0 && !listMatchesTotals(v, v.records) && (
+                        <p className="text-sm text-ink-soft">
+                          The member list does not match these totals. Check the journal for the official record.
+                        </p>
+                      )}
+                      {v.records.length > 0 && (
+                        <details>
+                          <summary className="cursor-pointer text-sm font-medium">
+                            How each member voted<span className="sr-only"> on {v.source_reference}</span>
+                          </summary>
+                          <div className="mt-2 space-y-2 text-sm">
+                            {groupByChoice(v.records).map((g) => (
+                              <div key={g.choice}>
+                                <p className="font-semibold">
+                                  {g.label} ({g.records.length})
+                                </p>
+                                <p>{g.records.map((r) => memberLabel(r.voter_name, r.party, r.district)).join("; ")}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </li>
                   )}
                 </Collapsible>
-                {memberVotes.length === 0 && (
-                  <p className="mt-1 text-sm text-ink-soft">
-                    Member-by-member votes are published in the House and Senate journals and are not available here
-                    for this bill yet.
-                  </p>
-                )}
-              </dd>
-            </>
-          )}
-          {memberVotes.length > 0 && (
-            <>
-              <dt className="font-semibold">Member votes</dt>
-              <dd className="space-y-4">
-                {memberVotes.map((v) => (
-                  <div key={v.id} className="space-y-1">
-                    <p>
-                      <span className="font-medium">
-                        {v.chamber === "house" ? "House" : "Senate"} vote, {formatDate(v.vote_date)}
-                      </span>
-                      {v.motion ? `: ${v.motion}` : ""}
-                      {resultLabel(v.result) ? ` (${resultLabel(v.result)})` : ""}
-                    </p>
-                    <p className="text-sm text-ink-soft">
-                      {v.yeas ?? 0} yeas, {v.nays ?? 0} nays, {v.present_not_voting ?? 0} present not voting,{" "}
-                      {v.absent ?? 0} absent or excused
-                    </p>
-                    {v.records.length > 0 && !listMatchesTotals(v, v.records) && (
-                      <p className="text-sm text-ink-soft">
-                        The member list below does not match these totals in the source data. Check the journal for
-                        the official record.
-                      </p>
-                    )}
-                    {v.records.length === 0 && (
-                      <p className="text-sm text-ink-soft">The source has totals but no member-by-member list for this vote.</p>
-                    )}
-                    {v.records.length > 0 && (
-                      <details>
-                        <summary className="cursor-pointer text-sm font-medium">How each member voted</summary>
-                        <div className="mt-2 space-y-2 text-sm">
-                          {groupByChoice(v.records).map((g) => (
-                            <div key={g.choice}>
-                              <p className="font-semibold">
-                                {g.label} ({g.records.length})
-                              </p>
-                              <p>{g.records.map((r) => memberLabel(r.voter_name, r.party, r.district)).join(", ")}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                ))}
-                <p className="text-sm text-ink-soft">
-                  Member votes are from Open States, which compiles them from the House and Senate journals. The
-                  journals are the official record.
+                <p className="mt-2 text-sm text-ink-soft">
+                  {floorVotes.some((v) => v.records.length > 0)
+                    ? "Counts and member votes are from the official House Journal, with names as the journal prints them. Party and district are from Open States. "
+                    : "Member-by-member votes are published in the House and Senate journals and are not available here for this bill yet. "}
+                  Senate record votes are not listed here yet.
                 </p>
               </dd>
             </>

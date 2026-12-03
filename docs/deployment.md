@@ -100,7 +100,7 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 ### Known limitations
 
 - A bill URL that doesn't exist (for example `/bills/89R/HB9999`) shows the not-found page but returns HTTP 200, not 404. The response starts streaming the loading state before the lookup finishes.
-- The 89th Legislature has only a 15-bill sample. Party and district come from Open States, and only for members matched with certainty. Member-level floor votes are not shown (the Open States data failed the journal check). Party and district don't exist for the 90th Legislature until it convenes in January 2027.
+- The 89th Legislature has only a 15-bill sample. Party and district come from Open States, and only for members matched with certainty. House member votes come from the House Journal once each day's final journal is published. Senate member votes are not included yet. Party and district don't exist for the 90th Legislature until it convenes in January 2027.
 - A session's "last successful sync" on the home page is the latest successful run of any kind for that session, including a run of a few specific bills. Each bill's own sync time is exact.
 - A bill whose fetch fails in a full run is retried by the next full run, or by an incremental run when the state lists it as changed. Failures are listed in `sync_runs.errors`.
 - The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.

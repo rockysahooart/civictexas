@@ -27,7 +27,12 @@ export default function MethodologyPage() {
           as the Council asks automated users to do.
         </p>
         <p>
-          Two details the bulk files don&apos;t include come from{" "}
+          Floor vote counts and each member&apos;s House vote come from the official{" "}
+          <a href="https://journals.house.texas.gov/" className="text-sienna underline">
+            House Journal
+          </a>
+          , matched to the record votes in the bill history by record number. Two details the bulk files don&apos;t
+          include come from{" "}
           <a href="https://openstates.org/" className="text-sienna underline">
             Open States
           </a>
@@ -119,9 +124,9 @@ export default function MethodologyPage() {
         <ul className="ml-5 list-disc space-y-2">
           <li>Bills filed for the 90th Legislature are loaded, but the 89th Legislature has only a small sample.</li>
           <li>
-            Member-by-member floor votes are not shown yet. We tested Open States&apos; Texas vote data against the
-            House and Senate journals, and its member lists did not match the official record closely enough to publish.
-            Each record vote links to its official reference; the journals are the official record.
+            House record votes show the counts and each member&apos;s vote from the official House Journal, with names as
+            the journal prints them. A member list is shown only when it adds up to the journal&apos;s totals. Senate
+            member votes are not included yet. A vote appears once the House publishes that day&apos;s final journal.
           </li>
           <li>
             Party and district appear only when a member can be matched with certainty to the Open States record for that

@@ -32,7 +32,7 @@ flowchart LR
 | `supabase/local/supabase_shim.sql` | Local development only. Recreates Supabase's `auth.uid()` and roles on plain PostgreSQL. |
 | `ingestion/` | Python 3.9+ package `civictexas_ingest`. Provider interface, the official TLC provider, status mapping, text extraction, sync orchestration. Only runtime dependency: `psycopg`. |
 | `summarization/` | Python package `civictexas_summarize`. Structured summary schema, prompt, provider interface, citation validator, review workflow, evaluation dataset. No model provider is configured. |
-| `web/` | Next.js 16 (App Router, Turbopack builds), React 19, TypeScript, Tailwind CSS 4, shadcn/ui. Server components query PostgreSQL directly. |
+| `web/` | Next.js 16 (App Router, Turbopack builds), React 19, TypeScript, Tailwind CSS 4. Server components query PostgreSQL directly. Interface components follow the Administrative Modernism design system ([design-system.md](design-system.md)); Help Mode is described in [help-mode.md](help-mode.md) and error and empty states in [system-states.md](system-states.md). |
 | `.github/workflows/` | `ci.yml` (tests, lint, build), `sync.yml` (scheduled incremental sync, inactive until a `DATABASE_URL` secret exists) and `pages.yml` (deploys the waitlist only). |
 
 ## Key design decisions
@@ -58,6 +58,10 @@ The web app, Python pipeline and database constraint share one status list, and 
 **Row-level security is the access model.** Public legislative tables are readable by `anon`, with no write policies. `ai_summaries` are visible to the public only when `review_status = 'approved'`. Users can read and change only their own saved bills and profile (but not their role). Anyone can file a report without an account. The web app runs every query inside a transaction that does `set local role anon`, so it gets exactly the public view even though it connects with a privileged connection string.
 
 **Freshness is shown, not implied.** Every bill stores `source_updated_at` (from the source) and `last_synced_at` (when we last confirmed it). Pages show both and warn when a record is older than `NEXT_PUBLIC_STALE_AFTER_HOURS`. Every run is logged in `sync_runs` with counts and per-bill errors. `sync_state` keeps the incremental cursor, which only advances when every bill in the run succeeded.
+
+**Help Mode is server-rendered and switched by CSS.** A cookie sets `data-help` on `<html>` during server rendering; help content is always in the HTML and hidden by CSS when off. Switching flips one attribute, so it can't reset a search, refetch data or cause a hydration mismatch. All explanations come from one reviewed, cited registry (`web/src/lib/help/registry.ts`). See [help-mode.md](help-mode.md).
+
+**Generated explanations have a separate, labeled slot.** `web/src/lib/explanations.ts` and `ExplanationFrame` define how a future reviewed explanation is shown: cited, with provenance and uncertainties, visibly apart from official text. No model is connected.
 
 ## Ingestion details
 
@@ -94,4 +98,4 @@ The web app, Python pipeline and database constraint share one status list, and 
 | --- | --- | --- |
 | Supabase client for data access | Direct PostgreSQL from server components (`postgres` driver), as `anon` | Full-text ranking and multi-filter queries are simpler in SQL, and RLS still applies. Works with Supabase's connection pooler. Supabase Auth will use `@supabase/ssr` when accounts are added. |
 | Supabase for local development | Plain PostgreSQL 16 plus a small shim | The Supabase CLI needs Docker, which isn't required now. The migrations are unchanged and work on Supabase. |
-| shadcn/ui throughout | shadcn Button, Input, Badge, Alert, Skeleton. Native `<select>` for filters. | Native selects work without JavaScript inside a GET search form and are more accessible on mobile. |
+| shadcn/ui throughout | Own components in the Administrative Modernism design system (Phase 3; shadcn removed). Native `<select>` for filters. | A records-office look needs few, plain components; native selects work without JavaScript inside a GET search form and are more accessible on mobile. |

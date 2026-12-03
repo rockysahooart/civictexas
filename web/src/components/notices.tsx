@@ -1,45 +1,57 @@
 import Link from "next/link";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { SystemNotice } from "@/components/admin/system-notice";
+import { HelpNote } from "@/components/help/help-note";
+import { OFFICIAL_SITE } from "@/config/brand";
 import { formatDateTime, isStale, relativeAge, staleAfterHours } from "@/lib/format";
 
 export function StaleNotice({ lastSynced }: { lastSynced: Date | null }) {
   if (!isStale(lastSynced)) return null;
   return (
-    <Alert role="note" className="border-[#e2c77f] bg-warning-bg text-warning-ink">
-      <AlertTitle>This record may be out of date</AlertTitle>
-      <AlertDescription className="text-warning-ink">
-        It was last checked against the official source{" "}
-        {lastSynced ? `${relativeAge(lastSynced)} (${formatDateTime(lastSynced)})` : "at an unknown time"}, which is
-        longer than our {staleAfterHours()}-hour target. Check the official record for the latest information.
-      </AlertDescription>
-    </Alert>
+    <div className="space-y-2">
+      <SystemNotice tone="warning" title="This record may be out of date">
+        <p>
+          It was last checked against the official source{" "}
+          {lastSynced ? `${relativeAge(lastSynced)} (${formatDateTime(lastSynced)})` : "at an unknown time"}, longer than
+          our {staleAfterHours()}-hour target. The official record may have newer actions.
+        </p>
+      </SystemNotice>
+      <HelpNote id="system.stale" />
+    </div>
   );
 }
 
 export function DataUnavailable() {
   return (
-    <Alert role="note" className="border-rule bg-card">
-      <AlertTitle>Legislative data is unavailable right now</AlertTitle>
-      <AlertDescription>
-        We couldn&apos;t reach our database. You can still find every bill on{" "}
-        <a href="https://capitol.texas.gov/" className="text-sienna underline">
-          Texas Legislature Online
-        </a>
-        , the official source. If you run this site locally, see the{" "}
-        <Link href="/methodology" className="text-sienna underline">
-          methodology
-        </Link>{" "}
-        page and the project README for setup steps.
-      </AlertDescription>
-    </Alert>
+    <div className="space-y-2">
+      <SystemNotice tone="error" role="alert" title="Legislative data is unavailable right now">
+        <p>
+          We couldn&apos;t reach our database. Every bill is still available on{" "}
+          <a href={OFFICIAL_SITE.url} className="link">
+            {OFFICIAL_SITE.name}
+          </a>
+          , the official source. You can also reload this page in a few minutes.
+        </p>
+      </SystemNotice>
+      <HelpNote id="system.unavailable">
+        <p>
+          What still works: the <Link href="/methodology" className="link">methodology</Link> and{" "}
+          <Link href="/about" className="link">about</Link> pages, and the official site above.
+        </p>
+      </HelpNote>
+    </div>
   );
 }
 
-export function ProofOfConceptNotice() {
+/** Coverage is a real limitation, so it stays visible with Help Mode off. */
+export function CoverageNotice({ className }: { className?: string }) {
   return (
-    <p className="border-l-4 border-sienna bg-card px-4 py-3 text-sm">
-      <strong>Early version.</strong> This directory covers bills filed for the 90th Legislature (2027), plus a small
-      sample from the 89th. It is updated from official records every few hours, not in real time.
-    </p>
+    <div className={className}>
+      <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm">
+        <span className="filing-label mr-2 text-accent-deep">Coverage</span>
+        Bills filed for the 90th Legislature (2027) and a small sample of the 89th. Updated from official records every
+        few hours, not in real time.
+      </p>
+      <HelpNote id="system.coverage" className="mt-2" />
+    </div>
   );
 }

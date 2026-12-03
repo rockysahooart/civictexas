@@ -23,6 +23,17 @@ In priority order. An item is checked only when it has been implemented and veri
 - [ ] Version comparison view (diff between two versions)
 - [ ] Monitoring: alert when a sync fails or data passes the stale threshold
 
+## Phase 3 design: Administrative Modernism and Help Mode
+
+- [x] Design tokens, type and reusable components ([design-system.md](design-system.md))
+- [x] Homepage oriented to recent filings, latest actions and bills that became law
+- [x] Bill pages reordered: identity, status, latest action, caption, people, votes, history, documents, sources
+- [x] Help Mode with a reviewed, cited registry ([help-mode.md](help-mode.md))
+- [x] Clear loading, empty, error, outage, offline and report states ([system-states.md](system-states.md))
+- [x] Playwright and axe tests across seven widths, Help Mode on and off
+- [ ] Run the Playwright suite in CI (needs a database service in the workflow)
+- [ ] Return HTTP 404 for missing bill pages
+
 ## Milestone 3: Summaries
 
 - [ ] Choose and approve a model provider, and add its adapter

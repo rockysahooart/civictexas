@@ -1,127 +1,300 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Administrative Modernism: design tokens.
+ * Foundation colors are named for what they are; components use only the
+ * semantic tokens below (via Tailwind utilities such as bg-surface, text-ink,
+ * border-rule). Contrast ratios are against --paper unless stated.
+ * See docs/design-system.md.
+ */
+:root {
+  /* Foundation */
+  --archive-paper: #f3f0e7;
+  --manila: #dcc79d;
+  --printing-ink: #25251f; /* 13.5:1 */
+  --admin-red: #963f35; /* 6.0:1; 4.2:1 on manila: large text only there */
+  --admin-red-deep: #7e3229; /* 7.8:1; 5.4:1 on manila */
+  --institutional-green: #465747; /* 6.8:1 */
+  --filing-gray: #a9a396; /* 2.2:1: decorative rules only, never text or control borders */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-serif);
-  --font-serif: var(--font-serif);
-  --color-sienna: var(--sienna);
-  --color-ink-soft: var(--ink-soft);
-  --color-rule: var(--rule);
-  --color-success: var(--success);
-  --color-warning-bg: var(--warning-bg);
-  --color-warning-ink: var(--warning-ink);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Surfaces */
+  --paper: var(--archive-paper);
+  --surface: #fbf9f3; /* records and documents laid on the desk */
+  --surface-sunken: #ebe6d9;
+  --folder: var(--manila);
+  --folder-edge: #c4ad7d;
+
+  /* Text */
+  --ink: var(--printing-ink);
+  --ink-muted: #55534a; /* 6.8:1 on paper, 4.7:1 on manila */
+  --ink-inverse: var(--archive-paper);
+
+  /* Lines */
+  --rule: var(--filing-gray);
+  --rule-strong: var(--printing-ink);
+  --control-border: #7d776a; /* 3.9:1, meets non-text contrast */
+
+  /* Interaction */
+  --link: var(--admin-red-deep);
+  --link-hover: var(--printing-ink);
+  --focus: var(--printing-ink);
+  --selected-bg: var(--printing-ink);
+  --selected-fg: var(--archive-paper);
+
+  /* Feedback */
+  --notice-bg: #efe6d2;
+  --notice-border: var(--folder-edge);
+  --warning-bg: #f2e3c4;
+  --warning-ink: #5b3d0a; /* 8.4:1 on warning-bg */
+  --error-bg: #f2e3df;
+  --error-ink: var(--admin-red-deep); /* 7.1:1 on error-bg */
+  --success-bg: #e4e9e2;
+  --success-ink: #3a4a3b; /* 7.7:1 on success-bg */
+
+  /* Legislative status stamps */
+  --stamp-enacted: var(--institutional-green);
+  --stamp-stopped: var(--admin-red);
+  --stamp-progress: var(--printing-ink);
+  --stamp-neutral: var(--ink-muted);
+
+  /* Help Mode marginalia */
+  --help-bg: #f7f1df;
+  --help-border: var(--admin-red);
+  --help-ink: var(--printing-ink);
+
+  /* Amendment markup in bill text */
+  --text-added-bg: #e4e9e2;
+  --text-added-ink: #2c3a2d;
+  --text-removed-bg: #f2e3df;
+  --text-removed-ink: #6a2920;
+
+  /* Height of the sticky masthead bar; sticky in-page navigation sits below it. */
+  --masthead-h: 3.75rem;
+
+  /* Fallback stacks; next/font sets the --font-*-face variables on <html>. */
+  --font-sans: var(--font-grotesk-face, "Helvetica Neue"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-document: var(--font-typewriter-face, "Courier Prime"), "Courier New", Courier, ui-monospace, monospace;
+  --font-meta: var(--font-plex-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-:root {
-  /* Civic Texas palette, shared with the waitlist page. Light theme only for now. */
-  --paper: #f6f3ec;
-  --ink: #1b1d21;
-  --ink-soft: #4a4d54;      /* 8:1 on paper */
-  --rule: #d9d3c6;
-  --sienna: #8a3f14;        /* 7:1 on paper */
-  --success: #23613a;
-  --warning-bg: #fbf1dc;
-  --warning-ink: #6b4500;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-folder: var(--folder);
+  --color-folder-edge: var(--folder-edge);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-control: var(--control-border);
+  --color-link: var(--link);
+  --color-accent: var(--admin-red);
+  --color-accent-deep: var(--admin-red-deep);
+  --color-green: var(--institutional-green);
+  --color-selected: var(--selected-bg);
+  --color-selected-fg: var(--selected-fg);
+  --color-notice: var(--notice-bg);
+  --color-notice-border: var(--notice-border);
+  --color-warning: var(--warning-bg);
+  --color-warning-ink: var(--warning-ink);
+  --color-error: var(--error-bg);
+  --color-error-ink: var(--error-ink);
+  --color-success: var(--success-bg);
+  --color-success-ink: var(--success-ink);
+  --color-help: var(--help-bg);
+  --color-help-border: var(--help-border);
+  --color-stamp-enacted: var(--stamp-enacted);
+  --color-stamp-stopped: var(--stamp-stopped);
+  --color-stamp-progress: var(--stamp-progress);
+  --color-stamp-neutral: var(--stamp-neutral);
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: #fffdf8;
-  --card-foreground: var(--ink);
-  --popover: #fffdf8;
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: #ece7dc;
-  --secondary-foreground: var(--ink);
-  --muted: #ece7dc;
-  --muted-foreground: var(--ink-soft);
-  --accent: #ece7dc;
-  --accent-foreground: var(--ink);
-  --destructive: #a3261b;
-  --border: var(--rule);
-  --input: #8d8a83;
-  --ring: #1f5fbf;
-  --radius: 0.25rem;
+  --font-sans: var(--font-sans);
+  --font-document: var(--font-document);
+  --font-meta: var(--font-meta);
+  --font-mono: var(--font-meta);
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-geist-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    scroll-padding-top: calc(var(--masthead-h) + 3.5rem);
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.55;
   }
-  html {
-    @apply font-sans;
+  *,
+  ::before,
+  ::after {
+    border-color: var(--rule);
   }
-  h1, h2, h3 {
-    font-family: var(--font-serif);
-    font-weight: 600;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.01em;
     line-height: 1.15;
   }
   a {
-    text-underline-offset: 0.18em;
+    color: inherit;
+    text-underline-offset: 0.2em;
   }
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
   ins.bill-add {
     text-decoration: underline;
     text-decoration-thickness: 2px;
-    background: #e6f0e4;
-    color: #173f22;
+    background: var(--text-added-bg);
+    color: var(--text-added-ink);
   }
   del.bill-del {
     text-decoration: line-through;
-    background: #f6e3df;
-    color: #6e1c13;
+    background: var(--text-removed-bg);
+    color: var(--text-removed-ink);
+  }
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--manila);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  /* Body links inside records and notes. */
+  .link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    color: var(--link-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Typewritten metadata: dates, reference numbers, filing labels. */
+  .meta {
+    font-family: var(--font-meta);
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+  }
+  .filing-label {
+    font-family: var(--font-meta);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Squared form controls with visible 3:1 borders and 44px touch height. */
+  .control {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--control-border);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0.5rem 0.625rem;
+    font-size: 1rem;
+  }
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    padding: 0.5rem 1.125rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--ink);
+    color: var(--ink-inverse);
+  }
+  .button:hover {
+    background: var(--admin-red-deep);
+    border-color: var(--admin-red-deep);
+  }
+  .button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .button-secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+  .button-secondary:hover {
+    background: var(--surface-sunken);
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* Faint ruled-ledger texture for records; removed for print and forced colors. */
+  .ledger {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.75rem - 1px),
+      color-mix(in srgb, var(--filing-gray) 28%, transparent) calc(1.75rem - 1px),
+      color-mix(in srgb, var(--filing-gray) 28%, transparent) 1.75rem
+    );
+  }
+}
+
+/*
+ * Help Mode. Help content is rendered on the server and shown or hidden by an
+ * attribute on <html>, so switching it never navigates, refetches, resets
+ * forms or moves the reading position. Hidden help is display:none, which also
+ * removes it from the accessibility tree.
+ */
+html[data-help="off"] .help-only,
+html[data-help="on"] .help-off-only {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .help-only {
+    animation: help-in 160ms ease-out;
+  }
+  @keyframes help-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .ledger {
+    background-image: none;
+  }
+}
+
+@media print {
+  .help-only,
+  .no-print {
+    display: none !important;
   }
 }

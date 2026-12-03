@@ -71,3 +71,8 @@ export function parseBillSlug(slug: string): { billType: string; number: number 
 export function billSlug(billType: string, number: number): string {
   return `${billType}${number}`;
 }
+
+/** A remembered /bills query string, accepted only if it is a plain query (never a path or URL). */
+export function safeStoredSearch(stored: string | null): string {
+  return stored && /^\?[\w%+.=&,\-()]*$/.test(stored) ? stored : "";
+}

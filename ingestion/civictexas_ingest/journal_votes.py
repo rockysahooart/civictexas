@@ -68,14 +68,13 @@ def _store(conn: psycopg.Connection, vote_id, journal_vote: JournalVote, url: st
     conn.execute("delete from vote_records where vote_id = %s", (vote_id,))
     if not publish_members:
         return 0
-    stored = 0
-    for choice, voters in journal_vote.lists.items():
-        for name in voters:
-            conn.execute(
-                "insert into vote_records (vote_id, legislator_id, voter_name, choice, source_id) "
-                "values (%s, %s, %s, %s, %s)", (vote_id, names.resolve(name), name, choice, SOURCE_ID))
-            stored += 1
-    return stored
+    rows = [(vote_id, names.resolve(name), name, choice, SOURCE_ID)
+            for choice, voters in journal_vote.lists.items() for name in voters]
+    # One batched statement per vote (psycopg pipelines executemany): ~150 rows, one round trip.
+    with conn.cursor() as cur:
+        cur.executemany("insert into vote_records (vote_id, legislator_id, voter_name, choice, source_id) "
+                        "values (%s, %s, %s, %s, %s)", rows)
+    return len(rows)
 
 
 def enrich_house_journal_votes(conn: psycopg.Connection, journal: HouseJournal, session_id: str,

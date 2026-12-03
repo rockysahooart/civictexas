@@ -133,7 +133,7 @@ These are the standards the project holds itself to. Where a standard is already
 ├── index.html, styles.css, script.js, assets/   # Public waitlist (GitHub Pages, unchanged)
 ├── web/                          # Application (Next.js)
 │   └── src/
-│       ├── app/                  # Routes: /, /bills, /bills/[session]/[billId], /about, /methodology
+│       ├── app/                  # Routes: /, /bills, /bills/[session]/[billId], /about, /transparency
 │       ├── components/           # Design-system components (admin/), Help Mode (help/), bill text, notices
 │       └── lib/                  # Database access, queries, search parsing, status labels
 ├── ingestion/                    # Legislative data ingestion (Python)

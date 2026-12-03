@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { COVERAGE } from "@/config/coverage";
 import { FilingLabel } from "@/components/admin/filing-label";
 import { IndexRow } from "@/components/admin/index-row";
 import { SystemNotice } from "@/components/admin/system-notice";
@@ -206,7 +207,7 @@ export default async function BillsPage({
             {freshness
               .filter((f) => f.last_successful_at)
               .map((f) => `${f.session_id} checked ${formatDateTime(f.last_successful_at)}`)
-              .join(" · ") || "Not synchronized yet"}
+              .join(" · ") || "Not yet checked against the official source"}
           </p>
         </div>
 
@@ -229,7 +230,7 @@ export default async function BillsPage({
 
         {results.total === 0 ? (
           <div className="space-y-3">
-            <SystemNotice title={hasFilters ? "No bills match this search" : "No bills have been loaded yet"}>
+            <SystemNotice title={hasFilters ? "No bills match this search" : "No bills are available"}>
               <ul className="ml-5 list-disc space-y-1">
                 {filters.billNumber && (
                   <li>
@@ -249,7 +250,7 @@ export default async function BillsPage({
                   </li>
                 )}
                 {filters.q && !filters.billNumber && <li>Try fewer or different words.</li>}
-                <li>We hold the 90th Legislature and only a sample of the 89th.</li>
+                <li>This site holds {COVERAGE.short}.</li>
               </ul>
             </SystemNotice>
             <HelpNote id="search.empty" />

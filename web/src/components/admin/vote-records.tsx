@@ -41,7 +41,7 @@ export function CommitteeVotes({ committees }: { committees: CommitteeRow[] }) {
         </li>
       ))}
       <li className="py-2 text-sm text-ink-muted">
-        Committee membership and each member&apos;s committee vote aren&apos;t loaded yet, so committee votes are shown as
+        Committee membership and each member&apos;s committee vote are not included, so committee votes are shown as
         totals.
       </li>
     </ul>
@@ -103,7 +103,7 @@ export function RecordVoteList({
           <VoteTally prefix={`rv-${id}`} counts={v} threshold={threshold} />
         ) : (
           <p className="text-sm text-ink-muted">
-            The official history lists this record vote without totals, and we haven&apos;t matched it to a journal yet.
+            The official history lists this record vote without totals, and no House Journal total has been matched to it.
           </p>
         )}
         {threshold && (

@@ -91,14 +91,14 @@ export default async function LegislaturePage({
       </header>
 
       {ignored && (
-        <SystemNotice tone="warning" title="That Legislature isn't loaded">
+        <SystemNotice tone="warning" title="No member records for that Legislature">
           <p>We don&apos;t have member records for Legislature &quot;{String(raw.legislature)}&quot;. Showing the {current?.name}.</p>
         </SystemNotice>
       )}
 
       {!current ? (
-        <SystemNotice title="No member records yet">
-          <p>Member records haven&apos;t been loaded. Bill pages still list authors and sponsors from the official record.</p>
+        <SystemNotice title="No member records are available">
+          <p>Bill pages still list authors and sponsors from the official record. <Link href="/bills" className="link">Search bills</Link>.</p>
         </SystemNotice>
       ) : (
         <>
@@ -230,8 +230,8 @@ export default async function LegislaturePage({
               sources={[{ ...OPEN_STATES, note: "members and party" }]}
               caption={
                 comps.length === 1
-                  ? `Only the ${current.name} is loaded so far. Earlier Legislatures will appear here as they are added; the 90th Legislature's members are added after they take office in January 2027.`
-                  : `${comps.length} Legislatures loaded.`
+                  ? `Member records are available for the ${current.name} only. The 90th Legislature's members are added after they take office in January 2027.`
+                  : `Member records for ${comps.length} Legislatures.`
               }
             >
               <CompositionComparison
@@ -243,10 +243,10 @@ export default async function LegislaturePage({
             </Figure>
           </FolderSection>
 
-          <SystemNotice title="Not shown yet">
+          <SystemNotice title="Not included on this page">
             <ul className="ml-5 list-disc space-y-1">
-              <li>District maps: we don&apos;t hold verified district boundaries yet.</li>
-              <li>Committee membership: not loaded yet. Bill pages show committee votes as totals.</li>
+              <li>District maps: this site doesn&apos;t hold verified district boundaries.</li>
+              <li>Committee membership. Bill pages show committee votes as totals.</li>
               <li>Members who joined or left during a session may be missing or listed once.</li>
             </ul>
           </SystemNotice>

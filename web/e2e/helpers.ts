@@ -16,7 +16,7 @@ export const PAGES = [
   "/bills/89R/SB1",
   "/bills/90R/HB101",
   "/legislature",
-  "/methodology",
+  "/transparency",
   "/about",
   "/bills/89R/HB9999",
   "/no-such-page",

@@ -199,3 +199,31 @@ def test_full_text_search(conn):
     assert found == [("HB 101",)]
     found = conn.execute("select identifier from bills where search @@ plainto_tsquery('simple', 'HB101')").fetchall()
     assert found == [("HB 101",)]
+
+
+def test_restricted_roles(conn):
+    # The sync job's role can run a full sync, including document snapshots.
+    conn.execute("set role civictexas_ingest")
+    result = sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample")
+    assert result.status == "succeeded" and result.documents_added == 10
+    # ...but cannot touch community or user tables, or rewrite official text.
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("select count(*) from content_reports")
+    conn.rollback()
+    conn.execute("set role civictexas_ingest")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("update source_documents set plain_text = 'x'")
+    conn.rollback()
+
+    # The web role has no direct access; it can only act as anon.
+    conn.execute("set role civictexas_web")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("select count(*) from bills")
+    conn.rollback()
+    conn.execute("set role civictexas_web")
+    conn.execute("set local role anon")
+    assert count(conn, "select count(*) from bills") == 1
+    conn.rollback()
+    # (Whether civictexas_web may SET ROLE to other roles depends on the login
+    # user, so it is checked against a real login, not in this superuser test.)
+    conn.execute("reset role")

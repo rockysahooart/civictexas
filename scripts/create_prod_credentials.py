@@ -11,7 +11,8 @@ civictexas_ingest and civictexas_web, and writes:
 back into .env.production.local. Passwords are never printed. Re-running
 rotates both passwords (update the GitHub secret and Vercel afterwards).
 
-    ingestion/.venv/bin/python scripts/create_prod_credentials.py
+    ingestion/.venv/bin/python scripts/create_prod_credentials.py            # both roles
+    ingestion/.venv/bin/python scripts/create_prod_credentials.py civictexas_web
 """
 import os
 import secrets
@@ -54,9 +55,16 @@ def main() -> int:
         print(f"Missing in {ENV_FILE.name}: {', '.join(missing)}", file=sys.stderr)
         return 2
 
+    selected = sys.argv[1:] or list(ROLES)
+    unknown = [r for r in selected if r not in ROLES]
+    if unknown:
+        print(f"Unknown role(s): {', '.join(unknown)}. Choose from {', '.join(ROLES)}.", file=sys.stderr)
+        return 2
+
     new_lines = {}
     with psycopg.connect(env["SUPABASE_SESSION_URL"], autocommit=True) as conn:
-        for role, (source_key, target_key, limit) in ROLES.items():
+        for role in selected:
+            source_key, target_key, limit = ROLES[role]
             if not conn.execute("select 1 from pg_roles where rolname = %s", (role,)).fetchone():
                 print(f"Role {role} does not exist. Apply supabase/migrations first.", file=sys.stderr)
                 return 1

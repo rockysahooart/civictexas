@@ -89,10 +89,12 @@ QA pass against https://civictexas-seven.vercel.app after merging PR #3.
 | Advisory | Where | Status |
 | --- | --- | --- |
 | `cross-spawn` command injection on Windows batch files (GHSA-ghv9-86vm-4v8m, critical) | Pulled in by the `shadcn` CLI | **Fixed**: upgraded to 7.1.2. `shadcn` moved to build-time dependencies. |
-| PostCSS source-map path traversal and stringify issues (GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849, GHSA-fxqj-rqcc-2cmp, GHSA-qx2v-qp2m-jg93) | PostCSS 8.4.31 pinned inside Next.js 15.5.29, the latest 15.x | **Deferred.** These need attacker-controlled CSS or source maps processed at build time. This app processes only its own stylesheets during the build and never runs PostCSS on user input at runtime, so they are not exploitable here. The only fix is Next.js 16 (PostCSS 8.5.23), a major upgrade with breaking changes. That belongs in a planned upgrade with full regression testing, not a stability release. Re-check at each phase start and upgrade before accepting user-supplied styling. |
+| PostCSS source-map path traversal and stringify issues (GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849, GHSA-fxqj-rqcc-2cmp, GHSA-qx2v-qp2m-jg93) | PostCSS 8.4.31 pinned inside Next.js 15 | **Fixed** by upgrading to Next.js 16.5 (PostCSS 8.5.x). |
+| Vitest, Vite, esbuild and Tinypool advisories (2 critical, 1 high, 3 moderate; development only) | Vitest 2 test runner | **Fixed** by upgrading to Vitest 5.1 and Vite 8. `npm audit` now reports 0 vulnerabilities across all dependencies. |
 
 ### Known limitations
 
+- A bill URL that doesn't exist (for example `/bills/89R/HB9999`) shows the not-found page but returns HTTP 200, not 404. The response starts streaming the loading state before the lookup finishes.
 - The 89th Legislature has only a 15-bill sample. Member-level floor votes and legislator party and district are not shown.
 - The report submitter hash comes from the client IP, so the per-submitter limit can be evaded by rotating IPs or by calling the function directly with made-up hashes. The global hourly cap still bounds the total.
 - No license chosen yet. Waitlist signups are not connected to a form service.

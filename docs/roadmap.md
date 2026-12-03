@@ -14,7 +14,7 @@ In priority order. An item is checked only when it has been implemented and veri
 
 ## Milestone 2: Complete official data (Phase 3 starting point)
 
-- [ ] Plan the Next.js 16 upgrade (clears the deferred PostCSS advisory)
+- [x] Next.js 16 upgrade (clears the PostCSS advisory; `npm audit` reports 0 vulnerabilities)
 
 - [ ] Store bill analyses (linked now, not stored)
 - [ ] Add member-level floor votes, from the House and Senate journals or a supplementary provider ([data-sources.md](data-sources.md))

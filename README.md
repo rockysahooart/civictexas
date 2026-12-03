@@ -57,7 +57,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Waitlist page | HTML, CSS, JavaScript (no framework) | **Implemented** |
 | Waitlist hosting | GitHub Pages | **Implemented** |
 | Waitlist signups | External form service (for example, Formspree) | Integration point built; no service connected yet |
-| Frontend | Next.js 15, React 19, TypeScript | **Live** |
+| Frontend | Next.js 16, React 19, TypeScript | **Live** |
 | Styling | Tailwind CSS 4, shadcn/ui | **Implemented** |
 | Database | Supabase PostgreSQL (production), PostgreSQL 16 (local) | **Live** |
 | Authentication | Supabase Auth | Proposed (schema and RLS ready) |

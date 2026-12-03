@@ -43,7 +43,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
 | Plain-language, source-grounded bill summaries | Validation, review workflow and evaluation built. No model connected. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
-| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member-level votes are not available yet. |
+| Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. Member-level floor votes are built and turn on once an Open States API key is added. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
 | Legislative impact explanations | Planned, as part of summaries |
 | Personalized bill tracking and notifications | Database tables only |

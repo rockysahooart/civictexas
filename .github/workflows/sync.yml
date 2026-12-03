@@ -5,6 +5,9 @@ name: Sync legislative data
 # once a day, so more than a few runs a day adds load without adding freshness.
 # Requires the repository secret DATABASE_URL (Supabase connection string).
 # Sessions: repository variable SYNC_SESSIONS (space-separated, default "90R").
+# After each sync, supplementary Open States data is added: member party and
+# district (no key needed; skipped when unchanged) and member-level floor votes
+# (only when the OPEN_STATES_API_KEY secret is set).
 
 on:
   schedule:
@@ -69,11 +72,15 @@ jobs:
           MODE: ${{ inputs.mode }}
           LIMIT: ${{ inputs.limit }}
           SESSIONS: ${{ vars.SYNC_SESSIONS || '90R' }}
+          OPEN_STATES_API_KEY: ${{ secrets.OPEN_STATES_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}  # only for reading the public Open States people repo
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             python -m civictexas_ingest sync --session "$SESSION" --mode "$MODE" --limit "$LIMIT" --force
+            python -m civictexas_ingest enrich --session "$SESSION" --members --votes || echo "enrichment failed (official data unaffected)"
           else
             for session in $SESSIONS; do
               python -m civictexas_ingest sync --session "$session" --mode incremental
+              python -m civictexas_ingest enrich --session "$session" --members --votes || echo "enrichment failed (official data unaffected)"
             done
           fi

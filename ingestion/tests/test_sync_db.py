@@ -6,6 +6,7 @@ Set TEST_DATABASE_ADMIN_URL to a server where a throwaway database
 Skipped when it is not set.
 """
 import json
+from datetime import date
 import os
 from pathlib import Path
 
@@ -312,3 +313,95 @@ def test_report_rate_limits(conn):
     assert count(conn, submit, "bill_data", bill_id, "not-a-hash") == "invalid"
     conn.commit()
     assert count(conn, "select count(*) from content_reports") == 6
+
+
+# --- Open States enrichment (SYNTHETIC supplementary data) ------------------------
+
+from civictexas_ingest.enrich import enrich_members, enrich_votes  # noqa: E402
+from civictexas_ingest.providers.open_states import FloorVote, MemberVote, PersonTerm  # noqa: E402
+
+
+class FakePeople:
+    def __init__(self, terms, commit="c1"):
+        self._terms, self.commit, self.reads = terms, commit, 0
+
+    def latest_commit(self):
+        return self.commit
+
+    def terms(self, ref, legislatures=None):
+        self.reads += 1
+        return [t for t in self._terms if legislatures is None or t.legislature_number in legislatures]
+
+
+class FakeVotes:
+    def __init__(self, votes):
+        self.votes, self.calls = votes, []
+
+    def bill_votes(self, session, identifier):
+        self.calls.append(identifier)
+        return self.votes
+
+
+def _term(name, family, given, chamber, district, party, pid, n=89):
+    return PersonTerm(pid, name, family, given, [], chamber, district, party, n)
+
+
+def test_member_enrichment_is_term_scoped_and_idempotent(conn):
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    people = FakePeople([
+        _term("Brad Buckley", "Buckley", "Brad", "house", "54", "Republican", "ocd-person/buckley"),
+        _term("Brandon Creighton", "Creighton", "Brandon", "senate", "4", "Republican", "ocd-person/creighton"),
+        _term("Somebody Else", "Else", "Somebody", "house", "1", "Independent", "ocd-person/else", n=90),
+    ])
+    r = enrich_members(conn, people, "89R")
+    assert r.status == "succeeded" and r.matched == 2
+    rows = conn.execute("select l.display_name, t.legislature_number, t.party, t.district from legislator_terms t"
+                        " join legislators l on l.id = t.legislator_id order by 1").fetchall()
+    assert rows == [("Buckley", 89, "Republican", "54"), ("Creighton", 89, "Republican", "4")]
+    # "Else" serves only in the 90th Legislature, so nothing is attached for the 89R bill.
+    r2 = enrich_members(conn, people, "89R")
+    assert r2.skipped and people.reads == 1                         # unchanged source is not re-read
+    as_role(conn, "anon")
+    assert count(conn, "select count(*) from legislator_terms") == len(rows)
+    conn.rollback()
+
+
+def test_vote_enrichment_adds_member_votes_without_touching_official_rows(conn):
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    enrich_members(conn, FakePeople([_term("Brandon Creighton", "Creighton", "Brandon", "senate", "4",
+                                           "Republican", "ocd-person/creighton")]), "89R")
+    official_before = conn.execute("select count(*), min(source_reference) from votes where source_id = 'tlc_ftp'").fetchone()
+    vote = FloorVote(source_ref="openstates:ocd-vote/x", chamber="senate", vote_date=date(2025, 5, 20),
+                     motion="passage", result="pass", counts={"yea": 2, "nay": 1},
+                     member_votes=[MemberVote("Creighton", "ocd-person/creighton", "yea"),
+                                   MemberVote("Unknown Member", None, "nay"),
+                                   MemberVote("Hall", None, "yea")])
+    api = FakeVotes([vote])
+    r = enrich_votes(conn, api, "89R")
+    assert (r.status, r.bills, r.votes, r.member_votes) == ("succeeded", 1, 1, 3)
+    assert conn.execute("select count(*), min(source_reference) from votes where source_id = 'tlc_ftp'").fetchone() == official_before
+    row = conn.execute("select yeas, nays, counts_source_id, result from votes where source_reference = 'openstates:ocd-vote/x'").fetchone()
+    assert row == (2, 1, "open_states", "pass")
+    records = dict(conn.execute("select voter_name, legislator_id is not null from vote_records").fetchall())
+    assert records == {"Creighton": True, "Unknown Member": False, "Hall": False}
+    # Up to date: not fetched again until the official record changes.
+    assert enrich_votes(conn, api, "89R").bills == 0 and api.calls == ["HB 2"]
+    conn.execute("update bills set source_updated_at = now() + interval '1 minute'")
+    conn.commit()
+    assert enrich_votes(conn, api, "89R").bills == 1
+    assert count(conn, "select count(*) from vote_records") == 3   # replaced, not duplicated
+    as_role(conn, "anon")
+    assert count(conn, "select count(*) from vote_records") == 3   # public, like other legislative data
+    conn.rollback()
+
+
+def test_ingest_role_can_enrich(conn):
+    sync_bills(conn, FixtureProvider(), "89R", [BillRef("89R", "HB", 2)], mode="sample", fetch_documents=False)
+    conn.execute("set role civictexas_ingest")
+    r = enrich_members(conn, FakePeople([_term("Brandon Creighton", "Creighton", "Brandon", "senate", "4",
+                                               "Republican", "ocd-person/creighton")]), "89R")
+    assert r.matched == 1
+    r = enrich_votes(conn, FakeVotes([FloorVote("openstates:v", "senate", None, "passage", None, {"yea": 1},
+                                                [MemberVote("Creighton", "ocd-person/creighton", "yea")])]), "89R")
+    assert r.status == "succeeded" and r.member_votes == 1
+    conn.execute("reset role")

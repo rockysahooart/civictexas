@@ -17,8 +17,8 @@ In priority order. An item is checked only when it has been implemented and veri
 - [x] Next.js 16 upgrade (clears the PostCSS advisory; `npm audit` reports 0 vulnerabilities)
 
 - [ ] Store bill analyses (linked now, not stored)
-- [ ] Add member-level floor votes, from the House and Senate journals or a supplementary provider ([data-sources.md](data-sources.md))
-- [ ] Add legislator metadata (party, district) from a supplementary provider, labeled as non-authoritative
+- [ ] Add member-level floor votes from Open States (built and tested; turns on once the `OPEN_STATES_API_KEY` secret is added)
+- [x] Add legislator party and district from Open States, per Legislature, labeled as non-authoritative
 - [ ] Add special sessions automatically
 - [ ] Version comparison view (diff between two versions)
 - [ ] Monitoring: alert when a sync fails or data passes the stale threshold

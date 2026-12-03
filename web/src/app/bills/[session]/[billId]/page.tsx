@@ -9,6 +9,7 @@ import { SummaryView } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { groupByChoice, memberLabel, resultLabel } from "@/lib/members";
 import { parseBillSlug } from "@/lib/search-params";
 import { statusExplanation } from "@/lib/status";
 import { ReportForm } from "./report-form";
@@ -55,14 +56,18 @@ export default async function BillDetailPage({
   if (data === "unavailable") return <DataUnavailable />;
   if (!data) notFound();
 
-  const { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries } = data;
+  const { bill, sponsors, actions, committees, floorVotes, memberVotes, versions, fiscalNotes, summaries } = data;
   const selected =
     versions.find((v) => v.version_code === sp.version?.toUpperCase()) ?? versions[versions.length - 1] ?? null;
   const text = selected?.document_id ? await getDocumentText(selected.document_id) : null;
   const sponsorGroups = Object.keys(ROLE_LABELS)
-    .map((role) => ({ role, names: sponsors.filter((s) => s.role === role).map((s) => s.display_name) }))
+    .map((role) => ({
+      role,
+      names: sponsors.filter((s) => s.role === role).map((s) => memberLabel(s.display_name, s.party, s.district)),
+    }))
     .filter((g) => g.names.length > 0);
   const isBillLike = !["HR", "SR"].includes(bill.bill_type);
+  const hasMemberDetails = sponsors.some((s) => s.party || s.district);
   const lastAction = actions[actions.length - 1];
 
   return (
@@ -155,8 +160,52 @@ export default async function BillDetailPage({
                     </li>
                   )}
                 </Collapsible>
-                <p className="mt-1 text-sm text-ink-soft">
-                  Member-by-member votes are published in the House and Senate journals and are not shown here yet.
+                {memberVotes.length === 0 && (
+                  <p className="mt-1 text-sm text-ink-soft">
+                    Member-by-member votes are published in the House and Senate journals and are not available here
+                    for this bill yet.
+                  </p>
+                )}
+              </dd>
+            </>
+          )}
+          {memberVotes.length > 0 && (
+            <>
+              <dt className="font-semibold">Member votes</dt>
+              <dd className="space-y-4">
+                {memberVotes.map((v) => (
+                  <div key={v.id} className="space-y-1">
+                    <p>
+                      <span className="font-medium">
+                        {v.chamber === "house" ? "House" : "Senate"} vote, {formatDate(v.vote_date)}
+                      </span>
+                      {v.motion ? `: ${v.motion}` : ""}
+                      {resultLabel(v.result) ? ` (${resultLabel(v.result)})` : ""}
+                    </p>
+                    <p className="text-sm text-ink-soft">
+                      {v.yeas ?? 0} yeas, {v.nays ?? 0} nays, {v.present_not_voting ?? 0} present not voting,{" "}
+                      {v.absent ?? 0} absent or excused
+                    </p>
+                    {v.records.length > 0 && (
+                      <details>
+                        <summary className="cursor-pointer text-sm font-medium">How each member voted</summary>
+                        <div className="mt-2 space-y-2 text-sm">
+                          {groupByChoice(v.records).map((g) => (
+                            <div key={g.choice}>
+                              <p className="font-semibold">
+                                {g.label} ({g.records.length})
+                              </p>
+                              <p>{g.records.map((r) => memberLabel(r.voter_name, r.party, r.district)).join(", ")}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                ))}
+                <p className="text-sm text-ink-soft">
+                  Member votes are from Open States, which compiles them from the House and Senate journals. The
+                  journals are the official record.
                 </p>
               </dd>
             </>
@@ -187,6 +236,12 @@ export default async function BillDetailPage({
             </>
           )}
         </dl>
+        {hasMemberDetails && (
+          <p className="text-sm text-ink-soft">
+            Party and district for the {bill.session_name.split(",")[0]} are from Open States and are not part of the
+            official bill record.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="history" className="space-y-3">

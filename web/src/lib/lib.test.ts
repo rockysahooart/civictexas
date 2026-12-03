@@ -117,3 +117,16 @@ describe("database error classification", () => {
     expect(isUnavailable(new Error("x"))).toBe(false);
   });
 });
+
+describe("member labels", () => {
+  it("formats party and district in plain text", async () => {
+    const { memberLabel, groupByChoice, resultLabel } = await import("./members");
+    expect(memberLabel("Buckley", "Republican", "54")).toBe("Buckley (R, District 54)");
+    expect(memberLabel("Hinojosa, Juan", "Democratic", "20")).toBe("Hinojosa, Juan (D, District 20)");
+    expect(memberLabel("Newmember", null, null)).toBe("Newmember");
+    expect(memberLabel("X", "Green", null)).toBe("X (Green)");
+    expect(resultLabel("pass")).toBe("Passed");
+    const groups = groupByChoice([{ choice: "nay" }, { choice: "yea" }, { choice: "yea" }]);
+    expect(groups.map((g) => [g.label, g.records.length])).toEqual([["Yea", 2], ["Nay", 1]]);
+  });
+});

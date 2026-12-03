@@ -8,6 +8,7 @@
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -35,12 +36,21 @@ def main(argv=None) -> int:
     s.add_argument("--resume-hours", type=float, default=None,
                    help="full mode: skip bills confirmed within this many hours (default 6; 0 disables)")
     s.add_argument("-v", "--verbose", action="store_true")
+    e = sub.add_parser("enrich", help="add supplementary member details and floor votes from Open States")
+    e.add_argument("--session", required=True)
+    e.add_argument("--members", action="store_true", help="party and district from the Open States people repository")
+    e.add_argument("--votes", action="store_true", help="member-level floor votes (needs OPEN_STATES_API_KEY)")
+    e.add_argument("--force", action="store_true", help="re-read member data even if unchanged")
+    e.add_argument("--max-bills", type=int, default=100, help="votes: maximum bills to fetch this run")
+    e.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("civictexas_ingest.sync.progress").setLevel(logging.INFO)
     config = Config.from_env()
+    if args.command == "enrich":
+        return _enrich(args, config)
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
                       timeout=config.request_timeout_seconds)
     provider = TlcFtpProvider(fetcher, base_url=config.tlc_ftp_base)
@@ -86,6 +96,40 @@ def main(argv=None) -> int:
     for error in result.errors:
         print(f"  error: {error}", file=sys.stderr)
     return 0 if result.status in ("succeeded", "partial") else 1
+
+
+def _enrich(args, config) -> int:
+    from .enrich import enrich_members, enrich_votes
+    from .providers.open_states import OpenStatesPeople, OpenStatesVotes
+
+    if not (args.members or args.votes):
+        print("Choose --members and/or --votes", file=sys.stderr)
+        return 2
+    status = 0
+    with db.connect(config.database_url) as conn:
+        if args.members:
+            token = os.environ.get("GITHUB_TOKEN")
+            api_fetcher = Fetcher(min_interval=0.2, max_retries=config.max_retries, timeout=config.request_timeout_seconds,
+                                  headers={"Authorization": f"Bearer {token}"} if token else None)
+            people = OpenStatesPeople(Fetcher(min_interval=0.2, max_retries=config.max_retries,
+                                              timeout=config.request_timeout_seconds), api_fetcher)
+            r = enrich_members(conn, people, args.session, force=args.force)
+            print(f"{args.session} members: {r.status} - {'unchanged, skipped' if r.skipped else f'{r.matched} matched, {len(r.unmatched)} unmatched'}")
+        if args.votes:
+            if not config.open_states_api_key:
+                print(f"{args.session} votes: skipped - OPEN_STATES_API_KEY is not set")
+            else:
+                api = OpenStatesVotes(Fetcher(min_interval=1.0, max_retries=config.max_retries,
+                                              timeout=config.request_timeout_seconds,
+                                              headers={"X-API-KEY": config.open_states_api_key}),
+                                      config.open_states_api_key)
+                r = enrich_votes(conn, api, args.session, max_bills=args.max_bills)
+                print(f"{args.session} votes: {r.status} - {r.bills} bills, {r.votes} floor votes, "
+                      f"{r.member_votes} member votes, {len(r.errors)} errors")
+                for error in r.errors:
+                    print(f"  error: {error}", file=sys.stderr)
+                status = 0 if r.status != "failed" else 1
+    return status
 
 
 if __name__ == "__main__":

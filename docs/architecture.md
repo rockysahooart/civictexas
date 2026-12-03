@@ -72,6 +72,9 @@ The web app, Python pipeline and database constraint share one status list, and 
 | Rate limiting | At least `INGEST_REQUEST_INTERVAL_SECONDS` between requests (default 1s) |
 | Retries | Exponential backoff with jitter for transient errors. Missing files (404 / FTP 550) are not retried. |
 | Error logging | Per-bill errors in `sync_runs.errors`. One bad record doesn't stop the run. |
+| Connection recovery | If the database drops the connection (restart, password reset, pooler failover), the run reconnects with backoff (up to 5 times) and retries the current bill. |
+| Resumable full runs | Full runs skip bills confirmed within the last 6 hours (`--resume-hours`), so a restarted run continues where it stopped. |
+| Interrupted runs | A run left `running` by a killed job is marked `failed` when the next run for that session starts (after 4 hours, longer than the job timeout). |
 | Attribution | `data_sources` table, shown on every bill page |
 | Version detection | `bill_versions` from the history XML, plus a content hash per document snapshot |
 | Configurable frequency | Cron in `sync.yml` and `SYNC_MIN_INTERVAL_MINUTES` |

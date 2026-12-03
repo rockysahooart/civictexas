@@ -32,11 +32,14 @@ def main(argv=None) -> int:
     s.add_argument("--refresh-documents", action="store_true",
                    help="re-download stored document versions to detect corrections")
     s.add_argument("--force", action="store_true", help="ignore SYNC_MIN_INTERVAL_MINUTES")
+    s.add_argument("--resume-hours", type=float, default=None,
+                   help="full mode: skip bills confirmed within this many hours (default 6; 0 disables)")
     s.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("civictexas_ingest.sync.progress").setLevel(logging.INFO)
     config = Config.from_env()
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
                       timeout=config.request_timeout_seconds)
@@ -68,12 +71,17 @@ def main(argv=None) -> int:
             refs = provider.list_bills(args.session, limit=args.limit)
             mode = "full"
 
+        resume = args.resume_hours if args.resume_hours is not None else (6 if mode == "full" else 0)
         result = sync_bills(conn, provider, args.session, refs, mode=mode,
                             fetch_documents=config.fetch_documents, refresh_documents=args.refresh_documents,
-                            max_document_bytes=config.max_document_bytes, cursor=cursor)
+                            max_document_bytes=config.max_document_bytes, cursor=cursor,
+                            reconnect=lambda: db.connect(config.database_url), resume_within_hours=resume)
+        if result.conn is not None and result.conn is not conn:
+            result.conn.close()
 
     print(f"{args.session} {mode}: {result.status} - {result.seen} seen, {result.changed} changed, "
           f"{result.documents_added} documents added, {len(result.errors)} errors, "
+          f"{result.skipped_recent} skipped as recently synced, {result.reconnects} reconnects, "
           f"{fetcher.request_count} requests")
     for error in result.errors:
         print(f"  error: {error}", file=sys.stderr)

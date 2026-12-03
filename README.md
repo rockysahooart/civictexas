@@ -58,7 +58,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Waitlist hosting | GitHub Pages | **Implemented** |
 | Waitlist signups | External form service (for example, Formspree) | Integration point built; no service connected yet |
 | Frontend | Next.js 16, React 19, TypeScript | **Live** |
-| Styling | Tailwind CSS 4, shadcn/ui | **Implemented** |
+| Styling | Tailwind CSS 4 with the project's own design system | **Implemented** |
 | Database | Supabase PostgreSQL (production), PostgreSQL 16 (local) | **Live** |
 | Authentication | Supabase Auth | Proposed (schema and RLS ready) |
 | Data ingestion | Python (standard library plus `psycopg`) | **Implemented** |
@@ -134,7 +134,7 @@ These are the standards the project holds itself to. Where a standard is already
 ├── web/                          # Application (Next.js)
 │   └── src/
 │       ├── app/                  # Routes: /, /bills, /bills/[session]/[billId], /about, /methodology
-│       ├── components/           # Status badge, bill text, notices, shadcn/ui components
+│       ├── components/           # Design-system components (admin/), Help Mode (help/), bill text, notices
 │       └── lib/                  # Database access, queries, search parsing, status labels
 ├── ingestion/                    # Legislative data ingestion (Python)
 │   ├── civictexas_ingest/        # Providers, parsing, status mapping, sync
@@ -180,6 +180,8 @@ Items are checked only when their implementation has been verified.
 - [x] Bill detail pages
 - [x] Legislative status tracking
 - [x] Original document viewing
+- [x] Help Mode: definitions, reading guides and status guidance from official sources ([docs/help-mode.md](docs/help-mode.md))
+- [x] Administrative Modernism design system ([docs/design-system.md](docs/design-system.md))
 
 ### Phase 4: AI-powered comprehension
 
@@ -280,6 +282,12 @@ cd summarization && ../ingestion/.venv/bin/python -m civictexas_summarize.evalua
 
 ```bash
 cd web && npm run lint && npm run typecheck && npm test && npm run build
+```
+
+Browser tests (Playwright and axe) run against a built app using your installed Chrome. See [docs/design-system.md](docs/design-system.md#testing) and [docs/system-states.md](docs/system-states.md).
+
+```bash
+cd web && npx playwright test
 ```
 
 The database tests create and drop throwaway databases (`civictexas_test`, `civictexas_sumtest`). They are skipped when `TEST_DATABASE_ADMIN_URL` is not set.

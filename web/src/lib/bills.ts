@@ -273,3 +273,54 @@ export async function getCounts(): Promise<{ bills: number; documents: number; a
     return row;
   });
 }
+
+export type FiledBill = BillListItem & { filed_date: string | null };
+
+/** Bills by the date of their first official action (filing). */
+export async function getRecentlyFiled(limit = 5): Promise<FiledBill[]> {
+  return asPublic(
+    (tx) => tx<FiledBill[]>`
+      select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
+             b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at,
+             f.filed_date::text as filed_date
+      from bills b
+      join lateral (select min(a.action_date) as filed_date from bill_actions a where a.bill_id = b.id) f on true
+      where b.bill_type in ('HB', 'SB', 'HJR', 'SJR')
+      order by f.filed_date desc nulls last, b.bill_type, b.bill_number desc
+      limit ${limit}`,
+  );
+}
+
+export type RecentAction = {
+  session_id: string;
+  bill_type: string;
+  bill_number: number;
+  identifier: string;
+  action_date: string | null;
+  actor: string;
+  description: string;
+};
+
+/** The latest official actions across all stored bills, as recorded. */
+export async function getRecentActions(limit = 8): Promise<RecentAction[]> {
+  return asPublic(
+    (tx) => tx<RecentAction[]>`
+      select b.session_id, b.bill_type, b.bill_number, b.identifier, a.action_date::text, a.actor, a.description
+      from bill_actions a join bills b on b.id = a.bill_id
+      where a.action_date is not null
+      order by a.action_date desc, a.sequence desc
+      limit ${limit}`,
+  );
+}
+
+/** Bills whose official history shows they became law. */
+export async function getRecentlyEnacted(limit = 5): Promise<BillListItem[]> {
+  return asPublic(
+    (tx) => tx<BillListItem[]>`
+      select id, session_id, bill_type, bill_number, identifier, chamber, caption, status, status_date::text,
+             last_action_text, last_action_date::text, last_synced_at
+      from bills where status in ('signed', 'became_law_without_signature')
+      order by status_date desc nulls last, bill_number
+      limit ${limit}`,
+  );
+}

@@ -1,5 +1,5 @@
 /*
-  Civic Texas — waitlist form
+  TexCivic — waitlist form
 
   INTEGRATION POINT
   -----------------
@@ -83,7 +83,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     form.reset();
-    setStatus("You’re on the list. We’ll email you when Civic Texas launches.", "success");
+    setStatus("You’re on the list. We’ll email you when TexCivic launches.", "success");
   } catch (error) {
     setStatus("Something went wrong and you weren’t added. Please try again in a moment.", "error");
   } finally {

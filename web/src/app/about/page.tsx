@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import { PageHeader } from "@/components/admin/page-header";
 
@@ -85,6 +85,25 @@ export default function AboutPage() {
             source code
           </a>{" "}
           is public.
+        </p>
+      </section>
+
+      <section className="measure space-y-3" aria-labelledby="credits">
+        <h2 id="credits" className="type-subsection border-t-2 border-ink pt-3 pb-1">
+          Credits
+        </h2>
+        <p>
+          <a href={CREDIT.url} className="link">
+            {CREDIT.name}
+          </a>
+          . {CREDIT.roles} of {BRAND.name}.
+        </p>
+        <p className="text-sm text-ink-muted">
+          Legislative records from the Texas Legislative Council and{" "}
+          <a href={OFFICIAL_SITE.url} className="link">
+            {OFFICIAL_SITE.name}
+          </a>
+          . Type set in Schibsted Grotesk and IBM Plex Mono, both under the SIL Open Font License.
         </p>
       </section>
     </article>

@@ -7,5 +7,10 @@ export const COVERAGE = {
   /** Fragment for "This site holds …" sentences. */
   short: "bills from the 90th Legislature and a selection from the 89th",
   /** Matches the schedule in .github/workflows/sync.yml. */
-  frequency: "every six hours",
+  frequency: "every three hours",
+  /** Pages say a record may be out of date after this long without a successful check
+   * (the watchdog alerts the owner at the same point; .github/workflows/watchdog.yml). */
+  staleAfterHours: 6,
+  /** A session this long past its end date is a final record: its history no longer changes. */
+  finalAfterDays: 30,
 } as const;

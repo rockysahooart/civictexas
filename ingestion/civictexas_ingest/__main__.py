@@ -53,12 +53,19 @@ def main(argv=None) -> int:
     r.add_argument("--limit", type=int, default=500, help="maximum versions to check this run")
     r.add_argument("--dry-run", action="store_true", help="fetch and extract, but write nothing")
     r.add_argument("-v", "--verbose", action="store_true")
+    w = sub.add_parser("watchdog", help="report data freshness and whether a catch-up sync or alert is needed")
+    w.add_argument("--sessions", required=True, help="space-separated session codes, e.g. \"90R\"")
+    w.add_argument("--simulate-hours-since-success", type=float, default=None,
+                   help="test only: pretend the last successful check was this many hours ago")
+    w.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("civictexas_ingest.sync.progress").setLevel(logging.INFO)
     config = Config.from_env()
+    if args.command == "watchdog":
+        return _watchdog(args, config)
     if args.command == "enrich":
         return _enrich(args, config)
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
@@ -177,6 +184,31 @@ def _enrich(args, config) -> int:
             if r.status == "failed":
                 status = 1
     return status
+
+
+
+
+def _watchdog(args, config) -> int:
+    """Prints one JSON decision per session; writes GitHub step outputs when available."""
+    from datetime import datetime, timedelta, timezone
+    from . import watchdog
+    now = datetime.now(timezone.utc)
+    sessions = args.sessions.split()
+    with db.connect(config.database_url) as conn:
+        states = watchdog.load_states(conn, sessions)
+    if args.simulate_hours_since_success is not None:
+        for s in states:
+            s.last_successful_at = now - timedelta(hours=args.simulate_hours_since_success)
+            if s.last_run_status == "running":
+                s.last_run_status = "succeeded"
+    decisions = [watchdog.decide(s, now) for s in states]
+    print(watchdog.report(decisions))
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a") as f:
+            f.write(f"catch_up={' '.join(d.session_id for d in decisions if d.catch_up)}\n")
+            f.write(f"alert={'true' if any(d.alert for d in decisions) else 'false'}\n")
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import { COVERAGE } from "@/config/coverage";
 // Dates are shown in Texas (Central) time, where the Legislature records them.
 const TZ = "America/Chicago";
 
@@ -21,9 +22,9 @@ export function formatDateTime(value: Date | string | null | undefined): string 
   }).format(date);
 }
 
+/** Fixed in config/coverage.ts so pages, the watchdog and the transparency page agree. */
 export function staleAfterHours(): number {
-  const value = Number(process.env.NEXT_PUBLIC_STALE_AFTER_HOURS);
-  return Number.isFinite(value) && value > 0 ? value : 48;
+  return COVERAGE.staleAfterHours;
 }
 
 export function isStale(lastSynced: Date | string | null | undefined, now = new Date(), hours = staleAfterHours()) {

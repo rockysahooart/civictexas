@@ -3,18 +3,20 @@ import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
 import { OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
-import { formatDateTime, isStale, relativeAge, staleAfterHours } from "@/lib/format";
+import { formatDateTime, relativeAge } from "@/lib/format";
+import type { RecordFreshness } from "@/lib/freshness";
 
-export function StaleNotice({ lastSynced }: { lastSynced: Date | null }) {
-  if (!isStale(lastSynced)) return null;
+/** Shown only when a record hasn't been confirmed against the official source within the target. */
+export function StaleNotice({ freshness }: { freshness: RecordFreshness }) {
+  if (!freshness.stale) return null;
+  const { checkedAt } = freshness;
   return (
     <div className="space-y-2">
       <SystemNotice tone="warning" title="This record may be out of date">
         <p>
-          We last checked it against the official source{" "}
-          {lastSynced ? `${relativeAge(lastSynced)} (${formatDateTime(lastSynced)})` : "at an unknown time"}, longer than
-          our {staleAfterHours()}-hour target. Everything below is as of that check; the official page linked under
-          Sources may have newer actions.
+          Last checked against the official source{" "}
+          {checkedAt ? `${relativeAge(checkedAt)} (${formatDateTime(checkedAt)})` : "at an unknown time"}; we aim to check{" "}
+          {COVERAGE.frequency}. The official page linked under Sources may have newer actions.
         </p>
       </SystemNotice>
       <HelpNote id="system.stale" />

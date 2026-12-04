@@ -15,7 +15,8 @@ import {
   getSessions,
 } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
-import { formatDate, formatDateTime, isStale } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { recordFreshness } from "@/lib/freshness";
 import { billSlug } from "@/lib/search-params";
 import { statusLabel } from "@/lib/status";
 
@@ -218,7 +219,11 @@ export default async function Home() {
             <LaneList label="Sessions on this site">
               {data.sessions.map((s) => {
                 const f = data.freshness.find((x) => x.session_id === s.id);
-                const stale = isStale(f?.last_successful_at ?? null);
+                const { stale, final } = recordFreshness({
+                  billSyncedAt: null,
+                  sessionCheckedAt: f?.last_successful_at ?? null,
+                  sessionEndDate: s.end_date,
+                });
                 return (
                   <LaneRow
                     key={s.id}
@@ -228,8 +233,8 @@ export default async function Home() {
                     status={
                       f?.last_successful_at ? (
                         <>
-                          Last checked
-                          {stale && <span className="ml-1 font-medium text-warning-ink">(stale)</span>}
+                          {final ? "Final; last checked" : "Last checked"}
+                          {stale && <span className="ml-1 font-medium text-warning-ink">(overdue)</span>}
                         </>
                       ) : (
                         "Not yet checked"

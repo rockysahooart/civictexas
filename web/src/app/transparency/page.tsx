@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
-import { staleAfterHours } from "@/lib/format";
+import { formatDateTime, staleAfterHours } from "@/lib/format";
+import { getFreshness, getSessions, type Freshness, type Session } from "@/lib/bills";
+import { parseUpstreamCursor, recordFreshness } from "@/lib/freshness";
 import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = {
   title: TRANSPARENCY.label,
   description: `Where ${BRAND.name}'s legislative records come from, how often they are updated, how statuses and votes are presented, and how to report an error.`,
 };
+
+export const dynamic = "force-dynamic";
 
 const SECTIONS = [
   { id: "independence", label: "Independence and neutrality" },
@@ -38,8 +42,60 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
-export default function TransparencyPage() {
+async function loadSyncStatus(): Promise<{ sessions: Session[]; freshness: Freshness[] } | null> {
+  try {
+    const [sessions, freshness] = await Promise.all([getSessions(), getFreshness()]);
+    return { sessions, freshness };
+  } catch {
+    // The rest of this page is static; without the database it simply omits live status.
+    return null;
+  }
+}
+
+/**
+ * Live synchronization status, per session: our last successful check, and the time
+ * of the Legislature's latest published change at that check. When our check is recent
+ * but the Legislature's change is old, records are current; the source is quiet.
+ */
+function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>> }) {
+  if (!data) return <p className="text-sm text-ink-muted">Live update status is unavailable right now.</p>;
+  return (
+    <dl className="divide-y divide-rule border-y border-rule text-sm">
+      {data.sessions.map((s) => {
+        const f = data.freshness.find((x) => x.session_id === s.id);
+        const { stale, final } = recordFreshness({
+          billSyncedAt: null,
+          sessionCheckedAt: f?.last_successful_at ?? null,
+          sessionEndDate: s.end_date,
+        });
+        const upstream = parseUpstreamCursor(f?.upstream_cursor ?? null);
+        return (
+          <div key={s.id} className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <dt className="font-medium">{s.name}</dt>
+            <dd className="space-y-0.5">
+              <p>
+                Last checked:{" "}
+                <span className="meta">{f?.last_successful_at ? formatDateTime(f.last_successful_at) : "not yet"}</span>
+                {final && <span className="text-ink-muted"> (session ended; records are final)</span>}
+                {stale && <span className="font-medium text-warning-ink"> (overdue; a catch-up check is scheduled)</span>}
+              </p>
+              {upstream && (
+                <p className="text-ink-muted">
+                  Latest change published by the Legislature at that check:{" "}
+                  <span className="meta">{formatDateTime(upstream)}</span>
+                </p>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+export default async function TransparencyPage() {
   const staleHours = staleAfterHours();
+  const syncStatus = await loadSyncStatus();
   return (
     <article className="space-y-12">
       <PageHeader
@@ -132,6 +188,7 @@ export default function TransparencyPage() {
       </Section>
 
       <Section id="sync">
+        <SyncStatus data={syncStatus} />
         <ul className="ml-5 list-disc space-y-2">
           <li>
             Records are checked against the official files {COVERAGE.frequency}. Only bills the Council lists as recently
@@ -139,9 +196,21 @@ export default function TransparencyPage() {
             <strong>not real time</strong>.
           </li>
           <li>
-            Each bill page shows when the official source last changed the record and when we last checked it. If a record
-            hasn&apos;t been checked for more than {staleHours} hours, the page says it may be out of date.
+            A separate monitor looks at these checks twice an hour. If a scheduled check is missed, it starts a catch-up
+            check automatically, and if no check has succeeded for {staleHours} hours the maintainer is alerted. Checks
+            are resumable and safe to repeat: an interrupted check continues where it stopped, and two checks never run
+            at the same time.
           </li>
+          <li>
+            A record that looks old is not always out of date. When our check is recent but the Legislature hasn&apos;t
+            published changes, the record is current. The status above shows both times so the two can be told apart.
+          </li>
+          <li>
+            Each bill page shows when the official source last changed the record and when we last checked it. If a record
+            hasn&apos;t been checked for more than {staleHours} hours, the page and any summary on it say so. Records from
+            sessions that ended more than {COVERAGE.finalAfterDays} days ago are final and are not marked out of date.
+          </li>
+          <li>Summaries are never regenerated automatically when records update; a new summary is written only after review.</li>
           <li>
             Every version of a bill&apos;s text (introduced, committee report, engrossed, enrolled) is kept. If the
             official text of a version changes, the earlier copy is preserved and the page says the text has changed.

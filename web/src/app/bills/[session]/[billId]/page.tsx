@@ -33,7 +33,8 @@ import {
 } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
-import { formatDate, formatDateTime, isStale } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { recordFreshness } from "@/lib/freshness";
 import { versionHelpId } from "@/lib/help/registry";
 import {
   STANDING_LABELS,
@@ -162,13 +163,19 @@ export default async function BillDetailPage({
   const hasMemberDetails = sponsors.some((s) => s.party || s.district);
   const lastAction = actions[actions.length - 1];
   const newestFirst = [...actions].reverse();
+  const freshness = recordFreshness({
+    billSyncedAt: bill.last_synced_at,
+    sessionCheckedAt: bill.session_checked_at,
+    sessionEndDate: bill.session_end_date,
+  });
+  const checkedAt = freshness.checkedAt ?? bill.last_synced_at;
   const guidance = statusGuidance({
     status: bill.status,
     billType: bill.bill_type,
     hasText: Boolean(text),
     hasFiscalNote: fiscalNotes.length > 0,
     hasRecordVotes: floorVotes.length > 0 && !hasMemberVotes,
-    stale: isStale(bill.last_synced_at),
+    stale: freshness.stale,
   });
   const effective = effectiveDateInfo(guidance.standing, actions);
   const effectiveText = effectiveDateExplanation(effective);
@@ -285,7 +292,7 @@ export default async function BillDetailPage({
             ...(selected
               ? [{ label: "Text version", value: selected.description }]
               : []),
-            { label: "Checked", value: formatDate(bill.last_synced_at) },
+            { label: "Checked", value: formatDate(checkedAt) },
           ].map((it) => (
             <div key={it.label} className="min-w-0">
               <dt className="text-ink-muted">{it.label}</dt>
@@ -304,7 +311,7 @@ export default async function BillDetailPage({
             </dd>
           </div>
         </dl>
-        <StaleNotice lastSynced={bill.last_synced_at} />
+        <StaleNotice freshness={freshness} />
       </header>
 
       <DossierNav items={sections} />
@@ -319,7 +326,7 @@ export default async function BillDetailPage({
           {summaries.length > 0 ? (
             summaries.map((s) => (
               <div key={s.id} className="space-y-3">
-                <SummaryView summary={s} />
+                <SummaryView summary={s} staleSince={freshness.stale ? checkedAt : null} />
                 <ReportForm targetType="ai_summary" targetId={s.id} />
               </div>
             ))
@@ -853,7 +860,7 @@ export default async function BillDetailPage({
           title="Sources and provenance"
           note={
             <span className="meta">
-              Checked {formatDate(bill.last_synced_at)}
+              Checked {formatDate(checkedAt)}
             </span>
           }
         >
@@ -891,7 +898,13 @@ export default async function BillDetailPage({
                 label: "Last checked",
                 value: (
                   <span className="meta">
-                    {formatDateTime(bill.last_synced_at)}
+                    {formatDateTime(checkedAt)}
+                    {freshness.final && (
+                      <span className="text-ink-muted">
+                        {" "}
+                        (session ended; this record is final)
+                      </span>
+                    )}
                   </span>
                 ),
               },

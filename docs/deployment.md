@@ -56,7 +56,6 @@ Keep all connection strings secret. The admin (`postgres`) strings are only for 
 2. Set **Root Directory** to `web`. Vercel detects the framework as Next.js.
 3. Add the environment variables:
    - `DATABASE_URL`: `WEB_DATABASE_URL` (the restricted web login on the transaction pooler)
-   - `NEXT_PUBLIC_STALE_AFTER_HOURS`: `48`
 4. Deploy. Production deploys come from `main`. After changing an environment variable, redeploy for it to take effect.
 5. If pages show "Legislative data is unavailable", check the Vercel function logs for `[civictexas] database error code=...`. `28P01` means the password in `DATABASE_URL` is wrong or outdated.
 

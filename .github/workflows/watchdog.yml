@@ -1,0 +1,93 @@
+name: Freshness watchdog
+
+# Independent of the sync schedule: twice an hour, checks when legislative data
+# was last successfully checked against the official source.
+# - Over 3.5 hours (one missed 3-hour slot) and no sync running: starts a
+#   catch-up incremental sync (sync.yml; its concurrency group prevents overlap).
+# - Over 6 hours: opens (or updates) one issue labeled "sync-alert", which
+#   notifies the repository owner. The issue is closed automatically on recovery.
+# Distinguishes a quiet upstream (we checked; the Legislature published nothing
+# new) from our own failures. Reads only; never triggers summary generation.
+# Requires the repository secret DATABASE_URL (same as sync.yml).
+
+on:
+  schedule:
+    - cron: "7,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_hours_since_success:
+        description: "Test only: pretend the last successful check was this many hours ago (blank = real)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: write # start sync.yml
+  issues: write # open and close the alert issue
+
+concurrency:
+  group: freshness-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ALERT_LABEL: sync-alert
+      ALERT_TITLE: "Legislative data: no successful sync in over 6 hours"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ingestion/requirements.txt
+      - name: Check freshness
+        id: check
+        working-directory: ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SESSIONS: ${{ vars.SYNC_SESSIONS || '90R' }}
+          SIMULATE: ${{ inputs.simulate_hours_since_success }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL secret is not set"; exit 1; fi
+          args=(watchdog --sessions "$SESSIONS")
+          if [ -n "$SIMULATE" ]; then args+=(--simulate-hours-since-success "$SIMULATE"); fi
+          python -m civictexas_ingest "${args[@]}" | tee "$RUNNER_TEMP/freshness.json"
+          {
+            echo "## Freshness"
+            echo '```json'
+            cat "$RUNNER_TEMP/freshness.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Start catch-up sync
+        if: steps.check.outputs.catch_up != ''
+        env:
+          CATCH_UP: ${{ steps.check.outputs.catch_up }}
+        run: |
+          # Skip if a sync is already queued or running (the concurrency group would queue it anyway).
+          active=$(gh run list --workflow sync.yml --json status --jq '[.[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting")] | length')
+          if [ "$active" != "0" ]; then echo "A sync run is already queued or running; not starting another."; exit 0; fi
+          for session in $CATCH_UP; do
+            gh workflow run sync.yml -f session="$session" -f mode=incremental
+            echo "Started catch-up sync for $session" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Alert or resolve
+        env:
+          ALERT: ${{ steps.check.outputs.alert }}
+          SIMULATED: ${{ inputs.simulate_hours_since_success != '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create "$ALERT_LABEL" --color B60205 --description "Legislative data sync is overdue" 2>/dev/null || true
+          open=$(gh issue list --label "$ALERT_LABEL" --state open --json number --jq '.[0].number // empty')
+          details=$(python3 -c "import json,os;d=json.load(open(os.environ['RUNNER_TEMP']+'/freshness.json'));print('\n'.join(f\"- **{x['session_id']}**: {x['category'].replace('_',' ')}; last successful check {x['hours_since_success']} hours ago; latest run {x['last_run_status']}; Legislature last published {x['upstream_updated_at']} (UTC). {x['reason']}. {' '.join(x['notes'])}\" for x in d))")
+          prefix=""; [ "$SIMULATED" = "true" ] && prefix="[Simulated test] "
+          if [ "$ALERT" = "true" ]; then
+            body=$(printf '%sNo successful check against the official Texas Legislative Council files in over 6 hours.\n\n%s\n\nThe watchdog has started a catch-up sync where possible. Public pages show a freshness notice while data is older than 6 hours. This issue closes itself when a sync succeeds.\n\nWatchdog run: %s' "$prefix" "$details" "$RUN_URL")
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$prefix$ALERT_TITLE" --label "$ALERT_LABEL" --body "$body"; fi
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body "$(printf 'Recovered: data is current again.\n\n%s\n\nWatchdog run: %s' "$details" "$RUN_URL")"
+            gh issue close "$open"
+          fi

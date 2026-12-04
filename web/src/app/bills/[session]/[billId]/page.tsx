@@ -33,6 +33,7 @@ import {
   statusGuidance,
 } from "@/lib/help/status-guidance";
 import { parseBillSlug } from "@/lib/search-params";
+import { shortTitle, statuteReferences } from "@/lib/statutes";
 import { BILL_STEPS, billStepIndex, statusExplanation } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { ReportForm } from "./report-form";
@@ -137,6 +138,10 @@ export default async function BillDetailPage({
   const stopped = bill.status === "vetoed" || bill.status === "not_passed_session_ended";
 
   const lastSignificant = lastAction;
+  // Read only from the official text of the version shown; nothing is inferred.
+  const statutes = statuteReferences(text);
+  const citedAs = shortTitle(text);
+  const filedAction = actions[0];
   const longCaption = (bill.caption ?? "").length > 140;
   const chamberName = bill.chamber === "house" ? "House" : "Senate";
   const recordVoteCount = floorVotes.length;
@@ -154,27 +159,54 @@ export default async function BillDetailPage({
       <OpenOnHash />
       <BackToResults />
 
-      <header className="space-y-5">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-muted">
-          <span>{bill.session_name}</span>
-          <span aria-hidden="true">·</span>
-          <span>Filed in the {chamberName}</span>
-          <StatusStamp status={bill.status} />
-        </div>
-        <h1 className="type-title font-meta [word-spacing:-0.3em]">{bill.identifier}</h1>
-        <div className="space-y-2">
-          <p className={cn("max-w-[48rem] text-pretty", longCaption ? "type-record font-normal" : "type-subsection font-normal")}>
+      <header className="space-y-6">
+        <h1 className="type-display font-meta [word-spacing:-0.3em]">
+          {bill.identifier}
+          <span className="sr-only">, {bill.session_name}</span>
+        </h1>
+        <div className="max-w-[52rem] space-y-3">
+          {citedAs && (
+            <p className="type-section">
+              {citedAs}
+              <span className="sr-only"> (short title stated in the bill text)</span>
+            </p>
+          )}
+          <p className={cn("text-pretty", citedAs ? "type-record font-normal" : longCaption ? "type-record font-normal" : "type-subsection font-normal")}>
             {bill.caption}
           </p>
           <p className="text-sm text-ink-muted">
-            The Legislature&apos;s official <Term id="term.caption">caption</Term>
+            {citedAs ? "Short title as the bill text states it; caption as " : "Official "}
+            {citedAs ? "the Legislature records it" : <Term id="term.caption">caption</Term>}
             {bill.caption_version ? `, ${bill.caption_version} version` : ""}. Source:{" "}
             <a href={bill.official_url} className="link">
               Texas Legislature Online
             </a>
-            , checked <span className="meta">{formatDateTime(bill.last_synced_at)}</span>.
+            .
           </p>
         </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-ink py-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: "Session", value: bill.session_id, title: bill.session_name },
+            { label: "Chamber of origin", value: chamberName },
+            ...(filedAction ? [{ label: "Filed", value: formatDate(filedAction.action_date) }] : []),
+            ...(lastAction ? [{ label: "Latest action", value: formatDate(lastAction.action_date) }] : []),
+            ...(selected ? [{ label: "Text version", value: selected.description }] : []),
+            { label: "Checked", value: formatDate(bill.last_synced_at) },
+          ].map((it) => (
+            <div key={it.label} className="min-w-0">
+              <dt className="text-ink-muted">{it.label}</dt>
+              <dd className="font-meta [overflow-wrap:anywhere]" title={it.title}>
+                {it.value}
+              </dd>
+            </div>
+          ))}
+          <div className="col-span-2 sm:col-span-3 lg:col-span-6">
+            <dt className="sr-only">Status</dt>
+            <dd>
+              <StatusStamp status={bill.status} />
+            </dd>
+          </div>
+        </dl>
         <StaleNotice lastSynced={bill.last_synced_at} />
       </header>
 
@@ -211,6 +243,41 @@ export default async function BillDetailPage({
               This is a <Term id="term.joint-resolution">joint resolution</Term>: a proposed amendment to the Texas
               Constitution. It never goes to the Governor and takes effect only if voters approve it.
             </p>
+          )}
+          {statutes.length > 0 && selected && (
+            <div className="space-y-3 border-t border-rule pt-4">
+              <h3 className="font-medium">Texas law this version changes</h3>
+              <dl className="space-y-3">
+                {statutes.map((c) => (
+                  <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                    <dt className="text-sm">{c.code}</dt>
+                    <dd className="min-w-0 space-y-1 font-meta text-sm leading-relaxed [overflow-wrap:anywhere]">
+                      {c.amended.length > 0 && (
+                        <p>
+                          <span className="font-sans text-ink-muted">Amends </span>
+                          {c.amended.map((u) => u.replace(/(Section|Chapter|Subchapter|Article) /g, "$1\u00a0")).join(" · ")}
+                        </p>
+                      )}
+                      {c.repealed.length > 0 && (
+                        <p>
+                          <span className="font-sans text-ink-muted">Repeals </span>
+                          {c.repealed.map((u) => u.replace(/(Section|Chapter|Subchapter|Article) /g, "$1\u00a0")).join(" · ")}
+                        </p>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-xs text-ink-muted">
+                Read from the &ldquo;is amended&rdquo; and &ldquo;is repealed&rdquo; clauses of the {selected.description} text.
+                Sections the bill adds inside these are not listed separately; the{" "}
+                <a href="#text" className="link">
+                  bill text
+                </a>{" "}
+                has every change.
+              </p>
+              <HelpNote id="term.statute-reference" />
+            </div>
           )}
           {bill.subjects.length > 0 && (
             <div className="space-y-2">

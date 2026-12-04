@@ -14,7 +14,7 @@ export function StatusStamp({ status, size = "sm", className }: { status: string
   return (
     <span
       className={cn(
-        "inline-block border bg-surface font-meta font-medium uppercase leading-tight tracking-[0.04em] whitespace-nowrap",
+        "inline-block border bg-surface font-meta font-medium uppercase leading-tight tracking-[0.04em] max-w-full [overflow-wrap:anywhere]",
         size === "lg" ? "border-2 px-3 py-1.5 text-sm" : "px-1.5 py-0.5 text-xs",
         TONES[statusTone(status)],
         className,

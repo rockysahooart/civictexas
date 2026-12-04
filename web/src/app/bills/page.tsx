@@ -284,7 +284,7 @@ export default async function BillsPage({
               <span className="font-normal"> for “{filters.q}”</span>
             )}
           </h2>
-          <p className="meta text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {(() => {
               // The oldest check across sessions, so the line never overstates freshness.
               const checks = freshness
@@ -369,7 +369,7 @@ export default async function BillsPage({
           </SystemNotice>
         ) : (
           <>
-            <p className="meta text-ink-muted">
+            <p className="text-sm text-ink-muted">
               Showing {first}–{last} of {results.total.toLocaleString("en-US")}{" "}
               · {SORT_DESCRIPTIONS[filters.sort]}
             </p>

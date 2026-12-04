@@ -236,7 +236,7 @@ export function SeatChart({
           {renderSeats(grid.points, "grid")}
           {renderRings(grid.points, "grid")}
         </svg>
-        <p className="meta text-ink-muted">
+        <p className="text-sm text-ink-muted">
           Conceptual arrangement grouped by party, then district. Not the chamber&apos;s seating chart.
         </p>
       </div>

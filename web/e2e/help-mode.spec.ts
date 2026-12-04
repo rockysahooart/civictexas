@@ -41,7 +41,8 @@ test.describe("Help Mode", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     // Wait for streamed sections, or the page grows after we scroll.
     await page.goto("/bills/89R/HB2", { waitUntil: "networkidle" });
-    await page.evaluate(() => scrollTo(0, 2600));
+    // Put a heading deep in the record on the reading line, so the probe measures text, not a section's blank space.
+    await page.evaluate(() => scrollTo(0, document.getElementById("impact-heading")!.getBoundingClientRect().top + scrollY - 130));
     const probe = () => page.evaluate(() => {
       // The top reading line, just below the sticky bars (the same line the toggle anchors).
       const el = document.elementFromPoint(200, 140)!;

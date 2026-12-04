@@ -126,7 +126,7 @@ export default async function LegislaturePage({
               ))}
             </nav>
           )}
-          <p className="meta text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {current.name} · member records checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}
             {comps.length === 1 && " · The 90th Legislature's members are added after they take office in January 2027."}
             {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
@@ -146,8 +146,8 @@ export default async function LegislaturePage({
                   </SystemNotice>
                 ) : (
                   <>
-                    <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-12">
-                    <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5">
+                    <div className="grid-page gap-y-8">
+                    <dl className="col-span-full flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5">
                       {[...PARTY_ORDER, ...Object.keys(parties).filter((p) => !PARTY_ORDER.includes(p))]
                         .filter((p) => parties[p])
                         .map((p) => (
@@ -169,7 +169,7 @@ export default async function LegislaturePage({
                         </div>
                       )}
                     </dl>
-                    <div className="min-w-0 space-y-4 lg:col-span-9">
+                    <div className="col-span-full min-w-0 space-y-4 lg:col-span-9">
                     {i === 0 && (
                       <>
                         <HelpNote id="viz.composition" />

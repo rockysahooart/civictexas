@@ -12,6 +12,7 @@ import { FolderSection } from "@/components/admin/folder-section";
 import { LegislatorList } from "@/components/admin/legislator-list";
 import { SourceCitation } from "@/components/admin/source-citation";
 import { StageTimeline } from "@/components/admin/stage-timeline";
+import { StatuteUnits } from "@/components/admin/statute-units";
 import { StatusStamp } from "@/components/admin/status-stamp";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { VersionNav } from "@/components/admin/version-nav";
@@ -291,12 +292,12 @@ export default async function BillDetailPage({
 
       <DossierNav items={sections} />
 
-      <div className="grid gap-12 sm:gap-16 lg:grid-cols-12 lg:gap-x-12">
+      <div className="grid-page gap-y-12 sm:gap-y-16">
         {/* 1. What does it mean? */}
         <FolderSection
           id="meaning"
           title="What does it mean?"
-          className="lg:col-span-8"
+          className="col-span-full lg:col-span-8"
         >
           {summaries.length > 0 ? (
             summaries.map((s) => (
@@ -343,36 +344,8 @@ export default async function BillDetailPage({
                   >
                     <dt className="text-sm">{c.code}</dt>
                     <dd className="min-w-0 space-y-1 font-meta text-sm leading-relaxed [overflow-wrap:anywhere]">
-                      {c.amended.length > 0 && (
-                        <p>
-                          <span className="font-sans text-ink-muted">
-                            Amends{" "}
-                          </span>
-                          {c.amended
-                            .map((u) =>
-                              u.replace(
-                                /(Section|Chapter|Subchapter|Article) /g,
-                                "$1\u00a0",
-                              ),
-                            )
-                            .join(" · ")}
-                        </p>
-                      )}
-                      {c.repealed.length > 0 && (
-                        <p>
-                          <span className="font-sans text-ink-muted">
-                            Repeals{" "}
-                          </span>
-                          {c.repealed
-                            .map((u) =>
-                              u.replace(
-                                /(Section|Chapter|Subchapter|Article) /g,
-                                "$1\u00a0",
-                              ),
-                            )
-                            .join(" · ")}
-                        </p>
-                      )}
+                      <StatuteUnits verb="Amends" units={c.amended} />
+                      <StatuteUnits verb="Repeals" units={c.repealed} />
                     </dd>
                   </div>
                 ))}
@@ -413,9 +386,9 @@ export default async function BillDetailPage({
         <FolderSection
           id="status"
           title="What’s the status?"
-          className="lg:col-span-8 lg:col-start-1"
+          className="col-span-full lg:col-span-8 lg:col-start-1"
         >
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
+          <div className="help-columns grid gap-6">
             <div className="space-y-4">
               <p className="type-record">
                 {STANDING_LABELS[guidance.standing]}
@@ -519,7 +492,7 @@ export default async function BillDetailPage({
         <FolderSection
           id="impact"
           title="How could it affect you?"
-          className="lg:col-span-8 lg:col-start-1"
+          className="col-span-full lg:col-span-8 lg:col-start-1"
         >
           {impactSummary ? (
             <div className="space-y-3">

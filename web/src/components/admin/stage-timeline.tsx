@@ -66,7 +66,7 @@ export function StageTimeline({
               />
               <span
                 className={cn(
-                  "block text-sm leading-snug text-pretty",
+                  "block text-sm leading-snug text-pretty [overflow-wrap:break-word]",
                   reached ? "text-ink" : "text-ink-muted",
                   isCurrent && !enacted && "font-medium",
                 )}

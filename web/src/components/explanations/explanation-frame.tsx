@@ -68,9 +68,11 @@ export function ExplanationFrame({
 
 export function Cites({ citations }: { citations: { section: string }[] }) {
   if (!citations?.length) return null;
+  // A statement can quote one section more than once; name each section once.
+  const sections = [...new Set(citations.map((c) => c.section))];
   return (
     <span className="meta ml-1 text-ink-muted">
-      ({citations.map((c) => c.section).join(", ")})
+      ({sections.join(", ")})
     </span>
   );
 }

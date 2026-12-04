@@ -8,7 +8,10 @@ export function cleanActionText(text: string): string {
   return text.replace(/^\d{2}\/\d{2}\/\d{4}\s+[HSE]\s+/, "");
 }
 
-/** One record in the legislative index: identifier, status, caption, filing date, last action. */
+/**
+ * One record in the legislative index: identifier, status, caption, filing date, last action.
+ * The whole entry is one link target (see .entry-link); the identifier is the link text.
+ */
 export function IndexRow({
   bill,
   headingLevel = 3,
@@ -19,11 +22,11 @@ export function IndexRow({
   const href = `/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-rule py-3 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+    <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-rule py-3 transition-colors hover:border-ink md:grid-cols-[9rem_minmax(0,1fr)_auto]">
       <Heading className="type-record self-baseline">
         <Link
           href={href}
-          className="inline-flex min-h-11 items-center font-meta font-medium underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink md:min-h-0"
+          className="entry-link inline-flex min-h-11 items-center font-meta font-medium underline decoration-rule decoration-1 underline-offset-4 group-hover:decoration-ink md:min-h-0"
         >
           {bill.identifier}
           <span className="sr-only">, {bill.session_id} session</span>

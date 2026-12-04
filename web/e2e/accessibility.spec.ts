@@ -13,7 +13,15 @@ for (const width of [390, 1440]) {
         // Open every disclosure so collapsed content is checked too.
         await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
         // Help notes fade in when shown; measure colors once they have settled.
-        await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+        // The current-stage pulse loops forever, so only finite animations are awaited.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+              .map((a) => a.finished),
+          ),
+        );
         for (const v of await axeViolations(page)) failures.push(`${path}: ${v}`);
       }
       expect(failures, failures.join("\n")).toEqual([]);
@@ -27,6 +35,16 @@ test("reduced motion removes help animation", async ({ page, baseURL }) => {
   await page.goto("/bills/89R/HB2");
   const anim = await page.locator("aside.help-only").first().evaluate((el) => getComputedStyle(el).animationName);
   expect(anim).toBe("none");
+});
+
+test("reduced motion removes the current-stage pulse", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/bills?sort=filed");
+  await page.locator("a.entry-link").first().click();
+  const pulse = page.locator(".stage-pulse");
+  if (await pulse.count()) {
+    expect(await pulse.first().evaluate((el) => getComputedStyle(el, "::after").animationName)).toBe("none");
+  }
 });
 
 test("text scales to 200% without horizontal overflow", async ({ page }) => {

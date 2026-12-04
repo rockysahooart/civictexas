@@ -373,7 +373,7 @@ export default async function BillDetailPage({
                   <>
                     {selected.text_source === "pdf" && (
                       <div className="space-y-2">
-                        <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm">
+                        <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm [overflow-wrap:anywhere]">
                           <span className="filing-label mr-2 text-accent-deep">Read from the PDF</span>
                           The Legislature has published this version only as a PDF, so this text was read from it.
                           Line breaks follow the printed page. Additions and removals are marked as the PDF shows them;

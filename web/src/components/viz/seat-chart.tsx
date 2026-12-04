@@ -9,6 +9,9 @@ import {
   type SeatMode,
   SEAT_MODE_LABELS,
   categoriesFor,
+  type Box,
+  SEAT,
+  chartWidthPercent,
   gridColumns,
   gridLayout,
   hemicycleLayout,
@@ -53,6 +56,8 @@ export function SeatChart({
   const [mode, setMode] = useState<SeatMode>(initialMode);
   const [selected, setSelected] = useState<number | null>(null);
   const [active, setActive] = useState(0);
+  /** Which diagram shows a keyboard focus ring (drawn in the SVG, above every seat). */
+  const [focusRing, setFocusRing] = useState<"hemi" | "grid" | null>(null);
   const wide = useRef<SVGSVGElement>(null);
   const narrow = useRef<SVGSVGElement>(null);
   const readout = useRef<HTMLDivElement>(null);
@@ -119,7 +124,7 @@ export function SeatChart({
     }
   }
 
-  function renderSeats(points: { x: number; y: number }[], r: number, layout: "hemi" | "grid") {
+  function renderSeats(points: { x: number; y: number }[], layout: "hemi" | "grid") {
     // Each SVG has its own pattern ids: a pattern inside a hidden SVG doesn't paint.
     const ids = `${prefix}-${layout}`;
     return seats.map((s, i) => {
@@ -138,28 +143,51 @@ export function SeatChart({
             setSelected(selected === i ? null : i);
           }}
           onKeyDown={(e) => onKeyDown(e, i, layout)}
-          onFocus={(e) => keepClear(e.currentTarget)}
-          className="cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-ink focus-visible:outline-solid"
+          onFocus={(e) => {
+            setActive(i);
+            setFocusRing(e.currentTarget.matches(":focus-visible") ? layout : null);
+            keepClear(e.currentTarget);
+          }}
+          onBlur={() => setFocusRing(null)}
+          className="cursor-pointer outline-none"
         >
-          <Mark prefix={ids} category={cat} x={p.x} y={p.y} r={r} selected={selected === i} />
+          <Mark prefix={ids} category={cat} x={p.x} y={p.y} r={SEAT.r} />
           {layout === "grid" && mode === "district" && s.district && (
             <text x={p.x} y={p.y + 1.3} textAnchor="middle" fontSize="3.4" fill="var(--ink-inverse)" aria-hidden="true">
               {s.district}
             </text>
           )}
-          {/* Generous invisible hit area, and the keyboard focus ring. */}
-          <circle cx={p.x} cy={p.y} r={layout === "grid" ? 5 : r * 1.25} fill="transparent" stroke="transparent" strokeWidth={0.8} />
+          {/* Hit area: a full pitch, so neighbouring targets meet without overlapping. */}
+          <circle cx={p.x} cy={p.y} r={SEAT.pitch / 2} fill="transparent" />
         </g>
       );
     });
   }
 
+  /** Selection and focus rings, drawn after every seat so no neighbour paints over them. */
+  function renderRings(points: { x: number; y: number }[], layout: "hemi" | "grid") {
+    const sel = selected === null ? null : points[selected];
+    const foc = focusRing === layout ? points[active] : null;
+    return (
+      <g aria-hidden="true" pointerEvents="none">
+        {sel && (
+          <circle data-ring="selected" cx={sel.x} cy={sel.y} r={SEAT.ringR} fill="none" stroke="var(--ink)" strokeWidth={SEAT.ringStroke} />
+        )}
+        {foc && (
+          <circle data-ring="focus" cx={foc.x} cy={foc.y} r={SEAT.focusR} fill="none" stroke="var(--focus)" strokeWidth={SEAT.focusStroke} />
+        )}
+      </g>
+    );
+  }
+
+  const vb = (b: Box) => `${b.x} ${b.y} ${b.width} ${b.height}`;
+
   const instructions = `${seats.length} seats. Tab to the diagram, use arrow keys to move between seats, and Enter to show details.`;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {modes.length > 1 && (
-        <div role="group" aria-label="Show seats by" className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label="Show seats by" data-viz-block="controls" className="flex flex-wrap items-center gap-1.5">
           <span className="filing-label mr-1 text-ink-muted" aria-hidden="true">
             Show by
           </span>
@@ -177,29 +205,35 @@ export function SeatChart({
         </div>
       )}
 
-      <div>
+      <div data-viz-block="diagram" className="space-y-2">
         <svg
           ref={wide}
-          viewBox="0 0 200 108"
+          viewBox={vb(hemi.viewBox)}
           role="group"
           aria-label={`${label}. ${instructions}`}
-          className="mx-auto hidden w-full max-w-2xl sm:block"
+          className="mx-auto hidden h-auto sm:block"
+          style={{ width: `${chartWidthPercent(hemi.viewBox, "hemi")}%` }}
         >
           <MarkDefs prefix={`${prefix}-hemi`} categories={categories} />
-          <line x1="2" y1="104" x2="198" y2="104" stroke="var(--rule)" strokeWidth="0.4" />
-          {renderSeats(hemi.points, hemi.r, "hemi")}
+          {hemi.baseline !== undefined && (
+            <line x1={SEAT.margin - SEAT.r} y1={hemi.baseline} x2={hemi.viewBox.width - SEAT.margin + SEAT.r} y2={hemi.baseline} stroke="var(--rule)" strokeWidth="0.4" />
+          )}
+          {renderSeats(hemi.points, "hemi")}
+          {renderRings(hemi.points, "hemi")}
         </svg>
         <svg
           ref={narrow}
-          viewBox={`-1 -1 ${grid.width + 2} ${grid.height + 2}`}
+          viewBox={vb(grid.viewBox)}
           role="group"
           aria-label={`${label}. ${instructions}`}
-          className="block w-full sm:hidden"
+          className="mx-auto block h-auto max-w-md sm:hidden"
+          style={{ width: `${chartWidthPercent(grid.viewBox, "grid")}%` }}
         >
           <MarkDefs prefix={`${prefix}-grid`} categories={categories} />
-          {renderSeats(grid.points, 3.9, "grid")}
+          {renderSeats(grid.points, "grid")}
+          {renderRings(grid.points, "grid")}
         </svg>
-        <p className="meta mt-1 text-ink-muted">
+        <p className="meta text-ink-muted">
           Conceptual arrangement grouped by party, then district. Not the chamber&apos;s seating chart.
         </p>
       </div>
@@ -208,8 +242,9 @@ export function SeatChart({
 
       <div
         ref={readout}
+        data-viz-block="readout"
         aria-live="polite"
-        className="sticky bottom-0 z-10 -mx-3 border-t-2 border-ink bg-paper px-3 py-2 sm:static sm:mx-0 sm:border sm:border-rule"
+        className="sticky bottom-0 z-10 -mx-3 max-h-[40svh] overflow-y-auto border-t-2 border-ink bg-paper px-3 py-2 sm:static sm:mx-0 sm:max-h-none sm:overflow-visible sm:border sm:border-rule"
       >
         {current ? (
           <div className="space-y-1">

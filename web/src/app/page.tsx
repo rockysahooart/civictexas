@@ -168,7 +168,7 @@ export default async function Home() {
           <h2 id="freshness" className="filing-label text-ink">
             Coverage and last check
           </h2>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[20rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink text-left">

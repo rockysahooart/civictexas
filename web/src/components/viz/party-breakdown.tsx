@@ -10,7 +10,7 @@ export function PartyBreakdown({ seats, caption }: { seats: Seat[]; caption: str
   const columns = VOTE_CATEGORIES.filter((c) => rows.some((r) => r.counts[c.key] > 0));
   if (rows.length === 0) return null;
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[18rem] border-collapse text-sm">
         <caption className="filing-label pb-1 text-left text-ink-muted">{caption}</caption>
         <thead>

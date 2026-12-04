@@ -94,6 +94,9 @@ Vote categories each have their own fill as well as their color, so vote figures
 - **Never invent votes.** Seats are drawn only from a House Journal member list that adds up to the journal's totals. Otherwise the totals stand alone. A seat without a record is "no member record", never a yea, nay, absence or vacancy.
 - **Conceptual layout.** Every semicircle says it is grouped by party and district and is not the chamber's seating chart.
 - **Stable positions.** Seats are ordered by party, then district. Switching modes recolors the same seats and keeps the selected one.
+- **One seat size.** Every diagram uses the same seat geometry (`SEAT` in `legislature.ts`: pitch 10, radius 4, in SVG units). A chart's width is proportional to its view box (`chartWidthPercent`), measured against the full House, so a Senate seat and a House seat are the same size on screen. Never size a chart to fill its container independently of its seat count.
+- **Derived view boxes.** View boxes come from the layout functions, from the furthest reach of any seat including its selection and focus rings (`SEAT.extent`). The baseline sits below the lowest ring. Don't hard-code view boxes or clip SVGs with `overflow`.
+- **Rings on top.** Selection and keyboard focus rings are drawn after every seat, so neighbours never paint over them. Seats use the SVG focus ring, not a CSS outline, which an SVG would clip.
 - **What was voted on.** Each vote is labeled final passage, second reading, amendment, concurrence, conference report, rule suspension or procedural, from the official wording. Most record votes are not final passage.
 - **Thresholds only when verified.** From the Texas Legislative Council's guide: a bill passes by a simple majority, and suspending the three-day rule takes four-fifths of members present and voting. Joint resolutions (two-thirds of all members if they propose a constitutional amendment, otherwise a majority) and amendments (majority on second reading, two-thirds of members present on third) are explained in words with no line, because the record doesn't say which rule applies. Procedural motions, concurrence and conference reports get no threshold.
 - **Outcome as recorded.** The result is the official wording ("Amendment tabled"), with a plain explanation. Counts are never used to decide whether something passed.
@@ -140,6 +143,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 
 - `responsive.spec.ts`: every page at every width with Help Mode on and off. Checks for no horizontal overflow, no console or hydration errors, and 44px targets.
 - `accessibility.spec.ts`: axe-core (WCAG 2.2 A and AA rules) at 390 and 1440px, Help Mode on and off, with every disclosure opened. Also reduced motion and 200% text.
+- `graphics.spec.ts`: figure geometry at 14 widths, 200% text, both seat modes, selected and focused seats: no painted shape past its SVG, no baseline through a seat, no overlapping figure parts, no horizontal overflow; House and Senate seats equal in size.
 - `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 

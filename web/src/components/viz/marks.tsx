@@ -33,14 +33,12 @@ export function Mark({
   x,
   y,
   r,
-  selected = false,
 }: {
   prefix: string;
   category: Category;
   x: number;
   y: number;
   r: number;
-  selected?: boolean;
 }) {
   const sw = Math.max(r * 0.22, 0.5);
   const common = { cx: x, cy: y, r: r - sw / 2 };
@@ -78,9 +76,6 @@ export function Mark({
             strokeWidth={sw}
           />
         </>
-      )}
-      {selected && (
-        <circle cx={x} cy={y} r={r + sw * 2.2} fill="none" stroke="var(--ink)" strokeWidth={sw * 1.6} />
       )}
     </g>
   );

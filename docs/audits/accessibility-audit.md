@@ -55,7 +55,7 @@ Secondary ink on manila was 4.7:1 (passing, narrow margin); strengthened to 5.2:
 
 | Target | Size | Why accepted |
 | --- | --- | --- |
-| Seat marks in House and Senate charts | 33px at 390px, larger on wider screens | Dense figure; every seat is also a row in the member table below, which meets 44px. Passes 2.5.8 (24px). |
+| Seat marks in House and Senate charts | Target 31px at 390px (mark 24px); at least 24px at every width, same size in both chambers | Dense figure; every seat is also a row in the member table below, which meets 44px. Passes 2.5.8 (24px). |
 | Inline links in running text | Line height | Exempt in WCAG 2.5.8; enlarging them would break the text |
 | "Skip to content" | 1px until focused | Visually hidden until focus, then full size |
 

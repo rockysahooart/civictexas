@@ -11,7 +11,7 @@ import { errorCode, isUnavailable } from "./db-errors";
 export class DataUnavailableError extends Error {}
 
 type Sql = postgres.Sql;
-type Tx = postgres.TransactionSql;
+export type Tx = postgres.TransactionSql;
 
 const globalForDb = globalThis as unknown as { civictexasSql?: Sql };
 

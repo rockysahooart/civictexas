@@ -9,14 +9,15 @@ Only 'approved' summaries are visible to the public (enforced by RLS).
 """
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import List, Optional
 
 import psycopg
 
-from .prompt import build_prompt
+from .prompt import PROMPT_VERSION, build_prompt
 from .providers import SummaryProvider
 from .schema import SchemaError, parse_summary
+from .statutes import describe_references, statute_references
 from .validate import Issue, ValidationResult, validate_summary
 
 # Wording of TLC placeholder HTML (see ingestion/civictexas_ingest/documents.py).
@@ -39,12 +40,24 @@ class GenerationResult:
     summary_id: Optional[str]
     review_status: str
     validation: ValidationResult
+    cost_usd: float = 0.0
+
+
+class BudgetExceeded(RuntimeError):
+    """A call could take total spending past the authorized budget, so it was not made."""
+
+
+def spent_usd(conn: psycopg.Connection) -> float:
+    """Total recorded model spending. Every call is stored, including rejected output, so this is the ledger."""
+    return float(conn.execute(
+        "select coalesce(sum((validation->'generation'->>'cost_usd')::numeric), 0) from ai_summaries").fetchone()[0])
 
 
 def _load_source(conn: psycopg.Connection, bill_version_id: str):
     row = conn.execute(
         """
-        select b.id, b.identifier, s.name, b.status, v.description, d.id, d.content_hash, d.plain_text, d.source_url,
+        select b.id, b.identifier, s.name, b.status, v.description, d.id, d.content_hash, d.plain_text, b.caption,
+               d.source_url,
                exists(select 1 from fiscal_notes f where f.bill_id = b.id and f.version_code = v.version_code
                       and f.source_document_id is not null)
         from bill_versions v
@@ -67,8 +80,9 @@ def _load_source(conn: psycopg.Connection, bill_version_id: str):
     return (*fields, has_fiscal)
 
 
-def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: SummaryProvider) -> GenerationResult:
-    (bill_id, identifier, session_name, status, version_desc, doc_id, content_hash, text,
+def prepare_prompt(conn: psycopg.Connection, bill_version_id: str):
+    """Load the official sources for a version and build its prompt. Makes no model call."""
+    (bill_id, identifier, session_name, status, version_desc, doc_id, content_hash, text, caption,
      has_fiscal) = _load_source(conn, bill_version_id)
     fiscal_text = ""
     if has_fiscal:
@@ -77,9 +91,23 @@ def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: S
             "join bill_versions v on v.bill_id = f.bill_id and v.version_code = f.version_code where v.id = %s",
             (bill_version_id,)).fetchone()[0]
     status_label = STATUS_LABELS_FOR_PROMPT.get(status, f"{status.replace('_', ' ')} (not enacted)")
-    prompt = build_prompt(identifier, session_name, version_desc, status_label, text, fiscal_text)
+    prompt = build_prompt(identifier, session_name, version_desc, status_label, text, fiscal_text, caption or "",
+                          describe_references(statute_references(text)))
+    return prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal)
+
+
+def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: SummaryProvider,
+                     budget_usd: Optional[float] = None) -> GenerationResult:
+    prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal) = prepare_prompt(conn, bill_version_id)
+    if budget_usd is not None:
+        spent = spent_usd(conn)
+        worst = provider.worst_case_cost(prompt)
+        if spent + worst > budget_usd:
+            raise BudgetExceeded(f"spent ${spent:.4f}; this call could cost up to ${worst:.4f}, "
+                                 f"which could exceed the ${budget_usd:.2f} budget")
 
     raw = provider.generate(prompt)
+    usage = provider.last_usage
     try:
         summary = parse_summary(json.loads(raw))
         validation = validate_summary(summary, text, status, has_fiscal_note=has_fiscal)
@@ -88,6 +116,11 @@ def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: S
         validation = ValidationResult()
         validation.issues.append(Issue("invalid_output", str(error), "output"))
         content = {"raw_output": raw[:20000]}
+    if usage is not None and usage.stop_reason not in ("", "end_turn"):
+        validation.issues.append(Issue("incomplete_output", f"the model stopped early ({usage.stop_reason})", "output"))
+    validation_json = validation.to_json()
+    if usage is not None:
+        validation_json["generation"] = usage.to_json()
 
     review_status = "pending_review" if validation.passed else "rejected"
     summary_id = conn.execute(
@@ -98,10 +131,62 @@ def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: S
         returning id
         """,
         (bill_id, bill_version_id, doc_id, content_hash, provider.name, provider.model_id, prompt.prompt_version,
-         json.dumps(content), json.dumps(validation.to_json()), review_status,
+         json.dumps(content), json.dumps(validation_json), review_status,
          None if validation.passed else "Rejected automatically: failed validation")).fetchone()[0]
     conn.commit()
-    return GenerationResult(str(summary_id), review_status, validation)
+    return GenerationResult(str(summary_id), review_status, validation, usage.cost_usd if usage else 0.0)
+
+
+# The directory's default order (web/src/lib/bills.ts, searchBills with sort "filed"): official filing date,
+# newest first; ties by session (newest first), measure type, then bill number (highest, i.e. latest filed, first).
+DIRECTORY_ORDER_SQL = """
+    select b.id, b.session_id, b.identifier, f.filed_date
+    from bills b
+    join lateral (select min(a.action_date) as filed_date from bill_actions a
+                  where a.bill_id = b.id and a.description ilike 'Filed%%') f on true
+    order by f.filed_date desc nulls last, b.session_id desc,
+             array_position(array['HB','SB','HJR','SJR','HCR','SCR','HR','SR'], b.bill_type), b.bill_number desc
+    limit %s offset %s
+"""
+
+
+@dataclass
+class PlannedBill:
+    bill_id: str
+    session_id: str
+    identifier: str
+    filed_date: object
+    bill_version_id: Optional[str] = None
+    skip_reason: Optional[str] = None
+    notes: List[str] = field(default_factory=list)
+
+
+def directory_page(conn: psycopg.Connection, page: int = 1, page_size: int = 10) -> List[PlannedBill]:
+    """The bills on one page of the public directory, each with its latest version and whether it can be summarized."""
+    planned = []
+    for bill_id, session_id, identifier, filed in conn.execute(DIRECTORY_ORDER_SQL, (page_size, (page - 1) * page_size)):
+        item = PlannedBill(str(bill_id), session_id, identifier, filed)
+        version = conn.execute("select id from bill_versions where bill_id = %s order by ordinal desc limit 1",
+                               (bill_id,)).fetchone()
+        if not version:
+            item.skip_reason = "no published text version"
+        else:
+            item.bill_version_id = str(version[0])
+            existing = conn.execute(
+                """
+                select s.review_status from ai_summaries s join source_documents d on d.id = s.source_document_id
+                where s.bill_version_id = %s and d.is_current and s.prompt_version = %s
+                  and s.review_status in ('pending_review', 'approved')
+                """, (item.bill_version_id, PROMPT_VERSION)).fetchone()
+            if existing:
+                item.skip_reason = f"already summarized ({existing[0]})"
+            else:
+                try:
+                    _load_source(conn, item.bill_version_id)
+                except LookupError as error:
+                    item.skip_reason = str(error)
+        planned.append(item)
+    return planned
 
 
 def record_review(conn: psycopg.Connection, summary_id: str, decision: str, reviewer_id: Optional[str],

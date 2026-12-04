@@ -1,6 +1,6 @@
 // Shared shapes for explanations layered on top of official records.
-// Today only reviewed AI summaries use them (summarization/ pipeline; no model
-// is connected). Section explanations, version comparisons and impact
+// Reviewed AI summaries (summarization/ pipeline, Claude via the Anthropic API)
+// use them for "What does it mean?" and "How could it affect you?". Section explanations, version comparisons and impact
 // explanations will reuse the same frame so provenance, citations and
 // uncertainty are always shown the same way. Nothing here is rendered unless a
 // reviewed record exists in the database.
@@ -33,3 +33,8 @@ export type Explanation = {
   /** What the explanation can't tell from the text, stated plainly. */
   uncertainties: string[];
 };
+
+/** "Anthropic's Claude (claude-opus-5-5)" rather than raw provider and model ids. */
+export function modelName(provider: string, model: string): string {
+  return provider === "anthropic" ? `Anthropic\u2019s Claude (${model})` : `${provider} ${model}`;
+}

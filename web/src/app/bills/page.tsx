@@ -12,13 +12,25 @@ import { OFFICIAL_SITE } from "@/config/brand";
 import { getFreshness, getSessions, getTopics, searchBills } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
-import { PAGE_SIZE, billsHref, parseBillFilters } from "@/lib/search-params";
+import {
+  PAGE_SIZE,
+  billsHref,
+  defaultSort,
+  parseBillFilters,
+} from "@/lib/search-params";
 import { STATUS_LABELS, statusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Legislation" };
 
 const topicName = (t: string) => t.replace(/\s*\([A-Z]\d+\)$/, "");
+
+const SORT_DESCRIPTIONS = {
+  filed: "newest filings first",
+  recent: "most recent action first",
+  number: "by bill number",
+  relevance: "best matches first",
+} as const;
 
 export default async function BillsPage({
   searchParams,
@@ -57,17 +69,25 @@ export default async function BillsPage({
     chamber: filters.chamber,
     status: filters.status,
     topic: filters.topic,
-    sort: filters.sort === "recent" ? null : filters.sort,
+    sort: filters.sort === defaultSort(filters.q) ? null : filters.sort,
   };
   const active = [
     filters.session && { key: "session", label: `Session ${filters.session}` },
-    filters.chamber && { key: "chamber", label: filters.chamber === "house" ? "Filed in the House" : "Filed in the Senate" },
+    filters.chamber && {
+      key: "chamber",
+      label:
+        filters.chamber === "house"
+          ? "Filed in the House"
+          : "Filed in the Senate",
+    },
     filters.status && { key: "status", label: statusLabel(filters.status) },
     filters.topic && { key: "topic", label: topicName(filters.topic) },
   ].filter(Boolean) as { key: keyof typeof base; label: string }[];
   const hasFilters = Boolean(filters.q || active.length);
   // Values the visitor typed that we couldn't use: say so instead of silently ignoring them.
-  const ignored = (["session", "status", "chamber", "sort", "page"] as const).filter((k) => {
+  const ignored = (
+    ["session", "status", "chamber", "sort", "page"] as const
+  ).filter((k) => {
     const v = raw[k];
     const value = Array.isArray(v) ? v[0] : v;
     if (!value) return false;
@@ -82,13 +102,26 @@ export default async function BillsPage({
       <RememberSearch />
       <PageHeader title="Legislation" meta={<CoverageNotice />} />
 
-      <form method="get" action="/bills" role="search" aria-label="Search bills" className="space-y-3 border-y border-ink py-4">
+      <form
+        method="get"
+        action="/bills"
+        role="search"
+        aria-label="Search bills"
+        className="space-y-3 border-y border-ink py-4"
+      >
         <div>
           <label htmlFor="q" className="filing-label mb-1.5 block">
             Search by bill number, topic or keyword
           </label>
           <div className="flex max-w-3xl gap-2">
-            <input id="q" name="q" type="search" defaultValue={filters.q} placeholder="HB 2, school finance, property tax" className="control" />
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={filters.q}
+              placeholder="HB 2, school finance, property tax"
+              className="control"
+            />
             <button type="submit" className="button shrink-0">
               Search
             </button>
@@ -96,13 +129,25 @@ export default async function BillsPage({
         </div>
         <HelpNote id="search.number-vs-keyword" />
 
-        <details open={active.length > 0 || filters.sort !== "recent"} className="group border-t border-rule">
+        <details
+          open={active.length > 0 || filters.sort !== defaultSort(filters.q)}
+          className="group border-t border-rule"
+        >
           <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
             <span>
               Filters and sorting
-              {active.length > 0 && <span className="ml-2 font-meta text-xs font-normal">({active.length} active)</span>}
+              {active.length > 0 && (
+                <span className="ml-2 font-meta text-xs font-normal">
+                  ({active.length} active)
+                </span>
+              )}
             </span>
-            <span aria-hidden="true" className="font-meta text-xs group-open:rotate-180">▾</span>
+            <span
+              aria-hidden="true"
+              className="font-meta text-xs group-open:rotate-180"
+            >
+              ▾
+            </span>
           </summary>
           <div className="space-y-3 pt-2 pb-1">
             <HelpNote id="search.filters" />
@@ -112,7 +157,12 @@ export default async function BillsPage({
                 <label htmlFor="session" className="filing-label mb-1 block">
                   <Term id="term.session">Session</Term>
                 </label>
-                <select id="session" name="session" defaultValue={filters.session ?? ""} className="control">
+                <select
+                  id="session"
+                  name="session"
+                  defaultValue={filters.session ?? ""}
+                  className="control"
+                >
                   <option value="">All sessions</option>
                   {sessions.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -125,7 +175,12 @@ export default async function BillsPage({
                 <label htmlFor="chamber" className="filing-label mb-1 block">
                   Filed in
                 </label>
-                <select id="chamber" name="chamber" defaultValue={filters.chamber ?? ""} className="control">
+                <select
+                  id="chamber"
+                  name="chamber"
+                  defaultValue={filters.chamber ?? ""}
+                  className="control"
+                >
                   <option value="">House or Senate</option>
                   <option value="house">House</option>
                   <option value="senate">Senate</option>
@@ -135,7 +190,12 @@ export default async function BillsPage({
                 <label htmlFor="status" className="filing-label mb-1 block">
                   Status
                 </label>
-                <select id="status" name="status" defaultValue={filters.status ?? ""} className="control">
+                <select
+                  id="status"
+                  name="status"
+                  defaultValue={filters.status ?? ""}
+                  className="control"
+                >
                   <option value="">Any status</option>
                   {Object.entries(STATUS_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -148,7 +208,12 @@ export default async function BillsPage({
                 <label htmlFor="topic" className="filing-label mb-1 block">
                   <Term id="term.subjects">Subject</Term>
                 </label>
-                <select id="topic" name="topic" defaultValue={filters.topic ?? ""} className="control">
+                <select
+                  id="topic"
+                  name="topic"
+                  defaultValue={filters.topic ?? ""}
+                  className="control"
+                >
                   <option value="">Any subject</option>
                   {topics.map((t) => (
                     <option key={t} value={t}>
@@ -161,9 +226,18 @@ export default async function BillsPage({
                 <label htmlFor="sort" className="filing-label mb-1 block">
                   Sort by
                 </label>
-                <select id="sort" name="sort" defaultValue={filters.sort} className="control">
+                <select
+                  id="sort"
+                  name="sort"
+                  defaultValue={filters.sort}
+                  className="control"
+                >
+                  <option value="filed">Filing date, newest first</option>
                   <option value="recent">Latest action</option>
                   <option value="number">Bill number</option>
+                  {filters.q && !filters.billNumber && (
+                    <option value="relevance">Best match</option>
+                  )}
                 </select>
               </div>
             </fieldset>
@@ -172,7 +246,10 @@ export default async function BillsPage({
                 Apply filters
               </button>
               {hasFilters && (
-                <Link href="/bills" className="link inline-flex min-h-11 items-center">
+                <Link
+                  href="/bills"
+                  className="link inline-flex min-h-11 items-center"
+                >
                   Clear search and filters
                 </Link>
               )}
@@ -182,28 +259,42 @@ export default async function BillsPage({
       </form>
 
       {ignored.length > 0 && (
-        <SystemNotice tone="warning" title="Part of this search address couldn't be used">
+        <SystemNotice
+          tone="warning"
+          title="Part of this search address couldn't be used"
+        >
           <p>
-            We ignored {ignored.join(", ")} because the value wasn&apos;t recognized. The results below use the remaining
-            criteria.
+            We ignored {ignored.join(", ")} because the value wasn&apos;t
+            recognized. The results below use the remaining criteria.
           </p>
         </SystemNotice>
       )}
 
       <section aria-labelledby="results-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="results-heading" className="type-subsection" aria-live="polite">
+          <h2
+            id="results-heading"
+            className="type-subsection"
+            aria-live="polite"
+          >
             {results.total === 0
               ? "No bills found"
               : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
-            {filters.q && <span className="font-normal"> for “{filters.q}”</span>}
+            {filters.q && (
+              <span className="font-normal"> for “{filters.q}”</span>
+            )}
           </h2>
           <p className="meta text-ink-muted">
             {(() => {
               // The oldest check across sessions, so the line never overstates freshness.
-              const checks = freshness.map((f) => f.last_successful_at).filter(Boolean) as (string | Date)[];
-              if (checks.length === 0) return "Not yet checked against the official source";
-              const oldest = checks.reduce((a, b) => (new Date(a) < new Date(b) ? a : b));
+              const checks = freshness
+                .map((f) => f.last_successful_at)
+                .filter(Boolean) as (string | Date)[];
+              if (checks.length === 0)
+                return "Not yet checked against the official source";
+              const oldest = checks.reduce((a, b) =>
+                new Date(a) < new Date(b) ? a : b,
+              );
               return `Checked against the official source ${formatDateTime(oldest)}`;
             })()}
           </p>
@@ -218,7 +309,9 @@ export default async function BillsPage({
                   className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium no-underline hover:bg-surface"
                 >
                   {f.label}
-                  <span aria-hidden="true" className="font-meta">×</span>
+                  <span aria-hidden="true" className="font-meta">
+                    ×
+                  </span>
                   <span className="sr-only">(remove filter)</span>
                 </Link>
               </li>
@@ -228,12 +321,20 @@ export default async function BillsPage({
 
         {results.total === 0 ? (
           <div className="space-y-3">
-            <SystemNotice title={hasFilters ? "No bills match this search" : "No bills are available"}>
+            <SystemNotice
+              title={
+                hasFilters
+                  ? "No bills match this search"
+                  : "No bills are available"
+              }
+            >
               <ul className="ml-5 list-disc space-y-1">
                 {filters.billNumber && (
                   <li>
-                    {filters.billNumber.billType} {filters.billNumber.number} isn&apos;t in our index
-                    {filters.session ? ` for session ${filters.session}` : ""}. It may still exist on{" "}
+                    {filters.billNumber.billType} {filters.billNumber.number}{" "}
+                    isn&apos;t in our index
+                    {filters.session ? ` for session ${filters.session}` : ""}.
+                    It may still exist on{" "}
                     <a href={OFFICIAL_SITE.url} className="link">
                       {OFFICIAL_SITE.name}
                     </a>
@@ -247,14 +348,18 @@ export default async function BillsPage({
                     </Link>
                   </li>
                 )}
-                {filters.q && !filters.billNumber && <li>Try fewer or different words.</li>}
+                {filters.q && !filters.billNumber && (
+                  <li>Try fewer or different words.</li>
+                )}
                 <li>This site holds {COVERAGE.short}.</li>
               </ul>
             </SystemNotice>
             <HelpNote id="search.empty" />
           </div>
         ) : results.bills.length === 0 ? (
-          <SystemNotice title={`There is no page ${filters.page} for this search`}>
+          <SystemNotice
+            title={`There is no page ${filters.page} for this search`}
+          >
             <p>
               The results end at page {totalPages}.{" "}
               <Link href={billsHref({ ...base, page: 1 })} className="link">
@@ -265,7 +370,8 @@ export default async function BillsPage({
         ) : (
           <>
             <p className="meta text-ink-muted">
-              Showing {first}–{last} of {results.total.toLocaleString("en-US")}
+              Showing {first}–{last} of {results.total.toLocaleString("en-US")}{" "}
+              · {SORT_DESCRIPTIONS[filters.sort]}
             </p>
             <ol className="border-t border-ink">
               {results.bills.map((bill) => (
@@ -276,10 +382,16 @@ export default async function BillsPage({
         )}
 
         {totalPages > 1 && (
-          <nav aria-label="Pagination" className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-sm">
+          <nav
+            aria-label="Pagination"
+            className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-sm"
+          >
             <span>
               {filters.page > 1 && (
-                <Link href={billsHref({ ...base, page: filters.page - 1 })} className="button button-secondary">
+                <Link
+                  href={billsHref({ ...base, page: filters.page - 1 })}
+                  className="button button-secondary"
+                >
                   ← Previous
                 </Link>
               )}
@@ -289,7 +401,10 @@ export default async function BillsPage({
             </span>
             <span className="text-right">
               {filters.page < totalPages && (
-                <Link href={billsHref({ ...base, page: filters.page + 1 })} className="button button-secondary">
+                <Link
+                  href={billsHref({ ...base, page: filters.page + 1 })}
+                  className="button button-secondary"
+                >
                   Next →
                 </Link>
               )}

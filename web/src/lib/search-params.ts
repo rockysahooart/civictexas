@@ -2,8 +2,9 @@
 import { STATUS_LABELS } from "./status";
 
 export const BILL_TYPES = ["HB", "SB", "HJR", "SJR", "HCR", "SCR", "HR", "SR"] as const;
-export const SORTS = ["recent", "number"] as const;
-export const PAGE_SIZE = 25;
+/** "filed": official filing date, newest first (the directory default). "relevance": keyword match. */
+export const SORTS = ["filed", "recent", "number", "relevance"] as const;
+export const PAGE_SIZE = 10;
 
 export type BillFilters = {
   q: string;
@@ -46,9 +47,14 @@ export function parseBillFilters(raw: Raw): BillFilters {
     chamber: chamber === "house" || chamber === "senate" ? chamber : null,
     status: status in STATUS_LABELS ? status : null,
     topic: topic || null,
-    sort: (SORTS as readonly string[]).includes(sort) ? (sort as BillFilters["sort"]) : "recent",
+    sort: (SORTS as readonly string[]).includes(sort) ? (sort as BillFilters["sort"]) : defaultSort(q),
     page: Number.isFinite(page) && page > 0 && page < 10_000 ? page : 1,
   };
+}
+
+/** Keyword searches rank by relevance unless the visitor picks another order; everything else by filing date. */
+export function defaultSort(q: string): BillFilters["sort"] {
+  return q && !parseBillNumber(q) ? "relevance" : "filed";
 }
 
 /** Build a /bills URL, dropping empty values. */

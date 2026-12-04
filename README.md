@@ -4,7 +4,7 @@
 
 Civic Texas is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
 
-**Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries are not connected to a model.
+**Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries use Claude (Anthropic) for a small, reviewed set of recently filed bills.
 
 **Public waitlist:** https://rockysahooart.github.io/civictexas/
 
@@ -41,7 +41,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | --- | --- |
 | Near-real-time Texas legislative updates | **Live**: sync every 6 hours from the official files, which refresh about daily. Not real-time. |
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
-| Plain-language, source-grounded bill summaries | Validation, review workflow and evaluation built. No model connected. |
+| Plain-language, source-grounded bill summaries | Claude adapter, validation, budget guard and review built; first run limited to page 1 of the directory. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
 | Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. House record votes show counts and each member's vote from the official House Journal. Senate member votes are not included yet. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
@@ -63,7 +63,7 @@ Civic Texas exists to narrow the distance between Texans and their state governm
 | Authentication | Supabase Auth | Proposed (schema and RLS ready) |
 | Data ingestion | Python (standard library plus `psycopg`) | **Implemented** |
 | Legislative data | Texas Legislative Council bulk files (official) | **Implemented**. Open States supplies member party and district. LegiScan is not used. |
-| AI summarization | Provider-agnostic interface | Architecture **implemented**. No provider connected. |
+| AI summarization | Claude (Anthropic API), provider-agnostic interface | **Implemented.** Runs only when started by a maintainer, within an approved budget. |
 | Search | PostgreSQL full-text search | **Implemented** |
 | Automation | GitHub Actions | **Live**: CI, and a sync every 6 hours |
 | Application hosting | Vercel (Hobby) | **Live** |

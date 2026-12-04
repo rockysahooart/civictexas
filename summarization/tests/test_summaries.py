@@ -11,9 +11,12 @@ sys.path.insert(0, str(ROOT / "summarization"))
 sys.path.insert(0, str(ROOT / "ingestion"))
 
 from civictexas_summarize.evaluate import DATASET, run_candidates, source_text  # noqa: E402
-from civictexas_summarize.pipeline import generate_summary, record_review  # noqa: E402
+from civictexas_summarize.pipeline import (BudgetExceeded, directory_page, generate_summary,  # noqa: E402
+                                           record_review, spent_usd)
 from civictexas_summarize.prompt import build_prompt  # noqa: E402
-from civictexas_summarize.providers import NotConfiguredError, StaticProvider, get_provider  # noqa: E402
+from civictexas_summarize.providers import (AnthropicProvider, NotConfiguredError, StaticProvider,  # noqa: E402
+                                            Usage, get_provider, price)
+from civictexas_summarize.statutes import describe_references, statute_references  # noqa: E402
 from civictexas_summarize.schema import SchemaError, parse_summary  # noqa: E402
 from civictexas_summarize.sections import canonical_section, split_sections  # noqa: E402
 
@@ -60,6 +63,108 @@ def test_no_provider_configured_by_default(monkeypatch):
     monkeypatch.delenv("SUMMARY_PROVIDER", raising=False)
     with pytest.raises(NotConfiguredError):
         get_provider()
+
+
+def test_statute_references_read_only_what_the_text_says():
+    # SYNTHETIC text in the form TLC uses.
+    text = ("SECTION 1. Section 37.001(b-1), Education Code, is amended to read as follows: ... "
+            "SECTION 2. Subchapter J, Chapter 12, Education Code, is amended by adding Section 12.115 ... "
+            "SECTION 3. Sections 29.001, 29.002, and 29.003, Education Code, are amended ... "
+            "SECTION 4. Section 5.01, Alcoholic Beverage Code, is repealed.")
+    refs = statute_references(text)
+    assert refs[0] == {"code": "Education Code", "amended": ["Chapter 12, Subchapter J", "Section 29.001",
+                                                             "Section 29.002", "Section 29.003", "Section 37.001"],
+                       "repealed": []}
+    assert refs[1] == {"code": "Alcoholic Beverage Code", "amended": [], "repealed": ["Section 5.01"]}
+    assert "Alcoholic Beverage Code: repeals Section 5.01" in describe_references(refs)
+    assert statute_references("SECTION 1. This Act takes effect September 1, 2027.") == []
+
+
+def test_prompt_carries_record_context_and_rules():
+    prompt = build_prompt("HB 1357", "90th Legislature, Regular Session", "Introduced", "filed (not enacted)",
+                          "SECTION 1. ...", caption="Relating to the hours of sale for liquor.",
+                          statutory_context="- Alcoholic Beverage Code: amends Section 105.01")
+    assert "Official caption: Relating to the hours of sale for liquor." in prompt.user
+    assert "Alcoholic Beverage Code: amends Section 105.01" in prompt.user
+    assert "exceptions_and_conditions" in prompt.system and "Keep official names exactly" in prompt.system
+    assert "exceptions_and_conditions" in prompt.json_schema["required"]
+
+
+def test_summaries_stored_before_exceptions_field_still_parse():
+    old = {k: v for k, v in REFERENCE.items() if k != "exceptions_and_conditions"}
+    assert parse_summary(old).exceptions_and_conditions == []
+
+
+def test_unknown_models_are_priced_at_the_ceiling():
+    assert price("claude-opus-5-5", 1_000_000, 1_000_000) == 24.0
+    assert price("some-fallback-model", 1_000_000, 1_000_000) == 60.0
+
+
+class _FakeStream:
+    def __init__(self, message):
+        self.message = message
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def get_final_message(self):
+        return self.message
+
+
+def _fake_message(stop_reason, text, model="claude-opus-5-5"):
+    from types import SimpleNamespace as NS
+    return NS(model=model, stop_reason=stop_reason,
+              usage=NS(input_tokens=5000, output_tokens=3000, cache_creation_input_tokens=None,
+                       cache_read_input_tokens=None),
+              content=[NS(type="thinking", thinking=""), NS(type="text", text=text)])
+
+
+def test_anthropic_provider_request_and_cost(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://proxy.invalid")
+    provider = AnthropicProvider("test-key")
+    assert str(provider.client.base_url).startswith("https://api.anthropic.com")
+    sent = {}
+
+    def stream(**kwargs):
+        sent.update(kwargs)
+        return _FakeStream(_fake_message("end_turn", '{"ok": true}'))
+
+    monkeypatch.setattr(provider.client.beta.messages, "stream", stream)
+    prompt = build_prompt("HB 1", "90R", "Introduced", "filed", "SECTION 1. Text.")
+    assert provider.generate(prompt) == '{"ok": true}'
+    assert sent["model"] == "claude-opus-5-5" and sent["thinking"] == {"type": "adaptive"}
+    assert sent["output_config"]["format"]["schema"] is prompt.json_schema
+    assert sent["output_config"]["effort"] == "high" and sent["fallbacks"] == "default"
+    assert provider.last_usage.cost_usd == price("claude-opus-5-5", 5000, 3000)
+
+    # A refusal or truncated answer yields no usable text; the cost is still recorded.
+    monkeypatch.setattr(provider.client.beta.messages, "stream",
+                        lambda **kw: _FakeStream(_fake_message("refusal", "")))
+    assert provider.generate(prompt) == "" and provider.last_usage.stop_reason == "refusal"
+
+
+def test_anthropic_provider_needs_a_key(monkeypatch):
+    monkeypatch.setenv("SUMMARY_PROVIDER", "anthropic")
+    monkeypatch.delenv("SUMMARY_API_KEY", raising=False)
+    with pytest.raises(NotConfiguredError, match="SUMMARY_API_KEY"):
+        get_provider()
+
+
+class _CostedProvider(StaticProvider):
+    def __init__(self, outputs, cost, worst):
+        super().__init__(outputs, model_id="claude-opus-5-5")
+        self.cost, self.worst = cost, worst
+
+    def generate(self, prompt):
+        raw = super().generate(prompt)
+        self.last_usage = Usage("claude-opus-5-5", 5000, 3000, self.cost, "end_turn")
+        return raw
+
+    def worst_case_cost(self, prompt):
+        return self.worst
 
 
 # --- database lifecycle -------------------------------------------------------
@@ -115,7 +220,7 @@ def test_summary_lifecycle(conn):
     row = conn.execute("select model_id, prompt_version, source_content_hash = (select content_hash from "
                        "source_documents where is_current and doc_type = 'bill_text') from ai_summaries where id = %s",
                        (result.summary_id,)).fetchone()
-    assert row[0] == "test-model" and row[1].startswith("v1") and row[2] is True
+    assert row[0] == "test-model" and row[1].startswith("v2") and row[2] is True
     assert public_summaries(conn) == 0
 
     record_review(conn, result.summary_id, "approved", None, "Checked every citation against SECTIONs 1-4.")
@@ -162,3 +267,41 @@ def test_no_summary_from_placeholder_or_pdf_text(conn):
         generate_summary(conn, version_id, good)
     conn.rollback()
     assert good.calls == 0
+
+
+def test_budget_and_spending_ledger(conn):
+    version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
+    provider = _CostedProvider({"HB 101": REFERENCE}, cost=0.08, worst=0.40)
+    result = generate_summary(conn, version_id, provider, budget_usd=1.0)
+    assert result.cost_usd == 0.08 and spent_usd(conn) == pytest.approx(0.08)
+    stored = conn.execute("select validation->'generation' from ai_summaries where id = %s",
+                          (result.summary_id,)).fetchone()[0]
+    assert stored["model"] == "claude-opus-5-5" and stored["output_tokens"] == 3000
+
+    # A call that could pass the budget is never made.
+    provider.calls = 0
+    with pytest.raises(BudgetExceeded):
+        generate_summary(conn, version_id, provider, budget_usd=0.30)
+    assert provider.calls == 0
+
+
+def test_directory_page_plans_without_regenerating(conn):
+    [item] = directory_page(conn, 1, 10)
+    assert item.identifier == "HB 101" and item.skip_reason is None and str(item.filed_date)
+    generate_summary(conn, item.bill_version_id, StaticProvider({"HB 101": REFERENCE}))
+    [again] = directory_page(conn, 1, 10)
+    assert again.skip_reason == "already summarized (pending_review)"
+
+
+def test_ingest_role_can_store_but_not_rewrite_summaries(conn):
+    version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
+    conn.execute("set role civictexas_ingest")
+    result = generate_summary(conn, version_id, StaticProvider({"HB 101": REFERENCE}))
+    record_review(conn, result.summary_id, "approved", None, "Checked against SECTIONs 1-4.")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("update ai_summaries set content = '{}'::jsonb where id = %s", (result.summary_id,))
+    conn.rollback()
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("delete from ai_summaries where id = %s", (result.summary_id,))
+    conn.rollback()
+    conn.execute("reset role")

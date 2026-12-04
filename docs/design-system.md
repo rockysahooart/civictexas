@@ -91,7 +91,7 @@ All in `web/src/components/admin/` unless noted.
 | `FolderSection` | A major section: 2px ink rule, section-scale `h2` (or `subsection` in directories), optional aside link |
 | `FolderTabs` | Primary navigation as folder tabs; marks the current section |
 | `StatusStamp` | Rubber-stamp status in Plex Mono capitals (a stamp is the one place capitals are used); tone from the verified status only |
-| `IndexRow` | One bill in a list: identifier, stamp, caption, latest action |
+| `IndexRow` | One bill in a list: identifier, stamp, caption, official filing date, latest action |
 | `DossierNav` | Sticky in-page index of a bill's sections |
 | `ActivityTimeline` | Official actions, worded exactly as the history records them |
 | `VersionNav` | Switches bill text versions without losing your place |

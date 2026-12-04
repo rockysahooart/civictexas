@@ -52,11 +52,11 @@ export function DataUnavailable() {
 }
 
 /** Coverage is a real limitation, so it stays visible with Help Mode off. */
-export function CoverageNotice({ className }: { className?: string }) {
+export function CoverageNotice({ className, checked }: { className?: string; checked?: string }) {
   return (
     <div className={className}>
       <p className="measure text-sm text-ink-muted">
-        {COVERAGE.sessions} Checked against official records {COVERAGE.frequency}, not in real time.{" "}
+        {COVERAGE.sessions} Checked against official records {COVERAGE.frequency}, not in real time.{checked ? ` ${checked}.` : ""}{" "}
         <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
           What&apos;s included
         </Link>

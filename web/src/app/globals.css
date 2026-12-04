@@ -136,6 +136,36 @@
   --gutter: 1rem;
   --page-max: 96rem; /* 1536px: wide compositions; reading text is held to --measure */
   --measure: 42rem; /* comfortable reading width */
+
+  /*
+   * Page frame and rhythm, from the Figma desktop (1440) and mobile (390) frames:
+   * 64px page margins and a 40px top inset on desktop, 16px and 20px on phones;
+   * 12px between a title, its lead and its controls; 32px between groups;
+   * 14px row padding and 6px between lines of an index row. The help rail and
+   * the record preview start 16px into column 9, giving Figma's 48px gap.
+   */
+  --page-inline: 1rem;
+  --page-top: 1.25rem;
+  --page-bottom: 4rem;
+  --space-line: 0.375rem; /* 6 */
+  --space-stack: 0.75rem; /* 12 */
+  --space-row: 0.875rem; /* 14 */
+  --space-group: 2rem; /* 32 */
+  --rail-offset: 1rem; /* 16 */
+  --control-h: 3rem; /* 48 */
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-inline: 2rem;
+    --page-top: 2rem;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --page-inline: 4rem;
+    --page-top: 2.5rem;
+  }
 }
 
 @theme inline {
@@ -251,14 +281,6 @@
     .grid-page {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 2rem;
-    }
-  }
-  /* Help Mode notes get a margin column only when Help Mode is on; otherwise the
-     content keeps the full width of its section. */
-  @media (min-width: 64rem) {
-    html[data-help="on"] .help-columns {
-      grid-template-columns: minmax(0, 1fr) 18rem;
-      column-gap: 2.5rem;
     }
   }
   /* Whole-entry link: the link's ::after covers its nearest positioned ancestor
@@ -398,6 +420,12 @@
     color: var(--ink);
     padding: 0.5rem 0.625rem;
     font-size: 1rem;
+  }
+  /* The search field: Figma's 48px field with a 2px ink rule. */
+  .control-search {
+    min-height: var(--control-h);
+    border: 2px solid var(--ink);
+    padding-inline: 0.875rem;
   }
   .button {
     display: inline-flex;
@@ -603,7 +631,7 @@ html[data-help="on"] .help-off-only {
   row-gap: var(--space-block);
 }
 .doc-section__body > * + * { margin-top: var(--space-block); }
-.doc-section__margin { display: grid; gap: 1rem; align-content: start; }
+.doc-section__margin { display: grid; gap: var(--space-stack); align-content: start; }
 @media (min-width: 64rem) {
   .doc-section {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -614,8 +642,9 @@ html[data-help="on"] .help-off-only {
   .doc-section__margin {
     grid-column: 9 / span 4;
     grid-row: 1 / span 2;
+    padding-left: var(--rail-offset);
     position: sticky;
-    top: calc(var(--masthead-h) + 1.5rem);
+    top: calc(var(--masthead-h) + var(--page-top));
     align-self: start;
   }
 }

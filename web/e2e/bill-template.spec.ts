@@ -23,9 +23,12 @@ for (const width of [1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/bills/89R/HB2");
     const body = page.locator("#status .doc-section__body");
+    await expect(body).toBeVisible();
     const off = (await body.boundingBox())!;
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-help", "on");
+    await expect(body).toBeVisible();
     const on = (await body.boundingBox())!;
     expect(on.x).toBe(off.x);
     expect(on.width).toBe(off.width);

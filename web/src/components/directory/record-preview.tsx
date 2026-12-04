@@ -3,11 +3,18 @@ import { MetaList } from "@/components/admin/page-header";
 import { StageTimeline } from "@/components/admin/stage-timeline";
 import { cleanActionText } from "@/components/admin/index-row";
 import { Attribution } from "@/components/explanations/explanation-frame";
-import { SummaryStaleNote, type SummaryContent } from "@/components/summary-view";
+import {
+  SummaryStaleNote,
+  type SummaryContent,
+} from "@/components/summary-view";
 import type { BillPreview } from "@/lib/bills";
 import { formatDate } from "@/lib/format";
 import { recordFreshness } from "@/lib/freshness";
-import { STANDING_LABELS, isSimpleOrConcurrentResolution, legalStanding } from "@/lib/help/status-guidance";
+import {
+  STANDING_LABELS,
+  isSimpleOrConcurrentResolution,
+  legalStanding,
+} from "@/lib/help/status-guidance";
 import { memberLabel } from "@/lib/members";
 import { billSlug } from "@/lib/search-params";
 import { billStepIndex, statusExplanation } from "@/lib/status";
@@ -26,18 +33,27 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
   const standing = legalStanding(bill.status, bill.bill_type);
   const step = billStepIndex(bill.status);
   const billLike = !isSimpleOrConcurrentResolution(bill.bill_type);
-  const overview = summary ? (summary.content as SummaryContent).overview?.text : null;
-  const latest = bill.last_action_text ? cleanActionText(bill.last_action_text) : null;
+  const overview = summary
+    ? (summary.content as SummaryContent).overview?.text
+    : null;
+  const latest = bill.last_action_text
+    ? cleanActionText(bill.last_action_text)
+    : null;
   const freshness = recordFreshness({
     billSyncedAt: bill.last_synced_at,
     sessionCheckedAt: bill.session_checked_at,
     sessionEndDate: bill.session_end_date,
   });
-  const authorNames = authors.map((a) => memberLabel(a.display_name, a.party, a.district));
+  const authorNames = authors.map((a) =>
+    memberLabel(a.display_name, a.party, a.district),
+  );
 
   return (
-    <article aria-labelledby="preview-heading" className="space-y-10">
-      <header className="space-y-5">
+    <article
+      aria-labelledby="preview-heading"
+      className="space-y-[var(--space-group)]"
+    >
+      <header className="space-y-[var(--space-stack)]">
         <p className="text-sm text-ink-muted">{bill.session_name}</p>
         <h2
           id="preview-heading"
@@ -48,43 +64,66 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
         <p className="max-w-[34ch] text-[length:var(--text-subsection)] leading-[1.15] font-normal tracking-[-0.012em] text-pretty">
           {bill.caption}
         </p>
-        <p>
+        <p className="pt-[var(--space-stack)]">
           <Link href={href} className="button px-5">
-            Open the full record<span className="sr-only"> of {bill.identifier}</span>
+            Open the full record
+            <span className="sr-only"> of {bill.identifier}</span>
           </Link>
         </p>
       </header>
 
-      <section aria-label="Where it stands" className="space-y-4 border-t border-ink pt-4">
+      <section
+        aria-label="Where it stands"
+        className="space-y-[var(--space-stack)]"
+      >
         <p className="type-record">{STANDING_LABELS[standing]}</p>
-        <p className="measure text-ink-muted">{statusExplanation(bill.status, bill.bill_type)}</p>
+        <p className="measure text-ink-muted">
+          {statusExplanation(bill.status, bill.bill_type)}
+        </p>
         {billLike && step > 0 && (
           <StageTimeline
             step={step}
-            stopped={bill.status === "vetoed" || bill.status === "not_passed_session_ended"}
+            stopped={
+              bill.status === "vetoed" ||
+              bill.status === "not_passed_session_ended"
+            }
             enacted={standing === "enacted"}
           />
         )}
       </section>
 
       {overview && summary && (
-        <section aria-labelledby="preview-meaning" className="space-y-3 border-t border-rule pt-4">
+        <section
+          aria-labelledby="preview-meaning"
+          className="space-y-[var(--space-stack)]"
+        >
           <h3 id="preview-meaning" className="type-record">
             What does it mean?
           </h3>
           <p className="measure text-lg leading-snug">{overview}</p>
           <Attribution
-            provenance={{ reviewedAt: summary.reviewed_at, versionDescription: summary.version_description }}
+            provenance={{
+              reviewedAt: summary.reviewed_at,
+              versionDescription: summary.version_description,
+            }}
           />
-          <SummaryStaleNote staleSince={freshness.stale ? freshness.checkedAt : null} />
+          <SummaryStaleNote
+            staleSince={freshness.stale ? freshness.checkedAt : null}
+          />
         </section>
       )}
 
       <MetaList
-        className="border-t border-rule pt-4"
         items={[
           ...(bill.filed_date
-            ? [{ label: "Filed", value: <span className="meta">{formatDate(bill.filed_date)}</span> }]
+            ? [
+                {
+                  label: "Filed",
+                  value: (
+                    <span className="meta">{formatDate(bill.filed_date)}</span>
+                  ),
+                },
+              ]
             : []),
           ...(latest
             ? [
@@ -92,7 +131,10 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
                   label: "Latest action",
                   value: (
                     <>
-                      <span className="meta">{formatDate(bill.last_action_date)}</span> · {latest}
+                      <span className="meta">
+                        {formatDate(bill.last_action_date)}
+                      </span>{" "}
+                      · {latest}
                     </>
                   ),
                 },
@@ -101,7 +143,9 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
           ...(authorNames.length
             ? [
                 {
-                  label: authors.some((a) => a.role === "sponsor") ? "Authors and sponsors" : "Authors",
+                  label: authors.some((a) => a.role === "sponsor")
+                    ? "Authors and sponsors"
+                    : "Authors",
                   value:
                     authorNames.length > AUTHORS_SHOWN
                       ? `${authorNames.slice(0, AUTHORS_SHOWN).join(", ")} and ${authorNames.length - AUTHORS_SHOWN} more`
@@ -113,8 +157,11 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
             label: "In the record",
             value: (
               <>
-                <span className="meta">{preview.actionCount}</span> official action
-                {preview.actionCount === 1 ? "" : "s"} · <span className="meta">{preview.versionCount}</span> text version
+                <span className="meta">{preview.actionCount}</span> official
+                action
+                {preview.actionCount === 1 ? "" : "s"} ·{" "}
+                <span className="meta">{preview.versionCount}</span> text
+                version
                 {preview.versionCount === 1 ? "" : "s"}
               </>
             ),

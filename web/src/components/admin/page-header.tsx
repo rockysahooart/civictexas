@@ -24,7 +24,7 @@ export function PageHeader({
   titleClassName?: string;
 }) {
   return (
-    <header className={cn("space-y-4 sm:space-y-6", className)}>
+    <header className={cn("space-y-[var(--space-stack)]", className)}>
       <h1 className={cn(display ? "type-display max-w-[21ch]" : "type-title max-w-[22ch]", titleClassName)}>{title}</h1>
       {lead && <div className="measure text-lg leading-snug text-ink sm:text-xl">{lead}</div>}
       {meta && <div className="text-sm text-ink-muted">{meta}</div>}

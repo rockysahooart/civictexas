@@ -24,30 +24,45 @@ export function DirectoryEntry({
   return (
     <li
       className={cn(
-        "group relative -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-3 py-4 transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-rule",
+        // Figma index row: 14px padding, 6px between lines, a hairline under each row.
+        // The selected row's manila extends 12px into the gutter on both sides; the
+        // text stays on the column edge.
+        "group relative -mx-[var(--space-stack)] flex flex-col gap-[var(--space-line)] px-[var(--space-stack)] py-[var(--space-row)] transition-colors after:absolute after:inset-x-[var(--space-stack)] after:bottom-0 after:h-px after:bg-rule",
         selected ? "lg:bg-folder" : "lg:hover:bg-folder/50",
       )}
     >
-      <h3 className="self-baseline">
-        <Link
-          href={href}
-          data-preview-href={previewHref}
-          data-preview-label={bill.identifier}
-          className="entry-link font-meta text-2xl leading-none font-medium tracking-tight no-underline [word-spacing:-0.25em]"
-        >
-          {bill.identifier}
-          <span className="sr-only">, {bill.session_id} session</span>
-          {selected && <span className="hidden lg:block lg:sr-only"> (shown in the preview)</span>}
-        </Link>
-        <span aria-hidden="true" className="ml-2 font-meta text-xs text-ink-muted">
-          {bill.session_id}
-        </span>
-      </h3>
-      <p className="self-baseline text-right text-xs text-ink-muted">{statusLabel(bill.status)}</p>
-      <p className="col-span-full text-[0.9375rem] lg:line-clamp-3 leading-snug text-pretty">{bill.caption}</p>
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
+        <h3 className="flex items-baseline gap-x-2.5">
+          <Link
+            href={href}
+            data-preview-href={previewHref}
+            data-preview-label={bill.identifier}
+            className="entry-link font-meta text-xl leading-tight font-medium tracking-tight no-underline [word-spacing:-0.25em]"
+          >
+            {bill.identifier}
+            <span className="sr-only">, {bill.session_id} session</span>
+            {selected && (
+              <span className="hidden lg:block lg:sr-only">
+                {" "}
+                (shown in the preview)
+              </span>
+            )}
+          </Link>
+          <span
+            aria-hidden="true"
+            className="font-meta text-[0.6875rem] tracking-[0.06em] text-ink-muted uppercase"
+          >
+            {bill.session_id}
+          </span>
+        </h3>
+        <p className="text-xs text-ink-muted">{statusLabel(bill.status)}</p>
+      </div>
+      <p className="text-sm leading-normal text-pretty lg:line-clamp-3">
+        {bill.caption}
+      </p>
       {bill.filed_date && (
-        <p className="col-span-full text-xs text-ink-muted">
-          Filed <span className="meta text-ink">{formatDate(bill.filed_date)}</span>
+        <p className="font-meta text-xs text-ink-muted">
+          Filed {formatDate(bill.filed_date)}
         </p>
       )}
     </li>

@@ -1,7 +1,8 @@
 // Renders an approved plain-language summary. Shape is defined in summarization/civictexas_summarize/schema.py.
 import {
+  Attribution,
   Cites,
-  ExplanationFrame,
+  Uncertainties,
 } from "@/components/explanations/explanation-frame";
 import type { Summary } from "@/lib/bills";
 import type { Citation } from "@/lib/explanations";
@@ -27,11 +28,8 @@ export type SummaryContent = {
 
 function provenance(summary: Summary) {
   return {
-    provider: summary.provider,
-    model: summary.model_id,
-    generatedAt: summary.generated_at,
     reviewedAt: summary.reviewed_at,
-    versionCode: summary.version_code,
+    versionDescription: summary.version_description,
   };
 }
 
@@ -45,7 +43,7 @@ function StatementList({
   if (!items?.length) return null;
   return (
     <section className="space-y-1">
-      <h4 className="font-medium">{title}</h4>
+      <h3 className="font-medium">{title}</h3>
       <ul className="ml-5 list-disc space-y-1">
         {items.map((s, i) => (
           <li key={i}>
@@ -100,12 +98,8 @@ function QuotedSources({ content }: { content: SummaryContent }) {
 export function SummaryView({ summary }: { summary: Summary }) {
   const c = summary.content as SummaryContent;
   return (
-    <ExplanationFrame
-      kind="reviewed_summary"
-      headingId={`summary-${summary.id}`}
-      provenance={provenance(summary)}
-      uncertainties={c.uncertainties}
-    >
+    <article aria-labelledby={`summary-${summary.id}`} className="space-y-4">
+      <Attribution id={`summary-${summary.id}`} provenance={provenance(summary)} />
       <p className="measure text-lg leading-relaxed">
         {c.overview.text}
         <Cites citations={c.overview.citations} />
@@ -129,8 +123,9 @@ export function SummaryView({ summary }: { summary: Summary }) {
           items={[c.fiscal_information]}
         />
       )}
+      <Uncertainties items={c.uncertainties} />
       <QuotedSources content={c} />
-    </ExplanationFrame>
+    </article>
   );
 }
 
@@ -139,15 +134,10 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
   const c = summary.content as SummaryContent;
   if (!c.affected_groups?.length) return null;
   return (
-    <ExplanationFrame
-      kind="impact_explanation"
-      headingId={`impact-${summary.id}`}
-      provenance={provenance(summary)}
-      uncertainties={[]}
-    >
-      <p className="text-sm text-ink-muted">
-        People and organizations this version could matter to, read from its
-        text. &ldquo;Stated in the bill&rdquo; means the text names them;
+    <div className="space-y-4">
+      <p className="measure text-sm text-ink-muted">
+        People and organizations the {summary.version_description} version
+        could matter to, from the summary above. &ldquo;Stated in the bill&rdquo; means the text names them;
         &ldquo;Inferred&rdquo; is a cautious reading. Whether it applies to you
         depends on the final text and your circumstances. This is not legal
         advice.
@@ -171,6 +161,6 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
           </li>
         ))}
       </ul>
-    </ExplanationFrame>
+    </div>
   );
 }

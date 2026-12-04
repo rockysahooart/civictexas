@@ -106,7 +106,7 @@ flowchart LR
     TP -.supplementary.-> Ingest
     Ingest --> Validate --> DB
     DB -- official bill text --> AI
-    AI -- summaries, labeled as AI-generated --> DB
+    AI -- reviewed summaries, AI-assisted attribution --> DB
     DB -- legislative records and summaries --> App
     Community <--> App
 ```

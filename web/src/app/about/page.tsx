@@ -58,7 +58,7 @@ export default function AboutPage() {
         </ul>
         <p>
           {COVERAGE.sessions} The site doesn&apos;t offer accounts, email alerts or comments. Plain-language summaries exist only for
-          some recently filed bills, and are labeled as AI-generated. <Link href={`${TRANSPARENCY.path}#coverage`} className="link">See full coverage</Link>.
+          some recently filed bills (<Link href={`${TRANSPARENCY.path}#summaries`} className="link">how summaries are made</Link>). <Link href={`${TRANSPARENCY.path}#coverage`} className="link">See full coverage</Link>.
         </p>
       </section>
 

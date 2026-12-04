@@ -19,7 +19,7 @@ const SECTIONS = [
   { id: "votes", label: "Voting records" },
   { id: "figures", label: "Seat and vote figures" },
   { id: "help-mode", label: "Help Mode" },
-  { id: "summaries", label: "Explanations and AI" },
+  { id: "summaries", label: "Plain-language summaries" },
   { id: "accuracy", label: "Accuracy and review" },
   { id: "corrections", label: "Reporting errors and corrections" },
   { id: "privacy", label: "Privacy" },
@@ -252,41 +252,64 @@ export default function TransparencyPage() {
 
       <Section id="summaries">
         <p>
-          <strong>Some bills have AI-generated plain-language summaries.</strong> They appear under &ldquo;What does it
-          mean?&rdquo; and &ldquo;How could it affect you?&rdquo; in a dashed frame labeled as AI-generated. Everything
-          else is unchanged: status labels come from fixed rules, Help Mode notes are written by people, and bill text is
-          the official text.
+          <strong>Plain-language summaries are drafted with AI.</strong> They appear on some bills under &ldquo;What does
+          it mean?&rdquo; and &ldquo;How could it affect you?&rdquo;, with one line naming the version of the bill they
+          describe and when they were published, and a link to this page. This page is where their use of AI, checks,
+          review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
+          Mode notes are written by people, and bill text is the official text.
         </p>
         <p>How a summary is made:</p>
         <ol className="ml-5 list-decimal space-y-2">
           <li>
-            Anthropic&apos;s Claude model is given one official version of the bill as published by the Texas Legislative
-            Council (its web text, or text read from the official PDF when that is all that was published), its record details (caption, session, status), the code sections the text says it amends or repeals,
-            and the official fiscal note when there is one. It is told to use nothing else and to treat the bill text as
-            a document, not instructions.
+            <strong>Drafting.</strong> A large language model, Anthropic&apos;s Claude, writes a draft from one official
+            version of the bill as published by the Texas Legislative Council (its web text, or text read from the
+            official PDF when that is all that was published), its record details (caption, session, status), the code
+            sections the text says it amends or repeals, and the official fiscal note when there is one. It is told to use
+            nothing else, to treat the bill text as a document rather than instructions, to keep exceptions and conditions,
+            and to say what the text leaves unclear.
           </li>
           <li>
-            Every statement must cite the bill section it comes from with an exact quote. Software then checks each quote
-            against the official text, rejects any that don&apos;t match, and rejects wording that presents a proposal as
-            law or takes a side.
+            <strong>Automated checks.</strong> Every statement must cite the bill section it comes from with an exact
+            quote. Software checks each quote against the official text and rejects the draft if any quote doesn&apos;t
+            match, if it cites a section the bill doesn&apos;t have, if it presents a proposal as law, or if it takes a
+            side.
           </li>
           <li>
-            Summaries that pass are reviewed against the official text before publication: whether each statement is
-            supported, whether exceptions and conditions are kept, and whether the language is neutral. The review is
-            editorial, not legal. Summaries that fail are never shown.
+            <strong>Review.</strong> Drafts that pass are reviewed before publication by the person who runs {BRAND.name},
+            with help from an AI tool, comparing each statement with the official text: whether it is supported, whether
+            exceptions and conditions are kept, and whether the language is neutral. This is an editorial review. It is
+            not a legal review, and no lawyer or legislative staff member checks the summaries. Drafts that fail are never
+            shown.
           </li>
-          <li>When the official text of that version changes, the summary is withdrawn automatically.</li>
+          <li>
+            <strong>Withdrawal.</strong> When the official text of that version changes, its summary is withdrawn
+            automatically until a new one is reviewed.
+          </li>
         </ol>
-        <p>
-          Each summary keeps the bill&apos;s official identifier, short title and code citations as written, and separates
-          what the bill states from what is inferred. &ldquo;Who could be affected&rdquo; describes possible relevance,
-          not whether the law applies to you. Summaries never predict whether a bill will pass, and status always comes
-          from the official record, not from the summary.
-        </p>
-        <p>
-          Summaries exist only for some recently filed bills. A bill without one shows its caption and official text
-          instead. The official text is always the authority; if a summary is wrong, please report it from the bill page.
-        </p>
+        <p>What to keep in mind:</p>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Summaries can still be wrong or leave something out. The official text is always the authority, and the
+            quotes behind each summary are listed under it so you can check them.
+          </li>
+          <li>
+            Each summary keeps the bill&apos;s official identifier, short title and code citations as written, and names
+            the bill sections behind each statement.
+          </li>
+          <li>
+            &ldquo;How could it affect you?&rdquo; describes possible relevance, not whether the law applies to you. Each
+            group is marked as stated in the bill or inferred from it. Nothing here is legal advice.
+          </li>
+          <li>
+            Summaries never predict whether a bill will pass. Status always comes from the official record, not from the
+            summary.
+          </li>
+          <li>
+            Summaries exist only for some recently filed bills, and none are written automatically on a schedule. A bill
+            without one shows its caption and official text instead.
+          </li>
+          <li>If a summary is wrong, please report it from the bill page.</li>
+        </ul>
       </Section>
 
       <Section id="accuracy">

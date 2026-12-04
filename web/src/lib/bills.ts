@@ -1,5 +1,5 @@
 import "server-only";
-import { asPublic } from "./db";
+import { asPublic, type Tx } from "./db";
 import { PAGE_SIZE, type BillFilters } from "./search-params";
 
 export type BillListItem = {
@@ -15,9 +15,16 @@ export type BillListItem = {
   last_action_text: string | null;
   last_action_date: string | null;
   last_synced_at: Date;
+  /** Date of the official "Filed" action in the bill's history. */
+  filed_date?: string | null;
 };
 
-export type Session = { id: string; name: string; end_date: string | null; bill_count: number };
+export type Session = {
+  id: string;
+  name: string;
+  end_date: string | null;
+  bill_count: number;
+};
 
 export type Freshness = {
   session_id: string;
@@ -49,7 +56,10 @@ export async function getFreshness(): Promise<Freshness[]> {
   );
 }
 
-export async function getTopics(session: string | null, limit = 40): Promise<string[]> {
+export async function getTopics(
+  session: string | null,
+  limit = 40,
+): Promise<string[]> {
   const rows = await asPublic(
     (tx) => tx<{ topic: string }[]>`
       select topic from (
@@ -60,13 +70,30 @@ export async function getTopics(session: string | null, limit = 40): Promise<str
   return rows.map((r) => r.topic).sort((a, b) => a.localeCompare(b));
 }
 
-export async function searchBills(filters: BillFilters): Promise<{ bills: BillListItem[]; total: number }> {
+// The official filing date is the date of the "Filed" action in the Legislature's bill history (every bill has
+// one). Same-day filings are ordered by session (newest first), measure type, then bill number, highest first:
+// numbers are assigned in filing order. summarization/civictexas_summarize/pipeline.py uses the same order.
+const filedDateJoin = (tx: Tx) => tx`
+  left join lateral (select min(a.action_date) as filed_date from bill_actions a
+                     where a.bill_id = b.id and a.description ilike 'Filed%') fd on true`;
+const filedOrder = (
+  tx: Tx,
+) => tx`fd.filed_date desc nulls last, b.session_id desc,
+  array_position(array['HB','SB','HJR','SJR','HCR','SCR','HR','SR'], b.bill_type), b.bill_number desc`;
+
+export async function searchBills(
+  filters: BillFilters,
+): Promise<{ bills: BillListItem[]; total: number }> {
   return asPublic(async (tx) => {
     const conditions = [];
     if (filters.billNumber) {
-      conditions.push(tx`b.bill_type = ${filters.billNumber.billType} and b.bill_number = ${filters.billNumber.number}`);
+      conditions.push(
+        tx`b.bill_type = ${filters.billNumber.billType} and b.bill_number = ${filters.billNumber.number}`,
+      );
     } else if (filters.q) {
-      conditions.push(tx`b.search @@ websearch_to_tsquery('english', ${filters.q})`);
+      conditions.push(
+        tx`b.search @@ websearch_to_tsquery('english', ${filters.q})`,
+      );
     }
     if (filters.session) conditions.push(tx`b.session_id = ${filters.session}`);
     if (filters.chamber) conditions.push(tx`b.chamber = ${filters.chamber}`);
@@ -78,18 +105,23 @@ export async function searchBills(filters: BillFilters): Promise<{ bills: BillLi
     const order =
       filters.sort === "number"
         ? tx`b.session_id desc, b.bill_type, b.bill_number`
-        : keywordRank
-          ? tx`ts_rank(b.search, websearch_to_tsquery('english', ${filters.q})) desc, b.last_action_date desc nulls last`
-          : tx`b.last_action_date desc nulls last, b.session_id desc, b.bill_type, b.bill_number`;
+        : filters.sort === "relevance" && keywordRank
+          ? tx`ts_rank(b.search, websearch_to_tsquery('english', ${filters.q})) desc, ${filedOrder(tx)}`
+          : filters.sort === "recent"
+            ? tx`b.last_action_date desc nulls last, ${filedOrder(tx)}`
+            : filedOrder(tx);
 
     const offset = (filters.page - 1) * PAGE_SIZE;
     const bills = await tx<BillListItem[]>`
       select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
-             b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at
-      from bills b where ${where}
+             b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at,
+             fd.filed_date::text as filed_date
+      from bills b ${filedDateJoin(tx)} where ${where}
       order by ${order}
       limit ${PAGE_SIZE} offset ${offset}`;
-    const [{ total }] = await tx<{ total: number }[]>`select count(*)::int as total from bills b where ${where}`;
+    const [{ total }] = await tx<
+      { total: number }[]
+    >`select count(*)::int as total from bills b where ${where}`;
     return { bills, total };
   });
 }
@@ -132,7 +164,12 @@ export type CommitteeRow = {
   present_not_voting: number | null;
   absent: number | null;
 };
-export type MemberVoteRecord = { voter_name: string; choice: string; party: string | null; district: string | null };
+export type MemberVoteRecord = {
+  voter_name: string;
+  choice: string;
+  party: string | null;
+  district: string | null;
+};
 /** An official record vote. Counts and member votes are filled from the House Journal when available. */
 export type FloorVote = {
   id: string;
@@ -165,7 +202,13 @@ export type Version = {
   /** Snapshots of real official HTML text, so a later correction can be flagged. */
   snapshot_count: number;
 };
-export type FiscalNote = { version_code: string; description: string; html_url: string | null; pdf_url: string | null; retrieved_at: Date | null };
+export type FiscalNote = {
+  version_code: string;
+  description: string;
+  html_url: string | null;
+  pdf_url: string | null;
+  retrieved_at: Date | null;
+};
 export type Summary = {
   id: string;
   version_code: string;
@@ -187,7 +230,11 @@ export type BillPage = {
   summaries: Summary[];
 };
 
-export async function getBill(session: string, billType: string, number: number): Promise<BillPage | null> {
+export async function getBill(
+  session: string,
+  billType: string,
+  number: number,
+): Promise<BillPage | null> {
   return asPublic(async (tx) => {
     const [bill] = await tx<BillDetail[]>`
       select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.caption_version,
@@ -202,7 +249,16 @@ export async function getBill(session: string, billType: string, number: number)
     if (!bill) return null;
 
     const legislature = Number(/^(\d{2,3})/.exec(session)?.[1] ?? 0);
-    const [sponsors, actions, committees, floorVoteRows, versions, fiscalNotes, summaries, recordRows] = await Promise.all([
+    const [
+      sponsors,
+      actions,
+      committees,
+      floorVoteRows,
+      versions,
+      fiscalNotes,
+      summaries,
+      recordRows,
+    ] = await Promise.all([
       tx<Sponsor[]>`
         select l.display_name, s.role, l.chamber, t.party, t.district
         from bill_sponsors s join legislators l on l.id = s.legislator_id
@@ -255,12 +311,26 @@ export async function getBill(session: string, billType: string, number: number)
         where v.bill_id = ${bill.id} and v.source_id = 'tlc_ftp' and r.source_id = 'tx_house_journal'
         order by r.voter_name`,
     ]);
-    const floorVotes = floorVoteRows.map((vote) => ({ ...vote, records: recordRows.filter((r) => r.vote_id === vote.id) }));
-    return { bill, sponsors, actions, committees, floorVotes, versions, fiscalNotes, summaries };
+    const floorVotes = floorVoteRows.map((vote) => ({
+      ...vote,
+      records: recordRows.filter((r) => r.vote_id === vote.id),
+    }));
+    return {
+      bill,
+      sponsors,
+      actions,
+      committees,
+      floorVotes,
+      versions,
+      fiscalNotes,
+      summaries,
+    };
   });
 }
 
-export async function getDocumentText(documentId: string): Promise<string | null> {
+export async function getDocumentText(
+  documentId: string,
+): Promise<string | null> {
   const rows = await asPublic(
     (tx) => tx<{ plain_text: string; placeholder: boolean }[]>`
       select plain_text, (length(source_documents.plain_text) < 1000 and (source_documents.plain_text ilike '%this version is not currently available%'
@@ -281,9 +351,15 @@ export async function getRecentlyUpdated(limit = 6): Promise<BillListItem[]> {
   );
 }
 
-export async function getCounts(): Promise<{ bills: number; documents: number; actions: number }> {
+export async function getCounts(): Promise<{
+  bills: number;
+  documents: number;
+  actions: number;
+}> {
   return asPublic(async (tx) => {
-    const [row] = await tx<{ bills: number; documents: number; actions: number }[]>`
+    const [row] = await tx<
+      { bills: number; documents: number; actions: number }[]
+    >`
       select (select count(*)::int from bills) as bills,
              (select count(*)::int from source_documents) as documents,
              (select count(*)::int from bill_actions) as actions`;
@@ -299,11 +375,10 @@ export async function getRecentlyFiled(limit = 5): Promise<FiledBill[]> {
     (tx) => tx<FiledBill[]>`
       select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
              b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at,
-             f.filed_date::text as filed_date
-      from bills b
-      join lateral (select min(a.action_date) as filed_date from bill_actions a where a.bill_id = b.id) f on true
+             fd.filed_date::text as filed_date
+      from bills b ${filedDateJoin(tx)}
       where b.bill_type in ('HB', 'SB', 'HJR', 'SJR')
-      order by f.filed_date desc nulls last, b.bill_type, b.bill_number desc
+      order by ${filedOrder(tx)}
       limit ${limit}`,
   );
 }

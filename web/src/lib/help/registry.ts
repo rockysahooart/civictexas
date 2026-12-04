@@ -315,7 +315,7 @@ const ENTRIES: HelpEntry[] = [
     id: "search.number-vs-keyword",
     term: "Bill number or keyword",
     short: "Type a bill number like HB 2 or SB 31 to go straight to that bill. Any other words search captions and subjects.",
-    long: "Bill numbers work with or without spaces or periods (HB2, H.B. 2). Keyword search matches word forms, so \"tax\" also finds \"taxes\". Use quotes for an exact phrase.",
+    long: "Bill numbers work with or without spaces or periods (HB2, H.B. 2). Keyword search matches word forms, so \"tax\" also finds \"taxes\". Use quotes for an exact phrase. Without a keyword, the list shows the newest filings first, by the date in each bill's official history; keyword results show the best matches first.",
     source: METHODOLOGY,
     contexts: ["search"],
     reviewed: REVIEWED,

@@ -8,7 +8,7 @@ web/src/components/summary-view.tsx.
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
-SCHEMA_VERSION = "2026-11-26"
+SCHEMA_VERSION = "2026-12-04"
 
 
 class SchemaError(ValueError):
@@ -40,6 +40,7 @@ class Summary:
     overview: Statement
     key_provisions: List[Statement]
     changes_to_existing_law: List[Statement]
+    exceptions_and_conditions: List[Statement]
     affected_groups: List[AffectedGroup]
     effective_dates: List[Statement]
     fiscal_information: Optional[Statement]
@@ -71,6 +72,7 @@ JSON_SCHEMA = {
         "overview": _STATEMENT,
         "key_provisions": {"type": "array", "items": _STATEMENT},
         "changes_to_existing_law": {"type": "array", "items": _STATEMENT},
+        "exceptions_and_conditions": {"type": "array", "items": _STATEMENT},
         "affected_groups": {
             "type": "array",
             "items": {
@@ -89,8 +91,8 @@ JSON_SCHEMA = {
         "fiscal_information": {"anyOf": [_STATEMENT, {"type": "null"}]},
         "uncertainties": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["overview", "key_provisions", "changes_to_existing_law", "affected_groups",
-                 "effective_dates", "fiscal_information", "uncertainties"],
+    "required": ["overview", "key_provisions", "changes_to_existing_law", "exceptions_and_conditions",
+                 "affected_groups", "effective_dates", "fiscal_information", "uncertainties"],
     "additionalProperties": False,
 }
 
@@ -122,6 +124,8 @@ def parse_summary(data: Any) -> Summary:
     """Validate the structure of model output. Raises SchemaError."""
     if not isinstance(data, dict):
         raise SchemaError("summary must be a JSON object")
+    # Added 2026-12-04; summaries stored before then don't have it.
+    data = {"exceptions_and_conditions": [], **data}
     missing = [k for k in JSON_SCHEMA["required"] if k not in data]
     if missing:
         raise SchemaError(f"missing fields: {', '.join(missing)}")
@@ -141,6 +145,7 @@ def parse_summary(data: Any) -> Summary:
         overview=_statement(data["overview"], "overview"),
         key_provisions=_statements(data["key_provisions"], "key_provisions"),
         changes_to_existing_law=_statements(data["changes_to_existing_law"], "changes_to_existing_law"),
+        exceptions_and_conditions=_statements(data["exceptions_and_conditions"], "exceptions_and_conditions"),
         affected_groups=groups,
         effective_dates=_statements(data["effective_dates"], "effective_dates"),
         fiscal_information=_statement(fiscal, "fiscal_information") if fiscal is not None else None,

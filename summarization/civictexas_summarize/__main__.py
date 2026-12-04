@@ -1,11 +1,17 @@
 """Summary generation and human review.
 
     python -m civictexas_summarize generate --session 90R --bill "HB 101" [--version I]
+    python -m civictexas_summarize plan [--page 1] [--page-size 10]          # what would be summarized; no API calls
+    python -m civictexas_summarize estimate [--page 1] [--page-size 10]      # token counts and cost bounds; free
+    python -m civictexas_summarize generate-page --budget 10 [--page 1] [--page-size 10]
+    python -m civictexas_summarize spent
     python -m civictexas_summarize pending
     python -m civictexas_summarize show <summary-id>
     python -m civictexas_summarize review <summary-id> --approve|--reject --notes "..." [--reviewer <profile-uuid>]
 
-Generation needs a configured provider (see providers.py). Review works now.
+Generation needs SUMMARY_PROVIDER=anthropic and SUMMARY_API_KEY (see providers.py). generate-page never
+regenerates a bill whose current text already has a pending or approved summary, and stops before any call
+that could take total recorded spending past --budget.
 """
 import argparse
 import json
@@ -14,8 +20,9 @@ import sys
 
 import psycopg
 
-from .pipeline import generate_summary, pending_reviews, record_review
-from .providers import NotConfiguredError, get_provider
+from .pipeline import (BudgetExceeded, directory_page, generate_summary, pending_reviews, prepare_prompt,
+                       record_review, spent_usd)
+from .providers import PRICES_PER_MTOK, NotConfiguredError, get_provider
 
 
 def main(argv=None) -> int:
@@ -25,6 +32,13 @@ def main(argv=None) -> int:
     g.add_argument("--session", required=True)
     g.add_argument("--bill", required=True, help='e.g. "HB 101"')
     g.add_argument("--version", help="version code (I, H, E, S, F); defaults to the latest")
+    for name in ("plan", "estimate", "generate-page"):
+        p = sub.add_parser(name)
+        p.add_argument("--page", type=int, default=1)
+        p.add_argument("--page-size", type=int, default=10)
+        if name == "generate-page":
+            p.add_argument("--budget", type=float, required=True, help="maximum total spending, US dollars")
+    sub.add_parser("spent")
     sub.add_parser("pending")
     s = sub.add_parser("show")
     s.add_argument("summary_id")
@@ -68,6 +82,10 @@ def main(argv=None) -> int:
             print(f"summary {result.summary_id}: {result.review_status}")
             for issue in result.validation.issues:
                 print(f"  {issue.severity}: {issue.code} at {issue.where}: {issue.message}")
+        elif args.command in ("plan", "estimate", "generate-page"):
+            return _page_command(conn, args)
+        elif args.command == "spent":
+            print(f"recorded model spending: ${spent_usd(conn):.4f}")
         elif args.command == "pending":
             for summary_id, session, identifier, version, model, generated in pending_reviews(conn):
                 print(f"{summary_id}  {session} {identifier} ({version})  {model}  {generated:%Y-%m-%d %H:%M}")
@@ -81,6 +99,53 @@ def main(argv=None) -> int:
         elif args.command == "review":
             record_review(conn, args.summary_id, "approved" if args.approve else "rejected", args.reviewer, args.notes)
             print("recorded")
+    return 0
+
+
+def _page_command(conn, args) -> int:
+    planned = directory_page(conn, args.page, args.page_size)
+    ready = [p for p in planned if not p.skip_reason]
+    for p in planned:
+        print(f"{p.session_id} {p.identifier:<9} filed {p.filed_date}  "
+              + (f"skip: {p.skip_reason}" if p.skip_reason else "ready"))
+    if args.command == "plan" or not ready:
+        return 0
+    try:
+        provider = get_provider()
+    except NotConfiguredError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if args.command == "estimate":
+        rate_in, rate_out = PRICES_PER_MTOK.get(provider.model_id, (0, 0))
+        total_in = 0
+        worst = 0.0
+        for p in ready:
+            prompt, _ = prepare_prompt(conn, p.bill_version_id)
+            tokens = provider.count_input_tokens(prompt)
+            total_in += tokens
+            worst += provider.worst_case_cost(prompt)
+            print(f"  {p.identifier}: {tokens} input tokens")
+        typical_out = 6000 * len(ready)  # summary plus reasoning, a typical figure for these bills
+        print(f"{len(ready)} bills, {total_in} input tokens on {provider.model_id}")
+        print(f"expected  ~${(total_in * rate_in + typical_out * rate_out) / 1e6:.2f} "
+              f"(assuming ~6,000 output tokens per bill)")
+        print(f"ceiling    ${worst:.2f} (every call uses all 16,000 output tokens at the highest price)")
+        print(f"already spent ${spent_usd(conn):.4f}")
+        return 0
+    total = 0.0
+    for p in ready:
+        try:
+            result = generate_summary(conn, p.bill_version_id, provider, budget_usd=args.budget)
+        except BudgetExceeded as error:
+            print(f"stopped: {error}", file=sys.stderr)
+            return 3
+        total += result.cost_usd
+        u = provider.last_usage
+        print(f"  {p.identifier}: {result.review_status}, ${result.cost_usd:.4f}"
+              + (f" ({u.input_tokens} in / {u.output_tokens} out, {u.model})" if u else ""))
+        for issue in result.validation.issues:
+            print(f"    {issue.severity}: {issue.code} at {issue.where}: {issue.message}")
+    print(f"this run: ${total:.4f}; recorded total: ${spent_usd(conn):.4f} of ${args.budget:.2f}")
     return 0
 
 

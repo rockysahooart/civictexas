@@ -51,7 +51,7 @@ class ValidationResult:
 
 def _all_statements(summary: Summary) -> Iterable[Tuple[str, Statement]]:
     yield "overview", summary.overview
-    for name in ("key_provisions", "changes_to_existing_law", "effective_dates"):
+    for name in ("key_provisions", "changes_to_existing_law", "exceptions_and_conditions", "effective_dates"):
         for i, s in enumerate(getattr(summary, name)):
             yield f"{name}[{i}]", s
     if summary.fiscal_information:

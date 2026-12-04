@@ -1,6 +1,6 @@
 # Source-grounded summarization
 
-Status: the architecture, validation, review workflow and evaluation harness are built and tested. **No AI model is connected and no summaries have been generated.** Connecting a provider means choosing a vendor, which costs money and needs approval.
+Status (Dec. 4, 2026): Claude (`claude-opus-5-5`, Anthropic API) is connected through `providers.AnthropicProvider`, approved by the owner with a **$10 maximum budget** for the first run: the 10 bills on page 1 of the directory. Generation needs `SUMMARY_PROVIDER=anthropic` and `SUMMARY_API_KEY` in the environment (never committed). Nothing else is generated automatically.
 
 ## Principles
 
@@ -62,9 +62,35 @@ python -m civictexas_summarize.evaluate --provider X # scores a real model, once
 
 The current result: all 11 candidates behave as expected, both reference summaries score 1.0, and the "omits key facts" candidate scores 0.0 while passing the mechanical checks. That last case shows why human review is still required.
 
-## Adding a provider
+## Generating summaries
 
-Implement `SummaryProvider.generate(prompt) -> str` in `providers.py` with the vendor's SDK, pass `prompt.json_schema` if the vendor supports structured output, and register it in `get_provider`. Put the API key in `SUMMARY_API_KEY` (server-side only). Then run the evaluation with `--provider` before generating anything for review.
+```bash
+cd summarization
+python -m civictexas_summarize plan --page 1                  # which bills, and why any are skipped; no API calls
+python -m civictexas_summarize estimate --page 1              # token counts (free) and cost bounds
+python -m civictexas_summarize generate-page --page 1 --budget 10
+python -m civictexas_summarize spent                          # total recorded spending
+python -m civictexas_summarize pending | show <id> | review <id> --approve|--reject --notes "..."
+```
+
+- **Selection** uses the directory's default order (official "Filed" action date, newest first; ties by session,
+  measure type, then bill number, highest first), so "page N" means the same bills on the site and here.
+- **Grounding**: the prompt holds the current official HTML text of the latest version, the caption, status, the
+  code sections the text says it amends or repeals (`statutes.py`, same rules as the bill page), and the fiscal note
+  if one exists. Prompt `v2-2026-12-04` adds rules for official names, exceptions and conditions, effective dates,
+  and role-based (never political) descriptions of affected groups. Schema adds `exceptions_and_conditions`.
+- **Model call**: structured JSON output (`output_config.format`), adaptive thinking, effort `high`, streaming,
+  server-side refusal fallback. A refusal or truncated answer is stored as `rejected`.
+- **Budget**: before each call the pipeline counts input tokens (free) and assumes every output token is used at
+  the highest listed price. If spending so far plus that ceiling could pass `--budget`, it stops without calling.
+  Tokens, model and dollar cost of every call are stored in `validation.generation`, and `spent_usd` sums them.
+- **No regeneration**: a version whose current text already has a pending or approved summary for this prompt
+  version is skipped. New official text supersedes summaries automatically (database trigger), after which a later
+  run can summarize the new text.
+- **Writes** use the existing restricted ingestion login; migration `20261204000002_summary_writes.sql` lets it
+  insert summaries and record reviews, but not edit content or delete.
+
+To expand later, run `plan` and `estimate` for more pages and approve a new budget before `generate-page`.
 
 ## Source text requirements
 
@@ -85,7 +111,7 @@ A summary is generated only from a version whose current stored text is the Legi
 | Validation | 7 automated checks; 11 of 11 evaluation candidates behave as expected. |
 | Human review | CLI only (`pending`, `show`, `review`). Approval requires passed validation and current text. |
 | Public display | The bill page shows an approved summary, labeled as AI-generated, apart from official text. No summary block appears when none is approved. |
-| Model provider | **None connected.** `get_provider` raises `NotConfiguredError`. |
+| Model provider | Claude via the Anthropic API (Dec. 4). Unset by default: `get_provider` raises `NotConfiguredError` without `SUMMARY_PROVIDER` and `SUMMARY_API_KEY`. |
 
 ### Remaining before any summary is published
 

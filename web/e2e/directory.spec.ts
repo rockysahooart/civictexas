@@ -1,6 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Bill index", () => {
+  test("the directory lists 10 records per page, newest filing first, each with its filing date", async ({ page }) => {
+    await page.goto("/bills");
+    const rows = page.locator("ol > li");
+    await expect(rows).toHaveCount(10);
+    await expect(page.getByText(/Showing 1–10 of [\d,]+ · newest filings first/)).toBeVisible();
+    const dates = await rows.evaluateAll((items) =>
+      items.map((li) => /Filed (\w{3}\.? \d{1,2}, \d{4})/.exec(li.textContent ?? "")?.[1] ?? ""),
+    );
+    expect(dates.every(Boolean)).toBe(true);
+    const times = dates.map((d) => Date.parse(d.replace(".", "")));
+    expect([...times].sort((a, b) => b - a)).toEqual(times);
+    await expect(page.locator("#sort")).toHaveValue("filed");
+  });
+
   test("bill number search finds the bill", async ({ page }) => {
     await page.goto("/bills?q=HB+2&session=89R");
     await expect(page.getByRole("heading", { level: 3 }).first()).toContainText("HB 2");

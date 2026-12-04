@@ -36,7 +36,10 @@ describe("filters", () => {
     expect(f.billNumber).toEqual({ billType: "HB", number: 2 });
 
     const bad = parseBillFilters({ session: "'; drop table bills", chamber: "both", status: "law", sort: "x", page: "-1" });
-    expect(bad).toMatchObject({ session: null, chamber: null, status: null, sort: "recent", page: 1 });
+    expect(bad).toMatchObject({ session: null, chamber: null, status: null, sort: "filed", page: 1 });
+    expect(parseBillFilters({ q: "school finance" }).sort).toBe("relevance");
+    expect(parseBillFilters({ q: "HB 2" }).sort).toBe("filed");
+    expect(parseBillFilters({ q: "school finance", sort: "filed" }).sort).toBe("filed");
   });
 
   it("builds clean URLs", () => {

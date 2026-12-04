@@ -57,8 +57,8 @@ export default function AboutPage() {
           <li>Report a problem with any bill record, without an account.</li>
         </ul>
         <p>
-          {COVERAGE.sessions} The site doesn&apos;t offer accounts, email alerts, comments or plain-language summaries of
-          individual bills. <Link href={`${TRANSPARENCY.path}#coverage`} className="link">See full coverage</Link>.
+          {COVERAGE.sessions} The site doesn&apos;t offer accounts, email alerts or comments. Plain-language summaries exist only for
+          some recently filed bills, and are labeled as AI-generated. <Link href={`${TRANSPARENCY.path}#coverage`} className="link">See full coverage</Link>.
         </p>
       </section>
 

@@ -14,8 +14,9 @@ export function StatusStamp({ status, size = "sm", className }: { status: string
   return (
     <span
       className={cn(
-        "inline-block border bg-surface font-meta font-medium uppercase leading-tight tracking-[0.04em] max-w-full [overflow-wrap:anywhere]",
-        size === "lg" ? "border-2 px-3 py-1.5 text-sm" : "px-1.5 py-0.5 text-xs",
+        // Figma Stamp (17:2355): 1.5px rule in the tone, mono semibold uppercase, 0.1em tracking.
+        "inline-block max-w-full border-[1.5px] font-meta leading-[1.3] font-semibold tracking-[0.1em] uppercase [overflow-wrap:anywhere]",
+        size === "lg" ? "border-2 px-3 py-1.5 text-sm" : "py-[3px] pr-2 pl-[7px] text-xs",
         TONES[statusTone(status)],
         className,
       )}

@@ -28,7 +28,7 @@ export function SectionModule({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="grid-page gap-y-4 border-t-2 border-ink pt-3 lg:gap-y-6">
+    <section id={id} aria-labelledby={`${id}-heading`} className="grid-page gap-y-4 lg:gap-y-6">
       <h2 id={`${id}-heading`} className="type-section col-span-full">
         {title}
       </h2>

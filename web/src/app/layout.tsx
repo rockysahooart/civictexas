@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { SiteNav } from "@/components/admin/site-nav";
+import { MobileMenu } from "@/components/admin/mobile-menu";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
@@ -67,31 +68,29 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <ConnectionNotice />
-        {/* Wordmark, navigation (desktop) and Help Mode stay reachable while reading. */}
-        <header className="sticky top-0 z-30 border-b border-rule bg-paper">
-          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center gap-6 px-[var(--page-inline)] lg:gap-10">
+        {/* Figma masthead: stays reachable while reading; when enlarged text makes it wrap, it scrolls with the page (.masthead). */}
+        <header className="masthead z-30 border-b border-ink bg-surface">
+          <div className="relative mx-auto flex min-h-[var(--masthead-h)] max-w-[var(--page-max)] flex-wrap items-center lg:h-[var(--masthead-h)] lg:flex-nowrap gap-3 px-[var(--page-inline)] sm:gap-6 lg:gap-8">
             <Link href="/" className="flex min-h-11 min-w-0 flex-col justify-center no-underline">
               <span className="flex items-baseline gap-3">
                 <span className="wordmark truncate">
                   {BRAND.name}
                   <span className="sr-only">, home</span>
                 </span>
-                <span className="hidden text-xs text-ink-muted xl:inline">Independent · Nonpartisan</span>
+                <span className="hidden font-meta text-[0.6875rem] font-medium tracking-[0.06em] text-ink-muted uppercase xl:inline">Independent · Nonpartisan</span>
               </span>
             </Link>
-            <SiteNav items={NAV} className="hidden lg:block" />
-            <div className="ml-auto">
+            <SiteNav items={NAV} className="ml-auto hidden lg:block" />
+            <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 lg:ml-0">
               <HelpToggle initial={help} />
+              <MobileMenu items={NAV} />
             </div>
           </div>
         </header>
-        <div className="border-b border-rule lg:hidden">
-          <SiteNav items={NAV} className="mx-auto max-w-[var(--page-max)] px-[var(--page-inline)]" />
-        </div>
         {/* Figma: the Help Mode status line under the header, repeating the switch's state in words. */}
         <div className="help-only help-strip">
-          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-4 gap-y-0.5 px-[var(--page-inline)] py-2 text-sm">
-            <span className="font-meta text-xs tracking-[0.08em] uppercase">Help Mode on</span>
+          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-3 gap-y-1 px-[var(--page-inline)] py-2">
+            <span className="font-meta text-[0.6875rem] font-medium tracking-[0.06em] uppercase">Help Mode on</span>
             <span>
               Explanations appear <span className="lg:hidden">under</span>
               <span className="hidden lg:inline">beside</span> what they explain. The official record is unchanged.
@@ -101,10 +100,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>
-        <footer className="border-t-2 border-ink bg-surface-sunken text-sm">
-          <div className="mx-auto grid max-w-[var(--page-max)] gap-4 px-[var(--page-inline)] py-8 sm:grid-cols-[2fr_1fr]">
+        <footer className="border-t border-ink text-xs leading-[1.45] text-ink-muted">
+          <div className="mx-auto grid max-w-[var(--page-max)] gap-x-8 gap-y-[var(--space-line)] px-[var(--page-inline)] pt-5 pb-7 sm:grid-cols-[2fr_1fr]">
             <p className="max-w-prose">
-              <span className="font-medium">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
+              <span className="mb-[var(--space-line)] block font-meta text-[0.6875rem] font-medium tracking-[0.06em] uppercase">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
               the Texas Legislature, any government agency or any political party. Nothing here is legal advice.
             </p>
             <nav aria-label="Site information" className="sm:col-start-1">

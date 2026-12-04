@@ -52,7 +52,7 @@ export function VoteTally({
           )}
         </div>
         {marker !== null && (
-          <span aria-hidden="true" className="absolute top-0 bottom-[-4px] w-0 border-l-2 border-ink" style={{ left: `${marker}%` }}>
+          <span aria-hidden="true" data-viz="threshold" className="absolute top-0 bottom-[-4px] w-0 border-l-2 border-ink" style={{ left: `${marker}%` }}>
             <span
               className={`meta absolute top-0 whitespace-nowrap text-xs leading-none font-medium ${marker > 60 ? "right-1.5" : "left-1.5"}`}
             >

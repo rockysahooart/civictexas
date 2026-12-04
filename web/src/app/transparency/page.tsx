@@ -34,7 +34,7 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
     <section className="measure scroll-mt-24 space-y-3" aria-labelledby={id}>
-      <h2 id={id} className="type-subsection scroll-mt-24 border-t-2 border-ink pt-3 pb-1">
+      <h2 id={id} className="type-subsection scroll-mt-24">
         {label}
       </h2>
       {children}

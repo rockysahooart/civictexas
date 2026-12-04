@@ -16,7 +16,7 @@ export function SiteNav({ items, className }: { items: NavItem[]; className?: st
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className={className}>
-      <ul className="flex flex-wrap gap-x-4 min-[400px]:gap-x-6 sm:gap-x-7">
+      <ul className="flex flex-col lg:flex-row lg:gap-x-8">
         {items.map((item) => {
           const active = pathname.startsWith(item.href);
           return (
@@ -25,8 +25,8 @@ export function SiteNav({ items, className }: { items: NavItem[]; className?: st
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center border-b-2 pt-0.5 text-[length:var(--text-nav)] font-medium no-underline",
-                  active ? "border-ink text-ink" : "border-transparent text-ink-muted hover:border-rule hover:text-ink",
+                  "inline-flex min-h-11 items-center border-b-2 pt-0.5 text-sm font-medium text-ink no-underline",
+                  active ? "border-ink font-semibold" : "border-transparent hover:border-rule",
                 )}
               >
                 {item.label}

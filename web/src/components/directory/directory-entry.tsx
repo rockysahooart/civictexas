@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { StatusStamp } from "@/components/admin/status-stamp";
 import type { BillListItem } from "@/lib/bills";
 import { formatDate } from "@/lib/format";
 import { billSlug } from "@/lib/search-params";
-import { statusLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,7 +31,7 @@ export function DirectoryEntry({
         selected ? "lg:bg-folder" : "lg:hover:bg-folder/50",
       )}
     >
-      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-[var(--space-line)]">
         <h3 className="flex items-baseline gap-x-2.5">
           <Link
             href={href}
@@ -55,7 +55,9 @@ export function DirectoryEntry({
             {bill.session_id}
           </span>
         </h3>
-        <p className="text-xs text-ink-muted">{statusLabel(bill.status)}</p>
+        <p>
+          <StatusStamp status={bill.status} />
+        </p>
       </div>
       <p className="text-sm leading-normal text-pretty lg:line-clamp-3">
         {bill.caption}

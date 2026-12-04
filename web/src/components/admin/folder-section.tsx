@@ -33,7 +33,7 @@ export function FolderSection({
   const Heading = level === 2 ? "h2" : "h3";
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("min-w-0", className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t-2 border-ink pt-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <Heading id={`${id}-heading`} className={cn("min-w-0", size === "section" ? "type-section" : "type-subsection")}>
           {title}
         </Heading>

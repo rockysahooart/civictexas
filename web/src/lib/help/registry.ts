@@ -8,7 +8,16 @@
 import { BRAND, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 
-export type HelpContext = "directory" | "bill" | "status" | "document" | "votes" | "people" | "system" | "search";
+export type HelpContext =
+  | "directory"
+  | "bill"
+  | "status"
+  | "document"
+  | "votes"
+  | "people"
+  | "system"
+  | "search"
+  | "participation";
 
 export type HelpSource = { label: string; url: string };
 
@@ -41,6 +50,22 @@ const TX_CONST_ART3: HelpSource = { label: "Texas Constitution, Article III", ur
 const HOUSE_JOURNAL: HelpSource = { label: "Journal of the House of Representatives", url: "https://journals.house.texas.gov/" };
 
 const REVIEWED = "2026-12-03";
+
+// Official participation resources, read on PARTICIPATION_REVIEWED (src/lib/participation.ts).
+const WRM: HelpSource = { label: "Texas Legislative Council, Who Represents Me", url: "https://wrm.capitol.texas.gov/" };
+const HOUSE_WITNESS: HelpSource = {
+  label: "Texas House of Representatives, Witness Registration",
+  url: "https://house.texas.gov/committees/witness-registration",
+};
+const HOUSE_COMMENT: HelpSource = { label: "Texas House, Public Comment", url: "https://comments.house.texas.gov/" };
+const MY_TLO: HelpSource = { label: "Texas Legislature Online, My TLO", url: "https://capitol.texas.gov/MnuMyTLO.aspx" };
+const GOVERNOR: HelpSource = { label: "Office of the Texas Governor, Contact", url: "https://gov.texas.gov/contact" };
+const SOS_RULES: HelpSource = {
+  label: "Texas Secretary of State, The Texas rulemaking process",
+  url: "https://www.sos.texas.gov/rules-and-meetings/texas-rulemaking-process",
+};
+const VOTE_TEXAS: HelpSource = { label: "Texas Secretary of State, VoteTexas.gov", url: "https://www.votetexas.gov/" };
+const INVOLVE_REVIEWED = "2026-12-04";
 
 const ENTRIES: HelpEntry[] = [
   // ---- Terms -------------------------------------------------------------
@@ -517,6 +542,105 @@ const ENTRIES: HelpEntry[] = [
     source: METHODOLOGY,
     contexts: ["people"],
     reviewed: REVIEWED,
+  },
+
+  // ---- Getting involved -------------------------------------------------
+  {
+    id: "guide.involved",
+    term: "Getting involved",
+    short:
+      "Anyone can share a view on a bill, whether they support it or oppose it. What you can do depends on where the bill is: most public input happens before committees vote.",
+    long:
+      "The list separates what is open now from what becomes possible only if the bill advances. It is built from the bill's official status, its committee referrals and any hearing the official history lists. We never list a hearing, deadline or opportunity the official record doesn't show. Contacting officials is done on their own sites; we don't collect or send anything for you.",
+    source: TLC_PROCESS,
+    contexts: ["participation", "bill"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.representatives",
+    term: "Your legislators",
+    short:
+      "Every Texas address is in one state House district and one state Senate district. Your state representative and state senator are the legislators who answer to you.",
+    long: "District lines are redrawn after each census, so check by address rather than by city or county.",
+    source: WRM,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.contacting",
+    term: "Contacting a legislator",
+    short:
+      "Call, write or visit a legislator's Capitol or district office. Say which bill you mean by its number, what you think, and, if you live in their district, that you're a constituent.",
+    long: "The author files a bill and guides it through the chamber where it was filed. A sponsor carries it in the other chamber. Both can explain what the bill is meant to do.",
+    source: TLC_PROCESS,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.committees",
+    term: "Committees",
+    short:
+      "Committees study bills and decide which ones the full House or Senate will see. A committee can hold a hearing, change a bill, send it on, or leave it pending.",
+    source: TLC_PROCESS,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.hearings",
+    term: "Public hearings and testimony",
+    short:
+      "At a public hearing, a committee takes testimony on bills listed in an official notice posted beforehand. Members of the public can register as witnesses and testify.",
+    long:
+      "In the House, witnesses register at kiosks in the Capitol Extension and can create a profile in advance to save time; for bills on a House hearing notice, written comments can also be sent online. Senate committees post their own notices; the committee clerk can say how to register.",
+    source: HOUSE_WITNESS,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.public-comment",
+    term: "House public comment",
+    short:
+      "The House's official form lets Texas residents send written comments to House committees on measures included on public hearing notices.",
+    source: HOUSE_COMMENT,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.following",
+    term: "Following a bill",
+    short:
+      "Texas Legislature Online can alert you (with an account) when a bill is posted for a committee hearing or placed on a calendar, so you know when input matters most.",
+    source: MY_TLO,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.governor",
+    term: "The Governor's decision",
+    short:
+      "After both chambers pass a bill, the Governor can sign it, veto it, or let it become law without a signature. The Governor's office takes opinions by its contact form and phone line.",
+    long: "The office notes that information submitted through its form, except your email address, is subject to public disclosure.",
+    source: GOVERNOR,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.rulemaking",
+    term: "Agency rulemaking",
+    short:
+      "Some laws direct a state agency to write rules that fill in details. Agencies publish proposed rules in the Texas Register, which explains how to comment before a rule is adopted.",
+    source: SOS_RULES,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
+  },
+  {
+    id: "involve.voting",
+    term: "Constitutional amendment elections",
+    short:
+      "Proposed amendments to the Texas Constitution take effect only if voters approve them. Registration deadlines and ballots for each election are on the state's official voter site.",
+    source: VOTE_TEXAS,
+    contexts: ["participation"],
+    reviewed: INVOLVE_REVIEWED,
   },
 ];
 

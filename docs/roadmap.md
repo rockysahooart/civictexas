@@ -29,7 +29,7 @@ In priority order. An item is checked only when it has been implemented and veri
 
 The product's priorities ([product-requirements.md](product-requirements.md)). Dependencies are listed there in order.
 
-- [x] Bill pages organized around "What does it mean?", "What's the status?" and "How could it affect you?", with the record in expandable panels
+- [x] Bill pages organized around "What does it mean?", "What's the status?", "How could it affect you?" and "How can you get involved?", with the record in expandable panels
 - [x] Honest empty states where no reviewed explanation exists
 - [ ] Model provider approved (owner decision, paid)
 - [ ] Explanation schema: affected-population classes, conditions, applicability dates, per-claim evidence

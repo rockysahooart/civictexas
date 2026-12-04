@@ -10,6 +10,7 @@ import { OpenOnHash } from "@/components/admin/open-on-hash";
 import { RecordPanel } from "@/components/admin/record-panel";
 import { FolderSection } from "@/components/admin/folder-section";
 import { LegislatorList } from "@/components/admin/legislator-list";
+import { ParticipationList } from "@/components/admin/participation-list";
 import { SourceCitation } from "@/components/admin/source-citation";
 import { StageTimeline } from "@/components/admin/stage-timeline";
 import { StatuteUnits } from "@/components/admin/statute-units";
@@ -41,6 +42,7 @@ import {
   isJointResolution,
   statusGuidance,
 } from "@/lib/help/status-guidance";
+import { participationGuidance, texasToday } from "@/lib/participation";
 import { parseBillSlug } from "@/lib/search-params";
 import { shortTitle, statuteReferences } from "@/lib/statutes";
 import { billStepIndex, statusExplanation } from "@/lib/status";
@@ -190,10 +192,25 @@ export default async function BillDetailPage({
     (s) => ((s.content as SummaryContent).affected_groups ?? []).length > 0,
   );
 
+  const participation = participationGuidance({
+    status: bill.status,
+    billType: bill.bill_type,
+    chamber: bill.chamber,
+    sessionName: bill.session_name,
+    sessionStart: bill.session_start_date,
+    sessionEnd: bill.session_end_date,
+    today: texasToday(),
+    actions,
+    committees,
+    sponsors,
+    officialUrl: bill.official_url,
+  });
+
   const sections = [
     { id: "meaning", label: "What it means" },
     { id: "status", label: "Status" },
     { id: "impact", label: "Who it affects" },
+    { id: "involved", label: "Get involved" },
     { id: "record", label: "The record" },
   ];
 
@@ -522,6 +539,18 @@ export default async function BillDetailPage({
               </p>
             </div>
           )}
+        </FolderSection>
+
+        {/* 4. How can you get involved? */}
+        <FolderSection
+          id="involved"
+          title="How can you get involved?"
+          className="col-span-full lg:col-span-8 lg:col-start-1"
+        >
+          <div className="help-columns grid gap-6">
+            <ParticipationList guidance={participation} />
+            <HelpNote id="guide.involved" className="self-start" />
+          </div>
         </FolderSection>
       </div>
 

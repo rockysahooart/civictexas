@@ -14,9 +14,10 @@ from typing import List, Optional
 
 import psycopg
 
-from .prompt import PROMPT_VERSION, build_prompt
+from .prompt import build_prompt
 from .providers import SummaryProvider
 from .schema import SchemaError, parse_summary
+from .sections import clean_pdf_text
 from .statutes import describe_references, statute_references
 from .validate import Issue, ValidationResult, validate_summary
 
@@ -70,20 +71,24 @@ def _load_source(conn: psycopg.Connection, bill_version_id: str):
     if not row:
         raise LookupError("no stored official text for this bill version")
     *fields, source_url, has_fiscal = row
+    fields = list(fields)
     text = fields[7]
     # Summaries are grounded only in the Legislature's own web text. A placeholder isn't bill text,
     # and text read from a PDF keeps printed line breaks that quote checks weren't designed for.
     if is_placeholder(text):
         raise LookupError("the official text for this version is a placeholder; nothing to summarize")
-    if source_url.lower().endswith(".pdf"):
-        raise LookupError("this version's text was read from the official PDF; summaries need the official HTML")
-    return (*fields, has_fiscal)
+    from_pdf = source_url.lower().endswith(".pdf")
+    if from_pdf:
+        # Read from the official PDF (ingestion validated it against the bill). Page furniture is removed so
+        # quotes spanning a page break still match; every quote is still checked against this text.
+        fields[7] = clean_pdf_text(text)
+    return (*fields, has_fiscal, from_pdf)
 
 
 def prepare_prompt(conn: psycopg.Connection, bill_version_id: str):
     """Load the official sources for a version and build its prompt. Makes no model call."""
     (bill_id, identifier, session_name, status, version_desc, doc_id, content_hash, text, caption,
-     has_fiscal) = _load_source(conn, bill_version_id)
+     has_fiscal, from_pdf) = _load_source(conn, bill_version_id)
     fiscal_text = ""
     if has_fiscal:
         fiscal_text = conn.execute(
@@ -92,13 +97,13 @@ def prepare_prompt(conn: psycopg.Connection, bill_version_id: str):
             (bill_version_id,)).fetchone()[0]
     status_label = STATUS_LABELS_FOR_PROMPT.get(status, f"{status.replace('_', ' ')} (not enacted)")
     prompt = build_prompt(identifier, session_name, version_desc, status_label, text, fiscal_text, caption or "",
-                          describe_references(statute_references(text)))
-    return prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal)
+                          describe_references(statute_references(text)), from_pdf=from_pdf)
+    return prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal, from_pdf)
 
 
 def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: SummaryProvider,
                      budget_usd: Optional[float] = None) -> GenerationResult:
-    prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal) = prepare_prompt(conn, bill_version_id)
+    prompt, (bill_id, status, doc_id, content_hash, text, has_fiscal, from_pdf) = prepare_prompt(conn, bill_version_id)
     if budget_usd is not None:
         spent = spent_usd(conn)
         worst = provider.worst_case_cost(prompt)
@@ -116,6 +121,10 @@ def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: S
         validation = ValidationResult()
         validation.issues.append(Issue("invalid_output", str(error), "output"))
         content = {"raw_output": raw[:20000]}
+    if from_pdf:
+        validation.issues.append(Issue("source_pdf", "the official text was read from the PDF; check amendment markers "
+                                       "(added and removed wording) against the PDF before approving", "source",
+                                       "warning"))
     if usage is not None and usage.stop_reason not in ("", "end_turn"):
         validation.issues.append(Issue("incomplete_output", f"the model stopped early ({usage.stop_reason})", "output"))
     validation_json = validation.to_json()
@@ -175,9 +184,9 @@ def directory_page(conn: psycopg.Connection, page: int = 1, page_size: int = 10)
             existing = conn.execute(
                 """
                 select s.review_status from ai_summaries s join source_documents d on d.id = s.source_document_id
-                where s.bill_version_id = %s and d.is_current and s.prompt_version = %s
+                where s.bill_version_id = %s and d.is_current
                   and s.review_status in ('pending_review', 'approved')
-                """, (item.bill_version_id, PROMPT_VERSION)).fetchone()
+                """, (item.bill_version_id,)).fetchone()
             if existing:
                 item.skip_reason = f"already summarized ({existing[0]})"
             else:
@@ -224,3 +233,45 @@ def pending_reviews(conn: psycopg.Connection) -> List[tuple]:
         from ai_summaries s join bills b on b.id = s.bill_id join bill_versions v on v.id = s.bill_version_id
         where s.review_status = 'pending_review' order by s.generated_at
         """).fetchall()
+
+
+def revalidate_summary(conn: psycopg.Connection, summary_id: str) -> GenerationResult:
+    """Re-run the automated checks on a stored summary after a validator fix, without calling the model.
+
+    The original row is left untouched (its generation cost stays recorded there). If the content now passes, a
+    new row with the same content is stored for review, linked to the original; it records no new spending.
+    """
+    row = conn.execute(
+        "select bill_version_id, content, provider, model_id, prompt_version, review_status from ai_summaries "
+        "where id = %s", (summary_id,)).fetchone()
+    if not row:
+        raise LookupError("summary not found")
+    bill_version_id, content, provider_name, model_id, prompt_version, status = row
+    if status != "rejected":
+        raise ValueError(f"summary is {status}; only rejected summaries are revalidated")
+    if "raw_output" in content:
+        raise ValueError("this summary's output was not valid JSON; it must be regenerated")
+    (bill_id, _, _, status_code, _, doc_id, content_hash, text, _, has_fiscal,
+     from_pdf) = _load_source(conn, str(bill_version_id))
+    summary = parse_summary(content)
+    validation = validate_summary(summary, text, status_code, has_fiscal_note=has_fiscal)
+    if from_pdf:
+        validation.issues.append(Issue("source_pdf", "the official text was read from the PDF; check amendment markers "
+                                       "(added and removed wording) against the PDF before approving", "source",
+                                       "warning"))
+    validation_json = validation.to_json()
+    validation_json["revalidated_from"] = str(summary_id)
+    if not validation.passed:
+        return GenerationResult(None, "rejected", validation)
+    new_id = conn.execute(
+        """
+        insert into ai_summaries (bill_id, bill_version_id, source_document_id, source_content_hash, provider,
+                                  model_id, prompt_version, content, validation, review_status, review_notes)
+        values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, 'pending_review', %s)
+        returning id
+        """,
+        (bill_id, bill_version_id, doc_id, content_hash, provider_name, model_id, prompt_version,
+         json.dumps(summary.to_json()), json.dumps(validation_json),
+         f"Revalidated after a validator fix; generated as {summary_id}")).fetchone()[0]
+    conn.commit()
+    return GenerationResult(str(new_id), "pending_review", validation)

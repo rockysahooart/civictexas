@@ -15,6 +15,9 @@ _MARKERS = re.compile(r"\{\+|\+\}|\[-|-\]")
 _ADDED = re.compile(r"\{\+(.*?)\+\}", re.S)
 _REMOVED = re.compile(r"\[-(.*?)-\]", re.S)
 _BRACKETED_REMOVAL = re.compile(r"\[(\[-.*?-\])\]", re.S)
+# Text read from a PDF can keep deleted wording as plain brackets ("Texas [Legislative] Redistricting") when
+# the strike-through isn't detected. Texas bills use brackets only for deletions, so this is one more reading.
+_PLAIN_BRACKETS = re.compile(r"\[[^\[\]{}]{1,200}\]")
 
 
 def views(text: str) -> List[str]:
@@ -26,7 +29,11 @@ def views(text: str) -> List[str]:
     text = _BRACKETED_REMOVAL.sub(r"\1", text)
     amended = _REMOVED.sub("", _ADDED.sub(r"\1", text))
     current = _ADDED.sub("", _REMOVED.sub(r"\1", text))
-    return [normalize(amended), normalize(current), normalize(text)]
+    readings = [normalize(amended), normalize(current), normalize(text)]
+    if _PLAIN_BRACKETS.search(amended):
+        readings.append(normalize(_PLAIN_BRACKETS.sub("", amended)))
+        readings.append(normalize(_PLAIN_BRACKETS.sub(lambda m: m.group(0)[1:-1], current)))
+    return readings
 
 
 # Page furniture that pdf_text leaves in text read from a TLC PDF: fixed-width spaces drawn as "A" runs, the
@@ -45,7 +52,9 @@ def normalize(text: str) -> str:
     """Strip amendment markers, unify quotes and collapse whitespace for matching."""
     text = _MARKERS.sub("", text)
     text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    return re.sub(r"\s+", " ", text).strip().lower()
+    text = re.sub(r"\s+", " ", text)
+    # Dropping a deletion leaves "enrollment , which": no space before punctuation in any reading.
+    return re.sub(r" ([,.;:)])", r"\1", text).strip().lower()
 
 
 def split_sections(text: str) -> Dict[str, str]:
@@ -76,6 +85,11 @@ def canonical_section(name: str) -> str:
     if m:
         return f"SECTION {m.group(1).upper()}"
     m = re.match(r"^(?:sec\.?|§)\s*(\d+[a-z]?\.\d+[a-z0-9]*)$", name, re.I)
+    if m:
+        return f"Sec. {m.group(1)}"
+    # Combined forms name the code section inside a longer label: "SECTION 1 (Sec. 5.0155(b))" or
+    # "Sec. 320.002, Labor Code (SECTION 1)". Cite the code section, the narrower of the two.
+    m = re.search(r"(?:\bsec\.?|§)\s*(\d+[a-z]?\.\d+[a-z0-9]*)", name, re.I)
     if m:
         return f"Sec. {m.group(1)}"
     return name

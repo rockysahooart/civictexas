@@ -358,3 +358,44 @@ def test_revalidation_reuses_content_without_a_model_call(conn):
     assert provider.calls == 1 and spent_usd(conn) == pytest.approx(0.05)
     assert conn.execute("select review_status from ai_summaries where id = %s",
                         (first.summary_id,)).fetchone()[0] == "rejected"
+
+
+def test_split_deletions_and_pdf_brackets_match():
+    from civictexas_summarize.sections import normalize, views
+    # 90R HB 1361 (introduced): a deletion split across lines, and one right before a comma.
+    text = ("(a) For each student in average {+enrollment+} [[-daily -]\n\n[-attendance-]], not including the time\n"
+            "is the number of students in weighted average\n\n{+enrollment+} [[-daily attendance-]], which is calculated")
+    for quote in ("For each student in average enrollment, not including the time",
+                  "is the number of students in weighted average enrollment, which is calculated"):
+        assert any(normalize(quote) in v for v in views(text)), quote
+    # 90R HB 1364, read from the PDF: deletions kept as plain brackets.
+    pdf = "The legislature, the Judicial Districts Board, or the\nTexas [Legislative] Redistricting Commission [Board] may not"
+    assert any(normalize("or the Texas Redistricting Commission may not") in v for v in views(pdf))
+    assert any(normalize("Texas Legislative Redistricting Commission") in v for v in views(pdf))
+
+
+def test_procedural_votes_and_conditional_law_are_not_flagged():
+    from civictexas_summarize.validate import _ADVOCACY, _CONDITIONAL_LAW, _ENACTED_LANGUAGE
+    procedural = "The bill would take effect right away if two-thirds of the members of each house vote for it."
+    assert not _ADVOCACY.search(procedural)
+    for advocacy in ("You should vote for this bill.", "Voters should vote against it.", "Vote for HB 1."):
+        assert _ADVOCACY.search(advocacy), advocacy
+    conditional = "The bill would take effect September 1, 2027, if it became law."
+    assert not _ENACTED_LANGUAGE.search(_CONDITIONAL_LAW.sub("", conditional))
+    assert _ENACTED_LANGUAGE.search(_CONDITIONAL_LAW.sub("", "The bill became law in June."))
+
+
+def test_directory_page_skips_simple_and_concurrent_resolutions(conn):
+    # Resolutions are cited by WHEREAS/RESOLVED clauses, which the checks can't verify: never spend on them.
+    conn.execute("update bills set bill_type = 'HCR'")
+    [item] = directory_page(conn, 1, 10)
+    assert item.skip_reason == "resolution: citation checks support SECTIONs only"
+    conn.rollback()
+
+
+def test_combined_section_labels_cite_the_code_section():
+    # Seen in 90R HB 1358 and SB 480 output.
+    assert canonical_section("SECTION 1 (Sec. 5.0155(b))") == "Sec. 5.0155"
+    assert canonical_section("Sec. 320.002, Labor Code (SECTION 1)") == "Sec. 320.002"
+    assert canonical_section("SECTION 3") == "SECTION 3"
+    assert canonical_section("First RESOLVED clause") == "First RESOLVED clause"

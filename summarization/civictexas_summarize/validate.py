@@ -21,9 +21,14 @@ _ENACTED_LANGUAGE = re.compile(
 # Advocacy, endorsements and motive attribution.
 _ADVOCACY = re.compile(
     r"\b(you should|we (?:recommend|urge|support|oppose)|should (?:support|oppose|pass|reject)"
-    r"|vote (?:for|against)|(?:a )?(?:good|bad|great|terrible|dangerous|common[- ]sense|radical|extreme) (?:bill|law|policy)"
+    r"|(?:you|we|voters|readers|people|everyone|texans)\s+(?:should|must|need to|ought to)\s+vote (?:for|against)"
+    r"|(?:^|[.!?]\s+)vote (?:for|against)|(?:a )?(?:good|bad|great|terrible|dangerous|common[- ]sense|radical|extreme) (?:bill|law|policy)"
     r"|in order to (?:punish|reward|help (?:their|his|her) )|politically motivated|the author wants to|aims to score)\b",
     re.I)
+# "if it became law", "unless the bill becomes law": conditional, not a claim that it is law.
+_CONDITIONAL_LAW = re.compile(
+    r"\b(?:if|once|unless|until|when|whether)\s+(?:it|the bill|this bill|the measure|the act|this act)\s+"
+    r"(?:became|becomes|were to become|was enacted|is enacted)(?:\s+law)?\b", re.I)
 MAX_QUOTE_WORDS = 60
 
 
@@ -110,7 +115,7 @@ def validate_summary(summary: Summary, source_text: str, bill_status: str,
     texts += [(f"affected_groups[{i}]", f"{g.group}: {g.effect}") for i, g in enumerate(summary.affected_groups)]
     texts += [(f"uncertainties[{i}]", u) for i, u in enumerate(summary.uncertainties)]
     for where, text in texts:
-        if bill_status not in ENACTED_STATUSES and _ENACTED_LANGUAGE.search(text):
+        if bill_status not in ENACTED_STATUSES and _ENACTED_LANGUAGE.search(_CONDITIONAL_LAW.sub("", text)):
             result.issues.append(Issue("presented_as_law",
                                        f"describes the measure as law, but its status is {bill_status!r}", where))
         if _ADVOCACY.search(text):

@@ -170,6 +170,9 @@ class PlannedBill:
     notes: List[str] = field(default_factory=list)
 
 
+RESOLUTION_TYPES = {"HR", "SR", "HCR", "SCR"}
+
+
 def directory_page(conn: psycopg.Connection, page: int = 1, page_size: int = 10) -> List[PlannedBill]:
     """The bills on one page of the public directory, each with its latest version and whether it can be summarized."""
     planned = []
@@ -177,7 +180,11 @@ def directory_page(conn: psycopg.Connection, page: int = 1, page_size: int = 10)
         item = PlannedBill(str(bill_id), session_id, identifier, filed)
         version = conn.execute("select id from bill_versions where bill_id = %s order by ordinal desc limit 1",
                                (bill_id,)).fetchone()
-        if not version:
+        if identifier.split()[0] in RESOLUTION_TYPES:
+            # Simple and concurrent resolutions are organized in WHEREAS/RESOLVED clauses, not SECTIONs, so the
+            # citation checks can't verify them yet (90R HCR 22 was rejected for this). Skip them: no paid call.
+            item.skip_reason = "resolution: citation checks support SECTIONs only"
+        elif not version:
             item.skip_reason = "no published text version"
         else:
             item.bill_version_id = str(version[0])

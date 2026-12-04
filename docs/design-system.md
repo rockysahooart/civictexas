@@ -75,6 +75,11 @@ shown, grouped by code, and placed in "What does it mean?" beside the explanatio
 - Page frame: `--page-max` 96rem (1536px), side margins 16 / 24 / 32px. Titles, directories and figures use the width; reading text stops at `--measure`.
 - Columns: 4 on phones, 8 on tablets, 12 from `lg`. Directory pages split 7 / 5; bill pages put the three questions in 8 columns; Sources and transparency puts contents in 3 and text in 8.
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px (Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24). Related label and value: 4. Items in a group: 8–16. Between groups: 24–32. Between sections: 48–64. After a page title: 64–96.
+- Grid (`.grid-page`): 4 columns on phones, 8 from 768px, 12 from 1024px, with 16, 24 and 32px gutters, inside the page margins (16, 24, 32px) and `--page-max`. Page sections span whole columns (`col-span-full lg:col-span-8`, `7 + 5` on the homepage, `3 + 9` on the Legislature and transparency pages). Lists inside a section repeat the grid's columns and gutters (`IndexRow`: identifier and stamp in the first two columns, caption and dates from column 3), so their lines land on page columns. Rules run the width of the section they head.
+- Monospace (Plex Mono) is for identifiers, dates, counts, codes and section numbers only. Sentences, captions and status lines are Plex Sans, even when they contain a date.
+- Help Mode margin notes get their own column only while Help Mode is on (`.help-columns`); with it off, content keeps the section's full width.
+- Figures (`Figure`) hold the title rule, graphic, key, readout and caption to one width (`max-w-3xl`).
+- Long reference lists show the first few items and fold the rest into a disclosure (`StatuteUnits`, subject lists).
 - Hierarchy is set by type, alignment and functional rules: a 2px ink rule opens a major section, a 1px ink rule a figure or index, 1px gray rules separate entries. No cards, no nested boxes, no colored accent bars.
 - Removed in this pass and not to be reintroduced: uppercase tracked eyebrow labels, section codes (A, B, 01…), figure numbers, navigation codes, red-bar callouts for ordinary information.
 

@@ -218,6 +218,34 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
+  /* Editorial grid: 4 columns on phones, 8 on tablets, 12 on desktops, with
+     16/24/32px gutters. Page sections span whole columns; lists inside a section
+     repeat the same gutters (see IndexRow) so their columns land on page lines. */
+  .grid-page {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .grid-page {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid-page {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+  /* Help Mode notes get a margin column only when Help Mode is on; otherwise the
+     content keeps the full width of its section. */
+  @media (min-width: 64rem) {
+    html[data-help="on"] .help-columns {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      column-gap: 2.5rem;
+    }
+  }
   /* Whole-entry link: the link's ::after covers its nearest positioned ancestor
      (the entry), so a click anywhere in it navigates, with one link and one tab stop.
      The focus ring is drawn around the whole entry. Controls inside an entry must be

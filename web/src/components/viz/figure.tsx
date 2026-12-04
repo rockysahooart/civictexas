@@ -2,6 +2,8 @@
  * A numbered figure in the manner of an administrative manual: figure number,
  * title, the graphic, then a caption with its sources. The caption always
  * states the numbers in words, so the figure never depends on the graphic.
+ * Title rule, graphic, key, readout and caption share one width (max-w-3xl),
+ * so every part of the figure starts and ends on the same lines.
  */
 export function Figure({
   title,
@@ -19,10 +21,10 @@ export function Figure({
   className?: string;
 }) {
   return (
-    <figure className={`min-w-0 border-t border-ink ${className ?? ""}`}>
+    <figure className={`min-w-0 max-w-3xl border-t border-ink ${className ?? ""}`}>
       <p className="pt-2 pb-4 font-medium">{title}</p>
       <div className="space-y-4">{children}</div>
-      <figcaption className="measure mt-4 space-y-1 border-t border-rule pt-2 text-sm">
+      <figcaption className="mt-4 space-y-1 border-t border-rule pt-2 text-sm">
         {caption && <div>{caption}</div>}
         <p className="text-ink-muted">
           Source:{" "}

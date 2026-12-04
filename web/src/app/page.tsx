@@ -77,12 +77,12 @@ export default async function Home() {
       {!data ? (
         <DataUnavailable />
       ) : (
-        <div className="grid gap-16 lg:grid-cols-12 lg:gap-x-12">
+        <div className="grid-page gap-y-16">
           <FolderSection
             id="filed"
             title="Recently filed"
             size="subsection"
-            className="lg:col-span-7"
+            className="col-span-full lg:col-span-7"
             aside={
               <Link href="/bills" className="link inline-flex min-h-11 items-center">
                 All {data.counts.bills.toLocaleString("en-US")} bills
@@ -97,23 +97,23 @@ export default async function Home() {
             ) : (
               <ol>
                 {data.filed.map((bill) => (
-                  <IndexRow key={bill.id} bill={bill} />
+                  <IndexRow key={bill.id} bill={bill} wide={false} />
                 ))}
               </ol>
             )}
           </FolderSection>
 
-          <FolderSection id="actions" title="Latest official actions" size="subsection" className="lg:col-span-5">
+          <FolderSection id="actions" title="Latest official actions" size="subsection" className="col-span-full lg:col-span-5">
             <p className="text-sm text-ink-muted">Worded as the official history records it.</p>
             {data.actions.length === 0 ? (
               <p>No recent official actions are available.</p>
             ) : (
               <ol className="divide-y divide-rule border-b border-rule">
                 {data.actions.map((a, i) => (
-                  <li key={i} className="grid grid-cols-[auto_1fr] gap-x-3 py-2.5">
+                  <li key={i} className="group relative grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 py-2.5">
                     <Link
                       href={`/bills/${a.session_id}/${billSlug(a.bill_type, a.bill_number)}`}
-                      className="inline-flex min-h-11 items-start font-meta text-sm font-medium underline decoration-rule underline-offset-4 hover:decoration-ink"
+                      className="entry-link inline-flex min-h-11 items-start font-meta text-sm font-medium underline decoration-rule underline-offset-4 group-hover:decoration-ink"
                     >
                       {a.identifier}
                       <span className="sr-only">, {a.session_id}</span>
@@ -132,7 +132,7 @@ export default async function Home() {
             )}
           </FolderSection>
 
-          <FolderSection id="enacted" title="Became law" size="subsection" className="lg:col-span-7">
+          <FolderSection id="enacted" title="Became law" size="subsection" className="col-span-full lg:col-span-7">
             <p className="text-sm text-ink-muted">
               Signed, or became law without a signature. <Term id="term.enacted">Enacted</Term> doesn&apos;t always mean in
               effect: each bill shows its <Term id="term.effective-date">effective date</Term>.
@@ -142,13 +142,13 @@ export default async function Home() {
             ) : (
               <ol>
                 {data.enacted.map((bill) => (
-                  <IndexRow key={bill.id} bill={bill} />
+                  <IndexRow key={bill.id} bill={bill} wide={false} />
                 ))}
               </ol>
             )}
           </FolderSection>
 
-          <FolderSection id="reading" title="Reading a bill" size="subsection" className="lg:col-span-5">
+          <FolderSection id="reading" title="Reading a bill" size="subsection" className="col-span-full lg:col-span-5">
             <p>
               Bills change Texas law by amending existing statutes. On each bill page, text being added is{" "}
               <u>underlined</u> and text being removed is <s>struck through</s>, exactly as in the official documents.
@@ -205,7 +205,7 @@ export default async function Home() {
               </tbody>
             </table>
           </div>
-          <p className="meta text-ink-muted">
+          <p className="text-sm text-ink-muted">
             Checked against the Texas Legislative Council&apos;s official files {COVERAGE.frequency}; not real time.{" "}
             <Link href={`${TRANSPARENCY.path}#sync`} className="link">
               How records are updated

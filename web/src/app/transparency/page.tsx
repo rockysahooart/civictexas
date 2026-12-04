@@ -47,8 +47,8 @@ export default function TransparencyPage() {
         lead={<p>Where our records come from, how current they are, how we present them and what they don&apos;t include.</p>}
       />
 
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-12">
-      <nav aria-labelledby="contents" className="border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
+      <div className="grid-page gap-y-12">
+      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
         <h2 id="contents" className="text-sm text-ink-muted">
           On this page
         </h2>
@@ -63,7 +63,7 @@ export default function TransparencyPage() {
         </ol>
       </nav>
 
-      <div className="space-y-12 lg:col-span-8 lg:col-start-5">
+      <div className="col-span-full space-y-12 lg:col-span-8 lg:col-start-5">
       <Section id="independence">
         <p>
           {BRAND.name} is an independent, nonpartisan project. It is <strong>not affiliated</strong> with the State of

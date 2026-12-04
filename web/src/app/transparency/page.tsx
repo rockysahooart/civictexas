@@ -261,7 +261,7 @@ export default function TransparencyPage() {
         <ol className="ml-5 list-decimal space-y-2">
           <li>
             Anthropic&apos;s Claude model is given one official version of the bill as published by the Texas Legislative
-            Council, its record details (caption, session, status), the code sections the text says it amends or repeals,
+            Council (its web text, or text read from the official PDF when that is all that was published), its record details (caption, session, status), the code sections the text says it amends or repeals,
             and the official fiscal note when there is one. It is told to use nothing else and to treat the bill text as
             a document, not instructions.
           </li>

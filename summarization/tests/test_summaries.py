@@ -18,7 +18,7 @@ from civictexas_summarize.providers import (AnthropicProvider, NotConfiguredErro
                                             Usage, get_provider, price)
 from civictexas_summarize.statutes import describe_references, statute_references  # noqa: E402
 from civictexas_summarize.schema import SchemaError, parse_summary  # noqa: E402
-from civictexas_summarize.sections import canonical_section, split_sections  # noqa: E402
+from civictexas_summarize.sections import canonical_section, clean_pdf_text, split_sections  # noqa: E402
 
 CASES = json.loads(DATASET.read_text())["cases"]
 HB101 = next(c for c in CASES if c["id"] == "90R-HB101-I")
@@ -63,6 +63,17 @@ def test_no_provider_configured_by_default(monkeypatch):
     monkeypatch.delenv("SUMMARY_PROVIDER", raising=False)
     with pytest.raises(NotConfiguredError):
         get_provider()
+
+
+def test_pdf_page_furniture_is_removed_but_text_kept():
+    # From 90R HB 1364 (introduced), read from the official PDF: a sentence crosses a page break.
+    raw = ("By: Sethi\nH.B. No. 1364\nBy: A .B. NAo. A\nA BILL TO BE ENTITLED\n"
+           "(2) \"Immediate family member\" means a person's parent,\nAs Received\nA A\n"
+           "child, sibling, in-law, or other individual\nAA\nA person may file.")
+    cleaned = clean_pdf_text(raw)
+    assert "As Received" not in cleaned and "NAo" not in cleaned and "\nA A\n" not in cleaned
+    assert "means a person's parent,\nchild, sibling" in cleaned
+    assert cleaned.endswith("A person may file.") and "A BILL TO BE ENTITLED" in cleaned
 
 
 def test_statute_references_read_only_what_the_text_says():
@@ -240,7 +251,7 @@ def test_summary_lifecycle(conn):
                         (result.summary_id,)).fetchone()[0] == "superseded"
 
 
-def test_no_summary_from_placeholder_or_pdf_text(conn):
+def test_no_summary_from_placeholder_but_pdf_text_is_checked(conn):
     version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
     good = StaticProvider({"HB 101": REFERENCE})
     doc_id, bill_id, bv_id, text = conn.execute(
@@ -261,12 +272,14 @@ def test_no_summary_from_placeholder_or_pdf_text(conn):
     with pytest.raises(LookupError, match="placeholder"):
         generate_summary(conn, version_id, good)
     conn.rollback()
-    # SYNTHETIC: the current text was read from the official PDF.
-    replace_current("synthetic://HB00101I.pdf", text)
-    with pytest.raises(LookupError, match="PDF"):
-        generate_summary(conn, version_id, good)
     conn.rollback()
     assert good.calls == 0
+    # SYNTHETIC: the current text was read from the official PDF, with page furniture inside a sentence.
+    pages = text.replace("SECTION 2.", "As Received\nA A\nSECTION 2.", 1)
+    replace_current("synthetic://HB00101I.pdf", pages)
+    result = generate_summary(conn, version_id, good)
+    assert good.calls == 1 and result.review_status == "pending_review"
+    assert [i.code for i in result.validation.issues if i.severity == "warning"].count("source_pdf") == 1
 
 
 def test_budget_and_spending_ledger(conn):
@@ -305,3 +318,43 @@ def test_ingest_role_can_store_but_not_rewrite_summaries(conn):
         conn.execute("delete from ai_summaries where id = %s", (result.summary_id,))
     conn.rollback()
     conn.execute("reset role")
+
+
+def test_review_document_lists_pending_summaries_with_quotes(conn, tmp_path):
+    from civictexas_summarize.review_doc import export_pending
+    version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
+    generate_summary(conn, version_id, StaticProvider({"HB 101": REFERENCE}))
+    out = tmp_path / "review.md"
+    assert export_pending(conn, str(out)) == 1
+    doc = out.read_text()
+    assert "## HB 101 (90R)" in doc and "Automated checks: passed" in doc
+    first = REFERENCE["overview"]["citations"][0]
+    assert f"*{first['section']}*: \"{first['quote']}\"" in doc
+
+
+def test_bracketed_deletions_and_subsection_citations_match():
+    from civictexas_summarize.sections import normalize, views
+    # From 90R HB 1368 (introduced): TLC prints deleted wording inside literal brackets.
+    text = ("applies to {+each+} [[-an-]] insurer that writes personal insurance\n"
+            "cancel[[-,-]] or nonrenew a policy of personal insurance {+based wholly +}\n{+or partly+} [[-solely-]] on the")
+    for quote in ("applies to each insurer that writes personal insurance",
+                  "cancel or nonrenew a policy of personal insurance based wholly or partly on the",
+                  "applies to an insurer that writes"):
+        assert any(normalize(quote) in v for v in views(text)), quote
+    assert canonical_section("Sec. 2306.1151(a)") == "Sec. 2306.1151"
+    assert canonical_section("Sec. 559.003(a)(1)") == "Sec. 559.003"
+
+
+def test_revalidation_reuses_content_without_a_model_call(conn):
+    from civictexas_summarize.pipeline import revalidate_summary
+    version_id = str(conn.execute("select id from bill_versions").fetchone()[0])
+    # Store REFERENCE as if an older validator had rejected it.
+    provider = _CostedProvider({"HB 101": REFERENCE}, cost=0.05, worst=0.1)
+    first = generate_summary(conn, version_id, provider)
+    conn.execute("update ai_summaries set review_status = 'rejected' where id = %s", (first.summary_id,))
+    conn.commit()
+    again = revalidate_summary(conn, first.summary_id)
+    assert again.review_status == "pending_review" and again.summary_id != first.summary_id
+    assert provider.calls == 1 and spent_usd(conn) == pytest.approx(0.05)
+    assert conn.execute("select review_status from ai_summaries where id = %s",
+                        (first.summary_id,)).fetchone()[0] == "rejected"

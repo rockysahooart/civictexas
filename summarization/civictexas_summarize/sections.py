@@ -14,15 +14,31 @@ _MARKERS = re.compile(r"\{\+|\+\}|\[-|-\]")
 
 _ADDED = re.compile(r"\{\+(.*?)\+\}", re.S)
 _REMOVED = re.compile(r"\[-(.*?)-\]", re.S)
+_BRACKETED_REMOVAL = re.compile(r"\[(\[-.*?-\])\]", re.S)
 
 
 def views(text: str) -> List[str]:
     """Normalized readings of a passage, for quote matching:
     as amended (added text kept, removed text dropped), current law (the
     reverse), and the raw text with both."""
+    # TLC prints deleted wording inside literal brackets, so text reads "[[-an-]]": treat the brackets as part
+    # of the deletion, or the amended reading keeps a stray "[]".
+    text = _BRACKETED_REMOVAL.sub(r"\1", text)
     amended = _REMOVED.sub("", _ADDED.sub(r"\1", text))
     current = _ADDED.sub("", _REMOVED.sub(r"\1", text))
     return [normalize(amended), normalize(current), normalize(text)]
+
+
+# Page furniture that pdf_text leaves in text read from a TLC PDF: fixed-width spaces drawn as "A" runs, the
+# version stamp printed on each page, and the filed-form header. Only whole lines that match exactly are removed.
+_PDF_ARTIFACT_LINE = re.compile(
+    r"^\s*(?:(?:A\s*)*A|As (?:Introduced|Received|Filed|Engrossed|Enrolled|Passed|Substituted)"
+    r"|By: A \.[A-Z.]+ NAo\. A)\s*$", re.M)
+
+
+def clean_pdf_text(text: str) -> str:
+    """Remove page furniture from text read from an official PDF, so quotes that cross a page still match."""
+    return re.sub(r"\n{2,}", "\n", _PDF_ARTIFACT_LINE.sub("", text)).strip()
 
 
 def normalize(text: str) -> str:
@@ -54,6 +70,8 @@ def split_sections(text: str) -> Dict[str, str]:
 def canonical_section(name: str) -> str:
     """'section 1' / 'SECTION 1.' / 'Sec 32.351' -> canonical key."""
     name = name.strip().rstrip(".")
+    # A subsection or subdivision label after a code section ("Sec. 2306.1151(a)(1)") cites that section.
+    name = re.sub(r"^((?:sec\.?|§)\s*\d+[a-z]?\.\d+[a-z0-9]*)\s*(?:\([a-z0-9-]+\))+$", r"\1", name, flags=re.I)
     m = re.match(r"^section\s+(\d+[a-z]?)$", name, re.I)
     if m:
         return f"SECTION {m.group(1).upper()}"

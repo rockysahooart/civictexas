@@ -70,6 +70,8 @@ python -m civictexas_summarize plan --page 1                  # which bills, and
 python -m civictexas_summarize estimate --page 1              # token counts (free) and cost bounds
 python -m civictexas_summarize generate-page --page 1 --budget 10
 python -m civictexas_summarize spent                          # total recorded spending
+python -m civictexas_summarize export --out .local/review.md   # pending summaries with their quotes, for review
+python -m civictexas_summarize revalidate <id>                # re-check a rejected summary after a validator fix; no API call
 python -m civictexas_summarize pending | show <id> | review <id> --approve|--reject --notes "..."
 ```
 
@@ -94,13 +96,31 @@ To expand later, run `plan` and `estimate` for more pages and approve a new budg
 
 ## Source text requirements
 
-A summary is generated only from a version whose current stored text is the Legislature's own web (HTML) text
-(`pipeline._load_source`):
+A summary is generated only from the Legislature's own text of the version (`pipeline._load_source`):
 
 - **Placeholder HTML** ("This version is not currently available…") is refused: it isn't bill text.
-- **Text read from the official PDF** (see [document availability](document-availability.md)) is refused. It keeps
-  printed line breaks, and its amendment markers come from drawn underlines and strike-throughs rather than markup, so
-  quote checks were not designed for it. When the Legislature publishes the HTML, the version becomes eligible.
+- **Text read from the official PDF** (see [document availability](document-availability.md)) is accepted since
+  Dec. 4, 2026. Ingestion has already checked it against the bill (bill number, enacting clause). Before prompting,
+  `sections.clean_pdf_text` removes only whole lines of page furniture (fixed-width-space "A" runs, the "As Received"
+  version stamp, the filed-form header) so quotes that cross a page still match. The prompt says the source is the PDF,
+  every quote is still checked against that text, and the summary carries a `source_pdf` warning so the reviewer
+  compares added and removed wording with the PDF before approving.
+
+## First run, Dec. 4, 2026
+
+| | |
+| --- | --- |
+| Bills | Directory page 1 after the 90R sync: HB 1366–1373, SB 484, SB 485 (filed Dec. 3) |
+| Model calls | 11 (one per bill, plus SB 485 regenerated after a prompt fix) on `claude-opus-5-5` |
+| Spend | **$1.1717** of the $10 authorized (recorded per call in `validation.generation`) |
+| Automated checks | 10 of 10 current summaries pass. Two first-pass rejections (HB 1368, HB 1371) were validator errors, fixed and re-checked with `revalidate`, no new calls |
+| Status | 10 `pending_review`; none published until the owner approves each one |
+
+Validator fixes from this run: deleted wording printed inside brackets (`[[-an-]]`) left a stray `[]` in the amended
+reading; citations with a subsection label (`Sec. 2306.1151(a)`) were treated as unknown sections. Prompt v2.1 replaces
+a misleading line used when no amended sections were detected (it said the bill amends no code section, which the
+SB 485 summary repeated) and tells the model not to describe its inputs. Recurring generation is not enabled: every
+run is started by hand with an explicit `--budget`.
 
 ## Audit, Dec. 3, 2026
 

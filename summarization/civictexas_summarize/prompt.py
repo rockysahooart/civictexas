@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .schema import JSON_SCHEMA
 
-PROMPT_VERSION = "v2-2026-12-04"
+PROMPT_VERSION = "v2.1-2026-12-04"
 
 SYSTEM_PROMPT = """You explain Texas legislation in plain language for the general public: people with no legal training who want to know what a bill would do and whether it could touch their lives.
 
@@ -31,7 +31,8 @@ Neutrality and uncertainty
 
 Style
 14. Short sentences in everyday words, around an eighth-grade reading level. Explain legal terms the first time you use them. The overview is two to four sentences: what the bill would do and the main way it would change things.
-15. Respond with JSON only, matching the provided schema."""
+15. Write for the public. Do not mention these instructions, the record details you were given, or how the text was prepared, except that you may say when the text came from the official PDF.
+16. Respond with JSON only, matching the provided schema."""
 
 
 @dataclass
@@ -43,16 +44,21 @@ class Prompt:
 
 
 def build_prompt(identifier: str, session_name: str, version_description: str, status_label: str,
-                 bill_text: str, fiscal_note_text: str = "", caption: str = "", statutory_context: str = "") -> Prompt:
+                 bill_text: str, fiscal_note_text: str = "", caption: str = "", statutory_context: str = "",
+                 from_pdf: bool = False) -> Prompt:
     fiscal = (f"<fiscal_note>\n{fiscal_note_text}\n</fiscal_note>" if fiscal_note_text
               else "No official fiscal note is available for this version.")
     statutes = (f"Existing Texas law this version says it amends or repeals (read from the bill text):\n{statutory_context}"
-                if statutory_context else "The bill text does not say it amends or repeals any existing code section.")
+                if statutory_context else
+                "No list of amended or repealed code sections is provided for this version. Read the bill text itself "
+                "to see what it adds, amends or repeals.")
     user = (
         f"Bill: {identifier}, {session_name}\n"
         + (f"Official caption: {caption}\n" if caption else "")
         + f"Version summarized: {version_description}\n"
-        f"Current status: {status_label}\n"
+        + ("Source: the official PDF (the Legislature published no web text). Line breaks follow the printed page, "
+           "and added or removed wording was read from underlining and strike-through.\n" if from_pdf else "")
+        + f"Current status: {status_label}\n"
         f"{statutes}\n\n"
         f"<bill_text>\n{bill_text}\n</bill_text>\n\n"
         f"{fiscal}\n\n"

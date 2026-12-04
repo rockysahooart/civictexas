@@ -5,6 +5,8 @@
     python -m civictexas_summarize estimate [--page 1] [--page-size 10]      # token counts and cost bounds; free
     python -m civictexas_summarize generate-page --budget 10 [--page 1] [--page-size 10]
     python -m civictexas_summarize spent
+    python -m civictexas_summarize revalidate <summary-id>                   # re-check a rejected summary; no API call
+    python -m civictexas_summarize export --out review.md                    # pending summaries as a review document
     python -m civictexas_summarize pending
     python -m civictexas_summarize show <summary-id>
     python -m civictexas_summarize review <summary-id> --approve|--reject --notes "..." [--reviewer <profile-uuid>]
@@ -32,6 +34,7 @@ def main(argv=None) -> int:
     g.add_argument("--session", required=True)
     g.add_argument("--bill", required=True, help='e.g. "HB 101"')
     g.add_argument("--version", help="version code (I, H, E, S, F); defaults to the latest")
+    g.add_argument("--budget", type=float, required=True, help="maximum total spending, US dollars")
     for name in ("plan", "estimate", "generate-page"):
         p = sub.add_parser(name)
         p.add_argument("--page", type=int, default=1)
@@ -39,6 +42,10 @@ def main(argv=None) -> int:
         if name == "generate-page":
             p.add_argument("--budget", type=float, required=True, help="maximum total spending, US dollars")
     sub.add_parser("spent")
+    rv = sub.add_parser("revalidate")
+    rv.add_argument("summary_id")
+    e = sub.add_parser("export")
+    e.add_argument("--out", required=True, help="markdown file to write (keep it out of the public repository)")
     sub.add_parser("pending")
     s = sub.add_parser("show")
     s.add_argument("summary_id")
@@ -75,15 +82,29 @@ def main(argv=None) -> int:
                 print("bill version not found", file=sys.stderr)
                 return 1
             try:
-                result = generate_summary(conn, str(row[0]), provider)
+                result = generate_summary(conn, str(row[0]), provider, budget_usd=args.budget)
+            except BudgetExceeded as error:
+                print(f"stopped: {error}", file=sys.stderr)
+                return 3
             except LookupError as error:
                 print(f"not summarized: {error}", file=sys.stderr)
                 return 1
-            print(f"summary {result.summary_id}: {result.review_status}")
+            print(f"summary {result.summary_id}: {result.review_status}, ${result.cost_usd:.4f}; "
+                  f"recorded total ${spent_usd(conn):.4f} of ${args.budget:.2f}")
             for issue in result.validation.issues:
                 print(f"  {issue.severity}: {issue.code} at {issue.where}: {issue.message}")
         elif args.command in ("plan", "estimate", "generate-page"):
             return _page_command(conn, args)
+        elif args.command == "revalidate":
+            from .pipeline import revalidate_summary
+            result = revalidate_summary(conn, args.summary_id)
+            print(f"{result.review_status}" + (f": new summary {result.summary_id}" if result.summary_id else ""))
+            for issue in result.validation.issues:
+                print(f"  {issue.severity}: {issue.code} at {issue.where}: {issue.message}")
+        elif args.command == "export":
+            from .review_doc import export_pending
+            count = export_pending(conn, args.out)
+            print(f"wrote {count} pending summaries to {args.out}")
         elif args.command == "spent":
             print(f"recorded model spending: ${spent_usd(conn):.4f}")
         elif args.command == "pending":

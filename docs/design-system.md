@@ -243,3 +243,27 @@ Every bill page uses one composition, whatever its status, summary or length (`c
   - Below desktop, slips sit under the heading of what they explain.
   - Inside disclosures, slips sit inline under what they explain.
 - **Terms:** a dotted underline; the definition opens below the term as the same slip.
+
+## Page frame and rhythm (Figma: Help Mode v1, page 08, frames 13–16)
+
+Shared tokens in `globals.css`. Pages use these instead of their own margins, padding or gaps.
+
+| Token | Value | Use |
+|---|---|---|
+| `--page-inline` | 16px · 32px (≥768) · 64px (≥1280) | Left and right page margin in the masthead, main and footer |
+| `--page-top` / `--page-bottom` | 20px · 32px · 40px / 64px | Space between the masthead (or Help strip) and the first line of a page; space after the last line |
+| `--space-line` | 6px | Between lines of an index row |
+| `--space-stack` | 12px | Title → lead → search → filters; heading → list |
+| `--space-row` | 14px | Top and bottom padding of an index row |
+| `--space-group` | 32px | Between groups (the search block and the results) |
+| `--rail-offset` | 16px | The help rail and the record preview start 16px into column 9, which gives Figma's 48px gap |
+| `--control-h` | 48px | Search field and its button |
+
+**Directory:**
+- Title, lead and search sit in columns 1–8. The help rail sits in columns 9–12, level with the title.
+- The filters stay in a disclosure with no rules around it.
+- Results show a count heading, then one mono line: "Showing 1–10 of N · order".
+- Freshness ("Last checked …") is part of the coverage line under the title, not repeated above the list.
+- **Index row:** the identifier (mono, 20px), the session code (mono, 11px, uppercase) and the status (12px) share one line. Below them come the caption (14px) and the filing date (mono, 12px). Each row has one hairline beneath it.
+- The selected row's manila background extends 12px into the gutter on each side, while its text stays on the column edge.
+- **Record preview:** the groups are separated by whitespace, with no rules.

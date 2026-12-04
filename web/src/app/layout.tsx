@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ConnectionNotice />
         {/* Wordmark, navigation (desktop) and Help Mode stay reachable while reading. */}
         <header className="sticky top-0 z-30 border-b border-rule bg-paper">
-          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center gap-6 px-4 sm:px-6 lg:gap-10 lg:px-8">
+          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center gap-6 px-[var(--page-inline)] lg:gap-10">
             <Link href="/" className="flex min-h-11 min-w-0 flex-col justify-center no-underline">
               <span className="flex items-baseline gap-3">
                 <span className="wordmark truncate">
@@ -86,11 +86,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
         </header>
         <div className="border-b border-rule lg:hidden">
-          <SiteNav items={NAV} className="mx-auto max-w-[var(--page-max)] px-4 sm:px-6" />
+          <SiteNav items={NAV} className="mx-auto max-w-[var(--page-max)] px-[var(--page-inline)]" />
         </div>
         {/* Figma: the Help Mode status line under the header, repeating the switch's state in words. */}
         <div className="help-only help-strip">
-          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-4 gap-y-0.5 px-4 py-2 text-sm sm:px-6 lg:px-8">
+          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-4 gap-y-0.5 px-[var(--page-inline)] py-2 text-sm">
             <span className="font-meta text-xs tracking-[0.08em] uppercase">Help Mode on</span>
             <span>
               Explanations appear <span className="lg:hidden">under</span>
@@ -98,11 +98,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             </span>
           </p>
         </div>
-        <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>
         <footer className="border-t-2 border-ink bg-surface-sunken text-sm">
-          <div className="mx-auto grid max-w-[var(--page-max)] gap-4 px-4 py-8 sm:grid-cols-[2fr_1fr] sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-[var(--page-max)] gap-4 px-[var(--page-inline)] py-8 sm:grid-cols-[2fr_1fr]">
             <p className="max-w-prose">
               <span className="font-medium">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
               the Texas Legislature, any government agency or any political party. Nothing here is legal advice.

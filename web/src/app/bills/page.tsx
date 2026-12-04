@@ -129,172 +129,205 @@ export default async function BillsPage({
     if (k === "page") return String(filters.page) !== value;
     return k === "sort" ? filters.sort !== value : filters[k] !== value;
   });
+  // The oldest check across sessions still in progress, so the line never
+  // overstates freshness. Concluded sessions are final and don't count.
+  const checkedLine = (() => {
+    const checks = freshness
+      .filter(
+        (f) =>
+          !sessionIsFinal(
+            sessions.find((s) => s.id === f.session_id)?.end_date ?? null,
+          ),
+      )
+      .map((f) => f.last_successful_at)
+      .filter(Boolean) as (string | Date)[];
+    if (checks.length === 0)
+      return freshness.length > 0
+        ? "Sessions shown have ended; their records are final"
+        : "Not yet checked against the official source";
+    const oldest = checks.reduce((a, b) => (new Date(a) < new Date(b) ? a : b));
+    return `Last checked ${formatDateTime(oldest)}`;
+  })();
   const first = (filters.page - 1) * PAGE_SIZE + 1;
   const last = Math.min(filters.page * PAGE_SIZE, results.total);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-[var(--space-group)]">
       <RememberSearch />
-      <PageHeader title="Legislation" meta={<CoverageNotice />} />
+      {/* Figma 14: title, lead and search in columns 1–8; the help rail starts level with the title in columns 9–12. */}
+      <div className="grid-page gap-y-[var(--space-stack)]">
+        <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8">
+          <PageHeader title="Legislation" meta={<CoverageNotice checked={checkedLine} />} />
 
-      <form
-        method="get"
-        action="/bills"
-        role="search"
-        aria-label="Search bills"
-        className="space-y-3 border-b border-rule pb-4"
-      >
-        {/* Help Mode: the search slip sits in the margin (columns 9–12) on desktop, so the field never moves. */}
-        <div className="grid gap-4 lg:grid-cols-12 lg:gap-x-8">
-        <div className="lg:col-span-8">
-          <label htmlFor="q" className="filing-label mb-1.5 block">
-            Search by bill number, topic or keyword
-          </label>
-          <div className="flex max-w-3xl gap-2">
-            <input
-              id="q"
-              name="q"
-              type="search"
-              defaultValue={filters.q}
-              placeholder="HB 2, school finance, property tax"
-              className="control"
-            />
-            <button type="submit" className="button shrink-0">
-              Search
-            </button>
-          </div>
-        </div>
-        <HelpNote id="search.number-vs-keyword" className="self-start lg:col-span-4" />
-        </div>
-
-        <details
-          open={active.length > 0 || filters.sort !== defaultSort(filters.q)}
-          className="group border-t border-rule"
-        >
-          <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
-            <span>
-              Filters and sorting
-              {active.length > 0 && (
-                <span className="ml-2 font-meta text-xs font-normal">
-                  ({active.length} active)
-                </span>
-              )}
-            </span>
-            <span
-              aria-hidden="true"
-              className="font-meta text-xs group-open:rotate-180"
-            >
-              ▾
-            </span>
-          </summary>
-          <div className="space-y-3 pt-2 pb-1">
-            <HelpNote id="search.filters" />
-            <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              <legend className="sr-only">Filters</legend>
-              <div>
-                <label htmlFor="session" className="filing-label mb-1 block">
-                  <Term id="term.session">Session</Term>
-                </label>
-                <select
-                  id="session"
-                  name="session"
-                  defaultValue={filters.session ?? ""}
-                  className="control"
+          <form
+            method="get"
+            action="/bills"
+            role="search"
+            aria-label="Search bills"
+            className="space-y-[var(--space-stack)]"
+          >
+            <div>
+              <label htmlFor="q" className="sr-only">
+                Search by bill number, topic or keyword
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="q"
+                  name="q"
+                  type="search"
+                  defaultValue={filters.q}
+                  placeholder="HB 2, school finance, property tax"
+                  className="control control-search"
+                />
+                <button
+                  type="submit"
+                  className="button min-h-[var(--control-h)] shrink-0"
                 >
-                  <option value="">All sessions</option>
-                  {sessions.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.bill_count})
-                    </option>
-                  ))}
-                </select>
+                  Search
+                </button>
               </div>
-              <div>
-                <label htmlFor="chamber" className="filing-label mb-1 block">
-                  Filed in
-                </label>
-                <select
-                  id="chamber"
-                  name="chamber"
-                  defaultValue={filters.chamber ?? ""}
-                  className="control"
-                >
-                  <option value="">House or Senate</option>
-                  <option value="house">House</option>
-                  <option value="senate">Senate</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="status" className="filing-label mb-1 block">
-                  Status
-                </label>
-                <select
-                  id="status"
-                  name="status"
-                  defaultValue={filters.status ?? ""}
-                  className="control"
-                >
-                  <option value="">Any status</option>
-                  {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="topic" className="filing-label mb-1 block">
-                  <Term id="term.subjects">Subject</Term>
-                </label>
-                <select
-                  id="topic"
-                  name="topic"
-                  defaultValue={filters.topic ?? ""}
-                  className="control"
-                >
-                  <option value="">Any subject</option>
-                  {topics.map((t) => (
-                    <option key={t} value={t}>
-                      {topicName(t)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="sort" className="filing-label mb-1 block">
-                  Sort by
-                </label>
-                <select
-                  id="sort"
-                  name="sort"
-                  defaultValue={filters.sort}
-                  className="control"
-                >
-                  <option value="filed">Filing date, newest first</option>
-                  <option value="recent">Latest action</option>
-                  <option value="number">Bill number</option>
-                  {filters.q && !filters.billNumber && (
-                    <option value="relevance">Best match</option>
-                  )}
-                </select>
-              </div>
-            </fieldset>
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" className="button button-secondary">
-                Apply filters
-              </button>
-              {hasFilters && (
-                <Link
-                  href="/bills"
-                  className="link inline-flex min-h-11 items-center"
-                >
-                  Clear search and filters
-                </Link>
-              )}
             </div>
+            <details
+              open={
+                active.length > 0 || filters.sort !== defaultSort(filters.q)
+              }
+              className="group"
+            >
+              <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
+                <span>
+                  Filters and sorting
+                  {active.length > 0 && (
+                    <span className="ml-2 font-meta text-xs font-normal">
+                      ({active.length} active)
+                    </span>
+                  )}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="font-meta text-xs group-open:rotate-180"
+                >
+                  ▾
+                </span>
+              </summary>
+              <div className="space-y-[var(--space-stack)] pt-[var(--space-line)]">
+            <HelpNote id="search.filters" />
+                <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  <legend className="sr-only">Filters</legend>
+                  <div>
+                    <label
+                      htmlFor="session"
+                      className="filing-label mb-1 block"
+                    >
+                      <Term id="term.session">Session</Term>
+                    </label>
+                    <select
+                      id="session"
+                      name="session"
+                      defaultValue={filters.session ?? ""}
+                      className="control"
+                    >
+                      <option value="">All sessions</option>
+                      {sessions.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.bill_count})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="chamber"
+                      className="filing-label mb-1 block"
+                    >
+                      Filed in
+                    </label>
+                    <select
+                      id="chamber"
+                      name="chamber"
+                      defaultValue={filters.chamber ?? ""}
+                      className="control"
+                    >
+                      <option value="">House or Senate</option>
+                      <option value="house">House</option>
+                      <option value="senate">Senate</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="status" className="filing-label mb-1 block">
+                      Status
+                    </label>
+                    <select
+                      id="status"
+                      name="status"
+                      defaultValue={filters.status ?? ""}
+                      className="control"
+                    >
+                      <option value="">Any status</option>
+                      {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="topic" className="filing-label mb-1 block">
+                      <Term id="term.subjects">Subject</Term>
+                    </label>
+                    <select
+                      id="topic"
+                      name="topic"
+                      defaultValue={filters.topic ?? ""}
+                      className="control"
+                    >
+                      <option value="">Any subject</option>
+                      {topics.map((t) => (
+                        <option key={t} value={t}>
+                          {topicName(t)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sort" className="filing-label mb-1 block">
+                      Sort by
+                    </label>
+                    <select
+                      id="sort"
+                      name="sort"
+                      defaultValue={filters.sort}
+                      className="control"
+                    >
+                      <option value="filed">Filing date, newest first</option>
+                      <option value="recent">Latest action</option>
+                      <option value="number">Bill number</option>
+                      {filters.q && !filters.billNumber && (
+                        <option value="relevance">Best match</option>
+                      )}
+                    </select>
+                  </div>
+                </fieldset>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="submit" className="button button-secondary">
+                    Apply filters
+                  </button>
+                  {hasFilters && (
+                    <Link
+                      href="/bills"
+                      className="link inline-flex min-h-11 items-center"
+                    >
+                      Clear search and filters
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </details>
+          </form>
+        </div>
+        <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-4 lg:pl-[var(--rail-offset)] help-only">
+          <HelpNote id="search.number-vs-keyword" />
           </div>
-        </details>
-      </form>
+      </div>
 
       {ignored.length > 0 && (
         <SystemNotice
@@ -308,47 +341,27 @@ export default async function BillsPage({
         </SystemNotice>
       )}
 
-      <div className="grid-page items-start gap-y-10">
+      <div className="grid-page items-start gap-y-[var(--space-group)]">
         <section
           aria-labelledby="results-heading"
           className={
             preview && results.bills.length > 0
-              ? "col-span-full space-y-3 lg:col-span-4"
-              : "col-span-full space-y-3"
+              ? "col-span-full space-y-[var(--space-stack)] lg:col-span-4"
+              : "col-span-full space-y-[var(--space-stack)]"
           }
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2
-              id="results-heading"
-              className="type-subsection"
-              aria-live="polite"
-            >
-              {results.total === 0
-                ? "No bills found"
-                : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
-              {filters.q && (
-                <span className="font-normal"> for “{filters.q}”</span>
-              )}
-            </h2>
-            <p className="text-sm text-ink-muted">
-              {(() => {
-                // The oldest check across sessions still in progress, so the line never
-                // overstates freshness. Concluded sessions are final and don't count.
-                const checks = freshness
-                  .filter((f) => !sessionIsFinal(sessions.find((s) => s.id === f.session_id)?.end_date ?? null))
-                  .map((f) => f.last_successful_at)
-                  .filter(Boolean) as (string | Date)[];
-                if (checks.length === 0)
-                  return freshness.length > 0
-                    ? "Sessions shown have ended; their records are final"
-                    : "Not yet checked against the official source";
-                const oldest = checks.reduce((a, b) =>
-                  new Date(a) < new Date(b) ? a : b,
-                );
-                return `Checked against the official source ${formatDateTime(oldest)}`;
-              })()}
-            </p>
-          </div>
+          <h2
+            id="results-heading"
+            className="type-subsection"
+            aria-live="polite"
+          >
+            {results.total === 0
+              ? "No bills found"
+              : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
+            {filters.q && (
+              <span className="font-normal"> for “{filters.q}”</span>
+            )}
+          </h2>
 
           {active.length > 0 && (
             <ul aria-label="Active filters" className="flex flex-wrap gap-1.5">
@@ -419,7 +432,7 @@ export default async function BillsPage({
             </SystemNotice>
           ) : (
             <>
-              <p className="text-sm text-ink-muted">
+              <p className="font-meta text-xs text-ink-muted">
                 Showing {first}–{last} of{" "}
                 {results.total.toLocaleString("en-US")} ·{" "}
                 {SORT_DESCRIPTIONS[filters.sort]}
@@ -479,7 +492,7 @@ export default async function BillsPage({
           <section
             aria-label="Record preview"
             tabIndex={0}
-            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)] lg:col-span-8 lg:block lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto lg:pr-2"
+            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-8 lg:block lg:pl-[var(--rail-offset)] lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto lg:pr-2"
           >
             <RecordPreview preview={preview} />
           </section>

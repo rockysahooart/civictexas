@@ -20,13 +20,18 @@ export function PreviewLinks({ children }: { children: React.ReactNode }) {
       aria-busy={pending || undefined}
       onClickCapture={(event) => {
         if (event.defaultPrevented || event.button !== 0) return;
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
         if (!window.matchMedia(DESKTOP).matches) return;
-        const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-preview-href]");
+        const link = (event.target as Element).closest<HTMLAnchorElement>(
+          "a[data-preview-href]",
+        );
         if (!link) return;
         event.preventDefault();
         setMessage(`Showing ${link.dataset.previewLabel} in the preview`);
-        startTransition(() => router.replace(link.dataset.previewHref!, { scroll: false }));
+        startTransition(() =>
+          router.replace(link.dataset.previewHref!, { scroll: false }),
+        );
       }}
     >
       {children}

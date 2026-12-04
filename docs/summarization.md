@@ -162,6 +162,14 @@ first run. Problems that came back after one regeneration, so a prompt change is
 - Mechanism overstated: an online application "considered … submitted by mail" became "finish registering online";
   a disqualifying contribution amount became a "donation limit".
 
+Prompt `v2.2-2026-12-04` adds rules for each of these (scope and timing words kept exactly, the legal mechanism kept,
+rules of construction never turned into "only if", no definitions for undefined terms, every sentence of a "stated"
+effect in the text, unreadable dates reported rather than guessed, no added labels, no facts asserted in uncertainties).
+The owner approved one more attempt for the seven: 7 calls, **$1.0349**, recorded total **$6.3778**, $3.6222 left.
+HB 1353 and SB 477 now pass the editorial check. HB 1355 (a new outside definition), HB 1358 ("first 30 days"),
+HB 1364 ("limit"), HB 1365 ("finish registering online") and SB 482 (asserts who pays today) were rejected and are not
+retried.
+
 ## Audit, Dec. 3, 2026
 
 | Area | State |

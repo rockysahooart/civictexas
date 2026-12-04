@@ -25,7 +25,11 @@ for (const width of [390, 1440]) {
           if (b.width === 0 || b.height === 0) return { name, ok: true };
           // Seats in a diagram show focus as a ring drawn in the SVG, above every other seat.
           const ring = el instanceof SVGElement && !!el.ownerSVGElement?.querySelector('[data-ring="focus"]');
-          const indicator = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== "none" || ring;
+          // Whole-entry links draw the ring around the entry, on ::after.
+          const after = el.classList.contains("entry-link") ? getComputedStyle(el, "::after") : null;
+          const entryRing = !!after && after.outlineStyle !== "none" && parseFloat(after.outlineWidth) >= 2;
+          const indicator =
+            (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== "none" || ring || entryRing;
           // Probe a few points: the control is obscured only if all are covered.
           const pts = [
             [b.left + b.width / 2, b.top + b.height / 2],

@@ -69,3 +69,58 @@ test.describe("Bill index", () => {
     await expect(page.locator("details").filter({ hasText: "Filters and sorting" })).toHaveAttribute("open", "");
   });
 });
+
+test.describe("whole-entry links", () => {
+  for (const width of [375, 1280]) {
+    for (const path of ["/", "/bills"]) {
+      test(`${path} at ${width}px: clicking the caption or blank space opens the bill`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const row = page.locator("ol > li").filter({ has: page.locator("a.entry-link") }).first();
+        const link = row.locator("a.entry-link");
+        await expect(link).toHaveCount(1); // one link per entry, nothing nested
+        const href = await link.getAttribute("href");
+        await row.scrollIntoViewIfNeeded();
+        // Caption text (covered by the entry link by design, so click by position).
+        const caption = (await row.locator("p").first().boundingBox())!;
+        await page.mouse.click(caption.x + 8, caption.y + caption.height / 2);
+        await expect(page).toHaveURL(new RegExp(`${href}$`));
+        await page.goBack();
+        await row.scrollIntoViewIfNeeded();
+        // Empty space at the entry's bottom-right corner.
+        const box = (await row.boundingBox())!;
+        await page.mouse.click(box.x + box.width - 4, box.y + box.height - 4);
+        await expect(page).toHaveURL(new RegExp(`${href}$`));
+        await page.goBack();
+        await row.scrollIntoViewIfNeeded();
+        const cursor = await row.locator("p").first().evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return getComputedStyle(document.elementFromPoint(r.left + 2, r.top + 2)!).cursor;
+        });
+        expect(cursor).toBe("pointer");
+      });
+    }
+  }
+
+  test("keyboard focus outlines the whole entry", async ({ page }) => {
+    await page.goto("/bills");
+    const link = page.locator("a.entry-link").first();
+    await link.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const outline = await link.evaluate((el) => getComputedStyle(el, "::after").outlineStyle);
+    expect(outline).toBe("solid");
+  });
+});
+
+test.describe("stage timeline", () => {
+  test("is a non-interactive graphic with an explicit current stage", async ({ page }) => {
+    await page.goto("/bills/89R/HB2");
+    const stages = page.getByRole("list", { name: "Legislative stages" });
+    await expect(stages.locator("li")).toHaveCount(4);
+    await expect(stages.locator("a, button")).toHaveCount(0);
+    await expect(page.getByText(/Completed all 4 stages|Current stage: .+, stage \d of 4/)).toHaveCount(1);
+    const cursor = await stages.locator("li").first().evaluate((el) => getComputedStyle(el).cursor);
+    expect(cursor).toBe("auto");
+  });
+});

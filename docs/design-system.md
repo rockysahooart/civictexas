@@ -91,7 +91,8 @@ All in `web/src/components/admin/` unless noted.
 | `FolderSection` | A major section: 2px ink rule, section-scale `h2` (or `subsection` in directories), optional aside link |
 | `FolderTabs` | Primary navigation as folder tabs; marks the current section |
 | `StatusStamp` | Rubber-stamp status in Plex Mono capitals (a stamp is the one place capitals are used); tone from the verified status only |
-| `IndexRow` | One bill in a list: identifier, stamp, caption, official filing date, latest action |
+| `IndexRow` | One bill in a list: identifier, stamp, caption, official filing date, latest action. The whole entry is one link (`.entry-link`): click anywhere, one tab stop, focus ring around the entry, hover darkens the entry's bottom rule and the identifier underline. No card background or border |
+| `StageTimeline` | Where a bill stands: a thin line with milestone dots and labels underneath, as an information graphic, not a stepper. Solid dot and ink line for reached stages, hollow dot and muted line for future ones, a slow pulse on the current stage of a bill still moving (none with reduced motion), a stopped-tone dot and "Stopped here" for vetoes. No boxes, hover or pointer. A screen-reader sentence states the current stage; the caption says progress is not guaranteed |
 | `DossierNav` | Sticky in-page index of a bill's sections |
 | `ActivityTimeline` | Official actions, worded exactly as the history records them |
 | `VersionNav` | Switches bill text versions without losing your place |
@@ -102,7 +103,7 @@ All in `web/src/components/admin/` unless noted.
 | `components/help/*` | Help Mode: toggle, reference notes, inline terms, reading guides ([help-mode.md](help-mode.md)) |
 | `components/explanations/ExplanationFrame` | Frame for future reviewed explanations; labeled, cited and visibly separate from official text |
 
-Utility classes: `.link`, `.meta`, `.filing-label`, `.control` (44px form controls with 3:1 borders), `.button`, `.button-secondary`, `.ledger` (faint ruled-paper background, removed in forced-colors mode).
+Utility classes: `.link`, `.meta`, `.filing-label`, `.control` (44px form controls with 3:1 borders), `.button`, `.button-secondary`, `.ledger` (faint ruled-paper background, removed in forced-colors mode), `.entry-link` (a link whose `::after` covers its positioned entry, so the whole entry is clickable without nesting links; any control inside the entry needs `relative z-10`), `.stage-pulse`.
 
 Corners are square (2px). There are no shadows, gradients or decorative icons.
 

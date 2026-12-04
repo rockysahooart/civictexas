@@ -11,6 +11,7 @@ import { RecordPanel } from "@/components/admin/record-panel";
 import { FolderSection } from "@/components/admin/folder-section";
 import { LegislatorList } from "@/components/admin/legislator-list";
 import { SourceCitation } from "@/components/admin/source-citation";
+import { StageTimeline } from "@/components/admin/stage-timeline";
 import { StatusStamp } from "@/components/admin/status-stamp";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { VersionNav } from "@/components/admin/version-nav";
@@ -41,7 +42,7 @@ import {
 } from "@/lib/help/status-guidance";
 import { parseBillSlug } from "@/lib/search-params";
 import { shortTitle, statuteReferences } from "@/lib/statutes";
-import { BILL_STEPS, billStepIndex, statusExplanation } from "@/lib/status";
+import { billStepIndex, statusExplanation } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { ReportForm } from "./report-form";
 
@@ -424,52 +425,11 @@ export default async function BillDetailPage({
               </p>
 
               {isBillLike && step > 0 && (
-                <div className="space-y-1.5">
-                  <ol
-                    aria-label="Legislative progress"
-                    className="grid grid-cols-4 border-t-2 border-ink"
-                  >
-                    {BILL_STEPS.map((s, i) => {
-                      const pos = i + 1;
-                      const reached = pos <= step;
-                      const current = pos === step;
-                      return (
-                        <li
-                          key={s.key}
-                          className={cn(
-                            "min-w-0 border-r border-rule px-1.5 pt-2 pb-1 text-[0.8125rem] leading-tight [overflow-wrap:anywhere] [hyphens:auto] last:border-r-0 sm:text-sm",
-                            reached
-                              ? current
-                                ? stopped
-                                  ? "bg-surface-sunken font-medium"
-                                  : "bg-folder font-medium"
-                                : ""
-                              : "text-ink-muted",
-                          )}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="block font-meta text-xs"
-                          >
-                            {reached ? "■" : "□"}
-                          </span>
-                          {s.label}
-                          <span className="sr-only">
-                            {current
-                              ? " (current stage)"
-                              : reached
-                                ? " (reached)"
-                                : " (not reached)"}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <p className="text-xs text-ink-muted">
-                    Bills can stall, be sent back or die at any stage; most
-                    never reach the end.
-                  </p>
-                </div>
+                <StageTimeline
+                  step={step}
+                  stopped={stopped}
+                  enacted={guidance.standing === "enacted"}
+                />
               )}
 
               <MetaList

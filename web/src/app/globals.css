@@ -218,6 +218,22 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
+  /* Whole-entry link: the link's ::after covers its nearest positioned ancestor
+     (the entry), so a click anywhere in it navigates, with one link and one tab stop.
+     The focus ring is drawn around the whole entry. Controls inside an entry must be
+     positioned above it (relative z-10). */
+  .entry-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .entry-link:focus-visible {
+    outline: none;
+  }
+  .entry-link:focus-visible::after {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
   ins.bill-add {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -384,6 +400,28 @@
 html[data-help="off"] .help-only,
 html[data-help="on"] .help-off-only {
   display: none !important;
+}
+
+/* Current legislative stage: a slow ring expanding from the dot. Motion only when allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage-pulse::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    border: 1px solid var(--printing-ink);
+    animation: stage-pulse 2.8s ease-out infinite;
+  }
+  @keyframes stage-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

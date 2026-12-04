@@ -212,9 +212,7 @@ export type FiscalNote = {
 export type Summary = {
   id: string;
   version_code: string;
-  model_id: string;
-  provider: string;
-  generated_at: Date;
+  version_description: string;
   reviewed_at: Date | null;
   content: unknown;
 };
@@ -300,7 +298,7 @@ export async function getBill(
         where f.bill_id = ${bill.id} order by f.first_seen_at, f.version_code`,
       // RLS returns only approved summaries to the public.
       tx<Summary[]>`
-        select s.id, v.version_code, s.model_id, s.provider, s.generated_at, s.reviewed_at, s.content
+        select s.id, v.version_code, v.description as version_description, s.reviewed_at, s.content
         from ai_summaries s join bill_versions v on v.id = s.bill_version_id
         where s.bill_id = ${bill.id} order by v.ordinal desc`,
       // Member votes as printed in the official House Journal (names as printed; party and district per term).

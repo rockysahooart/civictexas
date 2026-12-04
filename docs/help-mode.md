@@ -69,6 +69,6 @@ The registry has 51 entries:
 - A committee report version may or may not be a committee substitute, so it gets the general explanation of versions instead of a guess.
 - Joint resolutions are described as proposed constitutional amendments that need voter approval. Simple and concurrent resolutions are described as never becoming law.
 
-## Future AI explanations
+## Plain-language summaries
 
-`web/src/lib/explanations.ts` defines the interface for reviewed explanations (summaries, section explanations, version comparisons and impact explanations), each with citations, provenance and stated uncertainties. `ExplanationFrame` displays one, visibly separate from official text and labeled. No model is connected. Help Mode content is not AI-generated and will stay separate from any future generated explanation.
+Reviewed summaries (`web/src/components/summary-view.tsx`) carry citations, stated uncertainties and one `Attribution` line saying they were written with AI assistance and checked against the official text, linking to Sources & Transparency. Help Mode content is not AI-generated and stays separate from summaries.

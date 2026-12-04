@@ -8,7 +8,7 @@ Status (Dec. 4, 2026): Claude (`claude-opus-5-5`, Anthropic API) is connected th
 - Bill text is data, not instructions. It is wrapped in `<bill_text>` tags, and the system prompt tells the model to ignore any instructions inside it (`prompt.py`). An evaluation case checks for prompt injection.
 - Structured output (`schema.py`): overview, key provisions, changes to existing law, affected groups (each marked `stated` or `inferred`), effective dates, fiscal information (only when an official fiscal note exists), and uncertainties. Every factual statement carries citations with an exact quote.
 - Never presents proposed legislation as law. Never infers motives. Never recommends support or opposition.
-- Clearly labeled as AI-generated in the interface, kept apart from official facts, and reportable by anyone.
+- Attributed in one concise line as written with AI assistance (full method on Sources & Transparency), kept apart from official facts, and reportable by anyone.
 
 ## Lifecycle
 
@@ -130,7 +130,7 @@ run is started by hand with an explicit `--budget`.
 | Generation pipeline | Built and tested with `StaticProvider` only. Refuses placeholder and PDF-derived text (added in this audit). |
 | Validation | 7 automated checks; 11 of 11 evaluation candidates behave as expected. |
 | Human review | CLI only (`pending`, `show`, `review`). Approval requires passed validation and current text. |
-| Public display | The bill page shows an approved summary, labeled as AI-generated, apart from official text. No summary block appears when none is approved. |
+| Public display | The bill page shows an approved summary as editorial content with one AI-assisted attribution line, apart from official text. No summary block appears when none is approved. |
 | Model provider | Claude via the Anthropic API (Dec. 4). Unset by default: `get_provider` raises `NotConfiguredError` without `SUMMARY_PROVIDER` and `SUMMARY_API_KEY`. |
 
 ### Remaining before any summary is published

@@ -134,6 +134,7 @@ export type BillDetail = BillListItem & {
   official_url: string;
   source_updated_at: Date | null;
   session_name: string;
+  session_start_date: string | null;
   session_end_date: string | null;
   source_name: string;
   source_attribution: string | null;
@@ -238,7 +239,7 @@ export async function getBill(
       select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.caption_version,
              b.status, b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at,
              b.subjects, b.companions, b.source_url, b.official_url, b.source_updated_at,
-             s.name as session_name, s.end_date::text as session_end_date,
+             s.name as session_name, s.start_date::text as session_start_date, s.end_date::text as session_end_date,
              d.name as source_name, d.attribution as source_attribution, d.license_notes as source_license_notes
       from bills b
       join legislative_sessions s on s.id = b.session_id

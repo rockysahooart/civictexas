@@ -20,6 +20,7 @@ These behaviors are covered by `web/e2e/help-mode.spec.ts`: server rendering fro
 | Inline definitions | `Term` | Legislative words in labels and sentences. A button in Help Mode that opens the definition in place; Escape closes it. Never hover-only |
 | Reading guides | `HelpPanel` | "How to read a bill" and the list of sections in the current text |
 | Status guidance | `statusGuidance()` | Where the bill stands in law, what the current stage means, and what the record doesn't show yet |
+| Participation | `HelpNote` with `guide.involved` and `involve.*` ids | Beside "How can you get involved?": what each kind of participation is (legislators, contacting offices, committees, hearings and testimony, House public comment, bill alerts, the Governor's decision, agency rulemaking, amendment elections). Each note appears once, at the first step it explains |
 | Recovery help | `HelpNote` with `system.*` ids | Outages, stale data, missing text or votes, partial coverage and report problems |
 
 ## The registry
@@ -68,6 +69,17 @@ The registry has 51 entries:
 - Effective dates are quoted from the official history ("Effective on 9/1/25", "Effective immediately", "See remarks for effective date"). They are never calculated. The default effective date (the 91st day after adjournment) is explained but not applied to any bill.
 - A committee report version may or may not be a committee substitute, so it gets the general explanation of versions instead of a guess.
 - Joint resolutions are described as proposed constitutional amendments that need voter approval. Simple and concurrent resolutions are described as never becoming law.
+
+## Get involved
+
+The fourth core section of a bill page, "How can you get involved?", is built by `participationGuidance()` in `web/src/lib/participation.ts`. It is deterministic: no generation, no paid services. Inputs are the bill's status and type, its chamber, its session's official start and end dates, its committee referrals, the hearings listed in the official history, and its authors and sponsors.
+
+- **Open now vs. if it advances.** Steps are split into what someone can do today and what becomes possible only if the bill moves. When nothing more can happen (vetoed, died, enacted, resolution adopted), the section says so instead of listing future steps.
+- **Hearings only from the record.** A hearing is named, with its date, only when the official history has a "Scheduled for public hearing on . . ." action in the chamber the bill is in, dated today or later. Otherwise the section says no upcoming hearing is listed and points to the official meeting notices.
+- **Session timing.** Before a session convenes (prefiled bills), no committee or hearing is offered, and the official start date is shown. After a session's official end date, nothing on the bill is offered.
+- **Joint resolutions** never go to the Governor; they go to voters. Simple and concurrent resolutions don't change law.
+- **Official resources only.** Every link is in `OFFICIAL` and was opened and read on `PARTICIPATION_REVIEWED`. House witness registration and the House public comment form are described as the House describes them; Senate testimony points to the committee's notice and clerk, because the Senate publishes no equivalent procedure page. Re-check the links and wording each session and update the date.
+- **Neutral and private.** Every step works the same whether you support or oppose a bill. Nothing is collected: contacting officials happens on their sites, and links send no referrer.
 
 ## Plain-language summaries
 

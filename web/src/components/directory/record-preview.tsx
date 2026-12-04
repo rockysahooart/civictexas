@@ -3,9 +3,10 @@ import { MetaList } from "@/components/admin/page-header";
 import { StageTimeline } from "@/components/admin/stage-timeline";
 import { cleanActionText } from "@/components/admin/index-row";
 import { Attribution } from "@/components/explanations/explanation-frame";
-import type { SummaryContent } from "@/components/summary-view";
+import { SummaryStaleNote, type SummaryContent } from "@/components/summary-view";
 import type { BillPreview } from "@/lib/bills";
 import { formatDate } from "@/lib/format";
+import { recordFreshness } from "@/lib/freshness";
 import { STANDING_LABELS, isSimpleOrConcurrentResolution, legalStanding } from "@/lib/help/status-guidance";
 import { memberLabel } from "@/lib/members";
 import { billSlug } from "@/lib/search-params";
@@ -27,6 +28,11 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
   const billLike = !isSimpleOrConcurrentResolution(bill.bill_type);
   const overview = summary ? (summary.content as SummaryContent).overview?.text : null;
   const latest = bill.last_action_text ? cleanActionText(bill.last_action_text) : null;
+  const freshness = recordFreshness({
+    billSyncedAt: bill.last_synced_at,
+    sessionCheckedAt: bill.session_checked_at,
+    sessionEndDate: bill.session_end_date,
+  });
   const authorNames = authors.map((a) => memberLabel(a.display_name, a.party, a.district));
 
   return (
@@ -70,6 +76,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
           <Attribution
             provenance={{ reviewedAt: summary.reviewed_at, versionDescription: summary.version_description }}
           />
+          <SummaryStaleNote staleSince={freshness.stale ? freshness.checkedAt : null} />
         </section>
       )}
 

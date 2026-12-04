@@ -29,6 +29,8 @@ export type Session = {
 export type Freshness = {
   session_id: string;
   last_successful_at: Date | null;
+  /** The Legislature's change-index time when we last checked (Central time text; see lib/freshness). */
+  upstream_cursor: string | null;
   last_run_status: string | null;
   last_run_finished_at: Date | null;
 };
@@ -45,7 +47,7 @@ export async function getSessions(): Promise<Session[]> {
 export async function getFreshness(): Promise<Freshness[]> {
   return asPublic(
     (tx) => tx<Freshness[]>`
-      select s.id as session_id, st.last_successful_at,
+      select s.id as session_id, st.last_successful_at, st.cursor as upstream_cursor,
              r.status as last_run_status, r.finished_at as last_run_finished_at
       from legislative_sessions s
       left join sync_state st on st.session_id = s.id and st.source_id = 'tlc_ftp'
@@ -136,6 +138,7 @@ export type BillDetail = BillListItem & {
   session_name: string;
   session_start_date: string | null;
   session_end_date: string | null;
+  session_checked_at: Date | null;
   source_name: string;
   source_attribution: string | null;
   source_license_notes: string | null;
@@ -240,6 +243,8 @@ export async function getBill(
              b.status, b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at,
              b.subjects, b.companions, b.source_url, b.official_url, b.source_updated_at,
              s.name as session_name, s.start_date::text as session_start_date, s.end_date::text as session_end_date,
+             (select st.last_successful_at from sync_state st
+               where st.session_id = b.session_id and st.source_id = 'tlc_ftp') as session_checked_at,
              d.name as source_name, d.attribution as source_attribution, d.license_notes as source_license_notes
       from bills b
       join legislative_sessions s on s.id = b.session_id
@@ -417,7 +422,13 @@ export async function getRecentlyEnacted(limit = 5): Promise<BillListItem[]> {
 }
 
 export type BillPreview = {
-  bill: BillListItem & { session_name: string; subjects: string[]; filed_date: string | null };
+  bill: BillListItem & {
+    session_name: string;
+    subjects: string[];
+    filed_date: string | null;
+    session_end_date: string | null;
+    session_checked_at: Date | null;
+  };
   authors: Sponsor[];
   actionCount: number;
   versionCount: number;
@@ -431,7 +442,9 @@ export async function getBillPreview(session: string, billType: string, number: 
     const [bill] = await tx<BillPreview["bill"][]>`
       select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
              b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at, b.subjects,
-             s.name as session_name, fd.filed_date::text as filed_date
+             s.name as session_name, fd.filed_date::text as filed_date, s.end_date::text as session_end_date,
+             (select st.last_successful_at from sync_state st
+               where st.session_id = b.session_id and st.source_id = 'tlc_ftp') as session_checked_at
       from bills b join legislative_sessions s on s.id = b.session_id ${filedDateJoin(tx)}
       where b.session_id = ${session} and b.bill_type = ${billType} and b.bill_number = ${number}`;
     if (!bill) return null;

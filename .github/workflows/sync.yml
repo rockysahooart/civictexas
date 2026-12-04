@@ -1,8 +1,13 @@
 name: Sync legislative data
 
 # Incremental sync from the official Texas Legislative Council bulk files.
-# Frequency: edit the cron below. The source files are generally refreshed
-# once a day, so more than a few runs a day adds load without adding freshness.
+# Every 3 hours at minute 37 (off-peak: GitHub delays and drops scheduled runs,
+# especially near the top of the hour). Scheduled runs are best effort, so an
+# independent watchdog (watchdog.yml) starts a catch-up run when a slot is missed
+# and opens an alert issue after 6 hours without a successful check.
+# Runs are idempotent: the change-index cursor only advances when every bill
+# succeeds, full runs resume from checkpoints, and the concurrency group below
+# queues overlapping starts instead of running them in parallel.
 # Requires the repository secret DATABASE_URL (Supabase connection string).
 # Sessions: repository variable SYNC_SESSIONS (space-separated, default "90R").
 # After each sync: member party and district from Open States (no key needed;
@@ -14,7 +19,7 @@ name: Sync legislative data
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "37 1-22/3 * * *"
   workflow_dispatch:
     inputs:
       session:

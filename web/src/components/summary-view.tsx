@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 // Renders an approved plain-language summary. Shape is defined in summarization/civictexas_summarize/schema.py.
 import {
   Attribution,
@@ -95,11 +96,12 @@ function QuotedSources({ content }: { content: SummaryContent }) {
 }
 
 /** "What does it mean?": overview, provisions, changes, conditions, dates and fiscal information. */
-export function SummaryView({ summary }: { summary: Summary }) {
+export function SummaryView({ summary, staleSince = null }: { summary: Summary; staleSince?: Date | null }) {
   const c = summary.content as SummaryContent;
   return (
     <article aria-labelledby={`summary-${summary.id}`} className="space-y-4">
       <Attribution id={`summary-${summary.id}`} provenance={provenance(summary)} />
+      <SummaryStaleNote staleSince={staleSince} />
       <p className="measure text-lg leading-relaxed">
         {c.overview.text}
         <Cites citations={c.overview.citations} />
@@ -164,3 +166,18 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
     </div>
   );
 }
+
+/**
+ * When the record hasn't been confirmed recently, a summary must not look current:
+ * the Legislature may have published a newer version since the last check.
+ */
+export function SummaryStaleNote({ staleSince }: { staleSince: Date | null }) {
+  if (!staleSince) return null;
+  return (
+    <p className="measure border-l-2 border-warning-ink pl-3 text-sm">
+      Our copy of this bill was last checked on <span className="meta">{formatDate(staleSince)}</span>. A newer version
+      may have been published since; this summary describes only the version named above.
+    </p>
+  );
+}
+

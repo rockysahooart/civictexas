@@ -17,7 +17,7 @@ doesn't.
 | Do | Don't |
 | --- | --- |
 | "Passed the Legislature — not law yet" | "Big win for HB 2!" |
-| "Checked against official records every six hours, not in real time." | "Real-time legislative intelligence" |
+| "Checked against official records every three hours, not in real time." | "Real-time legislative intelligence" |
 | "Senate member votes are not included." | "Senate votes coming soon!" |
 | "This version's text isn't shown here." | "We haven't ingested this document yet." |
 | "Legislative records can't be loaded right now." | "Database connection failed (ECONNREFUSED)." |

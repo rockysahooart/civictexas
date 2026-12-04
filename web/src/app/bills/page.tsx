@@ -21,6 +21,7 @@ import {
 } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
+import { sessionIsFinal } from "@/lib/freshness";
 import {
   PAGE_SIZE,
   billsHref,
@@ -328,12 +329,16 @@ export default async function BillsPage({
             </h2>
             <p className="text-sm text-ink-muted">
               {(() => {
-                // The oldest check across sessions, so the line never overstates freshness.
+                // The oldest check across sessions still in progress, so the line never
+                // overstates freshness. Concluded sessions are final and don't count.
                 const checks = freshness
+                  .filter((f) => !sessionIsFinal(sessions.find((s) => s.id === f.session_id)?.end_date ?? null))
                   .map((f) => f.last_successful_at)
                   .filter(Boolean) as (string | Date)[];
                 if (checks.length === 0)
-                  return "Not yet checked against the official source";
+                  return freshness.length > 0
+                    ? "Sessions shown have ended; their records are final"
+                    : "Not yet checked against the official source";
                 const oldest = checks.reduce((a, b) =>
                   new Date(a) < new Date(b) ? a : b,
                 );

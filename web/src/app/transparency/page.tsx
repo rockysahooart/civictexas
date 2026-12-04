@@ -252,10 +252,10 @@ export default function TransparencyPage() {
 
       <Section id="summaries">
         <p>
-          <strong>Some bills have plain-language summaries written with AI assistance.</strong> They appear under
-          &ldquo;What does it mean?&rdquo; and &ldquo;How could it affect you?&rdquo;, with one line saying which version
-          of the bill they describe, that they were written with AI assistance and checked against the official text, and
-          when they were published. Everything else on the site is unchanged: status labels come from fixed rules, Help
+          <strong>Plain-language summaries are drafted with AI.</strong> They appear on some bills under &ldquo;What does
+          it mean?&rdquo; and &ldquo;How could it affect you?&rdquo;, with one line naming the version of the bill they
+          describe and when they were published, and a link to this page. This page is where their use of AI, checks,
+          review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
           Mode notes are written by people, and bill text is the official text.
         </p>
         <p>How a summary is made:</p>

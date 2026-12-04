@@ -55,9 +55,9 @@ test.describe("approved summary on a disposable database", () => {
     await page.goto(`${WRITE}${href}`);
     const meaning = page.locator("#meaning");
     await expect(meaning.getByText("SYNTHETIC overview sentence")).toBeVisible();
-    await expect(meaning.getByText(/written with AI assistance and checked against the official text/)).toBeVisible();
-    // No model names or AI branding on the bill page; details live on the transparency page.
-    await expect(page.getByText(/Claude|Anthropic|AI-generated/)).toHaveCount(0);
+    await expect(meaning.getByText(/Summary of the .+ version, checked against the official text/)).toBeVisible();
+    // AI is described only on Sources & Transparency, never in the summary interface.
+    await expect(page.locator("main")).not.toContainText(/\bAI\b|artificial intelligence|Claude|Anthropic|language model|generated/i);
     await expect(meaning.getByRole("heading", { level: 3, name: "Exceptions and conditions" })).toBeVisible();
     await meaning.getByText(/What this summary can't tell you \(1\)/).click();
     await expect(meaning.getByText("SYNTHETIC uncertainty.")).toBeVisible();

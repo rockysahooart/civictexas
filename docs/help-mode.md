@@ -71,4 +71,4 @@ The registry has 51 entries:
 
 ## Plain-language summaries
 
-Reviewed summaries (`web/src/components/summary-view.tsx`) carry citations, stated uncertainties and one `Attribution` line saying they were written with AI assistance and checked against the official text, linking to Sources & Transparency. Help Mode content is not AI-generated and stays separate from summaries.
+Reviewed summaries (`web/src/components/summary-view.tsx`) carry citations, stated uncertainties and one `Attribution` line (version, checked against the official text, publication date) linking to Sources & Transparency, which is the only place the use of AI is described. Help Mode content is not AI-generated and stays separate from summaries.

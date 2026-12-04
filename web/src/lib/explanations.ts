@@ -1,8 +1,9 @@
 // Shared shapes for explanations layered on top of official records.
 // Reviewed summaries (summarization/ pipeline) answer "What does it mean?" and
 // "How could it affect you?". On bill pages they read as editorial content with
-// one short attribution line; how they are made, checked and reviewed, and their
-// limits, are described once on the Sources & Transparency page (#summaries).
+// one short attribution line (version, check against the official text, date,
+// link). How they are made (including the use of AI), checked and reviewed, and
+// their limits, are described only on Sources & Transparency (#summaries).
 // Nothing here is rendered unless a reviewed record exists in the database.
 
 export type Citation = { section: string; quote: string };

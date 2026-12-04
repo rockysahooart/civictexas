@@ -3,9 +3,11 @@ import { SUMMARY_METHOD_HREF, type Provenance } from "@/lib/explanations";
 import { formatDate } from "@/lib/format";
 
 /**
- * One concise attribution line for a summary. It says plainly that the summary
- * was written with AI assistance and what it was checked against, and links to
- * the full method. It never names a model or implies professional review.
+ * One concise attribution line for a summary: the version it describes, that it
+ * was checked against the official text, when it was published, and a link to
+ * the full method on Sources & Transparency, which is the only place the use of
+ * AI is described. Never mention AI or a model here, and never imply that a
+ * person wrote the summary or that it had professional or legal review.
  */
 export function Attribution({
   provenance,
@@ -16,8 +18,8 @@ export function Attribution({
 }) {
   return (
     <p id={id} className="text-sm text-ink-muted">
-      Summary of the {provenance.versionDescription} version, written with
-      AI assistance and checked against the official text
+      Summary of the {provenance.versionDescription} version, checked
+      against the official text
       {provenance.reviewedAt
         ? ` before publication on ${formatDate(provenance.reviewedAt)}`
         : ""}

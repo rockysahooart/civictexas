@@ -47,12 +47,13 @@ doesn't.
    error codes or infrastructure terms; diagnostics go to server logs. A support reference (the error digest) may be
    shown as "If you report this, include reference …".
 10. **AI and interpretation.** Label any content that isn't official text: Help Mode notes cite their source and review
-    date. Plain-language summaries are written with AI assistance and reviewed before publication. On bill pages they
-    read as editorial content under "What does it mean?" and "How could it affect you?", with one attribution line
-    ("written with AI assistance and checked against the official text") and a link to the method. No AI badges, sparkle
-    icons, model names or repeated generation disclaimers in the interface; the model, checks, review and limits are
-    described once, on Sources & Transparency (`#summaries`). Never describe a summary as human-written or
-    professionally or legally reviewed. Citations and stated uncertainty stay with every summary.
+    date. Plain-language summaries are drafted with AI and reviewed before publication. On bill pages they read as
+    editorial content under "What does it mean?" and "How could it affect you?", with one attribution line (the
+    version summarized, "checked against the official text", the publication date and a "How summaries are made"
+    link). The summary interface never mentions AI, models or automated generation, in text, tooltips or metadata;
+    the use of AI, the checks, the review and the limits are described only on Sources & Transparency
+    (`#summaries`). Never describe a summary as written by a person or as professionally or legally reviewed.
+    Citations and stated uncertainty stay with every summary.
 
 ## Mechanics
 

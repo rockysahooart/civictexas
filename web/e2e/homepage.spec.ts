@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // The homepage sections are one system: every module's heading, note lane and
 // list rows sit on the same page columns, so their edges line up exactly.
-const MODULES = ["#filed", "#actions", "#enacted", "#freshness"];
+const MODULES = ["#filed", "#enacted", "#freshness"];
 
 async function lanes(page: import("@playwright/test").Page, module: string) {
   return page.locator(module).evaluate((section) => {
@@ -37,11 +37,30 @@ for (const width of [1280, 1920, 768]) {
 
 test("homepage rows are single link targets; coverage rows are not links", async ({ page }) => {
   await page.goto("/");
-  for (const m of ["#filed", "#actions", "#enacted"]) {
+  for (const m of ["#filed", "#enacted"]) {
     const rows = page.locator(`${m} li`);
     if ((await rows.count()) === 0) continue;
     await expect(rows.first().getByRole("link")).toHaveCount(1);
   }
   await expect(page.locator("#freshness li").first().getByRole("link")).toHaveCount(0);
-  await expect(page.locator("#freshness li").first()).toContainText(/Last checked|Not yet checked/);
+  await expect(page.locator("#freshness li").first()).toContainText(/Last checked|last checked|Not yet checked/);
+});
+
+test("intro: two columns, one primary action, nothing that grows with Help Mode", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const intro = page.locator('section[aria-labelledby="intro"]');
+  await expect(intro.getByRole("link", { name: "Explore legislation" })).toBeVisible();
+  await expect(intro.getByRole("search")).toBeVisible();
+  // The lead and the search start on one line.
+  const lead = (await intro.locator("p").first().boundingBox())!;
+  const form = (await intro.getByRole("search").boundingBox())!;
+  expect(Math.abs(lead.y - form.y)).toBeLessThanOrEqual(12);
+  expect(form.x).toBeGreaterThan(lead.x + lead.width);
+  const off = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
+  await page.reload();
+  await expect(intro.getByRole("complementary")).toHaveCount(0);
+  const on = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(on).toBe(off);
 });

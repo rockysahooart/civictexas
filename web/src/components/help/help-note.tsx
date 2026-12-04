@@ -38,7 +38,13 @@ export function HelpNote({
   );
 }
 
+/**
+ * Cites the outside authority an explanation was written from, with the date it was
+ * checked against it. Entries describing this site itself (their source is one of our
+ * own pages) carry no citation: a page citing itself verifies nothing.
+ */
 export function HelpSourceLine({ entry }: { entry: HelpEntry }) {
+  if (entry.source.url.startsWith("/")) return null;
   return (
     <p className="meta mt-2 text-ink-muted">
       Source:{" "}

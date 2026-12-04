@@ -197,7 +197,7 @@ export default async function LegislaturePage({
                         </>
                       }
                     >
-                      <HelpNote id="viz.seats" />
+                      {/* The figure's own caption says how seats are arranged; no help note repeats it. */}
                       <SeatChart
                         seats={seats}
                         chamber={chamber}

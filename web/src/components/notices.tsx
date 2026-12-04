@@ -61,7 +61,6 @@ export function CoverageNotice({ className }: { className?: string }) {
           What&apos;s included
         </Link>
       </p>
-      <HelpNote id="system.coverage" className="mt-2" />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { HelpNote } from "@/components/help/help-note";
 import { formatDate } from "@/lib/format";
 import { PARTICIPATION_REVIEWED, type Participation, type ParticipationItem } from "@/lib/participation";
 
@@ -10,23 +9,14 @@ import { PARTICIPATION_REVIEWED, type Participation, type ParticipationItem } fr
  * and sends no referrer.
  */
 export function ParticipationList({ guidance, idPrefix = "involved" }: { guidance: Participation; idPrefix?: string }) {
-  // Each Help Mode note appears once, at the first step it explains.
-  const seen = new Set<string>();
-  const firstHelp = new Set<string>();
-  for (const item of [...guidance.now, ...guidance.later]) {
-    if (item.helpId && !seen.has(item.helpId)) {
-      seen.add(item.helpId);
-      firstHelp.add(item.key);
-    }
-  }
   return (
     <div className="space-y-10">
       <p className="type-record measure font-normal text-pretty">{guidance.lede}</p>
 
-      <ItemGroup id={`${idPrefix}-now`} title="Open now" items={guidance.now} firstHelp={firstHelp} />
+      <ItemGroup id={`${idPrefix}-now`} title="Open now" items={guidance.now} />
 
       {guidance.later.length > 0 ? (
-        <ItemGroup id={`${idPrefix}-later`} title="If it advances" items={guidance.later} firstHelp={firstHelp} muted />
+        <ItemGroup id={`${idPrefix}-later`} title="If it advances" items={guidance.later} muted />
       ) : (
         guidance.laterNote && (
           <section aria-labelledby={`${idPrefix}-later-heading`} className="space-y-2">
@@ -50,13 +40,11 @@ function ItemGroup({
   id,
   title,
   items,
-  firstHelp,
   muted,
 }: {
   id: string;
   title: string;
   items: ParticipationItem[];
-  firstHelp: Set<string>;
   muted?: boolean;
 }) {
   return (
@@ -84,7 +72,6 @@ function ItemGroup({
                   ))}
                 </ul>
               )}
-              {item.helpId && firstHelp.has(item.key) && <HelpNote id={item.helpId} />}
             </div>
           </li>
         ))}

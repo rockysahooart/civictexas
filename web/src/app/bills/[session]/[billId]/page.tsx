@@ -554,9 +554,10 @@ export default async function BillDetailPage({
           title="How can you get involved?"
           className="col-span-full lg:col-span-8 lg:col-start-1"
         >
-          <div className="help-columns grid gap-6">
+          {/* Help sits above the list at full measure, so turning it on never narrows the list. */}
+          <div className="space-y-6">
+            <HelpNote id="guide.involved" />
             <ParticipationList guidance={participation} />
-            <HelpNote id="guide.involved" className="self-start" />
           </div>
         </FolderSection>
       </div>

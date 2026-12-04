@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { cleanActionText } from "@/components/admin/index-row";
 import { LaneList, LaneRow, SectionModule } from "@/components/admin/lane-list";
-import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
-import { CoverageNotice, DataUnavailable } from "@/components/notices";
+import { DataUnavailable } from "@/components/notices";
 import { TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import {
   getCounts,
   getFreshness,
-  getRecentActions,
   getRecentlyEnacted,
   getRecentlyFiled,
   getSessions,
@@ -24,22 +22,19 @@ export const dynamic = "force-dynamic";
 
 async function loadOverview() {
   try {
-    const [sessions, freshness, filed, actions, enacted, counts] = await Promise.all([
+    const [sessions, freshness, filed, enacted, counts] = await Promise.all([
       getSessions(),
       getFreshness(),
       getRecentlyFiled(5),
-      getRecentActions(8),
       getRecentlyEnacted(4),
       getCounts(),
     ]);
-    return { sessions, freshness, filed, actions, enacted, counts };
+    return { sessions, freshness, filed, enacted, counts };
   } catch (error) {
     if (error instanceof DataUnavailableError) return null;
     throw error;
   }
 }
-
-const ACTOR = { house: "House", senate: "Senate", executive: "Governor", other: "" } as Record<string, string>;
 
 export default async function Home() {
   const data = await loadOverview();
@@ -50,29 +45,32 @@ export default async function Home() {
         <h1 id="intro" className="type-display col-span-full max-w-[21ch] lg:col-span-11">
           You shouldn’t need a law degree to understand Texas laws.
         </h1>
-        <p className="col-span-full text-lg leading-snug text-pretty sm:text-xl md:col-span-6 lg:col-span-5">
-          Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
-        </p>
-        <div className="col-span-full space-y-4 md:col-span-6 lg:col-span-5 lg:col-start-6">
-          <form action="/bills" method="get" role="search">
-            <label htmlFor="home-q" className="filing-label block">
-              Find a bill by number or keyword
-            </label>
-            <div className="mt-1.5 flex gap-2">
-              <input id="home-q" name="q" type="search" placeholder="HB 2, school finance" className="control" />
-              <button type="submit" className="button shrink-0">
-                Search
-              </button>
-            </div>
-          </form>
-          <p className="text-sm">
-            <Link href="/bills" className="link inline-flex min-h-11 items-center">
-              Explore legislation
-            </Link>
+        {/* Two columns on one baseline: what the site is for and the main way in on the
+            left (columns 1–4); a compact search on the right (6–10), starting on the same line as the captions in the lists below. */}
+        <div className="col-span-full space-y-6 md:col-span-4 lg:col-span-4">
+          <p className="text-lg leading-snug text-pretty sm:text-xl">
+            Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
           </p>
-          <HelpNote id="search.number-vs-keyword" />
-          <CoverageNotice />
+          <Link href="/bills" className="button inline-flex">
+            Explore legislation
+          </Link>
         </div>
+        <form
+          action="/bills"
+          method="get"
+          role="search"
+          className="col-span-full self-start md:col-span-4 md:col-start-5 lg:col-span-5 lg:col-start-6"
+        >
+          <label htmlFor="home-q" className="filing-label block">
+            Find a bill
+          </label>
+          <div className="mt-1.5 flex gap-2">
+            <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control" />
+            <button type="submit" className="button button-secondary shrink-0">
+              Search
+            </button>
+          </div>
+        </form>
       </section>
 
       {!data ? (
@@ -116,31 +114,6 @@ export default async function Home() {
           </SectionModule>
 
           <SectionModule
-            id="actions"
-            title="Latest official actions"
-            note={<p>Worded as the official history records it.</p>}
-          >
-            {data.actions.length === 0 ? (
-              <p>No recent official actions are available.</p>
-            ) : (
-              <LaneList>
-                {data.actions.map((a, i) => (
-                  <LaneRow
-                    key={i}
-                    href={`/bills/${a.session_id}/${billSlug(a.bill_type, a.bill_number)}`}
-                    identifier={a.identifier}
-                    srContext={`, ${a.session_id}`}
-                    tag={a.session_id}
-                    main={a.description}
-                    status={ACTOR[a.actor] || undefined}
-                    date={formatDate(a.action_date)}
-                  />
-                ))}
-              </LaneList>
-            )}
-          </SectionModule>
-
-          <SectionModule
             id="enacted"
             title="Became law"
             note={
@@ -175,43 +148,13 @@ export default async function Home() {
           </SectionModule>
 
           <SectionModule
-            id="reading"
-            title="Reading a bill"
-            note={
-              <ul>
-                <li>
-                  <Link href={`${TRANSPARENCY.path}#status`} className="link inline-flex min-h-11 items-center">
-                    How we describe a bill&apos;s status
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/legislature" className="link inline-flex min-h-11 items-center">
-                    Who serves in the House and Senate
-                  </Link>
-                </li>
-              </ul>
-            }
-          >
-            <div className="col-span-full grid gap-4 md:grid-cols-subgrid lg:gap-y-0">
-              <p className="md:col-span-4 lg:col-span-4">
-                Bills change Texas law by amending existing statutes. On each bill page, text being added is{" "}
-                <u>underlined</u> and text being removed is <s>struck through</s>, exactly as in the official documents.
-              </p>
-              <p className="md:col-span-4 lg:col-span-4 lg:col-start-5">
-                Turn on <span className="font-medium">Help Mode</span> at the top of any page for definitions of
-                legislative terms and what each status means. It never changes the official record.
-              </p>
-            </div>
-          </SectionModule>
-
-          <SectionModule
             id="freshness"
-            title="Coverage and last check"
+            title="Coverage"
             note={
               <p>
-                Checked against the Texas Legislative Council&apos;s official files {COVERAGE.frequency}; not real time.{" "}
-                <Link href={`${TRANSPARENCY.path}#sync`} className="link">
-                  How records are updated
+                {COVERAGE.sessions} Not real time.{" "}
+                <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
+                  What&apos;s included
                 </Link>
               </p>
             }

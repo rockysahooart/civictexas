@@ -83,8 +83,8 @@ test.describe("How can you get involved?", () => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.reload();
     await expect(section.getByRole("complementary", { name: "Help: Getting involved" })).toBeVisible();
-    await expect(section.getByRole("complementary", { name: "Help: Your legislators" })).toBeVisible();
-    await expect(section.getByRole("complementary", { name: "Help: Public hearings and testimony" })).toHaveCount(1);
+    // One guide note above the list; each step's own text already explains it.
+    await expect(section.getByRole("complementary")).toHaveCount(1);
   });
 
   for (const width of [375, 768, 1280]) {

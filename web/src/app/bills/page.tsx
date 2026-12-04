@@ -162,7 +162,6 @@ export default async function BillsPage({
             </button>
           </div>
         </div>
-        <HelpNote id="search.number-vs-keyword" />
 
         <details
           open={active.length > 0 || filters.sort !== defaultSort(filters.q)}

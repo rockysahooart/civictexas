@@ -25,16 +25,16 @@ Color never carries meaning alone: stamps have words, amendment markup is also u
 
 ## Type
 
-Exactly two families, self-hosted by `next/font` (no request to Google from the browser):
+**Permanent requirement: TexCivic uses exactly two typefaces, Schibsted Grotesk and IBM Plex Mono.** No other font may be imported, declared or referenced (CSS, inline styles, SVG text, generated images). Both are self-hosted from `web/src/fonts` (latin subset, SIL Open Font License, licenses alongside) through `next/font/local`; no request leaves the site and the build fetches nothing. The social image (`opengraph-image.tsx`) loads the same files. `src/lib/typography.test.ts` fails the build if another family, a font import or a weight above 600 appears, and `e2e/typography.spec.ts` checks that both faces actually load and are applied.
 
-| Family | Use | Never for |
-| --- | --- | --- |
-| IBM Plex Sans | Headlines, titles, headings, body, navigation, buttons, forms, Help Mode, captions, explanations | — |
-| IBM Plex Mono | Bill identifiers, session codes, dates and times, document references, numerical indexes, typeset bill text | Labels, explanatory copy, decoration |
+| Token | Family | Use | Never for |
+| --- | --- | --- | --- |
+| `--font-sans` (`font-sans`, default) | Schibsted Grotesk | Wordmark (`.wordmark`), display and titles, section headings, body, navigation, buttons, forms, Help Mode, tooltips, captions, plain-language summaries | — |
+| `--font-meta` (`font-meta`, `.meta`) | IBM Plex Mono | Bill identifiers, session codes, dates and times, document and source references, counts and numerical indexes, technical information, typeset bill text | Sentences, labels, explanatory copy, decoration |
 
 Official PDFs keep their own typography (they are shown in the browser's PDF viewer, never re-set).
 
-**Weights:** 400 for display, titles and body; 500 for headings, navigation and emphasis; 600 only for functional emphasis (`strong`). No 700–900.
+**Weights:** 400 for display, titles and body; 500 for headings, navigation and emphasis; 600 only for the wordmark and functional emphasis (`strong`). No 700–900. Italic exists only for Schibsted Grotesk 400.
 
 **Hierarchy comes from scale, not weight.** Tokens in `globals.css`; sizes are `clamp(rem, rem + vw, rem)`, so they follow the viewport and the reader's text-size setting (every bound is in rem).
 
@@ -45,10 +45,10 @@ Official PDFs keep their own typography (they are shown in the browser's PDF vie
 | `--text-section` / `.type-section` | 28 | 28 | 36 | 48 | Major sections (`FolderSection`) |
 | `--text-subsection` / `.type-subsection` | 22 | 22 | 24 | 31–32 | Directory columns, record panels, long-form sections |
 | `--text-record` / `.type-record` | 18 | 18 | 19 | 22–24 | Record titles, standing, long captions |
-| `--text-figure` / `.type-figure` | 40 | 40 | 44 | 72 | Numerical index ("150 House seats"), Plex Mono |
+| `--text-figure` / `.type-figure` | 40 | 40 | 44 | 72 | Numerical index ("150 House seats"), IBM Plex Mono |
 | `--text-body` | 16 | 16 | 16.5 | 17 | Body |
 | `--text-nav` · `--text-small` · `--text-meta` | 15 · 14 · 13 | | | | Navigation · secondary · metadata |
-| `--text-document` | 15 | | | | Bill text, Plex Mono |
+| `--text-document` | 15 | | | | Bill text, IBM Plex Mono |
 
 Display and titles: line height 0.98–1.02, tracking −0.035em to −0.03em, `text-wrap: balance`, left aligned, width held to 21–22ch so lines break as phrases. No fixed-height title containers and no hard-coded line breaks; long words break rather than overflow at 200% text. Body text is held to `--measure` (42rem).
 
@@ -77,7 +77,7 @@ shown, grouped by code, and placed in "What does it mean?" beside the explanatio
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px (Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24). Related label and value: 4. Items in a group: 8–16. Between groups: 24–32. Between sections: 48–64. After a page title: 64–96.
 - Grid (`.grid-page`): 4 columns on phones, 8 from 768px, 12 from 1024px, with 16, 24 and 32px gutters, inside the page margins (16, 24, 32px) and `--page-max`. Page sections span whole columns (`col-span-full lg:col-span-8`, `3 + 9` on the Legislature and transparency pages). Lists inside a section repeat the grid's columns and gutters (`IndexRow`: identifier and stamp in the first two columns, caption and dates from column 3), so their lines land on page columns. Rules run the width of the section they head.
 - Homepage modules (`SectionModule`, `LaneList`, `LaneRow` in `components/admin/lane-list.tsx`): every section after the intro is a full-width module: a 2px ink rule, a full-width `type-section` headline, then on desktop a note lane (columns 1–3: context and links, small and muted) and a list lane (columns 4–12). Rows use CSS subgrid, so their lanes are page columns: identifier 4–5, caption or action 6–10, status and date 11–12 (tablet: 1–2, 3–6, 7–8; phone: identifier and status on the first line, caption below). Status there is plain text, not a stamp. The intro follows the same lanes: the lead spans columns 1–5 and the search starts on the caption lane (column 6). One primary control (Search); "Explore legislation" is a text link. Modules are separated by 80px (112px desktop). `e2e/homepage.spec.ts` checks that every module's edges line up.
-- Monospace (Plex Mono) is for identifiers, dates, counts, codes and section numbers only. Sentences, captions and status lines are Plex Sans, even when they contain a date.
+- Monospace (IBM Plex Mono) is for identifiers, dates, counts, codes and section numbers only. Sentences, captions and status lines are Schibsted Grotesk, even when they contain a date.
 - Help Mode margin notes get their own column only while Help Mode is on (`.help-columns`); with it off, content keeps the section's full width.
 - Figures (`Figure`) hold the title rule, graphic, key, readout and caption to one width (`max-w-3xl`).
 - Long reference lists show the first few items and fold the rest into a disclosure (`StatuteUnits`, subject lists).

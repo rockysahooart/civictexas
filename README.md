@@ -1,14 +1,14 @@
-# Civic Texas
+# TexCivic
 
 **Texas legislation, made accessible.**
 
-Civic Texas is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
+TexCivic is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
 
 **Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries use Claude (Anthropic) for a small, reviewed set of recently filed bills.
 
 **Public waitlist:** https://rockysahooart.github.io/civictexas/
 
-> Civic Texas is not affiliated with the State of Texas, the Texas Legislature, any government agency or any political party.
+> TexCivic is not affiliated with the State of Texas, the Texas Legislature, any government agency or any political party.
 
 ## Contents
 
@@ -21,13 +21,14 @@ Civic Texas is an independent, nonpartisan civic technology project that aims to
 7. [Repository structure](#repository-structure)
 8. [Development roadmap](#development-roadmap)
 9. [Getting started](#getting-started)
-10. [Contributing](#contributing)
-11. [Privacy and independence](#privacy-and-independence)
-12. [License](#license)
+10. [Credits](#credits)
+11. [Contributing](#contributing)
+12. [Privacy and independence](#privacy-and-independence)
+13. [License](#license)
 
 ## Mission
 
-Civic Texas exists to narrow the distance between Texans and their state government. The project is guided by five commitments:
+TexCivic exists to narrow the distance between Texans and their state government. The project is guided by five commitments:
 
 - **Legislative transparency.** Make it easy to see what has been filed, what has changed and where a bill stands, with links back to the official record.
 - **Civic education.** Explain how the legislative process works and what a bill would do, without assuming prior knowledge.
@@ -99,7 +100,7 @@ flowchart LR
     Validate["Validation and<br/>normalization"]
     DB[("Database<br/>(PostgreSQL)")]
     AI["AI summarization<br/>(grounded in a specific bill version)"]
-    App["Civic Texas application"]
+    App["TexCivic application"]
     Community["Community feedback<br/>(stored separately)"]
 
     TLO --> Ingest
@@ -301,6 +302,12 @@ The waitlist is published at https://rockysahooart.github.io/civictexas/ by the 
 
 The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting.
 
+## Credits
+
+[Rocky Sahoo](https://rockysahoo.space). Product design, user experience, visual identity and development of TexCivic.
+
+Type: Schibsted Grotesk and IBM Plex Mono, self-hosted under the SIL Open Font License (`web/src/fonts`).
+
 ## Contributing
 
 Contributions are welcome. Because this project deals with public information about government, a few standards matter more than usual.
@@ -315,10 +322,10 @@ Contributions are welcome. Because this project deals with public information ab
 
 ## Privacy and independence
 
-- Civic Texas is an independent civic technology initiative.
-- Civic Texas is not affiliated with the Texas state government, the Texas Legislature or any political party.
+- TexCivic is an independent civic technology initiative.
+- TexCivic is not affiliated with the Texas state government, the Texas Legislature or any political party.
 - Legislative summaries are for general information only and do not constitute legal advice.
-- Community contributions represent the opinions of the individuals who post them, not Civic Texas.
+- Community contributions represent the opinions of the individuals who post them, not TexCivic.
 - Personal information and API credentials must never be committed to this repository.
 
 ## License

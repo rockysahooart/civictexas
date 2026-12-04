@@ -88,8 +88,10 @@
   --masthead-h: 3.75rem;
 
   /* Two families only. next/font sets the --font-*-face variables on <html>. */
-  --font-sans: var(--font-plex-sans-face, "IBM Plex Sans"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-meta: var(--font-plex-mono-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Schibsted Grotesk: wordmark, headlines, body, navigation, controls, summaries.
+     IBM Plex Mono: identifiers, dates, numbers, references, technical text. Nothing else. */
+  --font-sans: var(--font-grotesk-face, "Schibsted Grotesk"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-meta: var(--font-mono-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-document: var(--font-meta);
 
   /*
@@ -108,7 +110,7 @@
   --text-small: 0.875rem; /* 14 */
   --text-nav: 0.9375rem; /* 15 */
   --text-meta: 0.8125rem; /* 13 */
-  --text-document: 0.9375rem; /* 15, Plex Mono */
+  --text-document: 0.9375rem; /* 15, IBM Plex Mono */
 
   --leading-display: 0.98;
   --leading-title: 1.02;
@@ -344,6 +346,15 @@
   .type-section {
     overflow-wrap: break-word;
     hyphens: manual;
+  }
+
+  /* The wordmark: Schibsted Grotesk, set tight. No mark, box or icon beside it. */
+  .wordmark {
+    font-family: var(--font-sans);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
   }
 
   /* Monospaced metadata: identifiers, dates, references. Sentence case. */

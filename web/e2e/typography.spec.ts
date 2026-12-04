@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+
+// Permanent rule: Schibsted Grotesk for everything readable, IBM Plex Mono for
+// identifiers, dates and data. Both are self-hosted and must actually load.
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about"]) {
+  test(`${path}: only the two brand faces load and are applied`, async ({ page }) => {
+    const fontRequests: string[] = [];
+    page.on("request", (r) => {
+      if (r.resourceType() === "font") fontRequests.push(r.url());
+    });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const result = await page.evaluate(() => {
+      const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/['"]/g, ""));
+      const family = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : "");
+      return {
+        loaded,
+        body: family(document.body),
+        h2: family(document.querySelector("main h2")),
+        meta: family(document.querySelector(".meta, .font-meta")),
+        families: [...new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()))],
+      };
+    });
+    // next/font/local names the faces after their variables: "grotesk" and "mono".
+    expect(result.loaded.some((f) => /grotesk/i.test(f))).toBe(true);
+    expect(result.body).toMatch(/grotesk/i);
+    if (result.h2) expect(result.h2).toMatch(/grotesk/i);
+    if (result.meta) {
+      expect(result.meta).toMatch(/mono/i);
+      expect(result.loaded.some((f) => /mono/i.test(f))).toBe(true);
+    }
+    for (const f of result.families) expect(f, `font in use on ${path}`).toMatch(/grotesk|mono/i);
+    // Self-hosted: every font file comes from this site.
+    for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
+  });
+}
+
+test("brand name, wordmark, credit and social metadata", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/TexCivic/);
+  const home = page.getByRole("link", { name: /^TexCivic\s*, home/ });
+  await expect(home).toBeVisible();
+  await expect(home.locator(".wordmark")).toHaveText("TexCivic, home");
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "TexCivic");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const image = await request.get(new URL(og!).pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+  await expect(page.locator("body")).not.toContainText("Civic Texas");
+
+  const credit = page.locator("footer").getByRole("link", { name: "Rocky Sahoo" });
+  await expect(credit).toHaveAttribute("href", "https://rockysahoo.space");
+  await page.goto("/about");
+  const about = page.locator("#credits ~ p, section[aria-labelledby=credits] p").first();
+  await expect(about).toHaveText(/^Rocky Sahoo\. Product design, user experience, visual identity and development of TexCivic\.$/);
+  await expect(about.getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
+});

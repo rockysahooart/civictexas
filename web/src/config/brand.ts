@@ -1,12 +1,14 @@
-// Product identity in one place. The name is temporary and a rebrand is
-// planned: nothing else in the app should hard-code the product name, tagline,
-// site address or repository URL. Change these values and every page title,
-// social preview, footer and help source follows.
+// Product identity in one place: nothing else in the app should hard-code the
+// product name, tagline, site address or repository URL. Every page title,
+// social preview, wordmark, footer and help source reads from here.
+// The public name is TexCivic (that capitalization). Infrastructure keeps its
+// original identifiers (repository, Vercel and Supabase projects, database roles,
+// Python packages), which are not shown to readers as the product name.
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.NEXT_PUBLIC_SITE_HOST;
 
 export const BRAND = {
-  name: "Civic Texas",
-  shortName: "Civic Texas",
+  name: "TexCivic",
+  shortName: "TexCivic",
   tagline: "Texas legislation from the official record, in plain view.",
   description:
     "Follow bills in the Texas Legislature: what each bill says, where it stands, whether it became law and when it takes effect. Independent, nonpartisan and sourced from official records.",
@@ -17,6 +19,13 @@ export const BRAND = {
   issuesUrl: "https://github.com/rockysahooart/civictexas/issues",
   /** Shown as a filing reference in the masthead. Purely decorative. */
   fileCode: "TX-LEG",
+} as const;
+
+/** Credit for the product, shown on About, in the footer and in the README. Starts with the name. */
+export const CREDIT = {
+  name: "Rocky Sahoo",
+  url: "https://rockysahoo.space",
+  roles: "Product design, user experience, visual identity and development",
 } as const;
 
 export const OFFICIAL_SITE = { name: "Texas Legislature Online", url: "https://capitol.texas.gov/" } as const;

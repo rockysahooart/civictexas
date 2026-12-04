@@ -1,20 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { FolderTabs } from "@/components/admin/folder-tabs";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
-import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { HELP_COOKIE, parseHelpPreference } from "@/lib/help/preference";
 import "./globals.css";
 
-// Fonts are self-hosted by next/font at build time; no request goes to Google
-// from the browser. Each face has a system fallback in globals.css.
-// Exactly two families: IBM Plex Sans for reading and interface, IBM Plex Mono for
-// identifiers, dates, references and typeset legislative text. Weights 400–600 only.
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], display: "swap", variable: "--font-plex-sans-face" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-plex-mono-face" });
+// Exactly two typefaces, self-hosted from src/fonts (SIL Open Font License; no
+// request leaves the site): Schibsted Grotesk for the wordmark, headlines, body,
+// navigation, controls and summaries; IBM Plex Mono only for identifiers, dates,
+// numbers, references and technical text. Weights 400–600 only. Each has a system
+// fallback in globals.css. docs/design-system.md#type makes this permanent.
+const grotesk = localFont({
+  src: [
+    { path: "../fonts/schibsted-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/schibsted-grotesk-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/schibsted-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/schibsted-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-grotesk-face",
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
+const mono = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-mono-face",
+  fallback: ["ui-monospace", "Menlo", "monospace"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
@@ -38,7 +58,7 @@ const NAV = [
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
   return (
-    <html lang="en" data-help={help} className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" data-help={help} className={`${grotesk.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
@@ -50,17 +70,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* The brand and Help Mode toggle stay reachable while reading; the folder tabs scroll away. */}
         <div className="sticky top-0 z-30 border-b border-rule bg-paper">
           <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
-              <span
-                aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center border-2 border-ink font-meta text-[0.625rem] leading-none font-medium"
-              >
-                TX
+            <Link
+              href="/"
+              className="flex min-h-11 min-w-0 items-baseline gap-3 no-underline"
+            >
+              <span className="wordmark truncate">
+                {BRAND.name}
+                <span className="sr-only">, home</span>
               </span>
-              <span className="min-w-0">
-                <span className="block truncate text-lg leading-tight font-medium tracking-tight">{BRAND.name}</span>
-                <span className="hidden text-xs text-ink-muted md:block">Independent · Nonpartisan</span>
-              </span>
+              <span className="hidden text-xs text-ink-muted md:inline">Independent · Nonpartisan</span>
             </Link>
             <HelpToggle initial={help} />
           </div>
@@ -115,6 +133,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <a href={BRAND.repositoryUrl} className="link">
                   Source code
                 </a>
+              </p>
+              <p className="pt-3 text-ink-muted">
+                <a href={CREDIT.url} className="link text-ink">
+                  {CREDIT.name}
+                </a>
+                . {CREDIT.roles}.
               </p>
             </div>
           </div>

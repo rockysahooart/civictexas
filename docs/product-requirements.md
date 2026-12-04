@@ -1,6 +1,6 @@
 # Product requirements
 
-Civic Texas is a legislative comprehension platform for everyday Texas residents. It is not primarily a database,
+TexCivic is a legislative comprehension platform for everyday Texas residents. It is not primarily a database,
 directory, political dashboard or document archive. Every page, and every future feature, must show how it helps a
 reader answer one of three questions, or supplies the evidence behind an answer:
 

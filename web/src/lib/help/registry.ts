@@ -274,7 +274,7 @@ const ENTRIES: HelpEntry[] = [
   {
     id: "guide.status",
     term: "Reading the status",
-    short: "The stamp shows the latest status in the official history. Passing a chamber, or both, is not the same as becoming law.",
+    short: "The status comes from the latest step in the official history. Passing a chamber, or both, is not the same as becoming law.",
     long: "A bill becomes law only after both chambers pass the same text and the Governor signs it or lets it become law without a signature. Proposed constitutional amendments (joint resolutions) also need voter approval. Statuses here are derived from the official actions; the official record is the authority.",
     source: TLC_PROCESS,
     contexts: ["status", "bill"],
@@ -665,4 +665,42 @@ export function versionHelpId(description: string): string {
   // A committee report version may or may not be a committee substitute, so it
   // gets the general explanation of versions rather than a guess.
   return "reading.versions";
+}
+
+/**
+ * What kind of slip an entry is, which sets its label and the color of its rule
+ * (Figma: Help Mode v1 components). Derived from the entry id, so every entry
+ * gets one without a field to keep in sync.
+ */
+export type HelpKind = "definition" | "status" | "effective" | "proposed" | "source" | "missing" | "guide";
+
+const KIND_LABEL: Record<HelpKind, string> = {
+  definition: "Definition",
+  status: "What this status means",
+  effective: "When it takes effect",
+  proposed: "Proposed · not law",
+  source: "Where this comes from",
+  missing: "Why this is missing",
+  guide: "How to",
+};
+
+export function helpKind(id: string): HelpKind {
+  if (id === "term.effective-date" || id === "reading.effective-clause") return "effective";
+  if (id === "term.vetoed") return "proposed";
+  if (["system.missing-text", "system.missing-votes", "viz.unavailable", "document.pdf-only"].includes(id)) return "missing";
+  if (["system.party-district", "system.coverage", "system.stale", "document.pdf-text", "viz.composition", "viz.party"].includes(id))
+    return "source";
+  if (id === "guide.status" || id === "viz.status" || id === "viz.outcome") return "status";
+  if (id.startsWith("term.")) return "definition";
+  return "guide";
+}
+
+export function helpKindLabel(kind: HelpKind, id?: string): string {
+  if (kind === "guide" && id) {
+    if (id.startsWith("involve.") || id === "guide.involved") return "How to take part";
+    if (id.startsWith("search.")) return "How to search";
+    if (id.startsWith("viz.") || id.startsWith("reading.") || id === "guide.history") return "How to read it";
+    if (id.startsWith("system.")) return "About this notice";
+  }
+  return KIND_LABEL[kind];
 }

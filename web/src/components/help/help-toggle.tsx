@@ -48,21 +48,26 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
 
   return (
     <>
+      {/* Figma 09.2: role=switch with aria-checked; On and Off are written, not shown by color. */}
       <button
         type="button"
-        aria-pressed={on}
+        role="switch"
+        aria-checked={on}
         onClick={toggle}
         data-cookie={HELP_COOKIE}
-        className="group inline-flex min-h-11 shrink-0 items-center gap-2 border border-ink px-3 text-sm font-medium whitespace-nowrap aria-pressed:bg-ink aria-pressed:text-ink-inverse"
+        className="group inline-flex min-h-11 shrink-0 items-center gap-2 border border-ink px-2.5 text-sm font-medium whitespace-nowrap aria-checked:bg-ink aria-checked:text-ink-inverse"
       >
         <span
           aria-hidden="true"
-          className="inline-flex size-5 items-center justify-center border border-current font-meta text-xs leading-none"
+          className="hidden size-5 items-center justify-center border border-current font-meta text-xs leading-none sm:inline-flex"
         >
           ?
         </span>
         Help Mode
-        <span aria-hidden="true" className="font-meta text-xs uppercase">
+        <span
+          aria-hidden="true"
+          className="inline-flex h-6 items-center border border-current px-1.5 font-meta text-[0.6875rem] tracking-[0.08em] uppercase group-aria-checked:border-help group-aria-checked:bg-help group-aria-checked:text-ink"
+        >
           {on ? "On" : "Off"}
         </span>
       </button>

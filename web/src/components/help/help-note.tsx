@@ -1,35 +1,44 @@
-import { formatDate } from "@/lib/format";
-import { helpEntry, type HelpEntry } from "@/lib/help/registry";
+import { helpEntry, helpKind, helpKindLabel, type HelpEntry, type HelpKind } from "@/lib/help/registry";
 import { cn } from "@/lib/utils";
 
 /**
- * A reference slip: a registry entry shown in the margin of a record when Help
- * Mode is on. Server-rendered and hidden by CSS when Help Mode is off.
+ * A Help Mode slip (Figma: Help Mode v1, 09.3 Components): a manila note with a
+ * colored rule, a small mono label naming its kind, the term, one plain sentence,
+ * an optional "Learn more" disclosure and the outside source it was written from.
+ * Server-rendered and hidden by CSS when Help Mode is off.
  */
 export function HelpNote({
   id,
   entry: given,
+  kind: givenKind,
   className,
   children,
 }: {
   id?: string;
   entry?: HelpEntry;
+  kind?: HelpKind;
   className?: string;
   /** Extra, record-specific guidance derived from verified data. */
   children?: React.ReactNode;
 }) {
   const entry = given ?? helpEntry(id!);
+  const kind = givenKind ?? helpKind(entry.id);
   return (
     <aside
-      className={cn("help-only measure border-l border-ink py-0.5 pl-4 text-sm", className)}
+      className={cn("help-only help-note", className)}
+      data-kind={kind}
       aria-label={`Help: ${entry.term}`}
     >
-      <p className="font-medium text-accent-deep">{entry.term}</p>
-      <p className="mt-0.5">{entry.short}</p>
+      <p className="help-note__kicker">{helpKindLabel(kind, entry.id)}</p>
+      <p className="help-note__title">{entry.term}</p>
+      <p className="mt-1">{entry.short}</p>
       {children && <div className="mt-2 space-y-1">{children}</div>}
       {entry.long && (
         <details className="mt-2">
-          <summary className="inline-flex min-h-11 items-center font-medium underline decoration-dotted underline-offset-4">More about {entry.term.toLowerCase()}</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2">
+            <span className="font-medium">Learn more</span>
+            <span className="text-sm text-ink-muted">formal terms and details</span>
+          </summary>
           <p className="mt-1">{entry.long}</p>
         </details>
       )}
@@ -39,29 +48,46 @@ export function HelpNote({
 }
 
 /**
- * Cites the outside authority an explanation was written from, with the date it was
- * checked against it. Entries describing this site itself (their source is one of our
- * own pages) carry no citation: a page citing itself verifies nothing.
+ * Names the outside authority an explanation was written from. Entries describing
+ * this site itself (their source is one of our own pages) carry no citation: a page
+ * citing itself verifies nothing.
  */
 export function HelpSourceLine({ entry }: { entry: HelpEntry }) {
   if (entry.source.url.startsWith("/")) return null;
   return (
-    <p className="meta mt-2 text-ink-muted">
-      Source:{" "}
+    <p className="help-note__source">
       <a href={entry.source.url} className="link">
         {entry.source.label}
-      </a>{" "}
-      · Reviewed {formatDate(entry.reviewed)}
+      </a>
     </p>
   );
 }
 
-/** Longer guidance, collapsed by default so it never crowds the record on mobile. */
-export function HelpPanel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+/** Longer guidance written for one place, set as a slip with a disclosure. */
+export function HelpPanel({
+  title,
+  children,
+  className,
+  disclosure,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+  /** When set, the body opens on request under a summary with this text. */
+  disclosure?: string;
+}) {
   return (
-    <details className={cn("help-only measure border-l border-ink pl-4 text-sm", className)}>
-      <summary className="inline-flex min-h-11 items-center font-medium text-accent-deep">Reading guide: {title}</summary>
-      <div className="mt-1 space-y-2">{children}</div>
-    </details>
+    <aside className={cn("help-only help-note", className)} data-kind="guide" aria-label={`Help: ${title}`}>
+      <p className="help-note__kicker">How to read it</p>
+      <p className="help-note__title">{title}</p>
+      {disclosure ? (
+        <details className="mt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium">{disclosure}</summary>
+          <div className="mt-1 space-y-2">{children}</div>
+        </details>
+      ) : (
+        <div className="mt-1 space-y-2">{children}</div>
+      )}
+    </aside>
   );
 }

@@ -23,7 +23,7 @@ export function ParticipationList({ guidance, idPrefix = "involved" }: { guidanc
             <h3 id={`${idPrefix}-later-heading`} className="type-subsection">
               What comes next
             </h3>
-            <p className="measure border-t border-rule pt-3">{guidance.laterNote}</p>
+            <p className="measure">{guidance.laterNote}</p>
           </section>
         )
       )}
@@ -52,11 +52,11 @@ function ItemGroup({
       <h3 id={`${id}-heading`} className="type-subsection">
         {title}
       </h3>
-      <ol className="border-b border-rule">
+      <ol className="space-y-6">
         {items.map((item) => (
           <li
             key={item.key}
-            className="grid gap-x-6 gap-y-1.5 border-t border-rule py-4 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
+            className="grid gap-x-6 gap-y-1.5 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
           >
             <h4 className={muted ? "font-medium text-ink-muted" : "font-medium"}>{item.title}</h4>
             <div className="min-w-0 space-y-2">

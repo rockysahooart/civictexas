@@ -88,6 +88,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <div className="border-b border-rule lg:hidden">
           <SiteNav items={NAV} className="mx-auto max-w-[var(--page-max)] px-4 sm:px-6" />
         </div>
+        {/* Figma: the Help Mode status line under the header, repeating the switch's state in words. */}
+        <div className="help-only help-strip">
+          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-4 gap-y-0.5 px-4 py-2 text-sm sm:px-6 lg:px-8">
+            <span className="font-meta text-xs tracking-[0.08em] uppercase">Help Mode on</span>
+            <span>
+              Explanations appear <span className="lg:hidden">under</span>
+              <span className="hidden lg:inline">beside</span> what they explain. The official record is unchanged.
+            </span>
+          </p>
+        </div>
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           {children}
         </main>

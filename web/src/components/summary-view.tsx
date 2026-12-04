@@ -43,9 +43,9 @@ function StatementList({
 }) {
   if (!items?.length) return null;
   return (
-    <section className="space-y-1">
+    <section className="measure space-y-2">
       <h3 className="font-medium">{title}</h3>
-      <ul className="ml-5 list-disc space-y-1">
+      <ul className="ml-5 list-disc space-y-2">
         {items.map((s, i) => (
           <li key={i}>
             {s.text}
@@ -99,7 +99,7 @@ function QuotedSources({ content }: { content: SummaryContent }) {
 export function SummaryView({ summary, staleSince = null }: { summary: Summary; staleSince?: Date | null }) {
   const c = summary.content as SummaryContent;
   return (
-    <article aria-labelledby={`summary-${summary.id}`} className="space-y-4">
+    <article aria-labelledby={`summary-${summary.id}`} className="space-y-6">
       <Attribution id={`summary-${summary.id}`} provenance={provenance(summary)} />
       <SummaryStaleNote staleSince={staleSince} />
       <p className="measure text-lg leading-relaxed">
@@ -136,7 +136,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
   const c = summary.content as SummaryContent;
   if (!c.affected_groups?.length) return null;
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <p className="measure text-sm text-ink-muted">
         People and organizations the {summary.version_description} version
         could matter to, from the summary above. &ldquo;Stated in the bill&rdquo; means the text names them;
@@ -144,11 +144,11 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
         depends on the final text and your circumstances. This is not legal
         advice.
       </p>
-      <ul className="space-y-3">
+      <ul className="space-y-6">
         {c.affected_groups.map((g, i) => (
           <li
             key={i}
-            className="grid gap-x-4 gap-y-1 border-t border-rule pt-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+            className="grid gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
           >
             <p className="font-medium">
               {g.group}
@@ -174,7 +174,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
 export function SummaryStaleNote({ staleSince }: { staleSince: Date | null }) {
   if (!staleSince) return null;
   return (
-    <p className="measure border-l-2 border-warning-ink pl-3 text-sm">
+    <p className="measure text-sm text-warning-ink">
       Our copy of this bill was last checked on <span className="meta">{formatDate(staleSince)}</span>. A newer version
       may have been published since; this summary describes only the version named above.
     </p>

@@ -144,7 +144,9 @@ export default async function BillsPage({
         aria-label="Search bills"
         className="space-y-3 border-b border-rule pb-4"
       >
-        <div>
+        {/* Help Mode: the search slip sits in the margin (columns 9–12) on desktop, so the field never moves. */}
+        <div className="grid gap-4 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-8">
           <label htmlFor="q" className="filing-label mb-1.5 block">
             Search by bill number, topic or keyword
           </label>
@@ -161,6 +163,8 @@ export default async function BillsPage({
               Search
             </button>
           </div>
+        </div>
+        <HelpNote id="search.number-vs-keyword" className="self-start lg:col-span-4" />
         </div>
 
         <details

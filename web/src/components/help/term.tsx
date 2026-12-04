@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { helpEntry } from "@/lib/help/registry";
+import { helpEntry, helpKind, helpKindLabel } from "@/lib/help/registry";
 
 /**
  * An inline legislative term. With Help Mode off it is plain text. With Help
@@ -29,17 +29,24 @@ export function Term({ id, children }: { id: string; children: React.ReactNode }
           {children}
           <span className="sr-only"> (definition)</span>
         </button>
+        {/* The same slip as a Help Mode note, opened below the term (Figma: dotted underline; the definition opens below). */}
         <span
           id={defId}
           role="note"
           hidden={!open}
-          className="my-1 block max-w-prose border-l-4 border-help-border bg-help px-3 py-2 text-left text-sm font-normal text-ink normal-case tracking-normal"
+          data-kind={helpKind(entry.id)}
+          className="help-note my-2 block text-left font-sans font-normal normal-case tracking-normal [word-spacing:normal]"
         >
-          <span className="filing-label block text-accent-deep">{entry.term}</span>
-          {entry.short}{" "}
-          <a href={entry.source.url} className="link meta">
-            Source
-          </a>
+          <span className="help-note__kicker block">{helpKindLabel(helpKind(entry.id), entry.id)}</span>
+          <span className="help-note__title block">{entry.term}</span>
+          <span className="mt-1 block">{entry.short}</span>
+          {!entry.source.url.startsWith("/") && (
+            <span className="help-note__source block">
+              <a href={entry.source.url} className="link">
+                {entry.source.label}
+              </a>
+            </span>
+          )}
         </span>
       </span>
     </>

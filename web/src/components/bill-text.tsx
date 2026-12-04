@@ -20,9 +20,9 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
     <div className="space-y-3">
       <HelpNote id="reading.markup" />
       {sections.length > 1 && (
-        <HelpPanel title={`Sections in this version (${sections.length})`}>
+        <HelpPanel title={`Sections in this version (${sections.length})`} disclosure="Jump to a section">
           <p>
-            Jump to a section. Most sections change one part of existing law; the last sections usually state the{" "}
+            Most sections change one part of existing law; the last sections usually state the{" "}
             <Term id="term.effective-date">effective date</Term>. A section that removes law is a{" "}
             <Term id="reading.repealer">repealer</Term>.
           </p>

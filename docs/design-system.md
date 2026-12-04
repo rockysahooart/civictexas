@@ -216,3 +216,30 @@ cd web && npx playwright test
 ```
 
 The tests use your installed Chrome (`channel: "chrome"`), so no browser download is needed. They never submit reports to production: the report tests run only when `E2E_WRITE_URL` points to an app on a local, disposable database. Outage tests run only when `E2E_UNAVAILABLE_URL` points to an app started with an unreachable database. The suite is not yet part of CI because it needs a running app and database.
+
+## Bill page template
+
+Every bill page uses one composition, whatever its status, summary or length (`components/bill/doc-section.tsx`, `.doc-*` in `globals.css`):
+
+- **Identity:** the oversized mono identifier, the short title or caption, one quiet mono record line (session · chamber · filed · version), and the caption's source. No metadata grid, no status badge.
+- **Four primary sections, in order:** What does it mean? · What's the status? · How could it affect you? · How can you get involved?
+  - They read as one continuous document.
+  - Whitespace separates them: `--space-section` between sections, `--space-block` inside. They have no rules, boxes or accent bars.
+  - Reading content sits in columns 1–8 on desktop.
+- **Explore the record:** the one secondary disclosure area. Legislative history, authors, votes, bill text, fiscal notes and sources are each a disclosure row. Rules appear here only, because these are dense indexed records.
+- **Kept in the primary reading:** essential qualifications (proposed vs law, not legal advice, what a summary covers) and source references.
+- **Progress timeline:** the non-interactive timeline with the pulsing current milestone stays in "What's the status?".
+
+## Help Mode (Figma: Help Mode v1, pages 07 and 09)
+
+- **Toggle:** a switch (`role="switch"`, `aria-checked`) with a boxed mono OFF/ON tag. The ON tag is manila.
+- **Status strip:** when Help Mode is on, a manila strip under the masthead reads "HELP MODE ON" and says that explanations appear next to what they explain and the official record is unchanged.
+- **Slips (`HelpNote`):**
+  - A manila note with a 4px rule on the left, a mono uppercase label naming its kind, the term in medium weight, one plain sentence, an optional "Learn more" disclosure, and the outside source in mono.
+  - The kind sets the label and rule color (`helpKind()` in `lib/help/registry.ts`): definition (brown), status (ink), when it takes effect (green), proposed (red), where this comes from (gray), how to (brown). Missing data is drawn as a dashed outline with no fill.
+  - Slips describing the site itself carry no citation.
+- **Placement:**
+  - On desktop, slips sit in the margin (columns 9–12) beside the section they explain. The margin is reserved with Help Mode off too, so switching never reflows the text.
+  - Below desktop, slips sit under the heading of what they explain.
+  - Inside disclosures, slips sit inline under what they explain.
+- **Terms:** a dotted underline; the definition opens below the term as the same slip.

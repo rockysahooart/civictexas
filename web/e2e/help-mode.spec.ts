@@ -5,11 +5,11 @@ test.describe("Help Mode", () => {
   test("is off by default and server-rendered from the cookie", async ({ page, request, baseURL }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-help", "off");
-    await expect(page.getByRole("button", { name: "Help Mode" })).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("switch", { name: "Help Mode" })).toHaveAttribute("aria-checked", "false");
     // With the cookie, the first HTML response already has Help Mode on (no flash, no hydration change).
     const html = await (await request.get(`${baseURL}/bills`, { headers: { cookie: "ct_help=on" } })).text();
     expect(html).toMatch(/<html[^>]*data-help="on"/);
-    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('aria-checked="true"');
   });
 
   test("toggling keeps route, scroll, filters and typed input, and fetches nothing", async ({ page }) => {
@@ -25,7 +25,7 @@ test.describe("Help Mode", () => {
     page.on("request", (r) => {
       if (!r.headers()["next-router-prefetch"]) requests.push(r.url());
     });
-    await page.getByRole("button", { name: "Help Mode" }).click();
+    await page.getByRole("switch", { name: "Help Mode" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await expect(page.getByRole("status").filter({ hasText: "Help Mode on" })).toBeVisible();
     const after = await page.evaluate(() => ({ url: location.href, y: scrollY, session: (document.querySelector("#session") as HTMLSelectElement).value }));
@@ -50,7 +50,7 @@ test.describe("Help Mode", () => {
     });
     // Click where the sticky button is on screen, as a person would. (Locator
     // clicks scroll the page first, which would move the reading position.)
-    const box = (await page.getByRole("button", { name: "Help Mode" }).boundingBox())!;
+    const box = (await page.getByRole("switch", { name: "Help Mode" }).boundingBox())!;
     const press = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     const before = await probe();
     await press();
@@ -63,13 +63,13 @@ test.describe("Help Mode", () => {
 
   test("preference persists across reloads and navigation", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Help Mode" }).click();
+    await page.getByRole("switch", { name: "Help Mode" }).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await page.getByRole("link", { name: /Legislation/ }).first().click();
     await expect(page).toHaveURL(/\/bills/);
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
-    await expect(page.getByRole("button", { name: "Help Mode" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("switch", { name: "Help Mode" })).toHaveAttribute("aria-checked", "true");
   });
 
   test("help content is hidden from everyone when off and shown when on", async ({ page, baseURL }) => {

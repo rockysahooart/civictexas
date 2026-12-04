@@ -39,7 +39,7 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
   const id = `report-${targetType}`;
   return (
     <details className="border border-control bg-surface">
-      <summary className="flex min-h-11 items-center px-3 font-semibold">Report a problem with this information</summary>
+      <summary className="flex min-h-11 items-center px-3 font-medium">Report a problem with this information</summary>
       <form action={action} className="space-y-3 border-t border-rule p-3" aria-describedby={`${id}-help`}>
         <p id={`${id}-help`} className="text-sm text-ink-muted">
           No account needed. Reports go to a review queue; we don&apos;t store your IP address. For the official record, see{" "}

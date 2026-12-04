@@ -24,7 +24,7 @@ export function CommitteeVotes({ committees }: { committees: CommitteeRow[] }) {
     <ul className="divide-y divide-rule border-y border-rule">
       {committees.map((c) => (
         <li key={`${c.chamber}-${c.name}`} className="space-y-1.5 py-2.5">
-          <p className="font-semibold">
+          <p className="font-medium">
             {chamberName(c.chamber)} {c.name}
           </p>
           {c.status && <p className="text-sm">{c.status}</p>}
@@ -73,14 +73,14 @@ export function RecordVoteList({
     return (
       <li key={`${v.chamber}-${v.source_reference}`} id={`vote-${id}`} className="space-y-2 py-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="meta font-semibold">
+          <span className="meta font-medium">
             {chamberName(v.chamber)} record vote {v.source_reference.replace(/^RV#/, "")}
           </span>
           <span className="meta text-ink-muted">{formatDate(v.vote_date)}</span>
           <span className="filing-label border border-rule px-1.5 py-0.5 text-ink-muted">{VOTE_KIND_LABELS[kind]}</span>
         </div>
         <p>
-          <span className="font-semibold">{v.motion ?? "Result not recorded"}</span>
+          <span className="font-medium">{v.motion ?? "Result not recorded"}</span>
           {outcome !== "unknown" && (
             <span className="meta ml-2 text-ink-muted">({outcome === "succeeded" ? "question carried" : "question failed"})</span>
           )}
@@ -150,7 +150,7 @@ export function RecordVoteList({
       <ul className="divide-y divide-rule border-y border-rule">{head.map((v, i) => row(v, i))}</ul>
       {rest.length > 0 && (
         <details>
-          <summary className="min-h-11 py-2 text-sm font-semibold">Show {rest.length} more record votes</summary>
+          <summary className="min-h-11 py-2 text-sm font-medium">Show {rest.length} more record votes</summary>
           <ul className="divide-y divide-rule border-b border-rule">{rest.map((v, i) => row(v, i + visible))}</ul>
         </details>
       )}

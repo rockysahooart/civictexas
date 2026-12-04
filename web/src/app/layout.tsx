@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Courier_Prime, IBM_Plex_Mono, Inter } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { FolderTabs } from "@/components/admin/folder-tabs";
@@ -11,9 +11,10 @@ import "./globals.css";
 
 // Fonts are self-hosted by next/font at build time; no request goes to Google
 // from the browser. Each face has a system fallback in globals.css.
-const grotesk = Inter({ subsets: ["latin"], display: "swap", variable: "--font-grotesk-face" });
-const typewriter = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], display: "swap", variable: "--font-typewriter-face" });
-const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-plex-face" });
+// Exactly two families: IBM Plex Sans for reading and interface, IBM Plex Mono for
+// identifiers, dates, references and typeset legislative text. Weights 400–600 only.
+const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], display: "swap", variable: "--font-plex-sans-face" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-plex-mono-face" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
@@ -28,16 +29,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#f3f0e7", width: "device-width", initialScale: 1 };
 
 const NAV = [
-  { href: "/bills", label: "Bills", code: "01" },
-  { href: "/legislature", label: "Members", code: "02" },
-  { href: TRANSPARENCY.path, label: "Sources", code: "03" },
-  { href: "/about", label: "About", code: "04" },
+  { href: "/bills", label: "Legislation" },
+  { href: "/legislature", label: "Legislature" },
+  { href: TRANSPARENCY.path, label: "Sources" },
+  { href: "/about", label: "About" },
 ];
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
   return (
-    <html lang="en" data-help={help} className={`${grotesk.variable} ${typewriter.variable} ${plex.variable}`}>
+    <html lang="en" data-help={help} className={`${plexSans.variable} ${plexMono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
@@ -48,36 +49,34 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ConnectionNotice />
         {/* The brand and Help Mode toggle stay reachable while reading; the folder tabs scroll away. */}
         <div className="sticky top-0 z-30 border-b border-rule bg-paper">
-          <div className="mx-auto flex h-[var(--masthead-h)] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
               <span
                 aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center border-2 border-ink font-meta text-[0.625rem] leading-none font-semibold"
+                className="flex size-9 shrink-0 items-center justify-center border-2 border-ink font-meta text-[0.625rem] leading-none font-medium"
               >
                 TX
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-lg leading-tight font-bold tracking-tight">{BRAND.name}</span>
-                <span className="hidden font-meta text-[0.6875rem] text-ink-muted md:block">
-                  File {BRAND.fileCode} · Independent · Nonpartisan
-                </span>
+                <span className="block truncate text-lg leading-tight font-medium tracking-tight">{BRAND.name}</span>
+                <span className="hidden text-xs text-ink-muted md:block">Independent · Nonpartisan</span>
               </span>
             </Link>
             <HelpToggle initial={help} />
           </div>
         </div>
         <header className="border-b-4 border-folder bg-paper pt-2">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-[var(--page-max)] px-4 sm:px-6 lg:px-8">
             <FolderTabs items={NAV} />
           </div>
         </header>
-        <main id="main" className="mx-auto min-h-[100svh] w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+        <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           {children}
         </main>
         <footer className="border-t-2 border-ink bg-surface-sunken text-sm">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 sm:grid-cols-[2fr_1fr] sm:px-6">
+          <div className="mx-auto grid max-w-[var(--page-max)] gap-4 px-4 py-8 sm:grid-cols-[2fr_1fr] sm:px-6 lg:px-8">
             <p className="max-w-prose">
-              <strong>{BRAND.name} is independent and nonpartisan.</strong> It is not affiliated with the State of Texas,
+              <span className="font-medium">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
               the Texas Legislature, any government agency or any political party. Nothing here is legal advice.
             </p>
             <nav aria-label="Site information" className="sm:col-start-1">
@@ -105,7 +104,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </ul>
             </nav>
             <div className="space-y-1 sm:col-start-2 sm:row-span-2 sm:row-start-1">
-              <p className="filing-label text-ink-muted">Official source of record</p>
+              <p className="text-ink-muted">Official source of record</p>
               <p>
                 <a href={OFFICIAL_SITE.url} className="link">
                   {OFFICIAL_SITE.name}

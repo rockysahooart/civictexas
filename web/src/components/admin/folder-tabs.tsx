@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export type TabItem = { href: string; label: string; code: string };
+export type TabItem = { href: string; label: string };
 
 /**
  * Primary navigation as manila folder tabs. Full-size touch targets at every
@@ -23,15 +23,12 @@ export function FolderTabs({ items }: { items: TabItem[] }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-col justify-center border border-b-0 px-1.5 pt-1.5 pb-1 text-[0.8125rem] font-semibold no-underline min-[400px]:px-3 sm:px-5 sm:text-sm",
+                  "flex min-h-11 items-center justify-center border border-b-0 px-1.5 pt-2 pb-1.5 text-sm font-medium no-underline min-[400px]:px-3 sm:justify-start sm:px-5 sm:text-[length:var(--text-nav)]",
                   active
                     ? "relative z-10 border-folder-edge border-t-ink border-t-[3px] bg-folder text-ink"
                     : "border-rule bg-surface-sunken text-ink hover:bg-folder/60",
                 )}
               >
-                <span aria-hidden="true" className="font-meta text-[0.625rem] font-medium text-ink-muted">
-                  {item.code}
-                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             </li>

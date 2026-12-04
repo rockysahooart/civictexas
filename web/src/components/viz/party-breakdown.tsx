@@ -15,15 +15,15 @@ export function PartyBreakdown({ seats, caption }: { seats: Seat[]; caption: str
         <caption className="filing-label pb-1 text-left text-ink-muted">{caption}</caption>
         <thead>
           <tr className="border-b border-ink text-left">
-            <th scope="col" className="py-1 pr-2 font-semibold">
+            <th scope="col" className="py-1 pr-2 font-medium">
               Party
             </th>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-semibold">
+              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-medium">
                 {c.label}
               </th>
             ))}
-            <th scope="col" className="w-1/4 py-1 font-semibold">
+            <th scope="col" className="w-1/4 py-1 font-medium">
               <span className="sr-only">Share voting yea</span>
             </th>
           </tr>

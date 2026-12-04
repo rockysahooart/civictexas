@@ -38,7 +38,7 @@ test.describe("report submissions on a disposable database", () => {
     // A different bill per run: the database also limits reports per bill per day.
     const hrefs = [...new Set([...bills.matchAll(/href="(\/bills\/[^"]+\/[A-Z]+\d+)"/g)].map((m) => m[1]))];
     const href = hrefs[Math.floor(Date.now() / 1000) % hrefs.length];
-    await page.goto(`${WRITE}${href}`);
+    await page.goto(`${WRITE}${href}#sources`);
     const form = await send(page, "End-to-end test report 1, please ignore.");
     await expect(form.getByRole("status").filter({ hasText: "Your report was received" })).toBeVisible();
     let limited = false;
@@ -54,7 +54,7 @@ test.describe("report submissions on a disposable database", () => {
   test("a dropped connection is explained and nothing is lost", async ({ page, context, request }) => {
     const bills = await (await request.get(`${WRITE}/bills?sort=number`)).text();
     const href = /href="(\/bills\/[^"]+\/[A-Z]+\d+)"/.exec(bills)![1];
-    await page.goto(`${WRITE}${href}`);
+    await page.goto(`${WRITE}${href}#sources`);
     await context.setOffline(true);
     await expect(page.getByText("You appear to be offline")).toBeVisible();
     const form = await send(page, "Offline test report, please ignore.");

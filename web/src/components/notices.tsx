@@ -53,8 +53,7 @@ export function DataUnavailable() {
 export function CoverageNotice({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <p className="border-l-4 border-accent bg-surface px-4 py-2.5 text-sm [overflow-wrap:anywhere]">
-        <span className="filing-label mr-2 text-accent-deep">Coverage</span>
+      <p className="measure text-sm text-ink-muted">
         {COVERAGE.sessions} Checked against official records {COVERAGE.frequency}, not in real time.{" "}
         <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
           What&apos;s included

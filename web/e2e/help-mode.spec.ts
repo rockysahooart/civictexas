@@ -65,7 +65,7 @@ test.describe("Help Mode", () => {
     await page.getByRole("button", { name: "Help Mode" }).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
-    await page.getByRole("link", { name: /Bills/ }).first().click();
+    await page.getByRole("link", { name: /Legislation/ }).first().click();
     await expect(page).toHaveURL(/\/bills/);
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await expect(page.getByRole("button", { name: "Help Mode" })).toHaveAttribute("aria-pressed", "true");
@@ -76,19 +76,22 @@ test.describe("Help Mode", () => {
     await expect(page.getByRole("complementary", { name: /Help:/ })).toHaveCount(0);
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.reload();
-    // Later sections can stream in after load, so wait rather than count once.
+    await expect(page.locator("#status").getByRole("complementary", { name: /Help:/ }).first()).toBeVisible();
+    // Record panels hold more notes; open them all.
+    await page.evaluate(() => document.querySelectorAll("#record details").forEach((d) => ((d as HTMLDetailsElement).open = true)));
     await expect.poll(() => page.getByRole("complementary", { name: /Help:/ }).count()).toBeGreaterThan(3);
     // Essential information never depends on Help Mode.
     await page.context().addCookies([{ name: "ct_help", value: "off", url: baseURL! }]);
     await page.reload();
     await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
-    await expect(page.getByText("Texas Legislature Online: HB 2 (89R)")).toBeVisible();
+    // The official source stays visible without opening any panel.
+    await expect(page.locator("header").getByRole("link", { name: "Texas Legislature Online" })).toBeVisible();
     await expect(page.locator("#status").getByText("Effective date", { exact: true }).first()).toBeVisible();
   });
 
   test("definitions open by click or keyboard and close with Escape", async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#people");
     const term = page.getByRole("button", { name: "Authors (definition)", exact: true });
     await expect(term).toHaveAttribute("aria-expanded", "false");
     await term.focus();

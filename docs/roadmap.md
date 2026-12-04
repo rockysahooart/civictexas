@@ -25,11 +25,31 @@ In priority order. An item is checked only when it has been implemented and veri
 - [ ] Version comparison view (diff between two versions)
 - [ ] Monitoring: alert when a sync fails or data passes the stale threshold
 
+## Comprehension: meaning, status, personal impact
+
+The product's priorities ([product-requirements.md](product-requirements.md)). Dependencies are listed there in order.
+
+- [x] Bill pages organized around "What does it mean?", "What's the status?" and "How could it affect you?", with the record in expandable panels
+- [x] Honest empty states where no reviewed explanation exists
+- [ ] Model provider approved (owner decision, paid)
+- [ ] Explanation schema: affected-population classes, conditions, applicability dates, per-claim evidence
+- [ ] Statutory context for amended code sections
+- [ ] Reviewed explanations published for a first set of bills
+- [ ] Comprehension testing with residents
+- [ ] Voluntary circumstances profile and transparent relevance matching
+
+## Phase 3 design: Administrative Modernism 2.0
+
+- [x] Two families only (IBM Plex Sans, IBM Plex Mono), fluid type tokens, dramatic scale contrast ([design-system.md](design-system.md))
+- [x] Editorial page headers, ruled sections, no eyebrows, codes, figure numbers or accent-bar callouts
+- [x] Wider page frame (1536px) on a 4/8/12-column grid; reading text held to 42rem
+- [x] Homepage headline and copy: "You shouldn't need a law degree to understand Texas laws."
+
 ## Phase 3 design: Administrative Modernism and Help Mode
 
 - [x] Design tokens, type and reusable components ([design-system.md](design-system.md))
 - [x] Homepage oriented to recent filings, latest actions and bills that became law
-- [x] Bill pages reordered: identity, status, latest action, caption, people, votes, history, documents, sources
+- [x] Bill pages reordered: identity, status, latest action, caption, people, votes, history, documents, sources (superseded by the three-question layout)
 - [x] Help Mode with a reviewed, cited registry ([help-mode.md](help-mode.md))
 - [x] Clear loading, empty, error, outage, offline and report states ([system-states.md](system-states.md))
 - [x] Playwright and axe tests across seven widths, Help Mode on and off

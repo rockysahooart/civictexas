@@ -185,10 +185,10 @@ export function SeatChart({
   const instructions = `${seats.length} seats. Tab to the diagram, use arrow keys to move between seats, and Enter to show details.`;
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl space-y-4">
       {modes.length > 1 && (
         <div role="group" aria-label="Show seats by" data-viz-block="controls" className="flex flex-wrap items-center gap-1.5">
-          <span className="filing-label mr-1 text-ink-muted" aria-hidden="true">
+          <span className="mr-1 text-sm text-ink-muted" aria-hidden="true">
             Show by
           </span>
           {modes.map((m) => (
@@ -197,7 +197,7 @@ export function SeatChart({
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className="min-h-11 border border-control px-3 text-sm font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-inverse"
+              className="min-h-11 border border-control px-3 text-sm font-medium aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-inverse"
             >
               {SEAT_MODE_LABELS[m]}
             </button>
@@ -206,12 +206,14 @@ export function SeatChart({
       )}
 
       <div data-viz-block="diagram" className="space-y-2">
+        {/* Charts are sized against a fixed reference width, so seats match across chambers. */}
+        <div className="mx-auto hidden w-full max-w-3xl sm:block">
         <svg
           ref={wide}
           viewBox={vb(hemi.viewBox)}
           role="group"
           aria-label={`${label}. ${instructions}`}
-          className="mx-auto hidden h-auto sm:block"
+          className="mx-auto block h-auto"
           style={{ width: `${chartWidthPercent(hemi.viewBox, "hemi")}%` }}
         >
           <MarkDefs prefix={`${prefix}-hemi`} categories={categories} />
@@ -221,6 +223,7 @@ export function SeatChart({
           {renderSeats(hemi.points, "hemi")}
           {renderRings(hemi.points, "hemi")}
         </svg>
+        </div>
         <svg
           ref={narrow}
           viewBox={vb(grid.viewBox)}
@@ -249,7 +252,7 @@ export function SeatChart({
         {current ? (
           <div className="space-y-1">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-semibold">{current.hasRecord ? current.name : "Seat with no member record"}</p>
+              <p className="font-medium">{current.hasRecord ? current.name : "Seat with no member record"}</p>
               <button type="button" onClick={() => setSelected(null)} className="button button-secondary min-h-11 px-3 text-sm">
                 Close<span className="sr-only"> seat details</span>
               </button>
@@ -267,7 +270,7 @@ export function SeatChart({
                 {current.choice && (
                   <>
                     <dt className="text-ink-muted">Recorded vote</dt>
-                    <dd className="font-semibold">{CHOICE_LABELS[current.choice] ?? current.choice}</dd>
+                    <dd className="font-medium">{CHOICE_LABELS[current.choice] ?? current.choice}</dd>
                   </>
                 )}
               </dl>

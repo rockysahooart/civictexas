@@ -93,7 +93,7 @@ export function Legend({
 }) {
   return (
     <div>
-      <p className="filing-label text-ink-muted">{title}</p>
+      <p className="text-sm text-ink-muted">{title}</p>
       <ul className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm min-[420px]:grid-cols-2">
         {items.map(({ category, count }) => (
           <li key={category.key} className="flex items-center gap-2">

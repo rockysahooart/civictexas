@@ -4,15 +4,14 @@
  * states the numbers in words, so the figure never depends on the graphic.
  */
 export function Figure({
-  number,
   title,
   children,
   caption,
   sources,
   className,
 }: {
-  /** e.g. "02.1". Shown as "Fig. 02.1". */
-  number: string;
+  /** @deprecated Figure numbers were removed in the editorial pass; ignored. */
+  number?: string;
   title: string;
   children: React.ReactNode;
   caption?: React.ReactNode;
@@ -20,15 +19,12 @@ export function Figure({
   className?: string;
 }) {
   return (
-    <figure className={`border border-rule bg-surface ${className ?? ""}`}>
-      <div className="flex flex-wrap items-baseline gap-x-3 border-b border-rule px-3 py-2">
-        <span className="filing-label text-accent-deep">Fig. {number}</span>
-        <span className="font-semibold">{title}</span>
-      </div>
-      <div className="space-y-3 p-3">{children}</div>
-      <figcaption className="space-y-1 border-t border-rule px-3 py-2 text-sm">
+    <figure className={`min-w-0 border-t border-ink ${className ?? ""}`}>
+      <p className="pt-2 pb-4 font-medium">{title}</p>
+      <div className="space-y-4">{children}</div>
+      <figcaption className="measure mt-4 space-y-1 border-t border-rule pt-2 text-sm">
         {caption && <div>{caption}</div>}
-        <p className="meta text-ink-muted">
+        <p className="text-ink-muted">
           Source:{" "}
           {sources.map((s, i) => (
             <span key={s.url + i}>

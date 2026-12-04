@@ -64,7 +64,7 @@ test.describe("Legislature figures", () => {
 
   test("a roll call draws exactly the journal's members, matching its totals", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#votes");
     const vote = page.locator('[id^="vote-house"]').first();
     await vote.locator("summary", { hasText: "Seat diagram" }).click();
     const labels = await visibleSeats(page, `#${await vote.getAttribute("id")}`).evaluateAll((els) =>
@@ -85,7 +85,7 @@ test.describe("Legislature figures", () => {
   });
 
   test("final passage shows the simple-majority line; other questions don't get one", async ({ page }) => {
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#votes");
     await page.getByRole("button", { name: /Show \d+ more record votes/ }).or(page.locator("summary", { hasText: /more record votes/ })).first().click();
     const passed = page.locator('[id^="vote-house"]').filter({ has: page.locator("p", { hasText: /^Passed/ }) }).first();
     const label = (await passed.locator('[role="img"]').first().getAttribute("aria-label"))!;
@@ -98,7 +98,7 @@ test.describe("Legislature figures", () => {
 
   test("Help Mode explains the figures", async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#votes");
     for (const name of ["What was voted on", "Vote classifications", "Votes needed", "Did it carry?", "Reading the marks", "Votes and the bill's status"])
       await expect(page.getByRole("complementary", { name: `Help: ${name}` })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Help: Votes and the bill's status" })).toContainText("Enacted — became law");

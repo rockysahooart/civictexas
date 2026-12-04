@@ -1,42 +1,45 @@
 import { cn } from "@/lib/utils";
 
 /**
- * A dossier section filed under a manila tab. The tab is the section heading,
- * so the outline stays correct for screen readers.
+ * A major section of a page: a ruled editorial heading followed by its
+ * content. The heading is a real h2 (or h3), so the outline stays correct for
+ * screen readers whatever its visual size.
+ *
+ * `size="section"` is the major section scale (28–48px); `size="subsection"`
+ * suits columns of a directory, where several sections sit side by side.
  */
 export function FolderSection({
   id,
   title,
-  label,
   children,
   className,
-  tone = "manila",
+  size = "section",
+  level = 2,
+  aside,
 }: {
   id: string;
   title: string;
-  /** Short filing code shown on the tab, e.g. "02". Decorative. */
-  label?: string;
   children: React.ReactNode;
   className?: string;
+  size?: "section" | "subsection";
+  level?: 2 | 3;
+  /** A short link or count set flush right on the heading line. */
+  aside?: React.ReactNode;
+  /** @deprecated Filing codes were removed in the editorial pass; ignored. */
+  label?: string;
+  /** @deprecated Ignored. */
   tone?: "manila" | "plain";
 }) {
+  const Heading = level === 2 ? "h2" : "h3";
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className={className}>
-      <h2
-        id={`${id}-heading`}
-        className={cn(
-          "relative inline-flex max-w-full items-baseline gap-3 border border-b-0 px-4 pt-2 pb-1.5 text-lg sm:text-xl",
-          tone === "manila" ? "border-folder-edge bg-folder" : "border-rule bg-surface-sunken",
-        )}
-      >
-        {label && (
-          <span aria-hidden="true" className="font-meta text-xs font-semibold text-ink-muted">
-            {label}
-          </span>
-        )}
-        <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{title}</span>
-      </h2>
-      <div className={cn("space-y-4 border-t-4 px-0 pt-4", tone === "manila" ? "border-folder" : "border-surface-sunken")}>{children}</div>
+    <section id={id} aria-labelledby={`${id}-heading`} className={cn("min-w-0", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t-2 border-ink pt-3">
+        <Heading id={`${id}-heading`} className={cn("min-w-0", size === "section" ? "type-section" : "type-subsection")}>
+          {title}
+        </Heading>
+        {aside && <div className="text-sm">{aside}</div>}
+      </div>
+      <div className={cn("space-y-4", size === "section" ? "pt-6" : "pt-4")}>{children}</div>
     </section>
   );
 }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Bill dossier", () => {
   test("shows identity, status, legislators and votes from the record", async ({ page }) => {
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#people");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("HB 2");
     await expect(page.getByText("Signed by the Governor").first()).toBeVisible();
     await expect(page.getByText("Buckley (R, District 54), Bernal (D, District 123), Guillen (R, District 31)")).toBeVisible();
@@ -18,7 +18,7 @@ test.describe("Bill dossier", () => {
 
   test("bill text keeps official markup and offers section navigation", async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#text");
     const doc = page.getByRole("region", { name: "Official bill text" });
     await expect(doc).toBeVisible();
     expect(await doc.locator("ins, del").count()).toBeGreaterThan(0);
@@ -55,7 +55,7 @@ test.describe("Bill dossier", () => {
   });
 
   test("version switching keeps the reader in the documents section", async ({ page }) => {
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#text");
     const versions = page.getByRole("navigation", { name: "Bill versions" }).getByRole("link");
     // The documents section can stream in after load on a remote server.
     await expect(versions.nth(1)).toBeVisible();
@@ -74,10 +74,15 @@ test.describe("Bill dossier", () => {
     await toggle.focus();
     await page.keyboard.press("Space");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    const historyLink = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "History" });
-    await historyLink.focus();
+    const recordLink = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "The record" });
+    await recordLink.focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#history$/);
+    await expect(page).toHaveURL(/#record$/);
+    // Record panels open from the keyboard.
+    const history = page.locator("#history > summary");
+    await history.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#history")).toHaveAttribute("open", "");
   });
 
   test("a missing bill explains coverage", async ({ page }) => {
@@ -87,7 +92,7 @@ test.describe("Bill dossier", () => {
 
   test("report form: invalid details are explained and the text is kept", async ({ page }) => {
     // Never submits a valid report here: this server may be connected to production.
-    await page.goto("/bills/89R/HB2");
+    await page.goto("/bills/89R/HB2#sources");
     const form = page.locator("details").filter({ hasText: "Report a problem with this information" }).last();
     await form.locator("summary").click();
     await form.getByLabel("What kind of problem?").selectOption("other");

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilingLabel } from "@/components/admin/filing-label";
+import { TRANSPARENCY } from "@/config/brand";
 import { FolderSection } from "@/components/admin/folder-section";
+import { PageHeader } from "@/components/admin/page-header";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
 import { DataUnavailable } from "@/components/notices";
@@ -16,7 +17,7 @@ import { partyAbbreviation } from "@/lib/members";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Members of the Legislature",
+  title: "The Legislature",
   description: "Who holds the seats in the Texas House and Senate, by party and district.",
 };
 
@@ -65,7 +66,7 @@ export default async function LegislaturePage({
     if (error instanceof DataUnavailableError)
       return (
         <div className="space-y-6">
-          <h1 className="text-3xl sm:text-4xl">Members of the Legislature</h1>
+          <PageHeader title="The Legislature" />
           <DataUnavailable />
         </div>
       );
@@ -76,20 +77,28 @@ export default async function LegislaturePage({
   const ignored = Boolean(raw.legislature) && current?.legislature !== asked;
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <FilingLabel>Texas Legislature · House and Senate</FilingLabel>
-        <h1 className="text-3xl sm:text-4xl">Members of the Legislature</h1>
-        <p className="max-w-2xl text-ink-muted">
-          Who holds the seats in each chamber, by party and district. The House has {CHAMBER_SEATS.house} members and the
-          Senate {CHAMBER_SEATS.senate}.
-        </p>
-        <p className="max-w-2xl border-l-4 border-accent bg-surface px-4 py-2.5 text-sm [overflow-wrap:anywhere]">
-          <span className="filing-label mr-2 text-accent-deep">Supplementary</span>
-          Member party and district come from Open States, not from the official bill records. Where they disagree with
-          the official record, the official record wins.
-        </p>
-      </header>
+    <div className="space-y-12 sm:space-y-16">
+      <PageHeader
+        title="The Legislature"
+        meta={
+          <p className="measure">
+            Party and district come from Open States, not from the official bill records; where they differ, the official
+            record wins.{" "}
+            <Link href={`${TRANSPARENCY.path}#sources`} className="link">
+              About sources
+            </Link>
+          </p>
+        }
+      >
+        <dl className="flex flex-wrap gap-x-12 gap-y-4 border-t border-rule pt-4">
+          {CHAMBERS.map((c) => (
+            <div key={c} className="flex flex-col-reverse">
+              <dt className="text-sm text-ink-muted">{c === "house" ? "House seats" : "Senate seats"}</dt>
+              <dd className="type-figure">{CHAMBER_SEATS[c]}</dd>
+            </div>
+          ))}
+        </dl>
+      </PageHeader>
 
       {ignored && (
         <SystemNotice tone="warning" title="No member records for that Legislature">
@@ -110,7 +119,7 @@ export default async function LegislaturePage({
                   key={c.legislature}
                   href={`/legislature?legislature=${c.legislature}`}
                   aria-current={c.legislature === current.legislature ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center border border-control px-3 text-sm font-semibold no-underline aria-[current=page]:bg-ink aria-[current=page]:text-ink-inverse"
+                  className="inline-flex min-h-11 items-center border border-control px-3 text-sm font-medium no-underline aria-[current=page]:bg-ink aria-[current=page]:text-ink-inverse"
                 >
                   {c.name}
                 </Link>
@@ -120,7 +129,7 @@ export default async function LegislaturePage({
           <p className="meta text-ink-muted">
             {current.name} · member records checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}
             {comps.length === 1 && " · The 90th Legislature's members are added after they take office in January 2027."}
-            {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-semibold text-warning-ink">(may be out of date)</span>}
+            {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
           </p>
 
           {CHAMBERS.map((chamber, i) => {
@@ -130,35 +139,37 @@ export default async function LegislaturePage({
             const majority = Math.floor(total / 2) + 1;
             const members = current.members.filter((m) => m.chamber === chamber);
             return (
-              <FolderSection key={chamber} id={chamber} title={CHAMBER_NAMES[chamber]} label={`0${i + 1}`}>
+              <FolderSection key={chamber} id={chamber} title={CHAMBER_NAMES[chamber]}>
                 {recorded === 0 ? (
                   <SystemNotice title={`No member records for the ${current.name} ${chamber === "house" ? "House" : "Senate"}`}>
                     <p>Members are added after they take office.</p>
                   </SystemNotice>
                 ) : (
                   <>
-                    <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
+                    <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-12">
+                    <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5">
                       {[...PARTY_ORDER, ...Object.keys(parties).filter((p) => !PARTY_ORDER.includes(p))]
                         .filter((p) => parties[p])
                         .map((p) => (
                           <div key={p}>
                             <dt className="text-ink-muted">{p}</dt>
-                            <dd className="meta text-lg font-semibold">{parties[p]}</dd>
+                            <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{parties[p]}</dd>
                           </div>
                         ))}
                       {unmatched > 0 && (
                         <div>
                           <dt className="text-ink-muted">Party not matched</dt>
-                          <dd className="meta text-lg font-semibold">{unmatched}</dd>
+                          <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{unmatched}</dd>
                         </div>
                       )}
                       {recorded < total && (
                         <div>
                           <dt className="text-ink-muted">No member record</dt>
-                          <dd className="meta text-lg font-semibold">{total - recorded}</dd>
+                          <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{total - recorded}</dd>
                         </div>
                       )}
                     </dl>
+                    <div className="min-w-0 space-y-4 lg:col-span-9">
                     {i === 0 && (
                       <>
                         <HelpNote id="viz.composition" />
@@ -166,7 +177,6 @@ export default async function LegislaturePage({
                       </>
                     )}
                     <Figure
-                      number={`0${i + 1}.1`}
                       title={`${chamber === "house" ? "House" : "Senate"} seats, ${current.name}`}
                       sources={[
                         { ...OPEN_STATES, note: "members, party and district" },
@@ -198,17 +208,19 @@ export default async function LegislaturePage({
                         memberSource={OPEN_STATES}
                       />
                     </Figure>
+                    </div>
+                    </div>
                     <details>
-                      <summary className="min-h-11 py-2 font-semibold">
+                      <summary className="min-h-11 py-2 font-medium">
                         All {recorded} members as a list<span className="sr-only">, {CHAMBER_NAMES[chamber]}</span>
                       </summary>
                       <div className="relative overflow-x-auto">
                         <table className="w-full min-w-[18rem] border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-ink text-left">
-                              <th scope="col" className="py-1 pr-3 font-semibold">District</th>
-                              <th scope="col" className="py-1 pr-3 font-semibold">Member</th>
-                              <th scope="col" className="py-1 font-semibold">Party</th>
+                              <th scope="col" className="py-1 pr-3 font-medium">District</th>
+                              <th scope="col" className="py-1 pr-3 font-medium">Member</th>
+                              <th scope="col" className="py-1 font-medium">Party</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -232,9 +244,8 @@ export default async function LegislaturePage({
           })}
 
           {comps.length > 1 && (
-          <FolderSection id="history" title="Composition over time" label="03">
+          <FolderSection id="history" title="Composition over time">
             <Figure
-              number="03.1"
               title="Party composition by Legislature"
               sources={[{ ...OPEN_STATES, note: "members and party" }]}
               caption={

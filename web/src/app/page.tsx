@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cleanActionText } from "@/components/admin/index-row";
 import { LaneList, LaneRow, SectionModule } from "@/components/admin/lane-list";
+import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { DataUnavailable } from "@/components/notices";
 import { TRANSPARENCY } from "@/config/brand";
@@ -85,6 +86,7 @@ export default async function Home() {
                 <p>
                   A <Term id="term.filed">filed</Term> bill is a proposal, not a law.
                 </p>
+                <HelpNote id="term.filed" />
                 <p>
                   <Link href="/bills" className="link inline-flex min-h-11 items-center">
                     All {data.counts.bills.toLocaleString("en-US")} bills
@@ -151,12 +153,15 @@ export default async function Home() {
             id="freshness"
             title="Coverage"
             note={
+              <>
               <p>
                 {COVERAGE.sessions} Not real time.{" "}
                 <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
                   What&apos;s included
                 </Link>
               </p>
+              <HelpNote id="system.coverage" />
+              </>
             }
           >
             <LaneList label="Sessions on this site">

@@ -96,9 +96,10 @@ test.describe("How can you get involved?", () => {
       const rows = section.locator("ol > li");
       const first = (await rows.first().boundingBox())!;
       const second = (await rows.nth(1).boundingBox())!;
-      // Rows share a left edge and stack on thin rules.
+      // Rows share a left edge and are separated by whitespace, not rules.
       expect(Math.abs(first.x - second.x)).toBeLessThan(1);
-      expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
+      expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+      expect(second.y - (first.y + first.height)).toBeGreaterThanOrEqual(16);
       expect(await rows.first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
       if (width >= 768) {
         const title = (await rows.first().getByRole("heading", { level: 4 }).boundingBox())!;

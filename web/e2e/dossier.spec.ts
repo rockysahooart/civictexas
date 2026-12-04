@@ -4,7 +4,7 @@ test.describe("Bill dossier", () => {
   test("shows identity, status, legislators and votes from the record", async ({ page }) => {
     await page.goto("/bills/89R/HB2#people");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^HB 2, 89th Legislature/);
-    await expect(page.getByText("Signed by the Governor").first()).toBeVisible();
+    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
     await expect(page.getByText("Buckley (R, District 54), Bernal (D, District 123), Guillen (R, District 31)")).toBeVisible();
     await expect(page.getByText("Creighton (R, District 4)")).toBeVisible();
     await expect(page.locator("#vote-houseRV303")).toBeAttached();
@@ -22,8 +22,8 @@ test.describe("Bill dossier", () => {
     const doc = page.getByRole("region", { name: "Official bill text" });
     await expect(doc).toBeVisible();
     expect(await doc.locator("ins, del").count()).toBeGreaterThan(0);
-    const sections = page.getByText(/Sections in this version/);
-    await sections.click();
+    await expect(page.getByText(/Sections in this version/)).toBeVisible();
+    await page.locator("#text summary", { hasText: "Jump to a section" }).click();
     const first = page.getByRole("link", { name: "Section 1.01" }).or(page.getByRole("link", { name: "Section 1" })).first();
     await expect(first).toBeVisible();
   });
@@ -70,10 +70,10 @@ test.describe("Bill dossier", () => {
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main$/);
-    const toggle = page.getByRole("button", { name: "Help Mode" });
+    const toggle = page.getByRole("switch", { name: "Help Mode" });
     await toggle.focus();
     await page.keyboard.press("Space");
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
     const recordLink = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "The record" });
     await recordLink.focus();
     await page.keyboard.press("Enter");

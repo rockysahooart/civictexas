@@ -57,10 +57,9 @@ test("intro: two columns, one primary action, nothing that grows with Help Mode"
   const form = (await intro.getByRole("search").boundingBox())!;
   expect(Math.abs(lead.y - form.y)).toBeLessThanOrEqual(12);
   expect(form.x).toBeGreaterThan(lead.x + lead.width);
-  const off = await page.evaluate(() => document.documentElement.scrollHeight);
+  const off = (await intro.boundingBox())!.height;
   await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
   await page.reload();
   await expect(intro.getByRole("complementary")).toHaveCount(0);
-  const on = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(on).toBe(off);
+  expect((await intro.boundingBox())!.height).toBe(off);
 });

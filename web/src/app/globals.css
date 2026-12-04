@@ -57,10 +57,23 @@
   --stamp-progress: var(--printing-ink);
   --stamp-neutral: var(--ink-muted);
 
-  /* Help Mode marginalia */
-  --help-bg: #f7f1df;
+  /* Help Mode marginalia (Figma: Help Mode v1, 09.3 Components).
+     A manila slip with a 4px rule on the left; the rule's color names the kind. */
+  --help-bg: #efe3c2; /* 12:1 with ink */
   --help-border: var(--admin-red);
   --help-ink: var(--printing-ink);
+  --help-rule-definition: #6b4a2b;
+  --help-rule-status: var(--printing-ink);
+  --help-rule-effective: var(--institutional-green);
+  --help-rule-proposed: var(--admin-red);
+  --help-rule-source: #6f6a5c;
+  --help-rule-guide: #6b4a2b;
+  --help-margin-w: 22rem;
+
+  /* Editorial rhythm for long documents (bill pages): whitespace, not rules,
+     separates sections. */
+  --space-section: clamp(4rem, 2.5rem + 4vw, 7rem);
+  --space-block: 1.75rem;
 
   /* Amendment markup in bill text */
   --text-added-bg: #e4e9e2;
@@ -535,3 +548,82 @@ html[data-help="on"] .help-off-only {
   outline: 1px dashed var(--c);
   outline-offset: -3px;
 }
+
+
+/* ---- Help Mode slips (Figma 09.3) ------------------------------------- */
+.help-note {
+  background: var(--help-bg);
+  color: var(--help-ink);
+  border-left: 4px solid var(--help-rule-guide);
+  padding: 0.875rem 1.125rem 0.875rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  max-width: 40rem;
+}
+.help-note[data-kind="definition"] { border-left-color: var(--help-rule-definition); }
+.help-note[data-kind="status"] { border-left-color: var(--help-rule-status); }
+.help-note[data-kind="effective"] { border-left-color: var(--help-rule-effective); }
+.help-note[data-kind="proposed"] { border-left-color: var(--help-rule-proposed); }
+.help-note[data-kind="source"] { border-left-color: var(--help-rule-source); }
+/* Missing data is drawn as an outline, not a fill: nothing is there. */
+.help-note[data-kind="missing"] {
+  background: transparent;
+  border: 1px dashed var(--control-border);
+  border-left: 4px dashed var(--help-rule-source);
+}
+.help-note__kicker {
+  font-family: var(--font-meta);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.help-note[data-kind="effective"] .help-note__kicker { color: var(--help-rule-effective); }
+.help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red-deep); }
+.help-note__title { font-weight: 500; margin-top: 0.25rem; }
+.help-note__source {
+  font-family: var(--font-meta);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 0.5rem;
+}
+@media (forced-colors: active) {
+  .help-note { border: 1px solid CanvasText; border-left-width: 4px; }
+}
+
+/* ---- Bill page template ------------------------------------------------
+   One composition for every bill: a 12-column page; reading content in columns
+   1-8; Help Mode slips in a margin at columns 9-12 on desktop. The margin is
+   reserved whether Help Mode is on or off, so switching never reflows the text.
+   Below desktop, slips sit under the heading of what they explain. */
+.doc-flow > * + * { margin-top: var(--space-section); }
+.doc-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-block);
+}
+.doc-section__body > * + * { margin-top: var(--space-block); }
+.doc-section__margin { display: grid; gap: 1rem; align-content: start; }
+@media (min-width: 64rem) {
+  .doc-section {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .doc-section__head,
+  .doc-section__body { grid-column: 1 / span 8; }
+  .doc-section__margin {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--masthead-h) + 1.5rem);
+    align-self: start;
+  }
+}
+
+/* The Help Mode status strip under the masthead (Figma: "HELP MODE ON"). */
+.help-strip {
+  background: var(--help-bg);
+  border-bottom: 1px solid var(--folder-edge);
+}
+/* A ruled index inside a section (Explore the record): rows carry their own rules. */
+.doc-section__body.doc-index > * + * { margin-top: 0; }

@@ -415,3 +415,42 @@ export async function getRecentlyEnacted(limit = 5): Promise<BillListItem[]> {
       limit ${limit}`,
   );
 }
+
+export type BillPreview = {
+  bill: BillListItem & { session_name: string; subjects: string[]; filed_date: string | null };
+  authors: Sponsor[];
+  actionCount: number;
+  versionCount: number;
+  /** The newest approved summary, if any (RLS returns only approved ones). */
+  summary: Summary | null;
+};
+
+/** What the directory's record preview shows: a light subset of getBill. */
+export async function getBillPreview(session: string, billType: string, number: number): Promise<BillPreview | null> {
+  return asPublic(async (tx) => {
+    const [bill] = await tx<BillPreview["bill"][]>`
+      select b.id, b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
+             b.status_date::text, b.last_action_text, b.last_action_date::text, b.last_synced_at, b.subjects,
+             s.name as session_name, fd.filed_date::text as filed_date
+      from bills b join legislative_sessions s on s.id = b.session_id ${filedDateJoin(tx)}
+      where b.session_id = ${session} and b.bill_type = ${billType} and b.bill_number = ${number}`;
+    if (!bill) return null;
+    const legislature = Number(/^(\d{2,3})/.exec(session)?.[1] ?? 0);
+    const [authors, [counts], [summary]] = await Promise.all([
+      tx<Sponsor[]>`
+        select l.display_name, s.role, l.chamber, t.party, t.district
+        from bill_sponsors s join legislators l on l.id = s.legislator_id
+        left join legislator_terms t on t.legislator_id = l.id and t.legislature_number = ${legislature}
+        where s.bill_id = ${bill.id} and s.role in ('author', 'sponsor')
+        order by array_position(array['author','sponsor'], s.role), s.position`,
+      tx<{ actions: number; versions: number }[]>`
+        select (select count(*)::int from bill_actions where bill_id = ${bill.id}) as actions,
+               (select count(*)::int from bill_versions where bill_id = ${bill.id}) as versions`,
+      tx<Summary[]>`
+        select s.id, v.version_code, v.description as version_description, s.reviewed_at, s.content
+        from ai_summaries s join bill_versions v on v.id = s.bill_version_id
+        where s.bill_id = ${bill.id} order by v.ordinal desc limit 1`,
+    ]);
+    return { bill, authors, actionCount: counts.actions, versionCount: counts.versions, summary: summary ?? null };
+  });
+}

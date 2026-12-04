@@ -2,21 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COVERAGE } from "@/config/coverage";
 import { PageHeader } from "@/components/admin/page-header";
-import { IndexRow } from "@/components/admin/index-row";
+import { DirectoryEntry } from "@/components/directory/directory-entry";
+import { PreviewLinks } from "@/components/directory/preview-links";
+import { RecordPreview } from "@/components/directory/record-preview";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { CoverageNotice, DataUnavailable } from "@/components/notices";
 import { RememberSearch } from "@/components/search-context";
 import { OFFICIAL_SITE } from "@/config/brand";
-import { getFreshness, getSessions, getTopics, searchBills } from "@/lib/bills";
+import {
+  getBillPreview,
+  getFreshness,
+  getSessions,
+  getTopics,
+  searchBills,
+  type BillPreview,
+} from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import {
   PAGE_SIZE,
   billsHref,
+  billSlug,
   defaultSort,
   parseBillFilters,
+  parseBillSlug,
 } from "@/lib/search-params";
 import { STATUS_LABELS, statusLabel } from "@/lib/status";
 
@@ -48,7 +59,30 @@ export default async function BillsPage({
       searchBills(filters),
       getFreshness(),
     ]);
-    data = { sessions, topics, results, freshness };
+    // The record shown in the preview pane (desktop): the one asked for, else the first result.
+    const asked =
+      typeof raw.preview === "string"
+        ? /^(\d{2,3}(?:R|\d))-(.+)$/.exec(raw.preview)
+        : null;
+    const askedBill = asked ? parseBillSlug(asked[2]) : null;
+    const target =
+      asked && askedBill
+        ? { session: asked[1], ...askedBill }
+        : results.bills[0]
+          ? {
+              session: results.bills[0].session_id,
+              billType: results.bills[0].bill_type,
+              number: results.bills[0].bill_number,
+            }
+          : null;
+    let preview: BillPreview | null = target
+      ? await getBillPreview(target.session, target.billType, target.number)
+      : null;
+    if (!preview && asked && results.bills[0]) {
+      const b = results.bills[0];
+      preview = await getBillPreview(b.session_id, b.bill_type, b.bill_number);
+    }
+    data = { sessions, topics, results, freshness, preview };
   } catch (error) {
     if (error instanceof DataUnavailableError) {
       return (
@@ -61,7 +95,7 @@ export default async function BillsPage({
     throw error;
   }
 
-  const { sessions, topics, results, freshness } = data;
+  const { sessions, topics, results, freshness, preview } = data;
   const totalPages = Math.max(1, Math.ceil(results.total / PAGE_SIZE));
   const base = {
     q: filters.q,
@@ -107,7 +141,7 @@ export default async function BillsPage({
         action="/bills"
         role="search"
         aria-label="Search bills"
-        className="space-y-3 border-y border-ink py-4"
+        className="space-y-3 border-b border-rule pb-4"
       >
         <div>
           <label htmlFor="q" className="filing-label mb-1.5 block">
@@ -270,148 +304,179 @@ export default async function BillsPage({
         </SystemNotice>
       )}
 
-      <section aria-labelledby="results-heading" className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2
-            id="results-heading"
-            className="type-subsection"
-            aria-live="polite"
-          >
-            {results.total === 0
-              ? "No bills found"
-              : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
-            {filters.q && (
-              <span className="font-normal"> for “{filters.q}”</span>
-            )}
-          </h2>
-          <p className="text-sm text-ink-muted">
-            {(() => {
-              // The oldest check across sessions, so the line never overstates freshness.
-              const checks = freshness
-                .map((f) => f.last_successful_at)
-                .filter(Boolean) as (string | Date)[];
-              if (checks.length === 0)
-                return "Not yet checked against the official source";
-              const oldest = checks.reduce((a, b) =>
-                new Date(a) < new Date(b) ? a : b,
-              );
-              return `Checked against the official source ${formatDateTime(oldest)}`;
-            })()}
-          </p>
-        </div>
-
-        {active.length > 0 && (
-          <ul aria-label="Active filters" className="flex flex-wrap gap-1.5">
-            {active.map((f) => (
-              <li key={f.key}>
-                <Link
-                  href={billsHref({ ...base, [f.key]: null })}
-                  className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium no-underline hover:bg-surface"
-                >
-                  {f.label}
-                  <span aria-hidden="true" className="font-meta">
-                    ×
-                  </span>
-                  <span className="sr-only">(remove filter)</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {results.total === 0 ? (
-          <div className="space-y-3">
-            <SystemNotice
-              title={
-                hasFilters
-                  ? "No bills match this search"
-                  : "No bills are available"
-              }
+      <div className="grid-page items-start gap-y-10">
+        <section
+          aria-labelledby="results-heading"
+          className={
+            preview && results.bills.length > 0
+              ? "col-span-full space-y-3 lg:col-span-4"
+              : "col-span-full space-y-3"
+          }
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2
+              id="results-heading"
+              className="type-subsection"
+              aria-live="polite"
             >
-              <ul className="ml-5 list-disc space-y-1">
-                {filters.billNumber && (
-                  <li>
-                    {filters.billNumber.billType} {filters.billNumber.number}{" "}
-                    isn&apos;t in our index
-                    {filters.session ? ` for session ${filters.session}` : ""}.
-                    It may still exist on{" "}
-                    <a href={OFFICIAL_SITE.url} className="link">
-                      {OFFICIAL_SITE.name}
-                    </a>
-                    .
-                  </li>
-                )}
-                {active.length > 0 && (
-                  <li>
-                    <Link href={billsHref({ q: filters.q })} className="link">
-                      Search again without filters
-                    </Link>
-                  </li>
-                )}
-                {filters.q && !filters.billNumber && (
-                  <li>Try fewer or different words.</li>
-                )}
-                <li>This site holds {COVERAGE.short}.</li>
-              </ul>
-            </SystemNotice>
-            <HelpNote id="search.empty" />
-          </div>
-        ) : results.bills.length === 0 ? (
-          <SystemNotice
-            title={`There is no page ${filters.page} for this search`}
-          >
-            <p>
-              The results end at page {totalPages}.{" "}
-              <Link href={billsHref({ ...base, page: 1 })} className="link">
-                Go to the first page
-              </Link>
-            </p>
-          </SystemNotice>
-        ) : (
-          <>
+              {results.total === 0
+                ? "No bills found"
+                : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
+              {filters.q && (
+                <span className="font-normal"> for “{filters.q}”</span>
+              )}
+            </h2>
             <p className="text-sm text-ink-muted">
-              Showing {first}–{last} of {results.total.toLocaleString("en-US")}{" "}
-              · {SORT_DESCRIPTIONS[filters.sort]}
+              {(() => {
+                // The oldest check across sessions, so the line never overstates freshness.
+                const checks = freshness
+                  .map((f) => f.last_successful_at)
+                  .filter(Boolean) as (string | Date)[];
+                if (checks.length === 0)
+                  return "Not yet checked against the official source";
+                const oldest = checks.reduce((a, b) =>
+                  new Date(a) < new Date(b) ? a : b,
+                );
+                return `Checked against the official source ${formatDateTime(oldest)}`;
+              })()}
             </p>
-            <ol className="border-t border-ink">
-              {results.bills.map((bill) => (
-                <IndexRow key={bill.id} bill={bill} headingLevel={3} />
-              ))}
-            </ol>
-          </>
-        )}
+          </div>
 
-        {totalPages > 1 && (
-          <nav
-            aria-label="Pagination"
-            className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-sm"
+          {active.length > 0 && (
+            <ul aria-label="Active filters" className="flex flex-wrap gap-1.5">
+              {active.map((f) => (
+                <li key={f.key}>
+                  <Link
+                    href={billsHref({ ...base, [f.key]: null })}
+                    className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium no-underline hover:bg-surface"
+                  >
+                    {f.label}
+                    <span aria-hidden="true" className="font-meta">
+                      ×
+                    </span>
+                    <span className="sr-only">(remove filter)</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {results.total === 0 ? (
+            <div className="space-y-3">
+              <SystemNotice
+                title={
+                  hasFilters
+                    ? "No bills match this search"
+                    : "No bills are available"
+                }
+              >
+                <ul className="ml-5 list-disc space-y-1">
+                  {filters.billNumber && (
+                    <li>
+                      {filters.billNumber.billType} {filters.billNumber.number}{" "}
+                      isn&apos;t in our index
+                      {filters.session ? ` for session ${filters.session}` : ""}
+                      . It may still exist on{" "}
+                      <a href={OFFICIAL_SITE.url} className="link">
+                        {OFFICIAL_SITE.name}
+                      </a>
+                      .
+                    </li>
+                  )}
+                  {active.length > 0 && (
+                    <li>
+                      <Link href={billsHref({ q: filters.q })} className="link">
+                        Search again without filters
+                      </Link>
+                    </li>
+                  )}
+                  {filters.q && !filters.billNumber && (
+                    <li>Try fewer or different words.</li>
+                  )}
+                  <li>This site holds {COVERAGE.short}.</li>
+                </ul>
+              </SystemNotice>
+              <HelpNote id="search.empty" />
+            </div>
+          ) : results.bills.length === 0 ? (
+            <SystemNotice
+              title={`There is no page ${filters.page} for this search`}
+            >
+              <p>
+                The results end at page {totalPages}.{" "}
+                <Link href={billsHref({ ...base, page: 1 })} className="link">
+                  Go to the first page
+                </Link>
+              </p>
+            </SystemNotice>
+          ) : (
+            <>
+              <p className="text-sm text-ink-muted">
+                Showing {first}–{last} of{" "}
+                {results.total.toLocaleString("en-US")} ·{" "}
+                {SORT_DESCRIPTIONS[filters.sort]}
+              </p>
+              <PreviewLinks>
+                <ol className="border-t border-ink">
+                  {results.bills.map((bill) => (
+                    <DirectoryEntry
+                      key={bill.id}
+                      bill={bill}
+                      selected={preview?.bill.id === bill.id}
+                      previewHref={billsHref({
+                        ...base,
+                        page: filters.page,
+                        preview: `${bill.session_id}-${billSlug(bill.bill_type, bill.bill_number)}`,
+                      })}
+                    />
+                  ))}
+                </ol>
+              </PreviewLinks>
+            </>
+          )}
+
+          {totalPages > 1 && (
+            <nav
+              aria-label="Pagination"
+              className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-sm"
+            >
+              <span>
+                {filters.page > 1 && (
+                  <Link
+                    href={billsHref({ ...base, page: filters.page - 1 })}
+                    className="button button-secondary"
+                  >
+                    ← Previous
+                  </Link>
+                )}
+              </span>
+              <span className="meta">
+                Page {filters.page} of {totalPages}
+              </span>
+              <span className="text-right">
+                {filters.page < totalPages && (
+                  <Link
+                    href={billsHref({ ...base, page: filters.page + 1 })}
+                    className="button button-secondary"
+                  >
+                    Next →
+                  </Link>
+                )}
+              </span>
+            </nav>
+          )}
+        </section>
+
+        {preview && results.bills.length > 0 && (
+          <section
+            aria-label="Record preview"
+            tabIndex={0}
+            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)] lg:col-span-8 lg:block lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto lg:pr-2"
           >
-            <span>
-              {filters.page > 1 && (
-                <Link
-                  href={billsHref({ ...base, page: filters.page - 1 })}
-                  className="button button-secondary"
-                >
-                  ← Previous
-                </Link>
-              )}
-            </span>
-            <span className="meta">
-              Page {filters.page} of {totalPages}
-            </span>
-            <span className="text-right">
-              {filters.page < totalPages && (
-                <Link
-                  href={billsHref({ ...base, page: filters.page + 1 })}
-                  className="button button-secondary"
-                >
-                  Next →
-                </Link>
-              )}
-            </span>
-          </nav>
+            <RecordPreview preview={preview} />
+          </section>
         )}
-      </section>
+      </div>
     </div>
   );
 }

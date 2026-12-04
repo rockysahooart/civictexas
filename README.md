@@ -2,7 +2,7 @@
 
 **Texas legislation, made accessible.**
 
-TexCivic is an independent, nonpartisan civic technology project that aims to make Texas state legislation easier to follow, read and understand. The planned platform will bring together legislative updates, plain-language bill summaries, original legislative documents and space for community feedback in one place.
+TexCivic is an independent, nonpartisan civic information platform designed and developed by [Rocky Sahoo](https://rockysahoo.space) to make Texas legislation easier to understand, follow and engage with. Built on official legislative records, TexCivic aims to make government more accessible, transparent and approachable for everyone.
 
 **Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries use Claude (Anthropic) for a small, reviewed set of recently filed bills.
 

@@ -77,14 +77,14 @@ shown, grouped by code, and placed in "What does it mean?" beside the explanatio
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px (Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24). Related label and value: 4. Items in a group: 8–16. Between groups: 24–32. Between sections: 48–64. After a page title: 64–96.
 - Grid (`.grid-page`): 4 columns on phones, 8 from 768px, 12 from 1024px, with 16, 24 and 32px gutters, inside the page margins (16, 24, 32px) and `--page-max`. Page sections span whole columns (`col-span-full lg:col-span-8`, `3 + 9` on the Legislature and transparency pages). Lists inside a section repeat the grid's columns and gutters (`IndexRow`: identifier and stamp in the first two columns, caption and dates from column 3), so their lines land on page columns. Rules run the width of the section they head.
 - Directory (`/bills`, master-detail): below the search, desktop splits into a compact index (columns 1–4) and a sticky record preview (columns 5–12). Index entries (`DirectoryEntry`): identifier in IBM Plex Mono at 24px, status as plain text, caption clamped to three lines, filing date; the selected entry sits on manila (`bg-folder`), others warm on hover; thin rules inset to the column edge. A plain click on desktop shows the record in the preview without leaving the directory (`PreviewLinks`, capture phase, `?preview=90R-HB1372` in the address so it can be shared); modified clicks, phones and no-JavaScript open the full bill page, which every entry links to. The preview (`RecordPreview`): session, the identifier at title scale, the caption as a regular-weight headline, "Open the full record", standing and stage timeline, the reviewed summary overview if one exists, then compact metadata. Phones get the index only, in natural reading order.
-- Masthead: one sticky row (wordmark, navigation from 1024px, Help Mode) on a single thin rule; on smaller screens the navigation is a row of text links beneath it. The current section is marked by ink and a 2px rule under the link. No tabs, boxes or accent bars.
+- Masthead (Figma v1): one sticky row on the card color above a 1px ink rule: wordmark, the mono label "Independent · Nonpartisan" (from 1280px), navigation as 14px ink links from 1024px, then Help Mode. Below 1024px a bordered "Menu" button beside Help Mode opens the navigation under the masthead. The current section is set in semibold with a 2px ink rule under the link. No tabs or boxes.
 - Homepage modules (`SectionModule`, `LaneList`, `LaneRow` in `components/admin/lane-list.tsx`): every section after the intro is a full-width module: a 2px ink rule, a full-width `type-section` headline, then on desktop a note lane (columns 1–3: context and links, small and muted) and a list lane (columns 4–12). Rows use CSS subgrid, so their lanes are page columns: identifier 4–5, caption or action 6–10, status and date 11–12 (tablet: 1–2, 3–6, 7–8; phone: identifier and status on the first line, caption below). Status there is plain text, not a stamp. The intro is two columns on one baseline: the lead and the primary action ("Explore legislation", a solid button) in columns 1–4, and a compact search (secondary button) in columns 6–10, starting on the caption lane. The intro carries no help slips or notices, so Help Mode never changes its height; coverage is stated once, in the Coverage module. Modules: Recently filed, Became law, Coverage. No module repeats another (filing actions are not listed twice) and none teaches; explanations live in Help Mode and technical sync detail on Sources & Transparency. Modules are separated by 80px (112px desktop).
 - Help slips cite outside authorities only, with the date they were checked against them. Slips describing the site itself carry no citation. Help never narrows a reading column in a section already narrower than the page; it sits above the content at full measure instead. `e2e/homepage.spec.ts` checks that every module's edges line up.
 - Monospace (IBM Plex Mono) is for identifiers, dates, counts, codes and section numbers only. Sentences, captions and status lines are Schibsted Grotesk, even when they contain a date.
 - Help Mode margin notes get their own column only while Help Mode is on (`.help-columns`); with it off, content keeps the section's full width.
 - Figures (`Figure`) hold the title rule, graphic, key, readout and caption to one width (`max-w-3xl`).
 - Long reference lists show the first few items and fold the rest into a disclosure (`StatuteUnits`, subject lists).
-- Hierarchy is set by type, alignment and functional rules: a 2px ink rule opens a major section, a 1px ink rule a figure or index, 1px gray rules separate entries. No cards, no nested boxes, no colored accent bars.
+- Hierarchy is set by type, scale, whitespace and alignment. Sections are separated by whitespace. A 1px ink rule opens an index or figure, and 1px hairlines (`--rule`) separate entries. No cards and no nested boxes.
 - Removed in this pass and not to be reintroduced: uppercase tracked eyebrow labels, section codes (A, B, 01…), figure numbers, navigation codes, red-bar callouts for ordinary information.
 
 ## Components
@@ -235,8 +235,8 @@ Every bill page uses one composition, whatever its status, summary or length (`c
 - **Toggle:** a switch (`role="switch"`, `aria-checked`) with a boxed mono OFF/ON tag. The ON tag is manila.
 - **Status strip:** when Help Mode is on, a manila strip under the masthead reads "HELP MODE ON" and says that explanations appear next to what they explain and the official record is unchanged.
 - **Slips (`HelpNote`):**
-  - A manila note with a 4px rule on the left, a mono uppercase label naming its kind, the term in medium weight, one plain sentence, an optional "Learn more" disclosure, and the outside source in mono.
-  - The kind sets the label and rule color (`helpKind()` in `lib/help/registry.ts`): definition (brown), status (ink), when it takes effect (green), proposed (red), where this comes from (gray), how to (brown). Missing data is drawn as a dashed outline with no fill.
+  - A manila-soft slip (12/16/14px padding, 6px between lines). It holds a mono 11px uppercase kicker that names its kind in the kind's color, the term in semibold 14px, one plain 14px sentence, an optional "Learn more" disclosure and the outside source in mono 12px. It has no side rule.
+  - The kind sets the kicker's words and color (`helpKind()` in `lib/help/registry.ts`): definition and how-to (kraft), status (ink), when it takes effect (green), proposed (red), where this comes from and why this is missing (ink-soft). Missing data has no fill and a dashed outline.
   - Slips describing the site itself carry no citation.
 - **Placement:**
   - On desktop, slips sit in the margin (columns 9–12) beside the section they explain. The margin is reserved with Help Mode off too, so switching never reflows the text.
@@ -267,3 +267,39 @@ Shared tokens in `globals.css`. Pages use these instead of their own margins, pa
 - **Index row:** the identifier (mono, 20px), the session code (mono, 11px, uppercase) and the status (12px) share one line. Below them come the caption (14px) and the filing date (mono, 12px). Each row has one hairline beneath it.
 - The selected row's manila background extends 12px into the gutter on each side, while its text stays on the column edge.
 - **Record preview:** the groups are separated by whitespace, with no rules.
+
+
+## Rule: no accent bars (permanent)
+
+TexCivic never uses decorative vertical accent bars, thick left borders or colored side or top strips. This applies to cards, callouts, notices, Help Mode notes, selected states and section headings.
+
+- Emphasis comes from typography, scale, whitespace, alignment and a restrained background tint: manila-soft for help, the warning, error and success tints for system conditions, and manila for the selected index row.
+- Removing a bar never means adding another border, an icon or other decoration in its place.
+- **Allowed, because they carry information:**
+  - focus outlines;
+  - the 2px rule under the current navigation link;
+  - the bordered status stamp (legislative status in words);
+  - the progress timeline;
+  - data-visualization marks, such as the passage threshold line in `VoteTally`;
+  - the dashed outline that marks missing data;
+  - the 1px ink rule that opens an index;
+  - hairlines between entries.
+- Enforced by `e2e/fidelity.spec.ts` ("no accent bars"). It fails if any visible element on the main routes has a side border thicker than 1px, or a colored top border of 2px or more outside the allowed list.
+
+## Figma → production component map (Figma file V4wcL2bzXqhitRq1bHBD1g)
+
+| Figma | Production | Treatment |
+|---|---|---|
+| Masthead (72:8836) | `layout.tsx` header, `SiteNav`, `MobileMenu` | Card color, 1px ink rule, 14px medium ink links, bordered "Menu" on phones; compact sticky height kept so Help Mode stays reachable |
+| Help Mode status (72:8850) | `.help-strip` | Manila-soft, manila-deep bottom hairline, mono 11 label, 12px text |
+| Help toggle (68:2304) | `HelpToggle` | 44px, 12/6 padding, 20px "?" mark with a 1.5px border, 14px semibold, mono 11 ON/OFF tag (manila when on) |
+| Help note (68:2350) | `HelpNote`, `HelpPanel`, `Term` | As above, without the side rule |
+| Search field (17:2375) | `.control.control-search` | 48px, 2px ink border, card |
+| Select (17:2388) | `.filing-label` + `select.control` | Mono 11 uppercase label, 6px gap, 1px ink box on card, 14px value |
+| Button (17:2366/2370) | `.button`, `.button-secondary` | 40px+ (44px touch), 20px padding, 14px semibold, square corners |
+| Stamp (17:2323…) | `StatusStamp` | 1.5px rule in the status tone, mono semibold 12px uppercase, 0.1em tracking |
+| Bill row (72:8874) | `DirectoryEntry` | Identifier, session and stamp on one line; caption 14px; mono 12px date; 14px padding, 6px gaps |
+| Footer (72:8930) | `layout.tsx` footer | 1px ink rule, 20/28 padding, mono 11 label, 12px text in ink-soft |
+| Colors (admin/*) | `:root` | paper #f6f2e9, card #fcfaf5, ink #1b1a17, ink-soft #4e4840, manila #e4ce98, manila-soft #f0e3bf, kraft #5e4a2e, rule #c9bfa9, rule-strong #8c8270, green #2f5c40, red #9a2f22 |
+
+Figma typefaces (Inter, Courier Prime) are translated to Schibsted Grotesk and IBM Plex Mono. Titles keep production's oversized regular-weight scale.

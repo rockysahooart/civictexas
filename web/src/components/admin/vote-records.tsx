@@ -113,7 +113,7 @@ export function RecordVoteList({
         )}
 
         {v.records.length > 0 && !listOk && (
-          <p className="border-l-4 border-warning-ink bg-warning px-3 py-1.5 text-sm text-warning-ink">
+          <p className="bg-warning px-3 py-1.5 text-sm text-warning-ink">
             The member list doesn&apos;t match these totals, so no seat diagram is drawn. Check the journal for the
             official record.
           </p>

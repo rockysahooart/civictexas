@@ -247,7 +247,7 @@ export function SeatChart({
         ref={readout}
         data-viz-block="readout"
         aria-live="polite"
-        className="sticky bottom-0 z-10 -mx-3 max-h-[40svh] overflow-y-auto border-t-2 border-ink bg-paper px-3 py-2 sm:static sm:mx-0 sm:max-h-none sm:overflow-visible sm:border sm:border-rule"
+        className="sticky bottom-0 z-10 -mx-3 max-h-[40svh] overflow-y-auto border-t border-ink bg-paper px-3 py-2 sm:static sm:mx-0 sm:max-h-none sm:overflow-visible sm:border sm:border-rule"
       >
         {current ? (
           <div className="space-y-1">

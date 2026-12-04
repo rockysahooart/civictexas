@@ -27,7 +27,7 @@ export default function AboutPage() {
       />
 
       <section className="measure space-y-3" aria-labelledby="purpose">
-        <h2 id="purpose" className="type-subsection border-t-2 border-ink pt-3 pb-1">
+        <h2 id="purpose" className="type-subsection">
           Purpose
         </h2>
         <p>
@@ -53,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="offers">
-        <h2 id="offers" className="type-subsection border-t-2 border-ink pt-3 pb-1">
+        <h2 id="offers" className="type-subsection">
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
@@ -72,7 +72,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="independence">
-        <h2 id="independence" className="type-subsection border-t-2 border-ink pt-3 pb-1">
+        <h2 id="independence" className="type-subsection">
           Independence
         </h2>
         <p>
@@ -98,7 +98,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="credits">
-        <h2 id="credits" className="type-subsection border-t-2 border-ink pt-3 pb-1">
+        <h2 id="credits" className="type-subsection">
           Credits
         </h2>
         <p>

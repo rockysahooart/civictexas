@@ -56,3 +56,31 @@ for (const [width, margin] of [
     }
   });
 }
+
+// Design rule: no decorative accent bars, thick side borders or colored strips.
+// Allowed: focus outlines, the current-link underline, status stamps, timeline
+// and data-visualization marks, dashed missing-data outlines, 1px rules.
+for (const help of ["off", "on"] as const) {
+  test(`no accent bars, Help Mode ${help}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.context().addCookies([{ name: "ct_help", value: help, url: baseURL! }]);
+    for (const path of ["/", "/bills?q=school+finance", "/bills/89R/HB2", "/bills/90R/HB1353", "/legislature", "/transparency", "/about"]) {
+      await page.goto(path);
+      const offenders = await page.evaluate(() =>
+        [...document.querySelectorAll("body *")]
+          .filter((el) => {
+            if (el.closest("figure, svg, [data-viz], nav[aria-label='Main']")) return false;
+            const cs = getComputedStyle(el);
+            if (cs.display === "none" || cs.visibility === "hidden") return false;
+            const w = (side: string) => Number.parseFloat(cs.getPropertyValue(`border-${side}-width`)) || 0;
+            const s = (side: string) => cs.getPropertyValue(`border-${side}-style`);
+            const thickSide = (["left", "right"] as const).some((d) => s(d) !== "none" && w(d) > 1.5 && w(d) !== w(d === "left" ? "right" : "left"));
+            const strip = s("top") !== "none" && w("top") >= 2 && w("bottom") === 0 && w("left") === 0;
+            return thickSide || strip;
+          })
+          .map((el) => `${el.tagName}.${(el.getAttribute("class") || "").slice(0, 60)}`),
+      );
+      expect(offenders, path).toEqual([]);
+    }
+  });
+}

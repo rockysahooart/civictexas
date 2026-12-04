@@ -9,30 +9,32 @@
  */
 :root {
   /* Foundation */
-  --archive-paper: #f3f0e7;
-  --manila: #dcc79d;
-  --printing-ink: #25251f; /* 13.5:1 */
-  --admin-red: #8b3a30; /* 6.7:1; 4.6:1 on manila */
+  --archive-paper: #f6f2e9; /* Figma admin/paper */
+  --manila: #e4ce98; /* Figma admin/manila */
+  --printing-ink: #1b1a17; /* Figma admin/ink, 16:1 */
+  --admin-red: #9a2f22; /* Figma admin/red, 7.1:1 */
   --admin-red-deep: #7e3229; /* 7.8:1; 5.4:1 on manila */
-  --institutional-green: #465747; /* 6.8:1 */
-  --filing-gray: #8a8478; /* 3.3:1 (3.5:1 on surface): rules that separate or outline components stay visible */
+  --institutional-green: #2f5c40; /* Figma admin/green, 7.0:1 */
+  --filing-gray: #c9bfa9; /* Figma admin/rule: hairlines between rows; controls are outlined in ink */
+  --rule-dashed: #8c8270; /* Figma admin/rule-strong: dashed outlines (missing data) */
+  --kraft: #5e4a2e; /* Figma admin/kraft */
 
   /* Surfaces */
   --paper: var(--archive-paper);
-  --surface: #fbf9f3; /* records and documents laid on the desk */
+  --surface: #fcfaf5; /* Figma admin/card */
   --surface-sunken: #ebe6d9;
   --folder: var(--manila);
   --folder-edge: #c4ad7d;
 
   /* Text */
   --ink: var(--printing-ink);
-  --ink-muted: #4e4c44; /* 7.6:1 on paper, 5.2:1 on manila */
+  --ink-muted: #4e4840; /* Figma admin/ink-soft, 8.6:1 on paper */
   --ink-inverse: var(--archive-paper);
 
   /* Lines */
   --rule: var(--filing-gray);
   --rule-strong: var(--printing-ink);
-  --control-border: #7d776a; /* 3.9:1, meets non-text contrast */
+  --control-border: var(--printing-ink); /* Figma: controls are outlined in ink */
 
   /* Interaction */
   --link: var(--admin-red-deep);
@@ -59,15 +61,9 @@
 
   /* Help Mode marginalia (Figma: Help Mode v1, 09.3 Components).
      A manila slip with a 4px rule on the left; the rule's color names the kind. */
-  --help-bg: #efe3c2; /* 12:1 with ink */
+  --help-bg: #f0e3bf; /* Figma admin/manila-soft */
   --help-border: var(--admin-red);
   --help-ink: var(--printing-ink);
-  --help-rule-definition: #6b4a2b;
-  --help-rule-status: var(--printing-ink);
-  --help-rule-effective: var(--institutional-green);
-  --help-rule-proposed: var(--admin-red);
-  --help-rule-source: #6f6a5c;
-  --help-rule-guide: #6b4a2b;
   --help-margin-w: 22rem;
 
   /* Editorial rhythm for long documents (bill pages): whitespace, not rules,
@@ -400,11 +396,19 @@
     font-variant-numeric: tabular-nums;
   }
   /* Small label for form fields and table captions: sans, medium, sentence case. */
+  /* Figma Admin/Mono/Label 11: field labels, kickers, catalog labels. */
   .filing-label {
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
+    font-family: var(--font-meta);
+    font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  /* A definable term inside a small label keeps a 24px target (WCAG 2.5.8). */
+  .filing-label button {
+    min-height: 1.5rem;
   }
   .measure {
     max-width: var(--measure);
@@ -415,12 +419,13 @@
     min-height: 2.75rem;
     width: 100%;
     border: 1px solid var(--control-border);
-    border-radius: 2px;
+    border-radius: 0;
     background: var(--surface);
     color: var(--ink);
-    padding: 0.5rem 0.625rem;
+    padding: 0.5rem 0.625rem 0.5rem 0.75rem;
     font-size: 1rem;
   }
+  select.control { font-size: 0.875rem; }
   /* The search field: Figma's 48px field with a 2px ink rule. */
   .control-search {
     min-height: var(--control-h);
@@ -434,9 +439,11 @@
     justify-content: center;
     gap: 0.5rem;
     border: 1px solid var(--ink);
-    border-radius: 2px;
-    padding: 0.5rem 1.125rem;
-    font-weight: 500;
+    border-radius: 0;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.45;
     text-decoration: none;
     background: var(--ink);
     color: var(--ink-inverse);
@@ -450,7 +457,7 @@
     cursor: not-allowed;
   }
   .button-secondary {
-    background: transparent;
+    background: var(--paper);
     color: var(--ink);
   }
   .button-secondary:hover {
@@ -579,44 +586,61 @@ html[data-help="on"] .help-off-only {
 
 
 /* ---- Help Mode slips (Figma 09.3) ------------------------------------- */
+/* Help note (Figma 68:2350, without its side rule): a manila-soft slip, 12/16/14
+   padding, 6px between lines; the kind is stated by the mono kicker and its color.
+   Design rule: no accent bars, thick side borders or colored strips anywhere. */
 .help-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
   background: var(--help-bg);
   color: var(--help-ink);
-  border-left: 4px solid var(--help-rule-guide);
-  padding: 0.875rem 1.125rem 0.875rem 1rem;
-  font-size: 0.9375rem;
+  padding: 0.75rem 1rem 0.875rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   max-width: 40rem;
 }
-.help-note[data-kind="definition"] { border-left-color: var(--help-rule-definition); }
-.help-note[data-kind="status"] { border-left-color: var(--help-rule-status); }
-.help-note[data-kind="effective"] { border-left-color: var(--help-rule-effective); }
-.help-note[data-kind="proposed"] { border-left-color: var(--help-rule-proposed); }
-.help-note[data-kind="source"] { border-left-color: var(--help-rule-source); }
-/* Missing data is drawn as an outline, not a fill: nothing is there. */
+.help-note > * { margin: 0; }
+/* Missing data sits on paper with no fill: nothing is there. */
 .help-note[data-kind="missing"] {
   background: transparent;
-  border: 1px dashed var(--control-border);
-  border-left: 4px dashed var(--help-rule-source);
+  outline: 1px dashed var(--rule-dashed);
+  outline-offset: -1px;
 }
 .help-note__kicker {
   font-family: var(--font-meta);
   font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--kraft);
 }
-.help-note[data-kind="effective"] .help-note__kicker { color: var(--help-rule-effective); }
-.help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red-deep); }
-.help-note__title { font-weight: 500; margin-top: 0.25rem; }
+.help-note[data-kind="status"] .help-note__kicker { color: var(--ink); }
+.help-note[data-kind="source"] .help-note__kicker,
+.help-note[data-kind="missing"] .help-note__kicker { color: var(--ink-muted); }
+.help-note[data-kind="effective"] .help-note__kicker { color: var(--institutional-green); }
+.help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red); }
+.help-note__title { font-weight: 600; line-height: 1.45; }
 .help-note__source {
   font-family: var(--font-meta);
   font-size: 0.75rem;
-  color: var(--ink-muted);
-  margin-top: 0.5rem;
+  color: var(--ink);
 }
+.help-note__source a { color: inherit; }
 @media (forced-colors: active) {
-  .help-note { border: 1px solid CanvasText; border-left-width: 4px; }
+  .help-note { border: 1px solid CanvasText; }
+}
+
+/* ---- Masthead ------------------------------------------------------------
+   Sticky while it fits on one row. Widths are in rem, so with enlarged text
+   (where the masthead wraps) it scrolls with the page instead of covering it. */
+body { container: page / inline-size; }
+.masthead { position: relative; }
+.sticky-under-masthead { position: sticky; top: 0; }
+@container page (min-width: 22rem) {
+  .masthead { position: sticky; top: 0; }
+  .sticky-under-masthead { top: var(--masthead-h); }
 }
 
 /* ---- Bill page template ------------------------------------------------
@@ -653,6 +677,8 @@ html[data-help="on"] .help-off-only {
 .help-strip {
   background: var(--help-bg);
   border-bottom: 1px solid var(--folder-edge);
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 /* A ruled index inside a section (Explore the record): rows carry their own rules. */
 .doc-section__body.doc-index > * + * { margin-top: 0; }

@@ -66,8 +66,8 @@ export default async function Home() {
             Find a bill
           </label>
           <div className="mt-1.5 flex gap-2">
-            <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control" />
-            <button type="submit" className="button button-secondary shrink-0">
+            <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
+            <button type="submit" className="button min-h-[var(--control-h)] shrink-0">
               Search
             </button>
           </div>

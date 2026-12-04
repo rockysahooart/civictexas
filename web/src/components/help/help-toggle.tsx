@@ -55,18 +55,18 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
         aria-checked={on}
         onClick={toggle}
         data-cookie={HELP_COOKIE}
-        className="group inline-flex min-h-11 shrink-0 items-center gap-2 border border-ink px-2.5 text-sm font-medium whitespace-nowrap aria-checked:bg-ink aria-checked:text-ink-inverse"
+        className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 border border-ink bg-surface pr-1.5 pl-3 text-sm font-semibold whitespace-nowrap aria-checked:bg-ink aria-checked:text-ink-inverse"
       >
         <span
           aria-hidden="true"
-          className="hidden size-5 items-center justify-center border border-current font-meta text-xs leading-none sm:inline-flex"
+          className="hidden size-5 items-center justify-center border-[1.5px] border-current font-meta text-sm leading-none font-medium sm:inline-flex"
         >
           ?
         </span>
         Help Mode
         <span
           aria-hidden="true"
-          className="inline-flex h-6 items-center border border-current px-1.5 font-meta text-[0.6875rem] tracking-[0.08em] uppercase group-aria-checked:border-help group-aria-checked:bg-help group-aria-checked:text-ink"
+          className="inline-flex items-center border border-current px-2 py-1 font-meta text-[0.6875rem] leading-[1.4] font-medium tracking-[0.06em] uppercase group-aria-checked:border-folder group-aria-checked:bg-folder group-aria-checked:text-ink"
         >
           {on ? "On" : "Off"}
         </span>

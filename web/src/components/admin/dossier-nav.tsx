@@ -7,7 +7,7 @@ export function DossierNav({ items }: { items: { id: string; label: string }[] }
   return (
     <nav
       aria-label="Sections of this record"
-      className="sticky top-[var(--masthead-h)] z-20 -mx-[var(--page-inline)] border-b border-rule bg-paper px-[var(--page-inline)]"
+      className="sticky-under-masthead z-20 -mx-[var(--page-inline)] border-b border-rule bg-paper px-[var(--page-inline)]"
     >
       <ul className="flex gap-1 overflow-x-auto py-1 pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:thin] sm:pr-0 sm:[mask-image:none]">
         {items.map((item) => (

@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils";
 
 type Tone = "info" | "warning" | "error" | "success";
 
-// Plain notices are a ruled note, not a colored box. Only conditions the reader
-// must act on or be warned about (warning, error) carry a tinted slip.
+// Plain notices are type on paper. Conditions the reader must act on or be warned
+// about carry a restrained tint. No rules, bars or strips (design rule: no accents).
 const TONES: Record<Tone, string> = {
-  info: "border-t border-ink",
-  warning: "border-t-2 border-warning-ink bg-warning px-4 text-warning-ink",
-  error: "border-t-2 border-error-ink bg-error px-4 text-error-ink",
-  success: "border-t-2 border-success-ink bg-success px-4 text-success-ink",
+  info: "",
+  warning: "bg-warning px-4 text-warning-ink",
+  error: "bg-error px-4 text-error-ink",
+  success: "bg-success px-4 text-success-ink",
 };
 
 /** Notice for system conditions (outages, staleness, empty results). Never used for legislative facts. */

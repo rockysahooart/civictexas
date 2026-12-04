@@ -122,6 +122,46 @@ a misleading line used when no amended sections were detected (it said the bill 
 SB 485 summary repeated) and tells the model not to describe its inputs. Recurring generation is not enabled: every
 run is started by hand with an explicit `--budget`.
 
+## Second run, Dec. 4, 2026
+
+Owner-approved: the next 20 bills in filing order without a summary, inside the same $10 total budget.
+
+| | |
+| --- | --- |
+| Sync | Manual incremental 90R sync first (run 47395772465, succeeded; no upstream changes) |
+| Bills | Directory positions 11–30: SB 477–483, HCR 22, HB 1354–1365; HB 1353 replaced HCR 22 (see below) |
+| Model calls | 31: one per bill, plus one regeneration for each of the 10 that failed the editorial check |
+| Spend | **$4.1712** this run; **$5.3429** recorded in total, $4.6571 of the $10 left |
+| Automated checks | All current summaries pass. Five first-pass rejections and two regenerations were validator errors, fixed and re-checked with `revalidate` (no new calls) |
+| Editorial check | 13 pass: HB 1354, 1356, 1357, 1359, 1360, 1361, 1362, 1363; SB 478, 479, 480, 481, 483 |
+| Not published | HB 1353, 1355, 1358, 1364, 1365, SB 477, SB 482: the same problem came back after one regeneration (below). HCR 22: resolution |
+
+Validator fixes from this run:
+
+- A deletion right before punctuation left "enrollment , which" in the amended reading, and a deletion split across
+  lines (`[[-daily -]` / `[-attendance-]]`) wasn't joined: readings now drop the space before punctuation.
+- Text read from a PDF can keep deleted wording as plain brackets ("Texas [Legislative] Redistricting"): one more
+  reading drops them (and one keeps them without the brackets, for current-law quotes).
+- "If two-thirds of the members of each house vote for it" was flagged as advocacy: "vote for/against" is now flagged
+  only when someone is told to vote ("you should vote for", or a sentence that starts with "Vote for").
+- "If it became law" was flagged as presenting the bill as law: conditional forms are now ignored.
+- Combined citation labels ("SECTION 1 (Sec. 5.0155(b))", "Sec. 320.002, Labor Code (SECTION 1)") now cite the code
+  section they name.
+- Simple and concurrent resolutions (HR, SR, HCR, SCR) are skipped when planning: they are organized in WHEREAS and
+  RESOLVED clauses, which the citation checks can't verify (HCR 22 cited "First RESOLVED clause").
+
+Editorial check. Every statement was compared with the official text by an AI-assisted reviewer (Claude Code), as in the
+first run. Problems that came back after one regeneration, so a prompt change is needed rather than another attempt:
+
+- Explaining a term the bill doesn't define as if it did ("executory contract"), while the uncertainties say it's undefined.
+- "Stated" affected groups with an extra effect the bill doesn't state.
+- "May be appropriated only to the commission" rendered as "spent only by the commission".
+- A rule of construction ("may not be construed to prohibit … if") turned into an exclusive test ("but only if").
+- Applicability narrowed: "a district that is subject to … on or after the effective date" became "districts that
+  become subject".
+- Mechanism overstated: an online application "considered … submitted by mail" became "finish registering online";
+  a disqualifying contribution amount became a "donation limit".
+
 ## Audit, Dec. 3, 2026
 
 | Area | State |

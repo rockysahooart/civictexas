@@ -17,3 +17,13 @@ downscaled to 960px wide.
 | Sources and transparency, 390 | [before](before/390_transparency.jpg) | [after](after/390_transparency.jpg) |
 | HB 1344 text read from the PDF | (placeholder shown as text) | [390](after/390_doc_pdf_text_HB1344.jpg), [1440](after/1440_doc_pdf_text_HB1344.jpg) |
 | 89R SB 1 official PDF reader | (placeholder shown as text) | [390](after/390_doc_pdf_reader_89R_SB1.jpg), [1440](after/1440_doc_pdf_reader_89R_SB1.jpg) |
+
+## Seat diagrams (F-30), Dec. 4, 2026
+
+Figure captures with the last seat selected. `before/seat-charts/`: production before the fix. `after/seat-charts/`:
+branch `fix/seat-chart-geometry`, built locally and reading production data without writing.
+
+| Chamber | 390 | 768 | 1440 | 2560 |
+| --- | --- | --- | --- | --- |
+| House | [before](before/seat-charts/house-390.jpg) · [after](after/seat-charts/house-390.jpg) | [before](before/seat-charts/house-768.jpg) · [after](after/seat-charts/house-768.jpg) | [before](before/seat-charts/house-1440.jpg) · [after](after/seat-charts/house-1440.jpg) | [before](before/seat-charts/house-2560.jpg) · [after](after/seat-charts/house-2560.jpg) |
+| Senate | [before](before/seat-charts/senate-390.jpg) · [after](after/seat-charts/senate-390.jpg) | [before](before/seat-charts/senate-768.jpg) · [after](after/seat-charts/senate-768.jpg) | [before](before/seat-charts/senate-1440.jpg) · [after](after/seat-charts/senate-1440.jpg) | [before](before/seat-charts/senate-2560.jpg) · [after](after/seat-charts/senate-2560.jpg) |

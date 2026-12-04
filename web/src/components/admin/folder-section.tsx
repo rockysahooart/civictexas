@@ -25,7 +25,7 @@ export function FolderSection({
       <h2
         id={`${id}-heading`}
         className={cn(
-          "relative inline-flex items-baseline gap-3 border border-b-0 px-4 pt-2 pb-1.5 text-lg sm:text-xl",
+          "relative inline-flex max-w-full items-baseline gap-3 border border-b-0 px-4 pt-2 pb-1.5 text-lg sm:text-xl",
           tone === "manila" ? "border-folder-edge bg-folder" : "border-rule bg-surface-sunken",
         )}
       >
@@ -34,7 +34,7 @@ export function FolderSection({
             {label}
           </span>
         )}
-        {title}
+        <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{title}</span>
       </h2>
       <div className={cn("space-y-4 border-t-4 px-0 pt-4", tone === "manila" ? "border-folder" : "border-surface-sunken")}>{children}</div>
     </section>

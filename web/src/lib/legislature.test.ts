@@ -4,7 +4,10 @@ import {
   type Seat,
   categoriesFor,
   classifyVote,
+  chartWidthPercent,
+  gridColumns,
   gridLayout,
+  SEAT,
   hemicycleLayout,
   orderSeats,
   partyBreakdown,
@@ -78,21 +81,42 @@ describe("thresholds", () => {
 });
 
 describe("layouts", () => {
-  it.each([CHAMBER_SEATS.house, CHAMBER_SEATS.senate, 148, 1, 7])("hemicycle places exactly %i seats without overlap", (n) => {
-    const { points, r } = hemicycleLayout(n);
+  const inside = (p: { x: number; y: number }, b: { x: number; y: number; width: number; height: number }) =>
+    p.x - SEAT.extent >= b.x && p.x + SEAT.extent <= b.x + b.width && p.y - SEAT.extent >= b.y && p.y + SEAT.extent <= b.y + b.height;
+
+  it.each([CHAMBER_SEATS.house, CHAMBER_SEATS.senate, 148, 151, 1, 2, 7, 200])("hemicycle places exactly %i seats, none overlapping or clipped", (n) => {
+    const { points, r, viewBox, baseline } = hemicycleLayout(n);
     expect(points).toHaveLength(n);
     for (let i = 0; i < points.length; i++)
       for (let j = i + 1; j < points.length; j++)
-        expect(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)).toBeGreaterThanOrEqual(r * 2 * 0.98);
+        expect(Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y)).toBeGreaterThanOrEqual(r * 2 + 1);
+    // Every seat, with its selection and focus rings, inside the view box and clear of the baseline.
     for (const p of points) {
-      expect(p.x).toBeGreaterThanOrEqual(0);
-      expect(p.x).toBeLessThanOrEqual(200);
-      expect(p.y).toBeLessThanOrEqual(108);
+      expect(inside(p, viewBox)).toBe(true);
+      expect(p.y + SEAT.extent).toBeLessThan(baseline!);
     }
+    expect(baseline!).toBeLessThan(viewBox.y + viewBox.height);
   });
-  it("grid places every seat", () => {
-    expect(gridLayout(150, 10)).toMatchObject({ width: 100, height: 150 });
-    expect(gridLayout(31, 8).points).toHaveLength(31);
+
+  it.each([CHAMBER_SEATS.house, CHAMBER_SEATS.senate, 1, 9, 10, 11])("grid places %i seats inside its view box", (n) => {
+    const { points, viewBox } = gridLayout(n, gridColumns(n));
+    expect(points).toHaveLength(n);
+    for (const p of points) expect(inside(p, viewBox)).toBe(true);
+  });
+
+  it("draws House and Senate seats at the same scale", () => {
+    for (const layout of ["hemi", "grid"] as const) {
+      const make = (n: number) => (layout === "hemi" ? hemicycleLayout(n) : gridLayout(n, gridColumns(n)));
+      const house = make(CHAMBER_SEATS.house);
+      const senate = make(CHAMBER_SEATS.senate);
+      expect(house.r).toBe(senate.r);
+      // Rendered px per unit = container × percent / view box width; equal for both chambers.
+      const scale = (l: typeof house) => chartWidthPercent(l.viewBox, layout) / l.viewBox.width;
+      expect(scale(senate)).toBeCloseTo(scale(house), 6);
+      expect(chartWidthPercent(house.viewBox, layout)).toBe(100);
+    }
+    // More seats than the House: scales down to fit rather than overflowing.
+    expect(chartWidthPercent(hemicycleLayout(200).viewBox, "hemi")).toBe(100);
   });
 });
 

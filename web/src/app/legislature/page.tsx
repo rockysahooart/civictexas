@@ -84,7 +84,7 @@ export default async function LegislaturePage({
           Who holds the seats in each chamber, by party and district. The House has {CHAMBER_SEATS.house} members and the
           Senate {CHAMBER_SEATS.senate}.
         </p>
-        <p className="max-w-2xl border-l-4 border-accent bg-surface px-4 py-2.5 text-sm">
+        <p className="max-w-2xl border-l-4 border-accent bg-surface px-4 py-2.5 text-sm [overflow-wrap:anywhere]">
           <span className="filing-label mr-2 text-accent-deep">Supplementary</span>
           Member party and district come from Open States, not from the official bill records. Where they disagree with
           the official record, the official record wins.
@@ -202,7 +202,7 @@ export default async function LegislaturePage({
                       <summary className="min-h-11 py-2 font-semibold">
                         All {recorded} members as a list<span className="sr-only">, {CHAMBER_NAMES[chamber]}</span>
                       </summary>
-                      <div className="overflow-x-auto">
+                      <div className="relative overflow-x-auto">
                         <table className="w-full min-w-[18rem] border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-ink text-left">

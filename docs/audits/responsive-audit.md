@@ -18,10 +18,11 @@ errors), with screenshots at 390 and 1440. Findings: [findings register](finding
 | Section bar on phones | Last tab hidden, no cue | Edge fade (F-13) |
 | Seat chart on phones | Sticky readout could hide the focused seat | Kept clear (F-03) |
 | Official PDF | — | Frame from 640px; button at every width |
+| Seat diagrams (F-30) | Edge seats and rings clipped at every width; baseline through the bottom row; Senate seats 2.3× House seats | Nothing clipped at 14 widths, 200% text; House and Senate seats equal (`e2e/graphics.spec.ts`) |
 
 ## Width notes
 
-- **320–430**: single column; the section bar scrolls; seat marks are 33px with the member table below the chart.
+- **320–430**: single column; the section bar scrolls; seat targets are 31px (marks 24px) with the member table below the chart.
 - **768 and up**: the official PDF is embedded in place; folder tabs fit on one line.
 - **1920–2560**: no overflow and no stretched text lines in the sweep; layout is centred with wide margins.
 

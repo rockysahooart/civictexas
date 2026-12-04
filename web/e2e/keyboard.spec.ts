@@ -23,7 +23,9 @@ for (const width of [390, 1440]) {
           const b = el.getBoundingClientRect();
           const name = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40);
           if (b.width === 0 || b.height === 0) return { name, ok: true };
-          const indicator = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== "none";
+          // Seats in a diagram show focus as a ring drawn in the SVG, above every other seat.
+          const ring = el instanceof SVGElement && !!el.ownerSVGElement?.querySelector('[data-ring="focus"]');
+          const indicator = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== "none" || ring;
           // Probe a few points: the control is obscured only if all are covered.
           const pts = [
             [b.left + b.width / 2, b.top + b.height / 2],

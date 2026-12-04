@@ -59,3 +59,65 @@ export async function axeViolations(page: Page): Promise<string[]> {
 export async function expectNoProblems(problems: string[]) {
   expect(problems, problems.join("\n")).toEqual([]);
 }
+
+/**
+ * Geometry problems in figures, measured in the browser: any painted SVG shape
+ * (stroke included) reaching past its SVG's edge, an SVG or embedded frame
+ * wider than its container, a baseline or divider crossing a seat mark, parts
+ * of a figure (controls, diagram, legend, readout) overlapping each other, and
+ * horizontal page overflow. Hidden elements and closed <details> are skipped.
+ */
+export async function graphicProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const scale = (el: SVGGraphicsElement) => (el.ownerSVGElement ?? (el as unknown as SVGSVGElement)).getScreenCTM()?.a ?? 1;
+    const paints = (v: string) => !!v && v !== "none" && v !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(v);
+    const shown = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && !el.closest("details:not([open])") && getComputedStyle(el).visibility !== "hidden";
+    };
+    const where = (el: Element) => el.closest("[id]")?.id ?? el.tagName;
+    for (const svg of document.querySelectorAll<SVGSVGElement>("main svg")) {
+      if (!shown(svg) || svg.ownerSVGElement) continue;
+      const sr = svg.getBoundingClientRect();
+      const box = svg.parentElement!.getBoundingClientRect();
+      if (sr.right > box.right + 0.5 || sr.left < box.left - 0.5) out.push(`${where(svg)}: SVG wider than its container`);
+      for (const el of svg.querySelectorAll<SVGGraphicsElement>("circle,ellipse,rect,line,polyline,polygon,path,text")) {
+        if (el.closest("defs,pattern,clipPath,mask")) continue;
+        const cs = getComputedStyle(el);
+        if ((!paints(cs.fill) && !paints(cs.stroke)) || cs.display === "none") continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        const s = paints(cs.stroke) ? (parseFloat(cs.strokeWidth) * scale(el)) / 2 : 0;
+        const over = Math.max(sr.left - (r.left - s), r.right + s - sr.right, sr.top - (r.top - s), r.bottom + s - sr.bottom);
+        if (over > 0.75) out.push(`${where(svg)}: ${el.tagName}${el.closest("[data-seat]") ? " (seat)" : ""} clipped by ${over.toFixed(1)}px`);
+      }
+      for (const line of svg.querySelectorAll<SVGLineElement>(":scope > line")) {
+        const lr = line.getBoundingClientRect();
+        const s = (parseFloat(getComputedStyle(line).strokeWidth) * scale(line)) / 2;
+        const hit = [...svg.querySelectorAll(".seat-mark circle, [data-ring]")].some((c) => {
+          const r = c.getBoundingClientRect();
+          return r.bottom > lr.top - s && r.top < lr.bottom + s && r.right > lr.left && r.left < lr.right;
+        });
+        if (hit) out.push(`${where(svg)}: baseline crosses a seat`);
+      }
+    }
+    for (const frame of document.querySelectorAll("main iframe")) {
+      if (!shown(frame)) continue;
+      const fr = frame.getBoundingClientRect();
+      const box = frame.parentElement!.getBoundingClientRect();
+      if (fr.right > box.right + 0.5) out.push(`${where(frame)}: frame wider than its container`);
+    }
+    for (const chart of new Set([...document.querySelectorAll("[data-viz-block]")].map((b) => b.parentElement!))) {
+      // A sticky panel (the seat readout on phones) floats over the diagram by design.
+      const blocks = [...chart.querySelectorAll(":scope > [data-viz-block]")]
+        .filter((b) => shown(b) && getComputedStyle(b).position !== "sticky")
+        .map((b) => b.getBoundingClientRect());
+      for (let i = 1; i < blocks.length; i++)
+        if (blocks[i].top < blocks[i - 1].bottom - 0.5) out.push(`${where(chart)}: figure parts overlap`);
+    }
+    const overflow = document.documentElement.scrollWidth - innerWidth;
+    if (overflow > 0) out.push(`page overflows horizontally by ${overflow}px`);
+    return [...new Set(out)];
+  });
+}

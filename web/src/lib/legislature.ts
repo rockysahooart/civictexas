@@ -201,42 +201,111 @@ export function orderSeats(seats: Seat[]): Seat[] {
 export type Point = { x: number; y: number };
 
 /**
- * Positions for a conceptual semicircle of n seats in a 200×110 box, filled
- * left to right by angle so groups form wedges. Not a seating chart.
+ * Seat geometry, in SVG user units. Every chart draws seats at the same size and
+ * spacing, so a House seat and a Senate seat are the same size on screen when
+ * both charts are shown at their natural width (see `chartWidthPercent`).
  */
-export function hemicycleLayout(n: number): { points: Point[]; r: number; rows: number } {
-  if (n <= 0) return { points: [], r: 0, rows: 0 };
-  const rows = Math.max(2, Math.ceil(Math.sqrt(n / 2.4)));
-  const inner = 0.38;
-  const radii = Array.from({ length: rows }, (_, i) => inner + ((1 - inner) * i) / (rows - 1));
+export const SEAT = (() => {
+  const pitch = 10; // centre-to-centre distance between neighbouring seats
+  const r = 4; // mark radius, stroke included
+  const stroke = Math.max(r * 0.22, 0.5);
+  const ringR = r + stroke * 2.2; // selection ring (centre of its stroke)
+  const ringStroke = stroke * 1.6;
+  const focusR = ringR + ringStroke / 2 + 1.1; // keyboard focus ring, outside the selection ring
+  const focusStroke = 1;
+  /** Furthest any painted part of a seat reaches from its centre. */
+  const extent = focusR + focusStroke / 2;
+  return { pitch, r, stroke, ringR, ringStroke, focusR, focusStroke, extent, margin: extent + 0.9 };
+})();
+
+export type Box = { x: number; y: number; width: number; height: number };
+export type SeatLayout = { points: Point[]; r: number; rows: number; viewBox: Box; baseline?: number };
+
+/**
+ * Positions for a conceptual semicircle of n seats, filled left to right by
+ * angle so groups form wedges. Not a seating chart. Rows are one seat pitch
+ * apart and each row holds only as many seats as fit along its arc, so seats
+ * never overlap; the view box is derived from the outermost seat, its
+ * selection ring and its focus ring, so nothing is clipped. The baseline sits
+ * below the lowest seat's focus ring.
+ */
+export function hemicycleLayout(n: number): SeatLayout {
+  const { pitch, margin, extent } = SEAT;
+  if (n <= 0) return { points: [], r: SEAT.r, rows: 0, viewBox: { x: 0, y: 0, width: 2 * margin, height: 2 * margin } };
+  const capacity = (radius: number) => Math.floor((Math.PI * radius) / pitch) + 1;
+  let rows = 1;
+  let radii: number[] = [];
+  for (; ; rows++) {
+    const inner = Math.round(rows * pitch * 0.9); // inner radius grows with depth, keeping the familiar proportions
+    radii = Array.from({ length: rows }, (_, i) => inner + i * pitch);
+    if (radii.reduce((a, r) => a + capacity(r), 0) >= n) break;
+  }
+  // Seats per row in proportion to row length (largest remainder), within each row's capacity.
   const total = radii.reduce((a, b) => a + b, 0);
-  // Seats per row in proportion to row length; the outer row absorbs rounding.
-  const counts = radii.map((r) => Math.floor((n * r) / total));
-  counts[rows - 1] += n - counts.reduce((a, b) => a + b, 0);
-  const R = 95;
-  const cx = 100;
-  const cy = 102;
+  const exact = radii.map((r) => (n * r) / total);
+  const counts = exact.map((e, i) => Math.min(Math.floor(e), capacity(radii[i])));
+  const order = exact.map((e, i) => i).sort((a, b) => exact[b] - Math.floor(exact[b]) - (exact[a] - Math.floor(exact[a])) || b - a);
+  for (let left = n - counts.reduce((a, b) => a + b, 0), k = 0; left > 0; k++) {
+    const i = order[k % rows];
+    if (counts[i] < capacity(radii[i])) {
+      counts[i]++;
+      left--;
+    }
+  }
+  const outer = radii[rows - 1];
+  const cx = outer + margin;
+  const cy = outer + margin;
   const all: (Point & { angle: number })[] = [];
-  radii.forEach((r, i) => {
+  radii.forEach((radius, i) => {
     const c = counts[i];
     for (let j = 0; j < c; j++) {
       const angle = c === 1 ? Math.PI / 2 : Math.PI - (Math.PI * j) / (c - 1);
-      all.push({ x: cx + R * r * Math.cos(angle), y: cy - R * r * Math.sin(angle), angle });
+      all.push({ x: cx + radius * Math.cos(angle), y: cy - radius * Math.sin(angle), angle });
     }
   });
   all.sort((a, b) => b.angle - a.angle || a.y - b.y);
-  const seatR = Math.min(((1 - inner) * R) / (rows - 1) / 2.3, ((Math.PI * R * inner) / Math.max(counts[0], 1)) / 2.2);
-  return { points: all.map(({ x, y }) => ({ x, y })), r: seatR, rows };
+  const baseline = cy + extent + 0.8;
+  return {
+    points: all.map(({ x, y }) => ({ x, y })),
+    r: SEAT.r,
+    rows,
+    baseline,
+    viewBox: { x: 0, y: 0, width: 2 * cx, height: baseline + 0.8 },
+  };
 }
 
-/** Positions for a compact grid of n seats; `cols` per row, cell size 10. */
-export function gridLayout(n: number, cols: number): { points: Point[]; width: number; height: number } {
-  const points = Array.from({ length: n }, (_, i) => ({ x: (i % cols) * 10 + 5, y: Math.floor(i / cols) * 10 + 5 }));
-  return { points, width: cols * 10, height: Math.ceil(n / cols) * 10 };
+/** Positions for a compact grid of n seats, `cols` per row, one pitch apart. */
+export function gridLayout(n: number, cols: number): SeatLayout {
+  const { pitch, margin } = SEAT;
+  const pad = margin - pitch / 2;
+  const points = Array.from({ length: n }, (_, i) => ({ x: (i % cols) * pitch + pitch / 2, y: Math.floor(i / cols) * pitch + pitch / 2 }));
+  const rows = Math.ceil(n / cols);
+  return {
+    points,
+    r: SEAT.r,
+    rows,
+    viewBox: { x: -pad, y: -pad, width: cols * pitch + 2 * pad, height: rows * pitch + 2 * pad },
+  };
 }
 
+/** Grid columns: the same for every chamber, so grid seats are the same size. */
 export function gridColumns(n: number): number {
-  return n > 60 ? 10 : 8;
+  return Math.max(1, Math.min(10, n));
+}
+
+/** Reference widths: the full House at the widest the chart is drawn. */
+export const REFERENCE_WIDTH = {
+  hemi: hemicycleLayout(CHAMBER_SEATS.house).viewBox.width,
+  grid: gridLayout(CHAMBER_SEATS.house, 10).viewBox.width,
+};
+
+/**
+ * Width of a chart as a percentage of its container: proportional to its view
+ * box, so seats are drawn at one scale in every chart. Never wider than the
+ * container (a chart with more seats than the House scales down to fit).
+ */
+export function chartWidthPercent(box: Box, layout: "hemi" | "grid"): number {
+  return Math.min(100, (box.width / REFERENCE_WIDTH[layout]) * 100);
 }
 
 // ---------------------------------------------------------------------------

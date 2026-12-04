@@ -43,7 +43,7 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
         role="region"
         aria-label="Official bill text"
       >
-        <div className="mx-auto max-w-[72ch] font-document text-[0.95rem] leading-7 break-words whitespace-pre-wrap">
+        <div className="mx-auto max-w-[72ch] font-document text-[length:var(--text-document)] leading-[1.55] break-words whitespace-pre-wrap">
           {segments.map((segment, i) =>
             segment.kind === "anchor" ? (
               <span key={i} id={segment.id} className="scroll-mt-4" />

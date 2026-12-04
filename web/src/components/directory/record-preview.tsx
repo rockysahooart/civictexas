@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MetaList } from "@/components/admin/page-header";
+import { StatusStamp } from "@/components/admin/status-stamp";
 import { StageTimeline } from "@/components/admin/stage-timeline";
 import { cleanActionText } from "@/components/admin/index-row";
 import { Attribution } from "@/components/explanations/explanation-frame";
@@ -54,14 +55,15 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
       className="space-y-[var(--space-group)]"
     >
       <header className="space-y-[var(--space-stack)]">
-        <p className="text-sm text-ink-muted">{bill.session_name}</p>
+        <p className="meta text-ink-muted">{bill.session_name}</p>
+        {/* Figma's bill identity at its 390px size: Plex SemiBold 56, Inter SemiBold 20. */}
         <h2
           id="preview-heading"
-          className="font-meta text-[length:var(--text-title)] leading-[0.95] font-normal tracking-[-0.04em] [word-spacing:-0.3em]"
+          className="font-meta text-[3.5rem] leading-none font-semibold tracking-[-0.04em] [word-spacing:-0.25em]"
         >
           {bill.identifier}
         </h2>
-        <p className="max-w-[34ch] text-[length:var(--text-subsection)] leading-[1.15] font-normal tracking-[-0.012em] text-pretty">
+        <p className="type-caption max-w-[34ch] text-[1.25rem] leading-[1.3]">
           {bill.caption}
         </p>
         <p className="pt-[var(--space-stack)]">
@@ -76,8 +78,11 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
         aria-label="Where it stands"
         className="space-y-[var(--space-stack)]"
       >
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <StatusStamp status={bill.status} size="lg" />
+        </p>
         <p className="type-record">{STANDING_LABELS[standing]}</p>
-        <p className="measure text-ink-muted">
+        <p className="measure text-sm leading-normal text-ink-muted">
           {statusExplanation(bill.status, bill.bill_type)}
         </p>
         {billLike && step > 0 && (
@@ -97,10 +102,10 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
           aria-labelledby="preview-meaning"
           className="space-y-[var(--space-stack)]"
         >
-          <h3 id="preview-meaning" className="type-record">
+          <h3 id="preview-meaning" className="type-section">
             What does it mean?
           </h3>
-          <p className="measure text-lg leading-snug">{overview}</p>
+          <p className="measure">{overview}</p>
           <Attribution
             provenance={{
               reviewedAt: summary.reviewed_at,

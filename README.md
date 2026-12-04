@@ -306,7 +306,7 @@ The app runs on Vercel from `main`, with its database on Supabase and the sync o
 
 [Rocky Sahoo](https://rockysahoo.space). Product design, user experience, visual identity and development of TexCivic.
 
-Type: Schibsted Grotesk and IBM Plex Mono, self-hosted under the SIL Open Font License (`web/src/fonts`).
+Type: Inter, IBM Plex Mono and Courier Prime, self-hosted under the SIL Open Font License (`web/src/fonts`).
 
 ## Contributing
 

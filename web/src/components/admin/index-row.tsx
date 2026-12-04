@@ -45,10 +45,10 @@ export function IndexRow({
         wide ? "lg:grid-cols-12" : "lg:grid-cols-7",
       )}
     >
-      <Heading className="type-record col-span-2 self-baseline">
+      <Heading className="type-bill-number col-span-2 self-baseline">
         <Link
           href={href}
-          className="entry-link inline-flex min-h-11 items-center font-meta font-medium underline decoration-rule decoration-1 underline-offset-4 group-hover:decoration-ink md:min-h-0"
+          className="entry-link inline-flex min-h-11 items-center underline decoration-rule decoration-1 underline-offset-4 group-hover:decoration-ink md:min-h-0"
         >
           {bill.identifier}
           <span className="sr-only">, {bill.session_id} session</span>

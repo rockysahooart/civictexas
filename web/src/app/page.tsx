@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cleanActionText } from "@/components/admin/index-row";
 import { LaneList, LaneRow, SectionModule } from "@/components/admin/lane-list";
+import { StatusStamp } from "@/components/admin/status-stamp";
 import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { DataUnavailable } from "@/components/notices";
@@ -17,7 +18,6 @@ import { DataUnavailableError } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { recordFreshness } from "@/lib/freshness";
 import { billSlug } from "@/lib/search-params";
-import { statusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -41,37 +41,33 @@ export default async function Home() {
   const data = await loadOverview();
 
   return (
-    <div className="space-y-20 lg:space-y-28">
-      <section aria-labelledby="intro" className="grid-page gap-y-8 lg:gap-y-10">
-        <h1 id="intro" className="type-display col-span-full max-w-[21ch] lg:col-span-11">
-          You shouldn’t need a law degree to understand Texas laws.
-        </h1>
-        {/* Two columns on one baseline: what the site is for and the main way in on the
-            left (columns 1–4); a compact search on the right (6–10), starting on the same line as the captions in the lists below. */}
-        <div className="col-span-full space-y-6 md:col-span-4 lg:col-span-4">
-          <p className="text-lg leading-snug text-pretty sm:text-xl">
+    <div className="doc-flow">
+      {/* Figma home (72:8712): the headline, lead and ways in, in the reading column. */}
+      <section aria-labelledby="intro" className="doc-section">
+        <div className="doc-section__head space-y-[var(--space-stack)]">
+          <h1 id="intro" className="type-display">
+            You shouldn’t need a law degree to understand Texas laws.
+          </h1>
+          <p className="type-lede max-w-[45rem] text-pretty">
             Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
           </p>
-          <Link href="/bills" className="button inline-flex">
-            Explore legislation
-          </Link>
-        </div>
-        <form
-          action="/bills"
-          method="get"
-          role="search"
-          className="col-span-full self-start md:col-span-4 md:col-start-5 lg:col-span-5 lg:col-start-6"
-        >
-          <label htmlFor="home-q" className="filing-label block">
-            Find a bill
-          </label>
-          <div className="mt-1.5 flex gap-2">
-            <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
-            <button type="submit" className="button min-h-[var(--control-h)] shrink-0">
-              Search
-            </button>
+          <div className="space-y-6 pt-[var(--space-stack)]">
+            <Link href="/bills" className="button inline-flex">
+              Explore legislation
+            </Link>
+            <form action="/bills" method="get" role="search" className="max-w-[40rem]">
+              <label htmlFor="home-q" className="filing-label block">
+                Find a bill
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
+                <button type="submit" className="button min-h-[var(--control-h)] shrink-0">
+                  Search
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
+        </div>
       </section>
 
       {!data ? (
@@ -81,14 +77,14 @@ export default async function Home() {
           <SectionModule
             id="filed"
             title="Recently filed"
+            help={<HelpNote id="term.filed" />}
             note={
               <>
                 <p>
                   A <Term id="term.filed">filed</Term> bill is a proposal, not a law.
                 </p>
-                <HelpNote id="term.filed" />
                 <p>
-                  <Link href="/bills" className="link inline-flex min-h-11 items-center">
+                  <Link href="/bills" className="link">
                     All {data.counts.bills.toLocaleString("en-US")} bills
                   </Link>
                 </p>
@@ -107,7 +103,8 @@ export default async function Home() {
                     srContext={`, ${bill.session_id} session`}
                     tag={bill.session_id}
                     main={bill.caption}
-                    status={statusLabel(bill.status)}
+                    stamp={<StatusStamp status={bill.status} />}
+                    status={bill.filed_date ? "Filed" : undefined}
                     date={bill.filed_date ? formatDate(bill.filed_date) : undefined}
                   />
                 ))}
@@ -141,7 +138,7 @@ export default async function Home() {
                     tag={bill.session_id}
                     main={bill.caption}
                     detail={bill.last_action_text ? cleanActionText(bill.last_action_text) : undefined}
-                    status={statusLabel(bill.status)}
+                    stamp={<StatusStamp status={bill.status} />}
                     date={bill.status_date ? formatDate(bill.status_date) : undefined}
                   />
                 ))}
@@ -152,16 +149,14 @@ export default async function Home() {
           <SectionModule
             id="freshness"
             title="Coverage"
+            help={<HelpNote id="system.coverage" />}
             note={
-              <>
               <p>
                 {COVERAGE.sessions} Not real time.{" "}
                 <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
                   What&apos;s included
                 </Link>
               </p>
-              <HelpNote id="system.coverage" />
-              </>
             }
           >
             <LaneList label="Sessions on this site">

@@ -54,6 +54,22 @@ Display and titles: line height 0.98–1.02, tracking −0.035em to −0.03em, `
 
 **Not every heading is large.** A page has one title; sections use the section scale; everything inside a section uses record or body sizes. Long captions (over 140 characters) drop from subsection to record size.
 
+## Technical information
+
+Legislative identifiers and references are part of the identity of a record, not clutter to remove. Every bill page keeps,
+above the three questions: the identifier (display scale, Plex Mono), the short title when the bill text states one, the
+official caption labeled as the Legislature's wording, and a ruled metadata row (session, chamber of origin, filed, latest
+action, text version, last checked, status stamp). Search results and directory rows keep identifier, session, caption
+and status.
+
+Every technical element must serve identification, classification, navigation, comprehension, verification, comparison
+or source attribution. Set them in Plex Mono, aligned in rows or columns under a rule; never scatter codes for effect,
+never invent reference numbers, and never present a reviewed editorial title as an official name.
+
+**Statutory references** (`lib/statutes.ts`) are read from the "is amended" and "is repealed" clauses of the version
+shown, grouped by code, and placed in "What does it mean?" beside the explanation they support, with a Help Mode note.
+**Short titles** are shown only when the text says the Act "may be cited as" one. Neither is inferred.
+
 ## Grid, spacing and composition
 
 - Page frame: `--page-max` 96rem (1536px), side margins 16 / 24 / 32px. Titles, directories and figures use the width; reading text stops at `--measure`.

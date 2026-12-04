@@ -234,6 +234,17 @@ const ENTRIES: HelpEntry[] = [
     reviewed: REVIEWED,
   },
 
+  {
+    id: "term.statute-reference",
+    term: "Statutory references",
+    short:
+      "Texas law is organized into codes (Education Code, Tax Code…), divided into chapters, subchapters and sections. A bill changes the law by saying which of these it amends, adds to or repeals. The references here are copied from those clauses in the bill text.",
+    long: "A reference like “Section 37.001, Education Code” is to the law as it stands today. The bill text shows the proposed change: underlined words would be added and struck-through words removed. The current law itself is published at statutes.capitol.texas.gov.",
+    source: { label: "Texas Constitution and Statutes", url: "https://statutes.capitol.texas.gov/" },
+    contexts: ["bill"],
+    reviewed: REVIEWED,
+  },
+
   // ---- Guides for parts of a record -----------------------------------------
   {
     id: "guide.status",

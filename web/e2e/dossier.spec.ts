@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("Bill dossier", () => {
   test("shows identity, status, legislators and votes from the record", async ({ page }) => {
     await page.goto("/bills/89R/HB2#people");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("HB 2");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^HB 2, 89th Legislature/);
     await expect(page.getByText("Signed by the Governor").first()).toBeVisible();
     await expect(page.getByText("Buckley (R, District 54), Bernal (D, District 123), Guillen (R, District 31)")).toBeVisible();
     await expect(page.getByText("Creighton (R, District 4)")).toBeVisible();

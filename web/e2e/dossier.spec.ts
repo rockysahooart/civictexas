@@ -46,11 +46,11 @@ test.describe("Bill dossier", () => {
     const section = page.locator("#text");
     const fromPdf = section.getByText("Read from the PDF", { exact: true });
     const pdfOnly = section.getByText("This version is published as a PDF");
+    const text = page.getByRole("region", { name: "Official bill text" });
     // Before the recovery run reaches a database the version shows the PDF reader; after, the labeled text.
-    await expect(fromPdf.or(pdfOnly)).toBeVisible();
-    if (await fromPdf.isVisible()) {
-      await expect(page.getByRole("region", { name: "Official bill text" })).toContainText("H.B. No. 1344");
-    }
+    // Once TLC publishes the HTML, the official HTML replaces the PDF reading and the label goes away.
+    await expect(fromPdf.or(pdfOnly).or(text)).toBeVisible();
+    if (await text.isVisible()) await expect(text).toContainText("H.B. No. 1344");
     await expect(section.getByText(/not currently available/i)).toHaveCount(0);
   });
 

@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { FolderSection } from "@/components/admin/folder-section";
-import { PageHeader } from "@/components/admin/page-header";
-import { IndexRow } from "@/components/admin/index-row";
+import { cleanActionText } from "@/components/admin/index-row";
+import { LaneList, LaneRow, SectionModule } from "@/components/admin/lane-list";
 import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { CoverageNotice, DataUnavailable } from "@/components/notices";
@@ -18,6 +17,7 @@ import {
 import { DataUnavailableError } from "@/lib/db";
 import { formatDate, formatDateTime, isStale } from "@/lib/format";
 import { billSlug } from "@/lib/search-params";
+import { statusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -44,174 +44,204 @@ export default async function Home() {
   const data = await loadOverview();
 
   return (
-    <div className="space-y-16 sm:space-y-24">
-      <section aria-labelledby="intro">
-        <PageHeader
-          display
-          title={<span id="intro">You shouldn’t need a law degree to understand Texas laws.</span>}
-          lead={
-            <p>Discover new bills, follow legislative changes and understand what they could mean for your everyday life.</p>
-          }
-        >
-          <div className="flex flex-col gap-6 pt-2 lg:flex-row lg:items-end lg:gap-10">
-            <Link href="/bills" className="button self-start px-6 text-base">
+    <div className="space-y-20 lg:space-y-28">
+      <section aria-labelledby="intro" className="grid-page gap-y-8 lg:gap-y-10">
+        <h1 id="intro" className="type-display col-span-full max-w-[21ch] lg:col-span-11">
+          You shouldn’t need a law degree to understand Texas laws.
+        </h1>
+        <p className="col-span-full text-lg leading-snug text-pretty sm:text-xl md:col-span-6 lg:col-span-5">
+          Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
+        </p>
+        <div className="col-span-full space-y-4 md:col-span-6 lg:col-span-5 lg:col-start-6">
+          <form action="/bills" method="get" role="search">
+            <label htmlFor="home-q" className="filing-label block">
+              Find a bill by number or keyword
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input id="home-q" name="q" type="search" placeholder="HB 2, school finance" className="control" />
+              <button type="submit" className="button shrink-0">
+                Search
+              </button>
+            </div>
+          </form>
+          <p className="text-sm">
+            <Link href="/bills" className="link inline-flex min-h-11 items-center">
               Explore legislation
             </Link>
-            <form action="/bills" method="get" role="search" className="w-full max-w-md">
-              <label htmlFor="home-q" className="filing-label block text-ink-muted">
-                Or find a bill by number or keyword
-              </label>
-              <div className="mt-1 flex gap-2">
-                <input id="home-q" name="q" type="search" placeholder="HB 2, school finance" className="control" />
-                <button type="submit" className="button button-secondary shrink-0">
-                  Search
-                </button>
-              </div>
-            </form>
-          </div>
+          </p>
           <HelpNote id="search.number-vs-keyword" />
           <CoverageNotice />
-        </PageHeader>
+        </div>
       </section>
 
       {!data ? (
         <DataUnavailable />
       ) : (
-        <div className="grid-page gap-y-16">
-          <FolderSection
+        <>
+          <SectionModule
             id="filed"
             title="Recently filed"
-            size="subsection"
-            className="col-span-full lg:col-span-7"
-            aside={
-              <Link href="/bills" className="link inline-flex min-h-11 items-center">
-                All {data.counts.bills.toLocaleString("en-US")} bills
-              </Link>
+            note={
+              <>
+                <p>
+                  A <Term id="term.filed">filed</Term> bill is a proposal, not a law.
+                </p>
+                <p>
+                  <Link href="/bills" className="link inline-flex min-h-11 items-center">
+                    All {data.counts.bills.toLocaleString("en-US")} bills
+                  </Link>
+                </p>
+              </>
             }
           >
-            <p className="text-sm text-ink-muted">
-              A <Term id="term.filed">filed</Term> bill is a proposal, not a law.
-            </p>
             {data.filed.length === 0 ? (
               <p>No recently filed bills are available.</p>
             ) : (
-              <ol>
+              <LaneList>
                 {data.filed.map((bill) => (
-                  <IndexRow key={bill.id} bill={bill} wide={false} />
+                  <LaneRow
+                    key={bill.id}
+                    href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
+                    identifier={bill.identifier}
+                    srContext={`, ${bill.session_id} session`}
+                    tag={bill.session_id}
+                    main={bill.caption}
+                    status={statusLabel(bill.status)}
+                    date={bill.filed_date ? formatDate(bill.filed_date) : undefined}
+                  />
                 ))}
-              </ol>
+              </LaneList>
             )}
-          </FolderSection>
+          </SectionModule>
 
-          <FolderSection id="actions" title="Latest official actions" size="subsection" className="col-span-full lg:col-span-5">
-            <p className="text-sm text-ink-muted">Worded as the official history records it.</p>
+          <SectionModule
+            id="actions"
+            title="Latest official actions"
+            note={<p>Worded as the official history records it.</p>}
+          >
             {data.actions.length === 0 ? (
               <p>No recent official actions are available.</p>
             ) : (
-              <ol className="divide-y divide-rule border-b border-rule">
+              <LaneList>
                 {data.actions.map((a, i) => (
-                  <li key={i} className="group relative grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 py-2.5">
-                    <Link
-                      href={`/bills/${a.session_id}/${billSlug(a.bill_type, a.bill_number)}`}
-                      className="entry-link inline-flex min-h-11 items-start font-meta text-sm font-medium underline decoration-rule underline-offset-4 group-hover:decoration-ink"
-                    >
-                      {a.identifier}
-                      <span className="sr-only">, {a.session_id}</span>
-                    </Link>
-                    <p className="text-sm">
-                      <span className="meta text-ink-muted">
-                        {formatDate(a.action_date)}
-                        {ACTOR[a.actor] ? ` · ${ACTOR[a.actor]}` : ""}
-                      </span>
-                      <br />
-                      {a.description}
-                    </p>
-                  </li>
+                  <LaneRow
+                    key={i}
+                    href={`/bills/${a.session_id}/${billSlug(a.bill_type, a.bill_number)}`}
+                    identifier={a.identifier}
+                    srContext={`, ${a.session_id}`}
+                    tag={a.session_id}
+                    main={a.description}
+                    status={ACTOR[a.actor] || undefined}
+                    date={formatDate(a.action_date)}
+                  />
                 ))}
-              </ol>
+              </LaneList>
             )}
-          </FolderSection>
+          </SectionModule>
 
-          <FolderSection id="enacted" title="Became law" size="subsection" className="col-span-full lg:col-span-7">
-            <p className="text-sm text-ink-muted">
-              Signed, or became law without a signature. <Term id="term.enacted">Enacted</Term> doesn&apos;t always mean in
-              effect: each bill shows its <Term id="term.effective-date">effective date</Term>.
-            </p>
+          <SectionModule
+            id="enacted"
+            title="Became law"
+            note={
+              <p>
+                Signed, or became law without a signature. <Term id="term.enacted">Enacted</Term> doesn&apos;t always
+                mean in effect: each bill shows its <Term id="term.effective-date">effective date</Term>.
+              </p>
+            }
+          >
             {data.enacted.length === 0 ? (
-              <p>No bills on this site have become law. Bills from the 90th Legislature can&apos;t become law before it convenes in January 2027.</p>
+              <p className="measure">
+                No bills on this site have become law. Bills from the 90th Legislature can&apos;t become law before it
+                convenes in January 2027.
+              </p>
             ) : (
-              <ol>
+              <LaneList>
                 {data.enacted.map((bill) => (
-                  <IndexRow key={bill.id} bill={bill} wide={false} />
+                  <LaneRow
+                    key={bill.id}
+                    href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
+                    identifier={bill.identifier}
+                    srContext={`, ${bill.session_id} session`}
+                    tag={bill.session_id}
+                    main={bill.caption}
+                    detail={bill.last_action_text ? cleanActionText(bill.last_action_text) : undefined}
+                    status={statusLabel(bill.status)}
+                    date={bill.status_date ? formatDate(bill.status_date) : undefined}
+                  />
                 ))}
-              </ol>
+              </LaneList>
             )}
-          </FolderSection>
+          </SectionModule>
 
-          <FolderSection id="reading" title="Reading a bill" size="subsection" className="col-span-full lg:col-span-5">
-            <p>
-              Bills change Texas law by amending existing statutes. On each bill page, text being added is{" "}
-              <u>underlined</u> and text being removed is <s>struck through</s>, exactly as in the official documents.
-            </p>
-            <p>
-              Turn on <span className="font-medium">Help Mode</span> at the top of any page for definitions of legislative
-              terms and what each status means. It never changes the official record.
-            </p>
-            <ul className="space-y-1 text-sm">
-              <li>
-                <Link href={`${TRANSPARENCY.path}#status`} className="link inline-flex min-h-11 items-center">
-                  How we describe a bill&apos;s status
-                </Link>
-              </li>
-              <li>
-                <Link href="/legislature" className="link inline-flex min-h-11 items-center">
-                  Who serves in the House and Senate
-                </Link>
-              </li>
-            </ul>
-          </FolderSection>
-        </div>
-      )}
+          <SectionModule
+            id="reading"
+            title="Reading a bill"
+            note={
+              <ul>
+                <li>
+                  <Link href={`${TRANSPARENCY.path}#status`} className="link inline-flex min-h-11 items-center">
+                    How we describe a bill&apos;s status
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/legislature" className="link inline-flex min-h-11 items-center">
+                    Who serves in the House and Senate
+                  </Link>
+                </li>
+              </ul>
+            }
+          >
+            <div className="col-span-full grid gap-4 md:grid-cols-subgrid lg:gap-y-0">
+              <p className="md:col-span-4 lg:col-span-4">
+                Bills change Texas law by amending existing statutes. On each bill page, text being added is{" "}
+                <u>underlined</u> and text being removed is <s>struck through</s>, exactly as in the official documents.
+              </p>
+              <p className="md:col-span-4 lg:col-span-4 lg:col-start-5">
+                Turn on <span className="font-medium">Help Mode</span> at the top of any page for definitions of
+                legislative terms and what each status means. It never changes the official record.
+              </p>
+            </div>
+          </SectionModule>
 
-      {data && (
-        <section aria-labelledby="freshness" className="space-y-3 border-t border-ink pt-3">
-          <h2 id="freshness" className="text-sm font-medium">
-            Coverage and last check
-          </h2>
-          <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[20rem] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-ink text-left">
-                  <th scope="col" className="py-1.5 pr-3 font-medium">Session</th>
-                  <th scope="col" className="py-1.5 pr-3 font-medium">Bills</th>
-                  <th scope="col" className="py-1.5 font-medium">Last checked</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.sessions.map((s) => {
-                  const f = data.freshness.find((x) => x.session_id === s.id);
-                  const stale = isStale(f?.last_successful_at ?? null);
-                  return (
-                    <tr key={s.id} className="border-b border-rule align-top">
-                      <th scope="row" className="py-1.5 pr-3 text-left font-normal">{s.name}</th>
-                      <td className="meta py-1.5 pr-3">{Number(s.bill_count).toLocaleString("en-US")}</td>
-                      <td className="meta py-1.5">
-                        {f?.last_successful_at ? formatDateTime(f.last_successful_at) : "Not yet checked"}
-                        {f?.last_successful_at && stale && <span className="ml-1 font-medium text-warning-ink">(stale)</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-sm text-ink-muted">
-            Checked against the Texas Legislative Council&apos;s official files {COVERAGE.frequency}; not real time.{" "}
-            <Link href={`${TRANSPARENCY.path}#sync`} className="link">
-              How records are updated
-            </Link>
-          </p>
-        </section>
+          <SectionModule
+            id="freshness"
+            title="Coverage and last check"
+            note={
+              <p>
+                Checked against the Texas Legislative Council&apos;s official files {COVERAGE.frequency}; not real time.{" "}
+                <Link href={`${TRANSPARENCY.path}#sync`} className="link">
+                  How records are updated
+                </Link>
+              </p>
+            }
+          >
+            <LaneList label="Sessions on this site">
+              {data.sessions.map((s) => {
+                const f = data.freshness.find((x) => x.session_id === s.id);
+                const stale = isStale(f?.last_successful_at ?? null);
+                return (
+                  <LaneRow
+                    key={s.id}
+                    identifier={s.id}
+                    main={s.name}
+                    detail={`${Number(s.bill_count).toLocaleString("en-US")} bills`}
+                    status={
+                      f?.last_successful_at ? (
+                        <>
+                          Last checked
+                          {stale && <span className="ml-1 font-medium text-warning-ink">(stale)</span>}
+                        </>
+                      ) : (
+                        "Not yet checked"
+                      )
+                    }
+                    date={f?.last_successful_at ? formatDateTime(f.last_successful_at) : undefined}
+                  />
+                );
+              })}
+            </LaneList>
+          </SectionModule>
+        </>
       )}
     </div>
   );

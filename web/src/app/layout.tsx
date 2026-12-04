@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { FolderTabs } from "@/components/admin/folder-tabs";
+import { SiteNav } from "@/components/admin/site-nav";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
@@ -67,27 +67,27 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <ConnectionNotice />
-        {/* The brand and Help Mode toggle stay reachable while reading; the folder tabs scroll away. */}
-        <div className="sticky top-0 z-30 border-b border-rule bg-paper">
-          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <Link
-              href="/"
-              className="flex min-h-11 min-w-0 items-baseline gap-3 no-underline"
-            >
-              <span className="wordmark truncate">
-                {BRAND.name}
-                <span className="sr-only">, home</span>
+        {/* Wordmark, navigation (desktop) and Help Mode stay reachable while reading. */}
+        <header className="sticky top-0 z-30 border-b border-rule bg-paper">
+          <div className="mx-auto flex h-[var(--masthead-h)] max-w-[var(--page-max)] items-center gap-6 px-4 sm:px-6 lg:gap-10 lg:px-8">
+            <Link href="/" className="flex min-h-11 min-w-0 flex-col justify-center no-underline">
+              <span className="flex items-baseline gap-3">
+                <span className="wordmark truncate">
+                  {BRAND.name}
+                  <span className="sr-only">, home</span>
+                </span>
+                <span className="hidden text-xs text-ink-muted xl:inline">Independent · Nonpartisan</span>
               </span>
-              <span className="hidden text-xs text-ink-muted md:inline">Independent · Nonpartisan</span>
             </Link>
-            <HelpToggle initial={help} />
-          </div>
-        </div>
-        <header className="border-b-4 border-folder bg-paper pt-2">
-          <div className="mx-auto max-w-[var(--page-max)] px-4 sm:px-6 lg:px-8">
-            <FolderTabs items={NAV} />
+            <SiteNav items={NAV} className="hidden lg:block" />
+            <div className="ml-auto">
+              <HelpToggle initial={help} />
+            </div>
           </div>
         </header>
+        <div className="border-b border-rule lg:hidden">
+          <SiteNav items={NAV} className="mx-auto max-w-[var(--page-max)] px-4 sm:px-6" />
+        </div>
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           {children}
         </main>
@@ -135,10 +135,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </a>
               </p>
               <p className="pt-3 text-ink-muted">
+                Designed and developed by{" "}
                 <a href={CREDIT.url} className="link text-ink">
                   {CREDIT.name}
                 </a>
-                . {CREDIT.roles}.
               </p>
             </div>
           </div>

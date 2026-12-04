@@ -50,7 +50,12 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
 
   const credit = page.locator("footer").getByRole("link", { name: "Rocky Sahoo" });
   await expect(credit).toHaveAttribute("href", "https://rockysahoo.space");
+  await expect(page.locator("footer")).toContainText("Designed and developed by Rocky Sahoo");
   await page.goto("/about");
+  await expect(page.locator("header p").first()).toHaveText(
+    "TexCivic is an independent, nonpartisan civic information platform designed and developed by Rocky Sahoo to make Texas legislation easier to understand, follow and engage with. Built on official legislative records, TexCivic aims to make government more accessible, transparent and approachable for everyone.",
+  );
+  await expect(page.locator("header p").first().getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
   const about = page.locator("#credits ~ p, section[aria-labelledby=credits] p").first();
   await expect(about).toHaveText(/^Rocky Sahoo\. Product design, user experience, visual identity and development of TexCivic\.$/);
   await expect(about.getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");

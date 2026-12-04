@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("Bill index", () => {
   test("the directory lists 10 records per page, newest filing first, each with its filing date", async ({ page }) => {
     await page.goto("/bills");
-    const rows = page.locator("ol > li");
+    const rows = page.locator('section[aria-labelledby="results-heading"] ol > li');
     await expect(rows).toHaveCount(10);
     await expect(page.getByText(/Showing 1–10 of [\d,]+ · newest filings first/)).toBeVisible();
     const dates = await rows.evaluateAll((items) =>
@@ -56,6 +56,8 @@ test.describe("Bill index", () => {
   });
 
   test("a record links back to the visitor's search", async ({ page }) => {
+    // On phones an entry opens the record directly (on desktop it previews; see below).
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/bills?session=89R&sort=number");
     await page.getByRole("heading", { level: 3 }).first().getByRole("link").click();
     await expect(page.getByRole("link", { name: /Back to your results/ })).toHaveAttribute("href", "/bills?session=89R&sort=number");
@@ -71,8 +73,8 @@ test.describe("Bill index", () => {
 });
 
 test.describe("whole-entry links", () => {
-  for (const width of [375, 1280]) {
-    for (const path of ["/", "/bills"]) {
+  for (const [path, width] of [["/", 375], ["/", 1280], ["/bills", 375]] as const) {
+    {
       test(`${path} at ${width}px: clicking the caption or blank space opens the bill`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -101,6 +103,48 @@ test.describe("whole-entry links", () => {
       });
     }
   }
+
+  test("/bills at 1280px: a click previews the record beside the index; the preview opens the full record", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/bills");
+    const preview = page.getByRole("region", { name: "Record preview" });
+    const entries = page.locator("ol > li").filter({ has: page.locator("a.entry-link") });
+    const first = await entries.nth(0).locator("a.entry-link").getAttribute("data-preview-label");
+    // The first result is previewed by default and marked as selected.
+    await expect(preview.getByRole("heading", { level: 2 })).toHaveText(first!);
+    const second = entries.nth(1);
+    const label = (await second.locator("a.entry-link").getAttribute("data-preview-label"))!;
+    const caption = (await second.locator("p").nth(1).boundingBox())!;
+    await page.mouse.click(caption.x + 8, caption.y + caption.height / 2);
+    await expect(page).toHaveURL(/\/bills\?preview=/);
+    await expect(preview.getByRole("heading", { level: 2 })).toHaveText(label);
+    await expect(second).toHaveClass(/lg:bg-folder/);
+    await expect(page.getByRole("status").filter({ hasText: `Showing ${label} in the preview` })).toBeAttached();
+    // Index position is kept.
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(400);
+    // The preview leads to the full record.
+    await preview.getByRole("link", { name: new RegExp(`Open the full record of ${label}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`/bills/\\w+/${label.replace(" ", "")}$`));
+  });
+
+  test("/bills at 1280px: a modified click still opens the record itself", async ({ page, context }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/bills");
+    const link = page.locator("a.entry-link").nth(1);
+    const href = (await link.getAttribute("href"))!;
+    const [popup] = await Promise.all([context.waitForEvent("page"), link.click({ modifiers: ["ControlOrMeta"] })]);
+    await expect(popup).toHaveURL(new RegExp(`${href}$`));
+    await expect(page).toHaveURL(/\/bills$/);
+  });
+
+  test("/bills/?preview= shared address shows that record", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/bills?preview=89R-HB2");
+    await expect(page.getByRole("region", { name: "Record preview" }).getByRole("heading", { level: 2 })).toHaveText("HB 2");
+    // An unknown record falls back to the first result instead of failing.
+    await page.goto("/bills?preview=89R-HB99999");
+    await expect(page.getByRole("region", { name: "Record preview" }).getByRole("heading", { level: 2 })).toBeVisible();
+  });
 
   test("keyboard focus outlines the whole entry", async ({ page }) => {
     await page.goto("/bills");

@@ -14,7 +14,16 @@ export default function AboutPage() {
     <article className="space-y-12">
       <PageHeader
         title="About"
-        lead={<p>{BRAND.name} is an independent, nonpartisan guide to bills in the Texas Legislature, built from official records.</p>}
+        lead={
+          <p>
+            {BRAND.name} is an independent, nonpartisan civic information platform designed and developed by{" "}
+            <a href={CREDIT.url} className="link">
+              {CREDIT.name}
+            </a>{" "}
+            to make Texas legislation easier to understand, follow and engage with. Built on official legislative records,{" "}
+            {BRAND.name} aims to make government more accessible, transparent and approachable for everyone.
+          </p>
+        }
       />
 
       <section className="measure space-y-3" aria-labelledby="purpose">

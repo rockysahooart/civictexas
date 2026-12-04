@@ -13,8 +13,8 @@ for (const width of WIDTHS) {
         await page.goto(path, { waitUntil: "networkidle" });
         expect(await page.locator("html").getAttribute("data-help"), path).toBe(help);
         expect(await horizontalOverflow(page), `${path} overflows at ${width}px`).toBeLessThanOrEqual(0);
-        // Touch targets: the Help Mode toggle and primary tabs are at least 44px tall.
-        for (const box of [await page.locator("[aria-pressed]").first().boundingBox(), await page.locator('nav[aria-label="Main"] a').first().boundingBox()]) {
+        // Touch targets: the Help Mode toggle and primary navigation are at least 44px tall.
+        for (const box of [await page.locator("[aria-pressed]").first().boundingBox(), await page.locator('nav[aria-label="Main"] a:visible').first().boundingBox()]) {
           expect(box!.height, `${path} touch target`).toBeGreaterThanOrEqual(44);
         }
       }

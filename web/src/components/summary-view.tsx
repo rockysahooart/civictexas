@@ -54,7 +54,7 @@ export function SummaryView({ summary }: { summary: Summary }) {
             {c.affected_groups.map((g, i) => (
               <li key={i}>
                 <strong>{g.group}:</strong> {g.effect}{" "}
-                <span className="meta font-semibold">{g.basis === "inferred" ? "[Inferred]" : "[Stated in bill]"}</span>
+                <span className="meta font-medium">{g.basis === "inferred" ? "[Inferred]" : "[Stated in bill]"}</span>
                 <Cites citations={g.citations} />
               </li>
             ))}

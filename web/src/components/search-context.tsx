@@ -31,7 +31,7 @@ export function BackToResults() {
     }
   }, []);
   return (
-    <Link href={`/bills${search}`} className="link inline-flex min-h-11 items-center font-semibold">
+    <Link href={`/bills${search}`} className="link inline-flex min-h-11 items-center font-medium">
       <span aria-hidden="true">←&nbsp;</span>
       {search ? "Back to your results" : "All bills"}
     </Link>

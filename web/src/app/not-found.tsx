@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl">Page not found</h1>
+      <h1 className="type-title">Page not found</h1>
       <SystemNotice title="That page doesn't exist">
         <p>
           <Link href="/bills" className="link">

@@ -87,10 +87,40 @@
   /* Height of the sticky masthead bar; sticky in-page navigation sits below it. */
   --masthead-h: 3.75rem;
 
-  /* Fallback stacks; next/font sets the --font-*-face variables on <html>. */
-  --font-sans: var(--font-grotesk-face, "Helvetica Neue"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-document: var(--font-typewriter-face, "Courier Prime"), "Courier New", Courier, ui-monospace, monospace;
-  --font-meta: var(--font-plex-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Two families only. next/font sets the --font-*-face variables on <html>. */
+  --font-sans: var(--font-plex-sans-face, "IBM Plex Sans"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-meta: var(--font-plex-mono-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-document: var(--font-meta);
+
+  /*
+   * Type scale. Fluid sizes mix rem and vw so they follow both the viewport and
+   * the reader's text-size setting; every minimum and maximum is in rem.
+   * Hierarchy comes from scale, not weight: display and titles are regular 400.
+   *                                 320px    390px    768px    1440px+
+   */
+  --text-display: clamp(3rem, 1.55rem + 6.4vw, 7.5rem); /*  48       50       74       117–120 */
+  --text-title: clamp(2.5rem, 1.45rem + 4.5vw, 6rem); /*    40       41       58       88–96 */
+  --text-section: clamp(1.75rem, 1.15rem + 2.3vw, 3rem); /*  28       28       36       48 */
+  --text-subsection: clamp(1.375rem, 1.1rem + 0.9vw, 2rem); /* 22     22       24       31–32 */
+  --text-record: clamp(1.125rem, 1rem + 0.42vw, 1.5rem); /*   18       18       19       22–24 */
+  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*   40       40       44       72 (numerical index) */
+  --text-body: clamp(1rem, 0.97rem + 0.1vw, 1.0625rem); /*   16       16       16.5     17 */
+  --text-small: 0.875rem; /* 14 */
+  --text-nav: 0.9375rem; /* 15 */
+  --text-meta: 0.8125rem; /* 13 */
+  --text-document: 0.9375rem; /* 15, Plex Mono */
+
+  --leading-display: 0.98;
+  --leading-title: 1.02;
+  --leading-section: 1.1;
+  --tracking-display: -0.035em;
+  --tracking-title: -0.03em;
+  --tracking-section: -0.018em;
+
+  /* Spacing: 4 8 12 16 24 32 48 64 96. Tailwind's 1 2 3 4 6 8 12 16 24. */
+  --gutter: 1rem;
+  --page-max: 96rem; /* 1536px: wide compositions; reading text is held to --measure */
+  --measure: 42rem; /* comfortable reading width */
 }
 
 @theme inline {
@@ -128,6 +158,15 @@
 
   --font-sans: var(--font-sans);
   --font-document: var(--font-document);
+  --text-display: var(--text-display);
+  --text-title: var(--text-title);
+  --text-section: var(--text-section);
+  --text-subsection: var(--text-subsection);
+  --text-record: var(--text-record);
+  --text-figure: var(--text-figure);
+  --text-body: var(--text-body);
+  --text-meta: var(--text-meta);
+  --text-document: var(--text-document);
   --font-meta: var(--font-meta);
   --font-mono: var(--font-meta);
 
@@ -149,7 +188,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.55;
   }
   *,
@@ -162,9 +201,14 @@
   h3,
   h4 {
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 500;
     letter-spacing: -0.01em;
-    line-height: 1.15;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  strong,
+  b {
+    font-weight: 600;
   }
   a {
     color: inherit;
@@ -206,18 +250,74 @@
     text-decoration-thickness: 2px;
   }
 
-  /* Typewritten metadata: dates, reference numbers, filing labels. */
+  /*
+   * Editorial type roles. Use these, not ad hoc sizes. Semantic heading level
+   * is chosen for document order; the role sets its visual size.
+   */
+  .type-display {
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .type-title {
+    font-size: var(--text-title);
+    font-weight: 400;
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
+    text-wrap: balance;
+  }
+  .type-section {
+    font-size: var(--text-section);
+    font-weight: 400;
+    line-height: var(--leading-section);
+    letter-spacing: var(--tracking-section);
+  }
+  .type-subsection {
+    font-size: var(--text-subsection);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+  }
+  .type-record {
+    font-size: var(--text-record);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+  .type-figure {
+    font-family: var(--font-meta);
+    font-size: var(--text-figure);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Display sizes break long words rather than overflow at large text sizes. */
+  .type-display,
+  .type-title,
+  .type-section {
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+
+  /* Monospaced metadata: identifiers, dates, references. Sentence case. */
   .meta {
     font-family: var(--font-meta);
-    font-size: 0.8125rem;
-    letter-spacing: 0.01em;
+    font-size: var(--text-meta);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
   }
+  /* Small label for form fields and table captions: sans, medium, sentence case. */
   .filing-label {
-    font-family: var(--font-meta);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .measure {
+    max-width: var(--measure);
   }
 
   /* Squared form controls with visible 3:1 borders and 44px touch height. */
@@ -240,7 +340,7 @@
     border: 1px solid var(--ink);
     border-radius: 2px;
     padding: 0.5rem 1.125rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     background: var(--ink);
     color: var(--ink-inverse);

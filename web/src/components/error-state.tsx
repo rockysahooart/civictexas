@@ -15,7 +15,7 @@ export function ErrorState({ reset, digest }: { reset: () => void; digest?: stri
   }, []);
   return (
     <div className="space-y-4">
-      <h1 ref={heading} tabIndex={-1} className="text-2xl sm:text-3xl">
+      <h1 ref={heading} tabIndex={-1} className="type-section">
         This page couldn&apos;t be loaded
       </h1>
       <SystemNotice tone="error" role="alert" title="Something went wrong on our side">

@@ -25,13 +25,42 @@ Color never carries meaning alone: stamps have words, amendment markup is also u
 
 ## Type
 
-| Role | Face | Class |
-| --- | --- | --- |
-| Interface and headings | Inter | `font-sans` (default) |
-| Official document text | Courier Prime | `font-document` |
-| Metadata: dates, numbers, filing labels | IBM Plex Mono | `font-meta`, `.meta`, `.filing-label` |
+Exactly two families, self-hosted by `next/font` (no request to Google from the browser):
 
-Fonts are self-hosted by `next/font` at build time; browsers never request Google Fonts. Each face has a system fallback. Body text is 16px with 1.55 line height. All sizes are in `rem`, so browser text zoom works; pages are tested at 200% text without horizontal scrolling.
+| Family | Use | Never for |
+| --- | --- | --- |
+| IBM Plex Sans | Headlines, titles, headings, body, navigation, buttons, forms, Help Mode, captions, explanations | — |
+| IBM Plex Mono | Bill identifiers, session codes, dates and times, document references, numerical indexes, typeset bill text | Labels, explanatory copy, decoration |
+
+Official PDFs keep their own typography (they are shown in the browser's PDF viewer, never re-set).
+
+**Weights:** 400 for display, titles and body; 500 for headings, navigation and emphasis; 600 only for functional emphasis (`strong`). No 700–900.
+
+**Hierarchy comes from scale, not weight.** Tokens in `globals.css`; sizes are `clamp(rem, rem + vw, rem)`, so they follow the viewport and the reader's text-size setting (every bound is in rem).
+
+| Token / class | 320px | 390px | 768px | 1440px+ | Use |
+| --- | --- | --- | --- | --- | --- |
+| `--text-display` / `.type-display` | 48 | 50 | 74 | 117–120 | The homepage headline only |
+| `--text-title` / `.type-title` | 40 | 41 | 58 | 88–96 | One primary title per page (`h1`) |
+| `--text-section` / `.type-section` | 28 | 28 | 36 | 48 | Major sections (`FolderSection`) |
+| `--text-subsection` / `.type-subsection` | 22 | 22 | 24 | 31–32 | Directory columns, record panels, long-form sections |
+| `--text-record` / `.type-record` | 18 | 18 | 19 | 22–24 | Record titles, standing, long captions |
+| `--text-figure` / `.type-figure` | 40 | 40 | 44 | 72 | Numerical index ("150 House seats"), Plex Mono |
+| `--text-body` | 16 | 16 | 16.5 | 17 | Body |
+| `--text-nav` · `--text-small` · `--text-meta` | 15 · 14 · 13 | | | | Navigation · secondary · metadata |
+| `--text-document` | 15 | | | | Bill text, Plex Mono |
+
+Display and titles: line height 0.98–1.02, tracking −0.035em to −0.03em, `text-wrap: balance`, left aligned, width held to 21–22ch so lines break as phrases. No fixed-height title containers and no hard-coded line breaks; long words break rather than overflow at 200% text. Body text is held to `--measure` (42rem).
+
+**Not every heading is large.** A page has one title; sections use the section scale; everything inside a section uses record or body sizes. Long captions (over 140 characters) drop from subsection to record size.
+
+## Grid, spacing and composition
+
+- Page frame: `--page-max` 96rem (1536px), side margins 16 / 24 / 32px. Titles, directories and figures use the width; reading text stops at `--measure`.
+- Columns: 4 on phones, 8 on tablets, 12 from `lg`. Directory pages split 7 / 5; bill pages put the three questions in 8 columns; Sources and transparency puts contents in 3 and text in 8.
+- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px (Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24). Related label and value: 4. Items in a group: 8–16. Between groups: 24–32. Between sections: 48–64. After a page title: 64–96.
+- Hierarchy is set by type, alignment and functional rules: a 2px ink rule opens a major section, a 1px ink rule a figure or index, 1px gray rules separate entries. No cards, no nested boxes, no colored accent bars.
+- Removed in this pass and not to be reintroduced: uppercase tracked eyebrow labels, section codes (A, B, 01…), figure numbers, navigation codes, red-bar callouts for ordinary information.
 
 ## Components
 
@@ -39,17 +68,20 @@ All in `web/src/components/admin/` unless noted.
 
 | Component | Purpose |
 | --- | --- |
-| `FilingLabel` | Uppercase mono label above titles ("Session 89R · House") |
-| `FolderSection` | A section whose heading is a manila folder tab with a code (A, B, 01…) |
+| `PageHeader` | The page title (one `h1`), an optional lead and compact metadata. `display` for the homepage only |
+| `MetaList` | Label–value pairs as a ruled index; stacks on phones |
+| `RecordPanel` | One independently expandable part of "Explore the record" (`<details>` with an `h3`); links to its id open it (`OpenOnHash`) |
+| `FilingLabel` | Small sans label for a field or group; sentence case |
+| `FolderSection` | A major section: 2px ink rule, section-scale `h2` (or `subsection` in directories), optional aside link |
 | `FolderTabs` | Primary navigation as folder tabs; marks the current section |
-| `StatusStamp` | Rubber-stamp status; tone from the verified status only |
+| `StatusStamp` | Rubber-stamp status in Plex Mono capitals (a stamp is the one place capitals are used); tone from the verified status only |
 | `IndexRow` | One bill in a list: identifier, stamp, caption, latest action |
 | `DossierNav` | Sticky in-page index of a bill's sections |
 | `ActivityTimeline` | Official actions, worded exactly as the history records them |
 | `VersionNav` | Switches bill text versions without losing your place |
 | `LegislatorList`, `CommitteeVotes`, `RecordVoteList` | People and votes, with roles linked to definitions |
 | `SourceCitation` | Official source link and when we last checked it |
-| `SystemNotice` | Info, warning, error and success messages with the right live-region role |
+| `SystemNotice` | System conditions. Info is a ruled note; warning, error and success are tinted slips with the right live-region role |
 | `OfficialPdf` | A version published only as a PDF: "Open the official PDF" button (44px) and, from 640px up, the PDF in a ruled frame |
 | `components/help/*` | Help Mode: toggle, reference notes, inline terms, reading guides ([help-mode.md](help-mode.md)) |
 | `components/explanations/ExplanationFrame` | Frame for future reviewed explanations; labeled, cited and visibly separate from official text |

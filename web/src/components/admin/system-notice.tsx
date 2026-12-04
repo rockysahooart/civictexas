@@ -2,15 +2,16 @@ import { cn } from "@/lib/utils";
 
 type Tone = "info" | "warning" | "error" | "success";
 
+// Plain notices are a ruled note, not a colored box. Only conditions the reader
+// must act on or be warned about (warning, error) carry a tinted slip.
 const TONES: Record<Tone, string> = {
-  info: "border-notice-border bg-notice text-ink",
-  warning: "border-warning-ink bg-warning text-warning-ink",
-  error: "border-error-ink bg-error text-error-ink",
-  success: "border-success-ink bg-success text-success-ink",
+  info: "border-t border-ink",
+  warning: "border-t-2 border-warning-ink bg-warning px-4 text-warning-ink",
+  error: "border-t-2 border-error-ink bg-error px-4 text-error-ink",
+  success: "border-t-2 border-success-ink bg-success px-4 text-success-ink",
 };
-const LABELS: Record<Tone, string> = { info: "Notice", warning: "Attention", error: "Problem", success: "Received" };
 
-/** Administrative notice slip for system conditions. Never used for legislative facts. */
+/** Notice for system conditions (outages, staleness, empty results). Never used for legislative facts. */
 export function SystemNotice({
   tone = "info",
   title,
@@ -25,10 +26,9 @@ export function SystemNotice({
   className?: string;
 }) {
   return (
-    <div role={role ?? "note"} className={cn("border-l-4 px-4 py-3", TONES[tone], className)}>
-      <p className="filing-label">{LABELS[tone]}</p>
-      <p className="mt-0.5 font-semibold">{title}</p>
-      {children && <div className="mt-1 max-w-prose space-y-2 text-sm">{children}</div>}
+    <div role={role ?? "note"} className={cn("py-3", TONES[tone], className)}>
+      <p className="font-medium">{title}</p>
+      {children && <div className="measure mt-1 space-y-2 text-sm">{children}</div>}
     </div>
   );
 }

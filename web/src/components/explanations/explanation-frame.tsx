@@ -35,7 +35,7 @@ export function ExplanationFrame({
       {children}
       {uncertainties.length > 0 && (
         <details>
-          <summary className="min-h-11 py-2 font-semibold">What this explanation can&apos;t tell you ({uncertainties.length})</summary>
+          <summary className="min-h-11 py-2 font-medium">What this explanation can&apos;t tell you ({uncertainties.length})</summary>
           <ul className="ml-5 list-disc space-y-1">
             {uncertainties.map((u, i) => (
               <li key={i}>{u}</li>

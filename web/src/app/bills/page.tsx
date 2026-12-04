@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COVERAGE } from "@/config/coverage";
-import { FilingLabel } from "@/components/admin/filing-label";
+import { PageHeader } from "@/components/admin/page-header";
 import { IndexRow } from "@/components/admin/index-row";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
@@ -16,7 +16,7 @@ import { PAGE_SIZE, billsHref, parseBillFilters } from "@/lib/search-params";
 import { STATUS_LABELS, statusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Bills" };
+export const metadata: Metadata = { title: "Legislation" };
 
 const topicName = (t: string) => t.replace(/\s*\([A-Z]\d+\)$/, "");
 
@@ -41,7 +41,7 @@ export default async function BillsPage({
     if (error instanceof DataUnavailableError) {
       return (
         <div className="space-y-6">
-          <h1 className="text-3xl sm:text-4xl">Bill index</h1>
+          <h1 className="type-title">Legislation</h1>
           <DataUnavailable />
         </div>
       );
@@ -78,22 +78,17 @@ export default async function BillsPage({
   const last = Math.min(filters.page * PAGE_SIZE, results.total);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <RememberSearch />
-      <header className="space-y-3">
-        <FilingLabel>Index · Texas Legislature</FilingLabel>
-        <h1 className="text-3xl sm:text-4xl">Bill index</h1>
-        <p className="max-w-2xl text-ink-muted">Search by bill number or keyword. Every record links to its official source.</p>
-        <CoverageNotice />
-      </header>
+      <PageHeader title="Legislation" meta={<CoverageNotice />} />
 
-      <form method="get" action="/bills" role="search" aria-label="Search bills" className="space-y-3 border-y-2 border-ink py-4">
+      <form method="get" action="/bills" role="search" aria-label="Search bills" className="space-y-3 border-y border-ink py-4">
         <div>
-          <label htmlFor="q" className="filing-label mb-1.5 block text-ink">
-            Bill number or keyword
+          <label htmlFor="q" className="filing-label mb-1.5 block">
+            Search by bill number, topic or keyword
           </label>
-          <div className="flex gap-2">
-            <input id="q" name="q" type="search" defaultValue={filters.q} placeholder="HB 2, SB 31, school finance" className="control" />
+          <div className="flex max-w-3xl gap-2">
+            <input id="q" name="q" type="search" defaultValue={filters.q} placeholder="HB 2, school finance, property tax" className="control" />
             <button type="submit" className="button shrink-0">
               Search
             </button>
@@ -101,20 +96,20 @@ export default async function BillsPage({
         </div>
         <HelpNote id="search.number-vs-keyword" />
 
-        <details open={active.length > 0 || filters.sort !== "recent"} className="group border border-control bg-surface">
-          <summary className="flex min-h-11 items-center justify-between gap-2 px-3 font-semibold">
+        <details open={active.length > 0 || filters.sort !== "recent"} className="group border-t border-rule">
+          <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
             <span>
               Filters and sorting
               {active.length > 0 && <span className="ml-2 font-meta text-xs font-normal">({active.length} active)</span>}
             </span>
             <span aria-hidden="true" className="font-meta text-xs group-open:rotate-180">▾</span>
           </summary>
-          <div className="space-y-3 border-t border-rule p-3">
+          <div className="space-y-3 pt-2 pb-1">
             <HelpNote id="search.filters" />
             <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <legend className="sr-only">Filters</legend>
               <div>
-                <label htmlFor="session" className="filing-label mb-1 block text-ink">
+                <label htmlFor="session" className="filing-label mb-1 block">
                   <Term id="term.session">Session</Term>
                 </label>
                 <select id="session" name="session" defaultValue={filters.session ?? ""} className="control">
@@ -127,7 +122,7 @@ export default async function BillsPage({
                 </select>
               </div>
               <div>
-                <label htmlFor="chamber" className="filing-label mb-1 block text-ink">
+                <label htmlFor="chamber" className="filing-label mb-1 block">
                   Filed in
                 </label>
                 <select id="chamber" name="chamber" defaultValue={filters.chamber ?? ""} className="control">
@@ -137,7 +132,7 @@ export default async function BillsPage({
                 </select>
               </div>
               <div>
-                <label htmlFor="status" className="filing-label mb-1 block text-ink">
+                <label htmlFor="status" className="filing-label mb-1 block">
                   Status
                 </label>
                 <select id="status" name="status" defaultValue={filters.status ?? ""} className="control">
@@ -150,7 +145,7 @@ export default async function BillsPage({
                 </select>
               </div>
               <div>
-                <label htmlFor="topic" className="filing-label mb-1 block text-ink">
+                <label htmlFor="topic" className="filing-label mb-1 block">
                   <Term id="term.subjects">Subject</Term>
                 </label>
                 <select id="topic" name="topic" defaultValue={filters.topic ?? ""} className="control">
@@ -163,7 +158,7 @@ export default async function BillsPage({
                 </select>
               </div>
               <div>
-                <label htmlFor="sort" className="filing-label mb-1 block text-ink">
+                <label htmlFor="sort" className="filing-label mb-1 block">
                   Sort by
                 </label>
                 <select id="sort" name="sort" defaultValue={filters.sort} className="control">
@@ -197,7 +192,7 @@ export default async function BillsPage({
 
       <section aria-labelledby="results-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="results-heading" className="text-xl" aria-live="polite">
+          <h2 id="results-heading" className="type-subsection" aria-live="polite">
             {results.total === 0
               ? "No bills found"
               : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
@@ -220,7 +215,7 @@ export default async function BillsPage({
               <li key={f.key}>
                 <Link
                   href={billsHref({ ...base, [f.key]: null })}
-                  className="inline-flex min-h-11 items-center gap-2 border border-ink bg-folder px-3 text-sm font-semibold no-underline hover:bg-surface"
+                  className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium no-underline hover:bg-surface"
                 >
                   {f.label}
                   <span aria-hidden="true" className="font-meta">×</span>
@@ -272,7 +267,7 @@ export default async function BillsPage({
             <p className="meta text-ink-muted">
               Showing {first}–{last} of {results.total.toLocaleString("en-US")}
             </p>
-            <ol className="border-t-2 border-ink">
+            <ol className="border-t border-ink">
               {results.bills.map((bill) => (
                 <IndexRow key={bill.id} bill={bill} headingLevel={3} />
               ))}

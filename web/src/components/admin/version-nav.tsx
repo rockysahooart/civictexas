@@ -16,7 +16,7 @@ export function VersionNav({ versions, selected }: { versions: Version[]; select
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 border px-3 text-sm font-semibold no-underline",
+                  "inline-flex min-h-11 items-center gap-2 border px-3 text-sm font-medium no-underline",
                   active ? "border-ink bg-selected text-selected-fg" : "border-control bg-surface hover:bg-folder",
                 )}
               >

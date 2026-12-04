@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import { staleAfterHours } from "@/lib/format";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = {
   title: TRANSPARENCY.label,
@@ -28,8 +29,8 @@ const SECTIONS = [
 function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
-    <section className="scroll-mt-24 space-y-3" aria-labelledby={id}>
-      <h2 id={id} className="scroll-mt-24 border-b-2 border-ink pb-1 text-2xl">
+    <section className="measure scroll-mt-24 space-y-3" aria-labelledby={id}>
+      <h2 id={id} className="type-subsection scroll-mt-24 border-t-2 border-ink pt-3 pb-1">
         {label}
       </h2>
       {children}
@@ -40,23 +41,21 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
 export default function TransparencyPage() {
   const staleHours = staleAfterHours();
   return (
-    <article className="max-w-3xl space-y-10">
-      <header className="space-y-3">
-        <h1 className="text-3xl sm:text-4xl">{TRANSPARENCY.label}</h1>
-        <p className="text-xl text-ink-muted">
-          Where our records come from, how current they are, how we present them and what they don&apos;t include.
-        </p>
-      </header>
+    <article className="space-y-12">
+      <PageHeader
+        title={TRANSPARENCY.label}
+        lead={<p>Where our records come from, how current they are, how we present them and what they don&apos;t include.</p>}
+      />
 
-      <nav aria-labelledby="contents" className="border-y border-rule py-3">
-        <h2 id="contents" className="filing-label text-ink-muted">
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-12">
+      <nav aria-labelledby="contents" className="border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
+        <h2 id="contents" className="text-sm text-ink-muted">
           On this page
         </h2>
-        <ol className="mt-2 grid gap-x-6 text-sm sm:grid-cols-2">
-          {SECTIONS.map((s, i) => (
+        <ol className="mt-1 grid gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-1">
+          {SECTIONS.map((s) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center gap-2">
-                <span className="font-meta text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
+              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center lg:min-h-9">
                 {s.label}
               </a>
             </li>
@@ -64,6 +63,7 @@ export default function TransparencyPage() {
         </ol>
       </nav>
 
+      <div className="space-y-12 lg:col-span-8 lg:col-start-5">
       <Section id="independence">
         <p>
           {BRAND.name} is an independent, nonpartisan project. It is <strong>not affiliated</strong> with the State of
@@ -330,6 +330,8 @@ export default function TransparencyPage() {
           Read more <Link href="/about" className="link">about {BRAND.name}</Link>.
         </p>
       </Section>
+      </div>
+      </div>
     </article>
   );
 }

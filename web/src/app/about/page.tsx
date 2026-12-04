@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
+import { PageHeader } from "@/components/admin/page-header";
 
 export const metadata: Metadata = {
   title: "About",
@@ -10,16 +11,14 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <article className="max-w-3xl space-y-8">
-      <header className="space-y-3">
-        <h1 className="text-3xl sm:text-4xl">About {BRAND.name}</h1>
-        <p className="text-xl text-ink-muted">
-          An independent, nonpartisan guide to bills in the Texas Legislature, built from official records.
-        </p>
-      </header>
+    <article className="space-y-12">
+      <PageHeader
+        title="About"
+        lead={<p>{BRAND.name} is an independent, nonpartisan guide to bills in the Texas Legislature, built from official records.</p>}
+      />
 
-      <section className="space-y-3" aria-labelledby="purpose">
-        <h2 id="purpose" className="border-b-2 border-ink pb-1 text-2xl">
+      <section className="measure space-y-3" aria-labelledby="purpose">
+        <h2 id="purpose" className="type-subsection border-t-2 border-ink pt-3 pb-1">
           Purpose
         </h2>
         <p>
@@ -44,8 +43,8 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="space-y-3" aria-labelledby="offers">
-        <h2 id="offers" className="border-b-2 border-ink pb-1 text-2xl">
+      <section className="measure space-y-3" aria-labelledby="offers">
+        <h2 id="offers" className="type-subsection border-t-2 border-ink pt-3 pb-1">
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
@@ -63,8 +62,8 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section className="space-y-3" aria-labelledby="independence">
-        <h2 id="independence" className="border-b-2 border-ink pb-1 text-2xl">
+      <section className="measure space-y-3" aria-labelledby="independence">
+        <h2 id="independence" className="type-subsection border-t-2 border-ink pt-3 pb-1">
           Independence
         </h2>
         <p>

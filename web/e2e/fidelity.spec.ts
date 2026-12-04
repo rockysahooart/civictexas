@@ -84,3 +84,22 @@ for (const help of ["off", "on"] as const) {
     }
   });
 }
+
+// Figma v1 masthead: 120px on phones, 128px on desktop, row centred; it folds to a
+// 60px bar while reading so Help Mode stays in reach.
+for (const [width, rest, toggleTop] of [[390, 120, 38], [1440, 128, 42]] as const) {
+  test(`masthead at ${width}px: ${rest}px at rest, folds to 60px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/bills/89R/HB2");
+    const measure = () =>
+      page.evaluate(() => {
+        const h = document.querySelector("header.masthead")!.getBoundingClientRect();
+        const t = document.querySelector('[role="switch"]')!.getBoundingClientRect();
+        return { bottom: Math.round(h.bottom), toggle: Math.round(t.top) };
+      });
+    expect(await measure()).toEqual({ bottom: rest, toggle: toggleTop });
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(measure).toEqual({ bottom: 60, toggle: 8 });
+    await expect(page.getByRole("switch", { name: /Help Mode/ })).toBeInViewport();
+  });
+}

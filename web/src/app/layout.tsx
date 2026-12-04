@@ -10,21 +10,31 @@ import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { HELP_COOKIE, parseHelpPreference } from "@/lib/help/preference";
 import "./globals.css";
 
-// Exactly two typefaces, self-hosted from src/fonts (SIL Open Font License; no
-// request leaves the site): Schibsted Grotesk for the wordmark, headlines, body,
-// navigation, controls and summaries; IBM Plex Mono only for identifiers, dates,
-// numbers, references and technical text. Weights 400–600 only. Each has a system
-// fallback in globals.css. docs/design-system.md#type makes this permanent.
-const grotesk = localFont({
+// Figma's type system (docs/design-system.md#type), self-hosted from src/fonts
+// (SIL Open Font License; no request leaves the site): Inter for the wordmark,
+// headlines, body, navigation and controls; IBM Plex Mono for identifiers, dates,
+// labels and references; Courier Prime only for status stamps and the official
+// bill text. Each has a system fallback in globals.css.
+const sans = localFont({
   src: [
-    { path: "../fonts/schibsted-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/schibsted-grotesk-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../fonts/schibsted-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/schibsted-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/inter-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
-  variable: "--font-grotesk-face",
+  variable: "--font-sans-face",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
+const typewriter = localFont({
+  src: [
+    { path: "../fonts/courier-prime-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/courier-prime-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-typewriter-face",
+  fallback: ["Courier New", "monospace"],
 });
 const mono = localFont({
   src: [
@@ -59,7 +69,7 @@ const NAV = [
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
   return (
-    <html lang="en" data-help={help} className={`${grotesk.variable} ${mono.variable}`}>
+    <html lang="en" data-help={help} className={`${sans.variable} ${typewriter.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
@@ -68,17 +78,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <ConnectionNotice />
-        {/* Figma masthead: stays reachable while reading; when enlarged text makes it wrap, it scrolls with the page (.masthead). */}
-        <header className="masthead z-30 border-b border-ink bg-surface">
-          <div className="relative mx-auto flex min-h-[var(--masthead-h)] max-w-[var(--page-max)] flex-wrap items-center lg:h-[var(--masthead-h)] lg:flex-nowrap gap-3 px-[var(--page-inline)] sm:gap-6 lg:gap-8">
-            <Link href="/" className="flex min-h-11 min-w-0 flex-col justify-center no-underline">
-              <span className="flex items-baseline gap-3">
-                <span className="wordmark truncate">
-                  {BRAND.name}
-                  <span className="sr-only">, home</span>
-                </span>
-                <span className="hidden font-meta text-[0.6875rem] font-medium tracking-[0.06em] text-ink-muted uppercase xl:inline">Independent · Nonpartisan</span>
+        {/* Figma v1 masthead (72:8936): 120px on phones, 128px from desktop, the row
+            centred. Scrolling folds it to a 60px bar so Help Mode stays in reach
+            (.masthead in globals.css); with enlarged text it scrolls with the page. */}
+        <header className="masthead z-30 flex min-h-[var(--masthead-rest)] items-center border-b border-ink bg-surface">
+          <div className="masthead__row mx-auto flex w-full max-w-[var(--page-max)] flex-wrap items-center gap-x-3 gap-y-2 px-[var(--page-inline)] sm:gap-x-6 lg:flex-nowrap lg:gap-x-8">
+            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 no-underline">
+              <span className="wordmark truncate">
+                {BRAND.name}
+                <span className="sr-only">, home</span>
               </span>
+              <span className="type-label hidden text-ink-muted lg:inline">Independent · Nonpartisan</span>
             </Link>
             <SiteNav items={NAV} className="ml-auto hidden lg:block" />
             <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 lg:ml-0">
@@ -89,8 +99,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </header>
         {/* Figma: the Help Mode status line under the header, repeating the switch's state in words. */}
         <div className="help-only help-strip">
-          <p className="mx-auto flex max-w-[var(--page-max)] flex-wrap items-baseline gap-x-3 gap-y-1 px-[var(--page-inline)] py-2">
-            <span className="font-meta text-[0.6875rem] font-medium tracking-[0.06em] uppercase">Help Mode on</span>
+          <p className="mx-auto grid max-w-[var(--page-max)] grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 px-[var(--page-inline)] py-2">
+            <span className="type-label">Help Mode on</span>
             <span>
               Explanations appear <span className="lg:hidden">under</span>
               <span className="hidden lg:inline">beside</span> what they explain. The official record is unchanged.
@@ -103,7 +113,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <footer className="border-t border-ink text-xs leading-[1.45] text-ink-muted">
           <div className="mx-auto grid max-w-[var(--page-max)] gap-x-8 gap-y-[var(--space-line)] px-[var(--page-inline)] pt-5 pb-7 sm:grid-cols-[2fr_1fr]">
             <p className="max-w-prose">
-              <span className="mb-[var(--space-line)] block font-meta text-[0.6875rem] font-medium tracking-[0.06em] uppercase">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
+              <span className="type-label mb-[var(--space-line)] block">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
               the Texas Legislature, any government agency or any political party. Nothing here is legal advice.
             </p>
             <nav aria-label="Site information" className="sm:col-start-1">

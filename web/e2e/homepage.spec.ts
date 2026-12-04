@@ -1,35 +1,33 @@
 import { expect, test } from "@playwright/test";
 
-// The homepage sections are one system: every module's heading, note lane and
-// list rows sit on the same page columns, so their edges line up exactly.
+// Figma home (72:8712): every module's heading and list share the reading
+// column's left edge (columns 1-8), with Help Mode slips in the margin.
 const MODULES = ["#filed", "#enacted", "#freshness"];
 
-async function lanes(page: import("@playwright/test").Page, module: string) {
+async function edges(page: import("@playwright/test").Page, module: string) {
   return page.locator(module).evaluate((section) => {
-    const row = section.querySelector("li")!;
-    const cells = [...row.children].map((c) => Math.round(c.getBoundingClientRect().left));
-    const heading = Math.round(section.querySelector("h2")!.getBoundingClientRect().left);
-    return { heading, cells: cells.sort((a, b) => a - b) };
+    const r = (el: Element | null) => (el ? el.getBoundingClientRect() : null);
+    const h = r(section.querySelector("h2"))!;
+    const list = r(section.querySelector("ol"))!;
+    return { heading: Math.round(h.left), list: Math.round(list.left), right: Math.round(list.right) };
   });
 }
 
 for (const width of [1280, 1920, 768]) {
-  test(`homepage modules share one set of lanes at ${width}px`, async ({ page }) => {
+  test(`homepage modules share the reading column at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const first = await lanes(page, MODULES[0]);
-    // Identifier, caption and status lanes: three distinct edges.
-    expect(new Set(first.cells).size).toBe(3);
+    const first = await edges(page, MODULES[0]);
+    expect(first.list).toBe(first.heading);
     for (const m of MODULES.slice(1)) {
-      const other = await lanes(page, m);
-      expect(other.heading, `${m} heading`).toBe(first.heading);
-      expect(other.cells, `${m} lanes`).toEqual(first.cells);
+      expect(await edges(page, m), m).toEqual(first);
     }
-    // The search field starts on the caption lane on desktop.
-    if (width >= 1024) {
-      const search = Math.round((await page.locator("#home-q").boundingBox())!.x);
-      expect(search).toBe(first.cells[1]);
-    }
+    const intro = Math.round((await page.locator("#intro").boundingBox())!.x);
+    const search = Math.round((await page.locator("#home-q").boundingBox())!.x);
+    expect(intro).toBe(first.heading);
+    expect(search).toBe(first.heading);
+    // Desktop: the list stops at column 8, leaving the margin for Help Mode.
+    if (width >= 1024) expect(first.right).toBeLessThan(width * 0.7);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBe(0);
   });
@@ -46,17 +44,15 @@ test("homepage rows are single link targets; coverage rows are not links", async
   await expect(page.locator("#freshness li").first()).toContainText(/Last checked|last checked|Not yet checked/);
 });
 
-test("intro: two columns, one primary action, nothing that grows with Help Mode", async ({ page, baseURL }) => {
+test("intro: headline, lead, one primary action and search; nothing that grows with Help Mode", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const intro = page.locator('section[aria-labelledby="intro"]');
   await expect(intro.getByRole("link", { name: "Explore legislation" })).toBeVisible();
   await expect(intro.getByRole("search")).toBeVisible();
-  // The lead and the search start on one line.
   const lead = (await intro.locator("p").first().boundingBox())!;
   const form = (await intro.getByRole("search").boundingBox())!;
-  expect(Math.abs(lead.y - form.y)).toBeLessThanOrEqual(12);
-  expect(form.x).toBeGreaterThan(lead.x + lead.width);
+  expect(form.y).toBeGreaterThan(lead.y + lead.height);
   const off = (await intro.boundingBox())!.height;
   await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
   await page.reload();

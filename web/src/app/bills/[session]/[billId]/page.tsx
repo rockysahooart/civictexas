@@ -13,6 +13,7 @@ import { LegislatorList } from "@/components/admin/legislator-list";
 import { ParticipationList } from "@/components/admin/participation-list";
 import { SourceCitation } from "@/components/admin/source-citation";
 import { StageTimeline } from "@/components/admin/stage-timeline";
+import { StatusStamp } from "@/components/admin/status-stamp";
 import { StatuteUnits } from "@/components/admin/statute-units";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { VersionNav } from "@/components/admin/version-nav";
@@ -232,34 +233,28 @@ export default async function BillDetailPage({
     <article className="doc-flow">
       <OpenOnHash />
 
-      {/* Identity: the oversized identifier, the short title or caption, and where it comes from. */}
+      {/* Identity (Figma 72:8934): a mono trail, the session line, the 120px identifier,
+          the caption in Inter SemiBold 28, and a 12px source line, 8px apart. */}
       <header className="doc-section">
-        <div className="doc-section__head space-y-5">
-          <BackToResults />
-          <h1 className="type-display font-meta [word-spacing:-0.3em]">
+        <div className="doc-section__head">
+          <nav aria-label="Breadcrumb" className="meta -mt-[0.8125rem] -mb-[0.8125rem] text-ink-muted">
+            <BackToResults />
+          </nav>
+          <p className="meta mt-8 text-ink-muted">{recordLine.join(" · ")}</p>
+          <h1 className="type-identifier mt-2">
             {bill.identifier}
             <span className="sr-only">, {bill.session_name}</span>
           </h1>
-          <div className="max-w-[52rem] space-y-3">
+          <div className="mt-2 max-w-[54rem] space-y-[var(--space-line)] lg:mt-3">
             {citedAs && (
-              <p className="type-section">
+              <p className="type-caption">
                 {citedAs}
                 <span className="sr-only"> (short title stated in the bill text)</span>
               </p>
             )}
-            <p
-              className={cn(
-                "text-pretty",
-                citedAs || longCaption ? "type-record font-normal" : "type-subsection font-normal",
-              )}
-            >
-              {bill.caption}
-            </p>
+            <p className={citedAs ? "text-pretty" : "type-caption"}>{bill.caption}</p>
           </div>
-          <p className="meta text-ink-muted">
-            {recordLine.join(" · ")}
-          </p>
-          <p className="text-sm text-ink-muted">
+          <p className="mt-2 text-xs leading-[1.45] text-ink-muted">
             {citedAs ? "Short title as the bill text states it; caption as the Legislature records it" : (
               <>
                 Official <Term id="term.caption">caption</Term>
@@ -275,6 +270,21 @@ export default async function BillDetailPage({
         </div>
         <div className="help-only doc-section__margin">
           <HelpNote id="term.caption" />
+          {/* Figma's "Official record" slip: where the record lives and when we last checked it. */}
+          <dl className="space-y-[var(--space-line)] border border-ink px-4 pt-3 pb-3.5 text-sm">
+            <dt className="type-label text-ink-muted">Official record</dt>
+            <dd>
+              <a href={bill.official_url} className="link">
+                Texas Legislature Online: {bill.identifier} ({bill.session_id})
+              </a>
+            </dd>
+            {checkedAt && (
+              <>
+                <dt className="type-label pt-1 text-ink-muted">Last checked</dt>
+                <dd className="meta">{formatDateTime(checkedAt)}</dd>
+              </>
+            )}
+          </dl>
         </div>
       </header>
 
@@ -388,59 +398,61 @@ export default async function BillDetailPage({
             </HelpNote>
           }
         >
-          <p className="type-record">{STANDING_LABELS[guidance.standing]}</p>
-          <p className="measure">{statusExplanation(bill.status, bill.bill_type)}</p>
-          {isBillLike && step > 0 && (
-            <StageTimeline step={step} stopped={stopped} enacted={guidance.standing === "enacted"} />
-          )}
-          <MetaList
-            items={[
-              ...(lastSignificant
-                ? [
-                    {
-                      label: "Latest official action",
-                      value: (
-                        <>
-                          <span className="meta">{formatDate(lastSignificant.action_date)}</span>
-                          {ACTOR[lastSignificant.actor] ? ` · ${ACTOR[lastSignificant.actor]}` : ""} ·{" "}
-                          {lastSignificant.description}
-                          {lastSignificant.comment && (
-                            <span className="text-ink-muted"> ({lastSignificant.comment})</span>
-                          )}
-                        </>
-                      ),
-                    },
-                  ]
-                : []),
-              ...(bill.status_date
-                ? [
-                    {
-                      label: "Status as of",
-                      value: <span className="meta">{formatDate(bill.status_date)}</span>,
-                    },
-                  ]
-                : []),
-              ...(!isBillLike
-                ? []
-                : [
-                    {
-                      label: "In effect?",
-                      value:
-                        guidance.standing === "enacted" && effectiveText ? (
-                          <span>
-                            <Term id="term.effective-date">Effective date</Term>: {effectiveText}
-                          </span>
-                        ) : guidance.standing === "enacted" ? (
-                          "Enacted. The official history doesn't state an effective date we can show; check the official page."
-                        ) : isJointResolution(bill.bill_type) ? (
-                          "No. A proposed constitutional amendment takes effect only if the Legislature passes it and voters approve it."
-                        ) : (
-                          "No. A bill becomes law only if both chambers pass it and the Governor signs it or lets it become law."
-                        ),
-                    },
-                  ]),
-            ]}
-          />
+          {/* Figma "Current status" record: stamp and date, what it means, the answer to
+              "is it in effect?", the stages, and the latest official action. */}
+          <div className="space-y-4 border border-ink bg-surface px-4 py-5 sm:px-7 sm:py-6">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <StatusStamp status={bill.status} size="lg" />
+              {bill.status_date && (
+                <span className="meta text-ink-muted">as of {formatDate(bill.status_date)}</span>
+              )}
+            </p>
+            <p className="text-sm leading-normal">{statusExplanation(bill.status, bill.bill_type)}</p>
+            <div
+              className={cn(
+                "space-y-1 px-3.5 py-3.5",
+                guidance.standing === "enacted" ? "bg-success" : guidance.standing === "not_enacted" ? "bg-error" : "bg-surface-sunken",
+              )}
+            >
+              {isBillLike && (
+                <p
+                  className={cn(
+                    "type-label",
+                    guidance.standing === "enacted" ? "text-green" : guidance.standing === "not_enacted" ? "text-error-ink" : "text-ink-muted",
+                  )}
+                >
+                  In effect?
+                </p>
+              )}
+              <p className="type-record">{STANDING_LABELS[guidance.standing]}</p>
+              {isBillLike && (
+                <p className="text-sm leading-normal">
+                  {guidance.standing === "enacted" && effectiveText ? (
+                <>
+                  <Term id="term.effective-date">Effective date</Term>: {effectiveText}
+                </>
+              ) : guidance.standing === "enacted" ? (
+                "Enacted. The official history doesn't state an effective date we can show; check the official page."
+              ) : isJointResolution(bill.bill_type) ? (
+                "No. A proposed constitutional amendment takes effect only if the Legislature passes it and voters approve it."
+              ) : (
+                "No. A bill becomes law only if both chambers pass it and the Governor signs it or lets it become law."
+              )}
+                </p>
+              )}
+            </div>
+            {isBillLike && step > 0 && (
+              <StageTimeline step={step} stopped={stopped} enacted={guidance.standing === "enacted"} />
+            )}
+            {lastSignificant && (
+              <p className="meta">
+                Latest official action: {lastSignificant.description}
+                {lastSignificant.comment && <span className="text-ink-muted"> ({lastSignificant.comment})</span>} (
+                {formatDate(lastSignificant.action_date)}
+                {ACTOR[lastSignificant.actor] ? `, ${ACTOR[lastSignificant.actor]}` : ""})
+              </p>
+            )}
+          </div>
         </DocSection>
 
         {/* 3. How could it affect you? */}

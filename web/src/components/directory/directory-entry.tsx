@@ -37,7 +37,7 @@ export function DirectoryEntry({
             href={href}
             data-preview-href={previewHref}
             data-preview-label={bill.identifier}
-            className="entry-link font-meta text-xl leading-tight font-medium tracking-tight no-underline [word-spacing:-0.25em]"
+            className="entry-link type-bill-number no-underline [word-spacing:-0.25em]"
           >
             {bill.identifier}
             <span className="sr-only">, {bill.session_id} session</span>
@@ -50,7 +50,7 @@ export function DirectoryEntry({
           </Link>
           <span
             aria-hidden="true"
-            className="font-meta text-[0.6875rem] tracking-[0.06em] text-ink-muted uppercase"
+            className="type-label text-ink-muted"
           >
             {bill.session_id}
           </span>
@@ -63,7 +63,7 @@ export function DirectoryEntry({
         {bill.caption}
       </p>
       {bill.filed_date && (
-        <p className="font-meta text-xs text-ink-muted">
+        <p className="meta text-ink-muted">
           Filed {formatDate(bill.filed_date)}
         </p>
       )}

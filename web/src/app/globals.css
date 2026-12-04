@@ -60,16 +60,17 @@
   --stamp-neutral: var(--ink-muted);
 
   /* Help Mode marginalia (Figma: Help Mode v1, 09.3 Components).
-     A manila slip with a 4px rule on the left; the rule's color names the kind. */
+     A manila slip; the mono kicker and its color name the kind (no side rule). */
   --help-bg: #f0e3bf; /* Figma admin/manila-soft */
   --help-border: var(--admin-red);
   --help-ink: var(--printing-ink);
   --help-margin-w: 22rem;
 
-  /* Editorial rhythm for long documents (bill pages): whitespace, not rules,
-     separates sections. */
-  --space-section: clamp(4rem, 2.5rem + 4vw, 7rem);
-  --space-block: 1.75rem;
+  /* Editorial rhythm for long documents (bill pages), from Figma 72:8934:
+     40-48px between sections, 12px from a heading to its content, 24px between
+     blocks inside a section. Whitespace, not rules, separates them. */
+  --space-section: clamp(2.5rem, 2.1rem + 1vw, 3rem);
+  --space-block: 1.5rem;
 
   /* Amendment markup in bill text */
   --text-added-bg: #e4e9e2;
@@ -96,37 +97,38 @@
   /* Height of the sticky masthead bar; sticky in-page navigation sits below it. */
   --masthead-h: 3.75rem;
 
-  /* Two families only. next/font sets the --font-*-face variables on <html>. */
-  /* Schibsted Grotesk: wordmark, headlines, body, navigation, controls, summaries.
-     IBM Plex Mono: identifiers, dates, numbers, references, technical text. Nothing else. */
-  --font-sans: var(--font-grotesk-face, "Schibsted Grotesk"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  /* Height of the masthead at rest (Figma v1: 120px phone, 128px desktop). */
+  --masthead-rest: 7.5rem;
+
+  /* Figma's three families (docs/design-system.md#type). next/font sets the
+     --font-*-face variables on <html>.
+     Inter: wordmark, headlines, body, navigation, controls, summaries.
+     IBM Plex Mono: identifiers, dates, labels, references, technical text.
+     Courier Prime: status stamps and the official bill text only. */
+  --font-sans: var(--font-sans-face, "Inter"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-meta: var(--font-mono-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-document: var(--font-meta);
+  --font-typewriter: var(--font-typewriter-face, "Courier Prime"), "Courier New", Courier, monospace;
+  --font-document: var(--font-typewriter);
 
   /*
-   * Type scale. Fluid sizes mix rem and vw so they follow both the viewport and
-   * the reader's text-size setting; every minimum and maximum is in rem.
-   * Hierarchy comes from scale, not weight: display and titles are regular 400.
-   *                                 320px    390px    768px    1440px+
+   * Type scale, extracted from the Figma v1 frames (page 08). Each fluid size runs
+   * from Figma's 390px value to its 1440px value; minimums and maximums are rem so
+   * they follow the reader's text-size setting.
+   *                                                              390px   1440px
    */
-  --text-display: clamp(3rem, 1.55rem + 6.4vw, 7.5rem); /*  48       50       74       117–120 */
-  --text-title: clamp(2.5rem, 1.45rem + 4.5vw, 6rem); /*    40       41       58       88–96 */
-  --text-section: clamp(1.75rem, 1.15rem + 2.3vw, 3rem); /*  28       28       36       48 */
-  --text-subsection: clamp(1.375rem, 1.1rem + 0.9vw, 2rem); /* 22     22       24       31–32 */
-  --text-record: clamp(1.125rem, 1rem + 0.42vw, 1.5rem); /*   18       18       19       22–24 */
-  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*   40       40       44       72 (numerical index) */
-  --text-body: clamp(1rem, 0.97rem + 0.1vw, 1.0625rem); /*   16       16       16.5     17 */
-  --text-small: 0.875rem; /* 14 */
-  --text-nav: 0.9375rem; /* 15 */
-  --text-meta: 0.8125rem; /* 13 */
-  --text-document: 0.9375rem; /* 15, IBM Plex Mono */
-
-  --leading-display: 0.98;
-  --leading-title: 1.02;
-  --leading-section: 1.1;
-  --tracking-display: -0.035em;
-  --tracking-title: -0.03em;
-  --tracking-section: -0.018em;
+  --text-display: clamp(2.75rem, 2.1rem + 2.7vw, 4rem); /*        Inter 700  44  →  64 */
+  --text-identifier: clamp(3.5rem, 1.9rem + 6.6vw, 7.5rem); /*    Plex 600   56  → 120 */
+  --text-caption: clamp(1.25rem, 1.06rem + 0.77vw, 1.75rem); /*   Inter 600  20  →  28 */
+  --text-lede: 1.25rem; /*                                         Inter 400  20 */
+  --text-section: 1.25rem; /*                                      Inter 600  20 */
+  --text-record: 1.25rem; /*                                       Plex 600   20 (bill number in lists) */
+  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*        numerical index (Legislature, unchanged) */
+  --text-body: 1rem; /*                                            Inter 400  16 / 1.55 */
+  --text-small: 0.875rem; /*                                       Inter 400  14 / 1.5 */
+  --text-fine: 0.75rem; /*                                         Inter 400  12 / 1.45 */
+  --text-meta: 0.75rem; /*                                         Plex 400   12 / 1.5 */
+  --text-label: 0.6875rem; /*                                      Plex 500   11 / 1.4, +6%, caps */
+  --text-document: 0.875rem; /*                                    Courier Prime 14 / 1.55 */
 
   /* Spacing: 4 8 12 16 24 32 48 64 96. Tailwind's 1 2 3 4 6 8 12 16 24. */
   --gutter: 1rem;
@@ -199,11 +201,9 @@
 
   --font-sans: var(--font-sans);
   --font-document: var(--font-document);
+  --font-typewriter: var(--font-typewriter);
   --text-display: var(--text-display);
-  --text-title: var(--text-title);
   --text-section: var(--text-section);
-  --text-subsection: var(--text-subsection);
-  --text-record: var(--text-record);
   --text-figure: var(--text-figure);
   --text-body: var(--text-body);
   --text-meta: var(--text-meta);
@@ -242,9 +242,9 @@
   h3,
   h4 {
     font-family: var(--font-sans);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
     text-wrap: balance;
   }
   strong,
@@ -328,40 +328,87 @@
   }
 
   /*
-   * Editorial type roles. Use these, not ad hoc sizes. Semantic heading level
-   * is chosen for document order; the role sets its visual size.
+   * Editorial type roles, one per Figma text style (page 08 v1 frames). Use these,
+   * not ad hoc sizes. Semantic heading level follows document order; the role
+   * sets its look. Scale contrast comes from the 120px identifier and 64px
+   * headline against 14-16px reading text.
    */
-  .type-display {
-    font-size: var(--text-display);
-    font-weight: 400;
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-  }
+  /* Page headline: Inter Bold 44/1.06/-2% (390) → 64/0.98/-3% (1440). */
+  .type-display,
   .type-title {
-    font-size: var(--text-title);
-    font-weight: 400;
-    line-height: var(--leading-title);
-    letter-spacing: var(--tracking-title);
+    font-family: var(--font-sans);
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  .type-section {
-    font-size: var(--text-section);
+  /* Bill identifier: IBM Plex Mono SemiBold 56/1/-4% (390) → 120/0.92/-6% (1440). */
+  .type-identifier {
+    font-family: var(--font-meta);
+    font-size: var(--text-identifier);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    word-spacing: -0.25em;
+  }
+  @media (min-width: 64rem) {
+    .type-display,
+    .type-title {
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+    }
+    .type-identifier {
+      line-height: 0.92;
+      letter-spacing: -0.06em;
+    }
+  }
+  /* Bill caption under the identifier: Inter SemiBold 20/1.3 (390) → 28/1.18/-1% (1440). */
+  .type-caption {
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  /* Lead paragraph: Inter Regular 20/1.45/-0.5%. */
+  .type-lede {
+    font-size: var(--text-lede);
     font-weight: 400;
-    line-height: var(--leading-section);
-    letter-spacing: var(--tracking-section);
-  }
-  .type-subsection {
-    font-size: var(--text-subsection);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.012em;
-  }
-  .type-record {
-    font-size: var(--text-record);
-    font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.45;
     letter-spacing: -0.005em;
+  }
+  /* Section heading: Inter SemiBold 20/1.3/-0.5%. */
+  .type-section {
+    font-family: var(--font-sans);
+    font-size: var(--text-section);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+  /* Sub-heading inside a section: Inter SemiBold 16/1.45 (between Figma's 20 and 14). */
+  .type-subsection {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  /* A record's short answer ("Is this law yet?"): Inter Medium 16/1.5. */
+  .type-record {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+  /* Bill number in an index: IBM Plex Mono SemiBold 20/1.25/-2%. */
+  .type-bill-number {
+    font-family: var(--font-meta);
+    font-size: var(--text-record);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
   .type-figure {
     font-family: var(--font-meta);
@@ -374,26 +421,37 @@
   /* Display sizes break long words rather than overflow at large text sizes. */
   .type-display,
   .type-title,
+  .type-caption,
   .type-section {
     overflow-wrap: break-word;
     hyphens: manual;
   }
 
-  /* The wordmark: Schibsted Grotesk, set tight. No mark, box or icon beside it. */
+  /* The wordmark: Inter Medium 16/1.5, as Figma sets it. No mark, box or icon beside it. */
   .wordmark {
     font-family: var(--font-sans);
-    font-size: 1.375rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.035em;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
   }
 
-  /* Monospaced metadata: identifiers, dates, references. Sentence case. */
+  /* Monospaced metadata: IBM Plex Mono Regular 12/1.5. Sentence case. */
   .meta {
     font-family: var(--font-meta);
     font-size: var(--text-meta);
+    line-height: 1.5;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
+  }
+  /* Label: IBM Plex Mono Medium 11/1.4, +6%, capitals. Kickers, field and catalog labels. */
+  .type-label {
+    font-family: var(--font-meta);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   /* Small label for form fields and table captions: sans, medium, sentence case. */
   /* Figma Admin/Mono/Label 11: field labels, kickers, catalog labels. */
@@ -487,28 +545,6 @@
 html[data-help="off"] .help-only,
 html[data-help="on"] .help-off-only {
   display: none !important;
-}
-
-/* Current legislative stage: a slow ring expanding from the dot. Motion only when allowed. */
-@media (prefers-reduced-motion: no-preference) {
-  .stage-pulse::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border-radius: 9999px;
-    border: 1px solid var(--printing-ink);
-    animation: stage-pulse 2.8s ease-out infinite;
-  }
-  @keyframes stage-pulse {
-    from {
-      transform: scale(1);
-      opacity: 0.6;
-    }
-    to {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -633,13 +669,20 @@ html[data-help="on"] .help-off-only {
 }
 
 /* ---- Masthead ------------------------------------------------------------
-   Sticky while it fits on one row. Widths are in rem, so with enlarged text
-   (where the masthead wraps) it scrolls with the page instead of covering it. */
+   Figma v1: 120px (phone) / 128px (desktop) at rest with the row centred. While
+   reading it folds to a --masthead-h (60px) bar: the header sticks with a negative
+   top so only its last 60px stay on screen, and the row sticks 8px from the top
+   inside it. No script. Widths are in rem, so with enlarged text (where the row
+   wraps) it scrolls with the page instead of covering it. */
+@media (min-width: 64rem) {
+  :root { --masthead-rest: 8rem; }
+}
 body { container: page / inline-size; }
 .masthead { position: relative; }
 .sticky-under-masthead { position: sticky; top: 0; }
 @container page (min-width: 22rem) {
-  .masthead { position: sticky; top: 0; }
+  .masthead { position: sticky; top: calc(var(--masthead-h) - var(--masthead-rest)); }
+  .masthead__row { position: sticky; top: calc((var(--masthead-h) - 2.75rem) / 2); }
   .sticky-under-masthead { top: var(--masthead-h); }
 }
 
@@ -652,7 +695,7 @@ body { container: page / inline-size; }
 .doc-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--space-block);
+  row-gap: var(--space-stack);
 }
 .doc-section__body > * + * { margin-top: var(--space-block); }
 .doc-section__margin { display: grid; gap: var(--space-stack); align-content: start; }

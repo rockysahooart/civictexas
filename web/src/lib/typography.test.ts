@@ -1,12 +1,12 @@
-// Permanent rule (docs/design-system.md#type): TexCivic uses exactly two
-// typefaces, Schibsted Grotesk and IBM Plex Mono, self-hosted from src/fonts.
+// Rule (docs/design-system.md#type): TexCivic uses Figma's three typefaces,
+// Inter, IBM Plex Mono and Courier Prime, self-hosted from src/fonts.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "..");
-const ALLOWED_FAMILIES = ["Schibsted Grotesk", "IBM Plex Mono"];
-const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|ui-monospace|"SF Mono"|Menlo|Consolas|monospace)$/;
+const ALLOWED_FAMILIES = ["Inter", "IBM Plex Mono", "Courier Prime"];
+const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|ui-monospace|"SF Mono"|Menlo|Consolas|"?Courier New"?|Courier|monospace)$/;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -24,13 +24,13 @@ describe("typography", () => {
     }
     const fontFiles = readdirSync(join(SRC, "fonts")).filter((f) => /\.woff2?$/.test(f));
     expect(fontFiles.length).toBeGreaterThan(0);
-    for (const f of fontFiles) expect(f).toMatch(/^(schibsted-grotesk|ibm-plex-mono)-latin-/);
+    for (const f of fontFiles) expect(f).toMatch(/^(inter|ibm-plex-mono|courier-prime)-latin-/);
   });
 
-  it("names no typeface other than Schibsted Grotesk and IBM Plex Mono", () => {
+  it("names no typeface other than Inter, IBM Plex Mono and Courier Prime", () => {
     for (const { path, text } of sources) {
       // CSS declarations and custom properties that hold a font stack.
-      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|meta)):\s*([^;]+);/g)) {
+      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|meta|typewriter)):\s*([^;]+);/g)) {
         for (const part of m[1].split(/,(?![^(]*\))/).map((p) => p.trim())) {
           const named = part.replace(/^var\(--font-[\w-]+,\s*"([^"]+)"\)$/, "$1").replace(/^"|"$/g, "");
           if (ALLOWED_FAMILIES.includes(named)) continue;
@@ -46,11 +46,12 @@ describe("typography", () => {
     }
   });
 
-  it("uses weights 400–600 only", () => {
+  // Figma's weights: 400-600, plus 700 for page headlines and stamps.
+  it("uses weights 400–700 only", () => {
     for (const { path, text } of sources) {
-      expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|bold|extrabold|black)\b/);
-      for (const m of text.matchAll(/font-weight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(600);
-      for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(600);
+      expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|extrabold|black)\b/);
+      for (const m of text.matchAll(/font-weight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(700);
+      for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(700);
     }
   });
 });

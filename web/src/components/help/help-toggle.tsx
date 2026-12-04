@@ -59,14 +59,14 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
       >
         <span
           aria-hidden="true"
-          className="hidden size-5 items-center justify-center border-[1.5px] border-current font-meta text-sm leading-none font-medium sm:inline-flex"
+          className="hidden size-5 items-center justify-center border-[1.5px] border-current font-meta text-sm leading-none font-medium min-[23rem]:inline-flex"
         >
           ?
         </span>
         Help Mode
         <span
           aria-hidden="true"
-          className="inline-flex items-center border border-current px-2 py-1 font-meta text-[0.6875rem] leading-[1.4] font-medium tracking-[0.06em] uppercase group-aria-checked:border-folder group-aria-checked:bg-folder group-aria-checked:text-ink"
+          className="type-label inline-flex items-center border border-current px-2 py-1 text-current group-aria-checked:border-folder group-aria-checked:bg-folder group-aria-checked:text-ink"
         >
           {on ? "On" : "Off"}
         </span>

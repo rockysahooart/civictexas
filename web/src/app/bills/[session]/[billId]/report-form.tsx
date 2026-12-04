@@ -90,7 +90,7 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
             maxLength={2000}
             rows={4}
             aria-describedby={`${id}-hint`}
-            className="control font-document"
+            className="control"
           />
           <p id={`${id}-hint`} className="mt-1 text-xs text-ink-muted">
             At least 10 characters. Please don&apos;t include personal information.

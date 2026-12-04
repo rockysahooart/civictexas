@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-// Permanent rule: Schibsted Grotesk for everything readable, IBM Plex Mono for
-// identifiers, dates and data. Both are self-hosted and must actually load.
+// Figma's type system: Inter for everything readable, IBM Plex Mono for
+// identifiers, dates and labels, Courier Prime for stamps and bill text. All are
+// self-hosted and must actually load.
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about"]) {
-  test(`${path}: only the two brand faces load and are applied`, async ({ page }) => {
+  test(`${path}: only the brand faces load and are applied`, async ({ page }) => {
     const fontRequests: string[] = [];
     page.on("request", (r) => {
       if (r.resourceType() === "font") fontRequests.push(r.url());
@@ -21,15 +22,15 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
         families: [...new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()))],
       };
     });
-    // next/font/local names the faces after their variables: "grotesk" and "mono".
-    expect(result.loaded.some((f) => /grotesk/i.test(f))).toBe(true);
-    expect(result.body).toMatch(/grotesk/i);
-    if (result.h2) expect(result.h2).toMatch(/grotesk/i);
+    // next/font/local names the faces after their variables: "sans", "mono" and "typewriter".
+    expect(result.loaded.some((f) => /sans/i.test(f))).toBe(true);
+    expect(result.body).toMatch(/sans/i);
+    if (result.h2) expect(result.h2).toMatch(/sans/i);
     if (result.meta) {
       expect(result.meta).toMatch(/mono/i);
       expect(result.loaded.some((f) => /mono/i.test(f))).toBe(true);
     }
-    for (const f of result.families) expect(f, `font in use on ${path}`).toMatch(/grotesk|mono/i);
+    for (const f of result.families) expect(f, `font in use on ${path}`).toMatch(/sans|mono|typewriter/i);
     // Self-hosted: every font file comes from this site.
     for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
   });

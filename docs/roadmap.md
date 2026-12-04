@@ -40,7 +40,7 @@ The product's priorities ([product-requirements.md](product-requirements.md)). D
 
 ## Phase 3 design: Administrative Modernism 2.0
 
-- [x] Two families only (Schibsted Grotesk, IBM Plex Mono; self-hosted), fluid type tokens, dramatic scale contrast ([design-system.md](design-system.md))
+- [x] Figma type system (Inter, IBM Plex Mono, Courier Prime; self-hosted), fluid type tokens, dramatic scale contrast ([design-system.md](design-system.md))
 - [x] Editorial page headers, ruled sections, no eyebrows, codes, figure numbers or accent-bar callouts
 - [x] Wider page frame (1536px) on a 4/8/12-column grid; reading text held to 42rem
 - [x] Homepage headline and copy: "You shouldn't need a law degree to understand Texas laws."

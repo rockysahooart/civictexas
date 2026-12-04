@@ -27,7 +27,7 @@ export default function AboutPage() {
       />
 
       <section className="measure space-y-3" aria-labelledby="purpose">
-        <h2 id="purpose" className="type-subsection">
+        <h2 id="purpose" className="type-section">
           Purpose
         </h2>
         <p>
@@ -53,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="offers">
-        <h2 id="offers" className="type-subsection">
+        <h2 id="offers" className="type-section">
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
@@ -72,7 +72,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="independence">
-        <h2 id="independence" className="type-subsection">
+        <h2 id="independence" className="type-section">
           Independence
         </h2>
         <p>
@@ -98,7 +98,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="credits">
-        <h2 id="credits" className="type-subsection">
+        <h2 id="credits" className="type-section">
           Credits
         </h2>
         <p>
@@ -112,7 +112,7 @@ export default function AboutPage() {
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
-          . Type set in Schibsted Grotesk and IBM Plex Mono, both under the SIL Open Font License.
+          . Type set in Inter, IBM Plex Mono and Courier Prime, all under the SIL Open Font License.
         </p>
       </section>
     </article>

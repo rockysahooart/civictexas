@@ -28,6 +28,32 @@ test.describe("Bill dossier", () => {
     await expect(first).toBeVisible();
   });
 
+  test("a version published only as a placeholder shows the official PDF, never the placeholder", async ({ page }) => {
+    // 89R SB 1 (General Appropriations): TLC published no HTML text, and the PDFs are too large to read here.
+    await page.goto("/bills/89R/SB1#text");
+    const section = page.locator("#text");
+    await expect(section.getByText("This version is published as a PDF")).toBeVisible();
+    const open = section.getByRole("link", { name: /Open the official PDF/ });
+    await expect(open).toHaveAttribute("href", /^https:\/\/capitol\.texas\.gov\/.+\.PDF$/i);
+    expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(section.getByText(/not currently available|are not available/i)).toHaveCount(0);
+    await expect(section.locator("iframe")).toHaveAttribute("title", /^Official PDF: SB 1/);
+  });
+
+  test("text read from a PDF is labeled and checked against the bill", async ({ page }) => {
+    // 90R HB 1344: TLC published the introduced version only as a PDF.
+    await page.goto("/bills/90R/HB1344#text");
+    const section = page.locator("#text");
+    const fromPdf = section.getByText("Read from the PDF", { exact: true });
+    const pdfOnly = section.getByText("This version is published as a PDF");
+    // Before the recovery run reaches a database the version shows the PDF reader; after, the labeled text.
+    await expect(fromPdf.or(pdfOnly)).toBeVisible();
+    if (await fromPdf.isVisible()) {
+      await expect(page.getByRole("region", { name: "Official bill text" })).toContainText("H.B. No. 1344");
+    }
+    await expect(section.getByText(/not currently available/i)).toHaveCount(0);
+  });
+
   test("version switching keeps the reader in the documents section", async ({ page }) => {
     await page.goto("/bills/89R/HB2");
     const versions = page.getByRole("navigation", { name: "Bill versions" }).getByRole("link");

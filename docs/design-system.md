@@ -50,6 +50,7 @@ All in `web/src/components/admin/` unless noted.
 | `LegislatorList`, `CommitteeVotes`, `RecordVoteList` | People and votes, with roles linked to definitions |
 | `SourceCitation` | Official source link and when we last checked it |
 | `SystemNotice` | Info, warning, error and success messages with the right live-region role |
+| `OfficialPdf` | A version published only as a PDF: "Open the official PDF" button (44px) and, from 640px up, the PDF in a ruled frame |
 | `components/help/*` | Help Mode: toggle, reference notes, inline terms, reading guides ([help-mode.md](help-mode.md)) |
 | `components/explanations/ExplanationFrame` | Frame for future reviewed explanations; labeled, cited and visibly separate from official text |
 
@@ -117,6 +118,8 @@ Disclosures are administrative metadata, not banners. One component per job:
 | Page failed | `ErrorState` (focus moves to the heading, real retry, path to the bill index) | Yes |
 | Supplementary source | Inline "Supplementary" label or caption sentence beside the data | Yes |
 | Missing item in a record | One sentence where the item would be ("This version's text isn't shown here") | Yes |
+| Text read from the official PDF | Left-rule notice with "Read from the PDF" label above the text, linking the PDF | Yes |
+| Version published only as a PDF | `SystemNotice` and `OfficialPdf` ([document-availability.md](document-availability.md)) | Yes |
 | Why something is missing, definitions | `HelpNote` | No (Help Mode only) |
 
 Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md). Coverage wording comes from
@@ -124,8 +127,8 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 
 ## Layout and interaction
 
-- Mobile first. Tested at 320, 360, 390, 430, 768, 1440 and 1920px wide.
-- Every tap target is at least 44×44px.
+- Mobile first. Tested at 320, 360, 390, 430, 768, 1024, 1440, 1920 and 2560px wide ([responsive audit](audits/responsive-audit.md)).
+- Every tap target is at least 44×44px. Accepted exceptions (seat marks, inline links) are listed in the [accessibility audit](audits/accessibility-audit.md).
 - A sticky masthead keeps the brand and Help Mode toggle in reach. `scroll-padding-top` keeps in-page links clear of it.
 - Focus is a 3px ink outline with a 2px offset on every interactive element.
 - Motion is limited to a 160ms fade for help notes, and none at all with `prefers-reduced-motion`.

@@ -25,6 +25,7 @@ from typing import Callable, Iterable, List, Optional
 import psycopg
 
 from . import db
+from .documents import store_bill_text
 from .fetch import FetchError
 from .models import BillRef
 from .providers.base import LegislativeProvider, ValidationError
@@ -178,6 +179,20 @@ def _sync_one(conn, provider, ref, session_end, fetch_documents, refresh_documen
             if doc.doc_type == "analysis" or not doc.source_html_url:
                 continue  # analyses are linked, not stored, in this phase
             if (doc.doc_type, doc.version_code) in have and not refresh_documents:
+                continue
+            if doc.doc_type == "bill_text":
+                # Handles TLC placeholder HTML by falling back to the official PDF.
+                try:
+                    outcome = store_bill_text(conn, provider, bill_id, ref.bill_type, ref.bill_number, doc,
+                                              max_document_bytes)
+                except ValueError as error:
+                    doc_errors.append({"bill": str(ref), "document": doc.source_html_url, "error": str(error)})
+                    continue
+                added += outcome.stored
+                if outcome.note:
+                    # Not a sync failure: the version is stored and the site links to its PDF.
+                    # recover-documents retries it on every scheduled run.
+                    log.warning("%s %s: placeholder kept (%s)", ref, doc.version_code, outcome.note)
                 continue
             raw = provider.fetch_document(doc.source_html_url)
             if len(raw) > max_document_bytes:

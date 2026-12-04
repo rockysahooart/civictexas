@@ -98,7 +98,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="link inline-flex min-h-11 items-center">
+                  <Link href="/about" className="link inline-flex min-h-11 min-w-11 items-center">
                     About
                   </Link>
                 </li>

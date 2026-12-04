@@ -47,6 +47,12 @@ def main(argv=None) -> int:
     e.add_argument("--force", action="store_true", help="re-read member data even if unchanged")
     e.add_argument("--max-bills", type=int, default=100, help="votes: maximum bills to fetch this run")
     e.add_argument("-v", "--verbose", action="store_true")
+    r = sub.add_parser("recover-documents",
+                       help="retry bill text whose official HTML was a placeholder; fall back to the official PDF")
+    r.add_argument("--session", help="limit to one session, e.g. 90R")
+    r.add_argument("--limit", type=int, default=500, help="maximum versions to check this run")
+    r.add_argument("--dry-run", action="store_true", help="fetch and extract, but write nothing")
+    r.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
@@ -58,6 +64,8 @@ def main(argv=None) -> int:
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
                       timeout=config.request_timeout_seconds)
     provider = TlcFtpProvider(fetcher, base_url=config.tlc_ftp_base)
+    if args.command == "recover-documents":
+        return _recover(args, config, provider, fetcher)
 
     with db.connect(config.database_url) as conn:
         if args.mode == "incremental" and not args.force and \
@@ -100,6 +108,21 @@ def main(argv=None) -> int:
     for error in result.errors:
         print(f"  error: {error}", file=sys.stderr)
     return 0 if result.status in ("succeeded", "partial") else 1
+
+
+def _recover(args, config, provider, fetcher) -> int:
+    from .documents import recover_documents
+
+    with db.connect(config.database_url) as conn:
+        r = recover_documents(conn, provider, args.session, config.max_document_bytes, limit=args.limit,
+                              dry_run=args.dry_run)
+    prefix = "dry run, nothing written: " if args.dry_run else ""
+    print(f"{prefix}{r.checked} placeholder or PDF-derived versions checked: {r.recovered_html} now have official "
+          f"HTML, {r.recovered_pdf} use text from the official PDF, {r.still_placeholder} still have no text, "
+          f"{fetcher.request_count} requests")
+    for error in r.errors or []:
+        print(f"  {error['document']}: {error['error']}", file=sys.stderr)
+    return 0
 
 
 def _enrich(args, config) -> int:

@@ -60,7 +60,11 @@ def main(argv=None) -> int:
             if not row:
                 print("bill version not found", file=sys.stderr)
                 return 1
-            result = generate_summary(conn, str(row[0]), provider)
+            try:
+                result = generate_summary(conn, str(row[0]), provider)
+            except LookupError as error:
+                print(f"not summarized: {error}", file=sys.stderr)
+                return 1
             print(f"summary {result.summary_id}: {result.review_status}")
             for issue in result.validation.issues:
                 print(f"  {issue.severity}: {issue.code} at {issue.where}: {issue.message}")

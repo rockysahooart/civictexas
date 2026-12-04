@@ -154,7 +154,7 @@ export function statusGuidance(input: {
   const missing: string[] = [];
   if (!input.hasText) missing.push("The bill text isn't shown here; the official links still work.");
   if (!input.hasFiscalNote && !isSimpleOrConcurrentResolution(input.billType))
-    missing.push("No fiscal note has been published for this measure.");
+    missing.push("The official record lists no fiscal note for this measure.");
   if (input.hasRecordVotes) missing.push("How each member voted on this bill isn't shown here; the House and Senate Journals are the official record.");
   if (input.stale) missing.push("This record hasn't been checked against the official source recently.");
 

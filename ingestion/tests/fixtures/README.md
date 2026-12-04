@@ -15,6 +15,9 @@ fixture instead.
 | `90R_history.xml` | `/bills/90R/billhistory/history.xml` |
 | `90R_senate_SB00001_SB00099_listing.txt` | FTP directory listing of `/bills/90R/billhistory/senate_bills/SB00001_SB00099/` |
 | `90R_HB00101I.htm` | `/bills/90R/billtext/html/house_bills/HB00100_HB00199/HB00101I.htm` |
+| `90R_HB_1344.xml` | `/bills/90R/billhistory/house_bills/HB01300_HB01399/HB 1344.xml` (downloaded 2026-12-03) |
+| `90R_HB01344I.htm` | `/bills/90R/billtext/html/house_bills/HB01300_HB01399/HB01344I.htm`: the official "not currently available" placeholder (2026-12-03) |
+| `90R_HB01344I.pdf` | `/bills/90R/billtext/pdf/house_bills/HB01300_HB01399/HB01344I.pdf` (2026-12-03) |
 | `90R_HB00103I.htm` | `/bills/90R/billtext/html/house_bills/HB00100_HB00199/HB00103I.htm` (used by the summary evaluation set) |
 
 ## Synthetic data

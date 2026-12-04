@@ -158,6 +158,11 @@ export type Version = {
   document_id: string | null;
   retrieved_at: Date | null;
   content_hash: string | null;
+  /** Where the current text came from: the official HTML, or the official PDF when the HTML was a placeholder. */
+  text_source: "html" | "pdf" | null;
+  /** The official HTML for this version only says it isn't available yet; no PDF text could be used either. */
+  placeholder: boolean;
+  /** Snapshots of real official HTML text, so a later correction can be flagged. */
   snapshot_count: number;
 };
 export type FiscalNote = { version_code: string; description: string; html_url: string | null; pdf_url: string | null; retrieved_at: Date | null };
@@ -220,8 +225,15 @@ export async function getBill(session: string, billType: string, number: number)
       tx<Version[]>`
         select v.id, v.version_code, v.description, v.ordinal, v.html_url, v.pdf_url,
                d.id as document_id, d.retrieved_at, d.content_hash,
+               case when d.id is null then null when d.source_url ilike '%.pdf' then 'pdf' else 'html' end as text_source,
+               coalesce((length(d.plain_text) < 1000 and (d.plain_text ilike '%this version is not currently available%'
+                 or d.plain_text ilike '%html and word versions of this bill are not available%'
+                 or d.plain_text ilike '%please see the pdf for the content of this bill%')), false) as placeholder,
                (select count(*)::int from source_documents x
-                 where x.bill_id = v.bill_id and x.doc_type = 'bill_text' and x.version_code = v.version_code) as snapshot_count
+                 where x.bill_id = v.bill_id and x.doc_type = 'bill_text' and x.version_code = v.version_code
+                   and x.source_url not ilike '%.pdf' and not (length(x.plain_text) < 1000 and (x.plain_text ilike '%this version is not currently available%'
+                 or x.plain_text ilike '%html and word versions of this bill are not available%'
+                 or x.plain_text ilike '%please see the pdf for the content of this bill%'))) as snapshot_count
         from bill_versions v
         left join source_documents d on d.bill_id = v.bill_id and d.doc_type = 'bill_text'
              and d.version_code = v.version_code and d.is_current
@@ -250,9 +262,14 @@ export async function getBill(session: string, billType: string, number: number)
 
 export async function getDocumentText(documentId: string): Promise<string | null> {
   const rows = await asPublic(
-    (tx) => tx<{ plain_text: string }[]>`select plain_text from source_documents where id = ${documentId}`,
+    (tx) => tx<{ plain_text: string; placeholder: boolean }[]>`
+      select plain_text, (length(source_documents.plain_text) < 1000 and (source_documents.plain_text ilike '%this version is not currently available%'
+             or source_documents.plain_text ilike '%html and word versions of this bill are not available%'
+             or source_documents.plain_text ilike '%please see the pdf for the content of this bill%')) as placeholder
+      from source_documents where id = ${documentId}`,
   );
-  return rows[0]?.plain_text ?? null;
+  // A placeholder file is not bill text.
+  return rows[0] && !rows[0].placeholder ? rows[0].plain_text : null;
 }
 
 export async function getRecentlyUpdated(limit = 6): Promise<BillListItem[]> {

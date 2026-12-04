@@ -377,6 +377,22 @@ const ENTRIES: HelpEntry[] = [
     reviewed: REVIEWED,
   },
   {
+    id: "document.pdf-text",
+    term: "Text read from the PDF",
+    short: "When the Legislature publishes a version only as a PDF, its text is read from that PDF and checked before it is shown: it must name the bill and contain its enacting or resolving clause. Underlined and struck-through words are marked as additions and removals. The PDF remains the official version; when the Legislature publishes web text, it replaces this at the next check.",
+    source: METHODOLOGY,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
+    id: "document.pdf-only",
+    term: "Published as a PDF",
+    short: "Some versions are published first, or only, as a PDF. When its text can't be read reliably, the official PDF is shown instead of a copy. Nothing on this page replaces it.",
+    source: METHODOLOGY,
+    contexts: ["document"],
+    reviewed: REVIEWED,
+  },
+  {
     id: "system.missing-votes",
     term: "Member votes",
     short: "House member votes are copied from the official House Journal once the House publishes that day's final journal, and a member list is shown only when it adds up to the journal's totals. Senate member votes are not included; the Senate Journal is the official record.",

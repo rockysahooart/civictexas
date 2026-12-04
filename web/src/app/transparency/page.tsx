@@ -55,7 +55,7 @@ export default function TransparencyPage() {
         <ol className="mt-2 grid gap-x-6 text-sm sm:grid-cols-2">
           {SECTIONS.map((s, i) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center gap-2 sm:min-h-9">
+              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center gap-2">
                 <span className="font-meta text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                 {s.label}
               </a>
@@ -145,6 +145,12 @@ export default function TransparencyPage() {
           <li>
             Every version of a bill&apos;s text (introduced, committee report, engrossed, enrolled) is kept. If the
             official text of a version changes, the earlier copy is preserved and the page says the text has changed.
+          </li>
+          <li>
+            Sometimes the Legislature publishes a version only as a PDF, with a web page that just says the text isn&apos;t
+            available. Then the text is read from the official PDF and shown only if it names the bill and contains its
+            enacting or resolving clause; the page labels it as read from the PDF. If the PDF can&apos;t be read reliably,
+            the official PDF itself is shown. Web text replaces either one once the Legislature publishes it.
           </li>
           <li>House record votes appear once the House publishes that day&apos;s final journal.</li>
         </ul>

@@ -35,7 +35,9 @@ test.describe("report submissions on a disposable database", () => {
     // A fresh client address per run, so earlier runs' reports don't count against this one.
     await page.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.113.${Date.now() % 250}` });
     const bills = await (await request.get(`${WRITE}/bills?sort=number`)).text();
-    const href = /href="(\/bills\/[^"]+\/[A-Z]+\d+)"/.exec(bills)![1];
+    // A different bill per run: the database also limits reports per bill per day.
+    const hrefs = [...new Set([...bills.matchAll(/href="(\/bills\/[^"]+\/[A-Z]+\d+)"/g)].map((m) => m[1]))];
+    const href = hrefs[Math.floor(Date.now() / 1000) % hrefs.length];
     await page.goto(`${WRITE}${href}`);
     const form = await send(page, "End-to-end test report 1, please ignore.");
     await expect(form.getByRole("status").filter({ hasText: "Your report was received" })).toBeVisible();

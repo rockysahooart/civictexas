@@ -65,3 +65,35 @@ The current result: all 11 candidates behave as expected, both reference summari
 ## Adding a provider
 
 Implement `SummaryProvider.generate(prompt) -> str` in `providers.py` with the vendor's SDK, pass `prompt.json_schema` if the vendor supports structured output, and register it in `get_provider`. Put the API key in `SUMMARY_API_KEY` (server-side only). Then run the evaluation with `--provider` before generating anything for review.
+
+## Source text requirements
+
+A summary is generated only from a version whose current stored text is the Legislature's own web (HTML) text
+(`pipeline._load_source`):
+
+- **Placeholder HTML** ("This version is not currently available…") is refused: it isn't bill text.
+- **Text read from the official PDF** (see [document availability](document-availability.md)) is refused. It keeps
+  printed line breaks, and its amendment markers come from drawn underlines and strike-throughs rather than markup, so
+  quote checks were not designed for it. When the Legislature publishes the HTML, the version becomes eligible.
+
+## Audit, Dec. 3, 2026
+
+| Area | State |
+| --- | --- |
+| Database (`ai_summaries`) | Built. RLS shows only `approved` rows; a trigger supersedes summaries when official text changes. Production has 0 public summaries. |
+| Generation pipeline | Built and tested with `StaticProvider` only. Refuses placeholder and PDF-derived text (added in this audit). |
+| Validation | 7 automated checks; 11 of 11 evaluation candidates behave as expected. |
+| Human review | CLI only (`pending`, `show`, `review`). Approval requires passed validation and current text. |
+| Public display | The bill page shows an approved summary, labeled as AI-generated, apart from official text. No summary block appears when none is approved. |
+| Model provider | **None connected.** `get_provider` raises `NotConfiguredError`. |
+
+### Remaining before any summary is published
+
+1. **Approval to choose and pay for a model provider** (owner decision; paid service).
+2. A provider adapter in `providers.py`, with the key in a server-side secret (`SUMMARY_API_KEY`), never in the web app.
+3. A larger evaluation set: at least one real bill per common shape (new chapter, amendment with deletions,
+   joint resolution, appropriations section, short caption-only change), run with `--provider` before any generation.
+4. Named human reviewers and a written review checklist; the CLI records who approved what.
+5. A reviewer interface, or a documented decision to keep review in the CLI.
+6. A generation policy: which versions are summarized (for example, introduced and enrolled), and a cost ceiling per run.
+7. Editorial sign-off on the AI label and the transparency page section, which today says no summaries are published.

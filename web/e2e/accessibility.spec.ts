@@ -12,6 +12,8 @@ for (const width of [390, 1440]) {
         await page.goto(path, { waitUntil: "networkidle" });
         // Open every disclosure so collapsed content is checked too.
         await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+        // Help notes fade in when shown; measure colors once they have settled.
+        await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
         for (const v of await axeViolations(page)) failures.push(`${path}: ${v}`);
       }
       expect(failures, failures.join("\n")).toEqual([]);

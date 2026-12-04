@@ -9,7 +9,11 @@ Every page says what happened, what still works and what to do next. No state bl
 | Invalid search parameters | `/bills` | Results for the usable criteria and a warning naming the ignored parameters | `directory.spec.ts` |
 | Page out of range | `/bills?page=999` | "There is no page N for this search" and a link to page 1 | `directory.spec.ts` |
 | Missing bill | `/bills/[session]/[id]` | "Bill not in our index", coverage help and a link to Texas Legislature Online | `dossier.spec.ts` |
-| Missing bill text | Bill page | Notice that the text isn't stored yet; official document links remain | — |
+| Text read from the PDF | Bill page, Documents | "Read from the PDF" notice above the text; link to the official PDF; Help Mode `document.pdf-text` | `dossier.spec.ts` |
+| Published only as a PDF | Bill page, Documents | Notice, "Open the official PDF" button (44px), embedded PDF from 640px up; Help Mode `document.pdf-only` | `dossier.spec.ts` |
+| No text and no PDF link | Bill page, Documents | Notice linking to the official bill page; Help Mode `system.missing-text` | — |
+| No fiscal note listed | Bill page, Fiscal notes | "The official record lists no fiscal note for this measure" | — |
+| Fiscal note listed without a link | Bill page, Fiscal notes | "Listed in the official record, with no document link published" | — |
 | Partial coverage | Home, `/bills` | Always-visible coverage notice (90th Legislature loaded, 89th sampled) | `responsive.spec.ts` (renders) |
 | Stale data | Bill page, home | "This record may be out of date" with the last check time | — |
 | Database unavailable | All data pages | "Legislative data is unavailable right now", a link to the official source, HTTP status below 500 | `system-states.spec.ts` |

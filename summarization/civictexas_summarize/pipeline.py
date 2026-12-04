@@ -8,6 +8,7 @@ Lifecycle of a summary (public.ai_summaries.review_status):
 Only 'approved' summaries are visible to the public (enforced by RLS).
 """
 import json
+import re
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -17,6 +18,15 @@ from .prompt import build_prompt
 from .providers import SummaryProvider
 from .schema import SchemaError, parse_summary
 from .validate import Issue, ValidationResult, validate_summary
+
+# Wording of TLC placeholder HTML (see ingestion/civictexas_ingest/documents.py).
+_PLACEHOLDER = re.compile(r"this version is not currently available|html and word versions of this bill are not "
+                          r"available|please see the pdf for the content of this bill", re.I)
+
+
+def is_placeholder(text: str) -> bool:
+    return len(text) < 1000 and bool(_PLACEHOLDER.search(text))
+
 
 STATUS_LABELS_FOR_PROMPT = {
     "signed": "Signed by the Governor (enacted)",
@@ -34,7 +44,7 @@ class GenerationResult:
 def _load_source(conn: psycopg.Connection, bill_version_id: str):
     row = conn.execute(
         """
-        select b.id, b.identifier, s.name, b.status, v.description, d.id, d.content_hash, d.plain_text,
+        select b.id, b.identifier, s.name, b.status, v.description, d.id, d.content_hash, d.plain_text, d.source_url,
                exists(select 1 from fiscal_notes f where f.bill_id = b.id and f.version_code = v.version_code
                       and f.source_document_id is not null)
         from bill_versions v
@@ -46,7 +56,15 @@ def _load_source(conn: psycopg.Connection, bill_version_id: str):
         """, (bill_version_id,)).fetchone()
     if not row:
         raise LookupError("no stored official text for this bill version")
-    return row
+    *fields, source_url, has_fiscal = row
+    text = fields[7]
+    # Summaries are grounded only in the Legislature's own web text. A placeholder isn't bill text,
+    # and text read from a PDF keeps printed line breaks that quote checks weren't designed for.
+    if is_placeholder(text):
+        raise LookupError("the official text for this version is a placeholder; nothing to summarize")
+    if source_url.lower().endswith(".pdf"):
+        raise LookupError("this version's text was read from the official PDF; summaries need the official HTML")
+    return (*fields, has_fiscal)
 
 
 def generate_summary(conn: psycopg.Connection, bill_version_id: str, provider: SummaryProvider) -> GenerationResult:

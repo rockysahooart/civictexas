@@ -80,10 +80,13 @@ jobs:
         run: |
           if [ "$EVENT" = "workflow_dispatch" ]; then
             python -m civictexas_ingest sync --session "$SESSION" --mode "$MODE" --limit "$LIMIT" --force
+            python -m civictexas_ingest recover-documents --session "$SESSION" --limit 100 || echo "document recovery failed (synced records unaffected)"
             python -m civictexas_ingest enrich --session "$SESSION" --members --journal-votes || echo "enrichment failed (official data unaffected)"
           else
             for session in $SESSIONS; do
               python -m civictexas_ingest sync --session "$session" --mode incremental
+              # Retry versions published only as a placeholder or PDF; real HTML replaces them.
+              python -m civictexas_ingest recover-documents --session "$session" --limit 100 || echo "document recovery failed (synced records unaffected)"
               python -m civictexas_ingest enrich --session "$session" --members --journal-votes || echo "enrichment failed (official data unaffected)"
             done
           fi

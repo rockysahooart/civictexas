@@ -64,6 +64,9 @@ def split_sections(text: str) -> Dict[str, str]:
     """
     sections: Dict[str, str] = {}
     starts = [(m.start(), f"SECTION {m.group(1)}") for m in _SECTION.finditer(text)]
+    # The official caption is printed before SECTION 1 ("A BILL TO BE ENTITLED AN ACT relating to ...").
+    if starts and re.search(r"\brelating to\b", text[:starts[0][0]], re.I):
+        sections["Caption"] = text[:starts[0][0]]
     for i, (start, name) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
         sections[name] = text[start:end]
@@ -79,6 +82,8 @@ def split_sections(text: str) -> Dict[str, str]:
 def canonical_section(name: str) -> str:
     """'section 1' / 'SECTION 1.' / 'Sec 32.351' -> canonical key."""
     name = name.strip().rstrip(".")
+    if re.fullmatch(r"(?:official\s+)?caption|preamble|title", name, re.I):
+        return "Caption"
     # A subsection or subdivision label after a code section ("Sec. 2306.1151(a)(1)") cites that section.
     name = re.sub(r"^((?:sec\.?|§)\s*\d+[a-z]?\.\d+[a-z0-9]*)\s*(?:\([a-z0-9-]+\))+$", r"\1", name, flags=re.I)
     # A subsection label after a bill SECTION ("SECTION 1(b)(2)") cites that SECTION.

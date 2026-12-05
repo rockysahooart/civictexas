@@ -231,7 +231,7 @@ def test_summary_lifecycle(conn):
     row = conn.execute("select model_id, prompt_version, source_content_hash = (select content_hash from "
                        "source_documents where is_current and doc_type = 'bill_text') from ai_summaries where id = %s",
                        (result.summary_id,)).fetchone()
-    assert row[0] == "test-model" and row[1].startswith("v2") and row[2] is True
+    assert row[0] == "test-model" and row[1].startswith("v3") and row[2] is True
     assert public_summaries(conn) == 0
 
     record_review(conn, result.summary_id, "approved", None, "Checked every citation against SECTIONs 1-4.")

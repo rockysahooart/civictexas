@@ -6,6 +6,7 @@ import {
   Uncertainties,
 } from "@/components/explanations/explanation-frame";
 import type { Summary } from "@/lib/bills";
+import { LEVEL_BY_ID, POPULATION_BY_ID, subjectEvidence } from "@/lib/impact";
 import { keepLastWordsTogether } from "@/lib/typography";
 import type { Citation } from "@/lib/explanations";
 
@@ -14,6 +15,13 @@ type Affected = {
   group: string;
   effect: string;
   basis: "stated" | "inferred";
+  citations: Citation[];
+};
+type PopulationImpact = {
+  population: string;
+  applicability: "direct" | "conditional" | "indirect" | "general";
+  explanation: string;
+  condition: string | null;
   citations: Citation[];
 };
 export type SummaryContent = {
@@ -26,6 +34,8 @@ export type SummaryContent = {
   effective_dates: Statement[];
   fiscal_information: Statement | null;
   uncertainties: string[];
+  /** Added 2026-12-05 (impact taxonomy); absent from summaries stored earlier. */
+  population_impacts?: PopulationImpact[];
 };
 
 function provenance(summary: Summary) {
@@ -165,6 +175,53 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Groups from the impact taxonomy the bill could apply to, and how, each citing the bill text. */
+export function PopulationImpactsView({ summary }: { summary: Summary }) {
+  const c = summary.content as SummaryContent;
+  const items = (c.population_impacts ?? []).filter((i) => POPULATION_BY_ID.has(i.population));
+  if (!items.length) return null;
+  const order = ["direct", "conditional", "indirect", "general"];
+  items.sort((a, b) => order.indexOf(a.applicability) - order.indexOf(b.applicability));
+  return (
+    <section aria-labelledby="impact-groups" className="space-y-4">
+      <h3 id="impact-groups" className="font-medium">
+        Groups it could apply to
+      </h3>
+      <ul className="space-y-5">
+        {items.map((i) => (
+          <li key={i.population} className="grid gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+            <p className="font-medium">
+              {keepLastWordsTogether(POPULATION_BY_ID.get(i.population)!.label)}
+              <span className="type-label mt-0.5 block font-normal">{LEVEL_BY_ID.get(i.applicability)?.label}</span>
+            </p>
+            <div className="measure">
+              <p>
+                {i.explanation}
+                <Cites citations={i.citations} />
+              </p>
+              {i.condition && <p className="text-sm text-ink-muted">Condition: {i.condition}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Before review: groups named by the bill's official subjects, marked as not yet checked. */
+export function SubjectGroupsView({ subjects }: { subjects: string[] }) {
+  const evidence = subjectEvidence(subjects);
+  const named = Object.entries(evidence).filter(([, e]) => e.source === "subject" && e.strength === "named");
+  if (!named.length) return null;
+  return (
+    <p className="text-sm">
+      <span className="font-medium">Filed under subjects about: </span>
+      {named.map(([id]) => POPULATION_BY_ID.get(id)!.label.toLowerCase()).join(", ")}.{" "}
+      <span className="text-ink-muted">How the text applies to them has not been checked yet.</span>
+    </p>
   );
 }
 

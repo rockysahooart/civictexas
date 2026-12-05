@@ -5,6 +5,9 @@
     python -m civictexas_summarize estimate [--page 1] [--page-size 10]      # token counts and cost bounds; free
     python -m civictexas_summarize generate-page --budget 10 [--page 1] [--page-size 10]
     python -m civictexas_summarize spent
+    python -m civictexas_summarize select --out plan.json [--total 100] [--per-target 20]   # by population; free
+    python -m civictexas_summarize estimate-plan --plan plan.json                          # token counts; free
+    python -m civictexas_summarize generate-plan --plan plan.json --budget 20 [--limit 10]
     python -m civictexas_summarize revalidate <summary-id>                   # re-check a rejected summary; no API call
     python -m civictexas_summarize export --out review.md                    # pending summaries as a review document
     python -m civictexas_summarize pending
@@ -42,6 +45,19 @@ def main(argv=None) -> int:
         if name == "generate-page":
             p.add_argument("--budget", type=float, required=True, help="maximum total spending, US dollars")
     sub.add_parser("spent")
+    sel = sub.add_parser("select")
+    sel.add_argument("--out", required=True)
+    sel.add_argument("--session", default="90R")
+    sel.add_argument("--total", type=int, default=100)
+    sel.add_argument("--per-target", type=int, default=20)
+    ep = sub.add_parser("estimate-plan")
+    ep.add_argument("--plan", required=True)
+    gp = sub.add_parser("generate-plan")
+    gp.add_argument("--plan", required=True)
+    gp.add_argument("--budget", type=float, required=True, help="maximum total recorded spending, US dollars")
+    gp.add_argument("--limit", type=int, help="generate at most this many (for a pilot)")
+    gp.add_argument("--shard", help="i/n: take every n-th bill starting at i (0-based), for parallel workers")
+    sub.add_parser("rejected")
     rv = sub.add_parser("revalidate")
     rv.add_argument("summary_id")
     e = sub.add_parser("export")
@@ -105,6 +121,13 @@ def main(argv=None) -> int:
             from .review_doc import export_pending
             count = export_pending(conn, args.out)
             print(f"wrote {count} pending summaries to {args.out}")
+        elif args.command in ("select", "estimate-plan", "generate-plan"):
+            return _plan_command(conn, args)
+        elif args.command == "rejected":
+            for sid, ident, notes, generated in conn.execute(
+                    "select s.id, b.identifier, s.review_notes, s.generated_at from ai_summaries s "
+                    "join bills b on b.id = s.bill_id where s.review_status = 'rejected' order by s.generated_at"):
+                print(f"{sid}  {ident}  {generated:%Y-%m-%d %H:%M}  {notes or ''}")
         elif args.command == "spent":
             print(f"recorded model spending: ${spent_usd(conn):.4f}")
         elif args.command == "pending":
@@ -166,6 +189,76 @@ def _page_command(conn, args) -> int:
               + (f" ({u.input_tokens} in / {u.output_tokens} out, {u.model})" if u else ""))
         for issue in result.validation.issues:
             print(f"    {issue.severity}: {issue.code} at {issue.where}: {issue.message}")
+    print(f"this run: ${total:.4f}; recorded total: ${spent_usd(conn):.4f} of ${args.budget:.2f}")
+    return 0
+
+
+def _plan_command(conn, args) -> int:
+    from .selection import TARGETS, candidates, coverage, read_plan, select, write_plan
+    if args.command == "select":
+        cands = candidates(conn, args.session)
+        chosen, too_long = select(cands, args.total, args.per_target)
+        write_plan(args.out, chosen)
+        print(f"{len(cands)} unsummarized {args.session} bills relate to at least one target; chose {len(chosen)}")
+        for key, row in coverage(chosen).items():
+            available = sum(key in c.scores for c in cands)
+            print(f"  {TARGETS[key]['label']:<26} chosen for {row['chosen_for']:>3}, "
+                  f"matching {row['matching']:>3} of the chosen, {available:>4} related in all")
+        if too_long:
+            print(f"  left out {len(too_long)} related bills over the length limit: "
+                  + ", ".join(c.identifier for c in too_long[:12]) + (" ..." if len(too_long) > 12 else ""))
+        return 0
+    plan = read_plan(args.plan)
+    try:
+        provider = get_provider()
+    except NotConfiguredError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if args.command == "estimate-plan":
+        rate_in, rate_out = PRICES_PER_MTOK.get(provider.model_id, (0, 0))
+        total_in, worst = 0, 0.0
+        for c in plan:
+            prompt, _ = prepare_prompt(conn, c.bill_version_id)
+            tokens = provider.count_input_tokens(prompt)
+            total_in += tokens
+            worst += provider.worst_case_cost(prompt)
+        typical_out = 7000 * len(plan)
+        print(f"{len(plan)} bills, {total_in} input tokens on {provider.model_id} "
+              f"(mean {total_in // max(1, len(plan))} per bill)")
+        print(f"expected  ~${(total_in * rate_in + typical_out * rate_out) / 1e6:.2f} "
+              f"(assuming ~7,000 output tokens per bill, including reasoning)")
+        print(f"ceiling    ${worst:.2f} (every call uses all output tokens at the highest price)")
+        print(f"already spent ${spent_usd(conn):.4f}")
+        return 0
+    if args.shard:
+        i, n = (int(x) for x in args.shard.split("/"))
+        plan = plan[i::n]
+    total, done = 0.0, 0
+    for c in plan:
+        if args.limit is not None and done >= args.limit:
+            break
+        existing = conn.execute(
+            "select 1 from ai_summaries s join source_documents d on d.id = s.source_document_id "
+            "where s.bill_version_id = %s and d.is_current and s.review_status in ('pending_review', 'approved')",
+            (c.bill_version_id,)).fetchone()
+        if existing:
+            continue
+        try:
+            result = generate_summary(conn, c.bill_version_id, provider, budget_usd=args.budget)
+        except BudgetExceeded as error:
+            print(f"stopped: {error}", file=sys.stderr)
+            print(f"this run: ${total:.4f}; recorded total: ${spent_usd(conn):.4f} of ${args.budget:.2f}")
+            return 3
+        except LookupError as error:
+            print(f"  {c.identifier}: not summarized: {error}")
+            continue
+        done += 1
+        total += result.cost_usd
+        u = provider.last_usage
+        print(f"  {c.identifier} [{c.chosen_for}]: {result.review_status}, ${result.cost_usd:.4f}"
+              + (f" ({u.input_tokens} in / {u.output_tokens} out, {u.model})" if u else ""), flush=True)
+        for issue in result.validation.issues:
+            print(f"    {issue.severity}: {issue.code} at {issue.where}: {issue.message}", flush=True)
     print(f"this run: ${total:.4f}; recorded total: ${spent_usd(conn):.4f} of ${args.budget:.2f}")
     return 0
 

@@ -56,6 +56,14 @@ def export_pending(conn: psycopg.Connection, path: str) -> int:
             for g in c["affected_groups"]:
                 basis = "stated in the bill" if g["basis"] == "stated" else "inferred"
                 out += _statement({"text": f"**{g['group']}** ({basis}): {g['effect']}", "citations": g["citations"]})
+        if c.get("population_impacts"):
+            out += ["", "**Groups it could apply to (directory filters)**", ""]
+            for i in c["population_impacts"]:
+                cond = f" Condition: {i['condition']}." if i.get("condition") else ""
+                out += _statement({"text": f"**{i['population']}** — {i['applicability']}: {i['explanation']}{cond}",
+                                   "citations": i["citations"]})
+        if val.get("reading_grade"):
+            out += ["", f"Reading level (Flesch-Kincaid, overview and provisions): grade {val['reading_grade']}"]
         if c.get("uncertainties"):
             out += ["", "**What this explanation can't tell you**", ""] + [f"- {u}" for u in c["uncertainties"]]
         out += ["", "---", ""]

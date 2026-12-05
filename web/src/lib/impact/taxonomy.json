@@ -1,0 +1,552 @@
+{
+  "version": "2026-12-05",
+  "about": "Legislative impact taxonomy. Shared by the summarizer (summarization/civictexas_summarize/impact.py) and the directory filters (web/src/lib/impact). Subject entries are Texas Legislative Council subject codes (the code in parentheses on each bill's official subject) or, when prefixed with ^, the start of an official subject name. 'subjects' name the group itself; 'related' are institutions or programs that serve the group. A subject match only says a bill is related; how it applies (direct, conditional, indirect, general) comes from a reviewed summary that cites the bill text.",
+  "levels": [
+    {
+      "id": "direct",
+      "label": "Direct",
+      "description": "The bill text names this group and changes its rights, duties, costs or benefits."
+    },
+    {
+      "id": "conditional",
+      "label": "Conditional",
+      "description": "The bill applies to people in this group only if a condition in the text is met, such as an age, income limit, place or date."
+    },
+    {
+      "id": "indirect",
+      "label": "Indirect",
+      "description": "The bill changes rules for a school, agency, business or program that serves this group."
+    },
+    {
+      "id": "general",
+      "label": "General",
+      "description": "The bill applies to everyone it covers in Texas, not to this group in particular."
+    },
+    {
+      "id": "undetermined",
+      "label": "Not yet classified",
+      "description": "The Legislature filed the bill under a subject about this group. Its text has not yet been checked for how it applies."
+    }
+  ],
+  "categories": [
+    {
+      "id": "age",
+      "label": "Age and stage of life"
+    },
+    {
+      "id": "school",
+      "label": "School and education"
+    },
+    {
+      "id": "work",
+      "label": "Work and business"
+    },
+    {
+      "id": "income",
+      "label": "Income"
+    },
+    {
+      "id": "home",
+      "label": "Home and household"
+    },
+    {
+      "id": "health",
+      "label": "Health, disability and coverage"
+    },
+    {
+      "id": "background",
+      "label": "Identity and background"
+    },
+    {
+      "id": "service",
+      "label": "Military and veterans"
+    },
+    {
+      "id": "place",
+      "label": "Where you live"
+    }
+  ],
+  "populations": [
+    {
+      "id": "children",
+      "category": "age",
+      "label": "Children and teens",
+      "subjects": [
+        "I0351",
+        "I0534",
+        "I0895",
+        "I0388",
+        "S0064",
+        "S4256",
+        "I0190",
+        "I0360",
+        "^Minors--"
+      ],
+      "related": [
+        "V0461",
+        "V0846",
+        "I0450"
+      ]
+    },
+    {
+      "id": "older_adults",
+      "category": "age",
+      "label": "Older adults",
+      "subjects": [
+        "I0015",
+        "S6016",
+        "VW5NA"
+      ],
+      "related": [
+        "S0417",
+        "I0539",
+        "S0071",
+        "S0301"
+      ]
+    },
+    {
+      "id": "retirees",
+      "category": "age",
+      "label": "Retirees and pension members",
+      "subjects": [
+        "^Retirement Systems--",
+        "V0471"
+      ],
+      "related": []
+    },
+    {
+      "id": "k12_students",
+      "category": "school",
+      "label": "K–12 students",
+      "subjects": [
+        "I0227",
+        "I0228",
+        "I0243",
+        "I0244",
+        "I0229",
+        "I0247",
+        "I0213",
+        "S0134"
+      ],
+      "related": [
+        "I0250",
+        "I0220",
+        "I0230",
+        "I0245",
+        "I0239",
+        "I0241",
+        "I0007",
+        "V9941",
+        "V9954",
+        "V0086",
+        "S0546"
+      ]
+    },
+    {
+      "id": "college_students",
+      "category": "school",
+      "label": "College and university students",
+      "subjects": [
+        "I0235",
+        "I0233",
+        "I0234",
+        "I0257",
+        "I0258",
+        "S0036",
+        "S0251",
+        "S0312",
+        "VI4AM"
+      ],
+      "related": [
+        "I0223",
+        "I0231",
+        "I0232",
+        "I0225",
+        "I0237",
+        "I0236",
+        "I0256",
+        "V4280"
+      ]
+    },
+    {
+      "id": "school_staff",
+      "category": "school",
+      "label": "Teachers and school staff",
+      "subjects": [
+        "I0242",
+        "I0246",
+        "I0236"
+      ],
+      "related": [
+        "I0726"
+      ]
+    },
+    {
+      "id": "workers",
+      "category": "work",
+      "label": "Workers and employees",
+      "subjects": [
+        "I0500",
+        "I0485",
+        "S0452",
+        "S0029",
+        "I0470",
+        "S0419"
+      ],
+      "related": [
+        "I0495"
+      ]
+    },
+    {
+      "id": "tech_workers",
+      "category": "work",
+      "label": "Technology workers and businesses",
+      "subjects": [
+        "S2425",
+        "IQ7C5",
+        "IC4MU"
+      ],
+      "related": [
+        "I0751",
+        "S0130",
+        "I0828"
+      ]
+    },
+    {
+      "id": "public_employees",
+      "category": "work",
+      "label": "Government employees",
+      "subjects": [
+        "I0626",
+        "I0095",
+        "I0061"
+      ],
+      "related": [
+        "V0471"
+      ]
+    },
+    {
+      "id": "licensed_professionals",
+      "category": "work",
+      "label": "Licensed professionals and trades",
+      "subjects": [
+        "I0541",
+        "I0540",
+        "S0234"
+      ],
+      "related": [
+        "V8529",
+        "V0383",
+        "V0776"
+      ]
+    },
+    {
+      "id": "business_owners",
+      "category": "work",
+      "label": "Business owners",
+      "subjects": [
+        "I0050",
+        "I0051",
+        "I0006",
+        "I0807"
+      ],
+      "related": [
+        "I0800",
+        "I0080"
+      ]
+    },
+    {
+      "id": "job_seekers",
+      "category": "work",
+      "label": "People looking for work",
+      "subjects": [
+        "I0475"
+      ],
+      "related": [
+        "I0495"
+      ]
+    },
+    {
+      "id": "farmers",
+      "category": "work",
+      "label": "Farmers and ranchers",
+      "subjects": [
+        "I0020"
+      ],
+      "related": [
+        "V0566"
+      ]
+    },
+    {
+      "id": "income_limited",
+      "category": "income",
+      "label": "Households with an income limit or financial need",
+      "incomeBased": true,
+      "subjects": [
+        "I0386",
+        "I0900",
+        "I0910",
+        "S0598"
+      ],
+      "related": [
+        "I0905",
+        "I0920"
+      ]
+    },
+    {
+      "id": "homeowners",
+      "category": "home",
+      "label": "Homeowners and property owners",
+      "subjects": [
+        "I0616",
+        "I0793",
+        "I0792",
+        "I0798",
+        "I0794",
+        "I0605",
+        "I0785"
+      ],
+      "related": [
+        "I0797",
+        "I0595",
+        "I0442",
+        "I0408",
+        "I0796",
+        "I0791"
+      ]
+    },
+    {
+      "id": "renters",
+      "category": "home",
+      "label": "Renters",
+      "subjects": [
+        "I0610"
+      ],
+      "related": [
+        "I0405",
+        "I0407",
+        "V0008"
+      ]
+    },
+    {
+      "id": "homeless",
+      "category": "home",
+      "label": "People experiencing homelessness",
+      "subjects": [
+        "I0404",
+        "S0243"
+      ],
+      "related": []
+    },
+    {
+      "id": "parents",
+      "category": "home",
+      "label": "Parents and families",
+      "subjects": [
+        "I0355",
+        "I0352",
+        "S0319",
+        "I0350"
+      ],
+      "related": [
+        "S0064"
+      ]
+    },
+    {
+      "id": "crime_victims",
+      "category": "home",
+      "label": "Crime and family violence survivors",
+      "subjects": [
+        "I0353",
+        "S0046",
+        "I0084",
+        "S4375",
+        "S9791"
+      ],
+      "related": []
+    },
+    {
+      "id": "disabilities",
+      "category": "health",
+      "label": "People with disabilities",
+      "subjects": [
+        "I0380",
+        "V0054",
+        "V0625",
+        "S0566"
+      ],
+      "related": [
+        "I0243",
+        "UR4OG",
+        "UA1JQ",
+        "P41FX"
+      ]
+    },
+    {
+      "id": "mental_health",
+      "category": "health",
+      "label": "People with mental health or substance use conditions",
+      "subjects": [
+        "I0019"
+      ],
+      "related": [
+        "V0451"
+      ]
+    },
+    {
+      "id": "medicaid",
+      "category": "health",
+      "label": "Medicaid and CHIP enrollees",
+      "subjects": [
+        "S4885",
+        "I0905",
+        "I0388"
+      ],
+      "related": [
+        "S0454",
+        "V1209",
+        "V0177"
+      ]
+    },
+    {
+      "id": "medicare",
+      "category": "health",
+      "label": "People on Medicare",
+      "subjects": [
+        "S6016"
+      ],
+      "related": []
+    },
+    {
+      "id": "private_insurance",
+      "category": "health",
+      "label": "People with private health insurance",
+      "subjects": [
+        "I0422"
+      ],
+      "related": [
+        "S0454"
+      ]
+    },
+    {
+      "id": "uninsured",
+      "category": "health",
+      "label": "People without health insurance",
+      "subjects": [
+        "I0386"
+      ],
+      "related": []
+    },
+    {
+      "id": "pregnancy",
+      "category": "health",
+      "label": "Pregnant people and new parents",
+      "subjects": [
+        "S0294",
+        "S0466",
+        "I0005"
+      ],
+      "related": []
+    },
+    {
+      "id": "women",
+      "category": "background",
+      "label": "Women",
+      "sensitive": true,
+      "subjects": [
+        "I0925"
+      ],
+      "related": []
+    },
+    {
+      "id": "gender_identity",
+      "category": "background",
+      "label": "Gender identity and expression",
+      "sensitive": true,
+      "subjects": [
+        "S0767"
+      ],
+      "related": []
+    },
+    {
+      "id": "sexual_orientation",
+      "category": "background",
+      "label": "Sexual orientation",
+      "sensitive": true,
+      "subjects": [
+        "S0085"
+      ],
+      "related": []
+    },
+    {
+      "id": "race_ethnicity",
+      "category": "background",
+      "label": "Race and ethnicity",
+      "sensitive": true,
+      "subjects": [
+        "VD0N5"
+      ],
+      "related": [
+        "I0051"
+      ]
+    },
+    {
+      "id": "immigrants",
+      "category": "background",
+      "label": "Immigrants and noncitizens",
+      "sensitive": true,
+      "subjects": [
+        "I0032",
+        "S0674"
+      ],
+      "related": []
+    },
+    {
+      "id": "justice_involved",
+      "category": "background",
+      "label": "People in jail, prison or on probation",
+      "subjects": [
+        "I0092",
+        "I0093"
+      ],
+      "related": []
+    },
+    {
+      "id": "veterans",
+      "category": "service",
+      "label": "Veterans and military families",
+      "subjects": [
+        "I0535",
+        "V0016"
+      ],
+      "related": []
+    },
+    {
+      "id": "rural",
+      "category": "place",
+      "label": "Rural areas",
+      "subjects": [
+        "I0381"
+      ],
+      "related": []
+    },
+    {
+      "id": "border",
+      "category": "place",
+      "label": "Border region",
+      "subjects": [
+        "S0045"
+      ],
+      "related": []
+    },
+    {
+      "id": "coast",
+      "category": "place",
+      "label": "Gulf Coast",
+      "subjects": [
+        "I0067"
+      ],
+      "related": []
+    }
+  ]
+}

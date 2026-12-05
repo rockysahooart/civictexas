@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import { PageHeader } from "@/components/admin/page-header";
+import { folderKicker } from "@/config/folders";
 
 export const metadata: Metadata = {
   title: "About",
@@ -13,6 +14,7 @@ export default function AboutPage() {
   return (
     <article className="space-y-12">
       <PageHeader
+        kicker={folderKicker("/about")}
         title="About"
         lead={
           <p>
@@ -27,7 +29,7 @@ export default function AboutPage() {
       />
 
       <section className="measure space-y-3" aria-labelledby="purpose">
-        <h2 id="purpose" className="type-section">
+        <h2 id="purpose" className="part-bar">
           Purpose
         </h2>
         <p>
@@ -53,7 +55,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="offers">
-        <h2 id="offers" className="type-section">
+        <h2 id="offers" className="part-bar">
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
@@ -72,7 +74,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="independence">
-        <h2 id="independence" className="type-section">
+        <h2 id="independence" className="part-bar">
           Independence
         </h2>
         <p>
@@ -98,7 +100,7 @@ export default function AboutPage() {
       </section>
 
       <section className="measure space-y-3" aria-labelledby="credits">
-        <h2 id="credits" className="type-section">
+        <h2 id="credits" className="part-bar">
           Credits
         </h2>
         <p>

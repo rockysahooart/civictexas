@@ -1,4 +1,23 @@
-# Design system: Administrative Modernism
+# Design system: A02 · Public Records Office
+
+**The definitive visual reference is the Figma frame set "A02 · Public Records Office" (file V4wcL2bzXqhitRq1bHBD1g).** Production reproduces its typography, palette, grid, spacing, navigation and component treatments. Production keeps its own information architecture, copy, legislative data and features; where A02 has no equivalent (Help Mode, the record preview, legislative figures), the A02 language is extended rather than mixed with other explorations. Sections below that predate A02 still hold where they don't conflict with this one.
+
+### A02 at a glance
+
+- **Palette:** paper `#f6f2e9`, card `#fcfaf5`, ink `#1b1a17`, ink-soft `#4e4840`, manila `#e4ce98`, folder band and footer `#eee6d3`, tab edge `#b8975a`, rule `#c9bfa9`, dashed rule `#8c8270`, kraft `#5e4a2e`, green `#2f5c40`, red `#9a2f22`, help `#f0e3bf`. Links are ink, underlined.
+- **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. A 12px red square, the wordmark (Inter SemiBold 20) and a mono "Independent · Nonpartisan" label; on wide screens the mono freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
+- **Folders (primary navigation, `config/folders.ts`):** lettered folder tabs on the `#eee6d3` band from 768px: A Index, B Legislation, C Legislature, D Sources, E About. Closed tabs are manila with a tab-edge border; the open tab is paper, outlined in ink on three sides, its label semibold. Below 768px a manila folder bar ("Folder B · Legislation" + "Change folder") opens the same list. Tabs are 44px tall.
+- **Page title (`PageHeader`):** a mono kraft kicker ("Folder B · Register of bills"), the Inter Bold 44→64 headline, a 20px lede up to 45rem, 12px apart.
+- **Part bar (`.part-bar`):** a black bar with a mono 11 uppercase label on paper (7/14 padding). Heads supporting material: home registers, Legislature sections, About and Sources sections, "Explore the record".
+- **Case record sheet (`.record-sheet`):** card stock outlined 1.5px in ink; rows ruled in ink, cells divided by filing-gray hairlines; each cell a mono label over its value. Used for a bill's identity, its status row and the directory preview.
+- **Ledger register (`LaneList`/`LaneRow`, `[data-register]`):** a 2px ink rule on top, each entry ruled in ink: entry number and underlined bill number (Plex SemiBold 20) in 200px; "Caption" over the caption in Courier Prime 16/1.75; stamp and last action in 260px. Phones stack the columns.
+- **Notice (`SystemNotice`):** card stock outlined 1px in its tone (kraft, red, green; warning on help yellow), a mono kicker in the tone, an Inter Medium 16 title, 14px body. Full outline only, never a side strip.
+- **Definition rows (`MetaList`):** mono 11 label in a 160px column, Inter 14 value, 12px padding, filing-gray hairline under each row.
+- **History table (`ActivityTimeline`):** ink rule on top, mono header row, No. / Date / Where / Action.
+- **Segmented tabs:** joined 1px ink boxes on card stock; the selected one is filled in ink (`VersionNav`, the bill section index).
+- **Catalog label (`.catalog-label`):** card stock, 1px ink, mono 11 (subjects).
+- **Footer:** `#eee6d3`, 1px ink rule on top, two columns with mono 11 labels and 12px text.
+
 
 The web app looks like a well-kept public records office: archive paper, manila folders, filing labels, typewritten documents and rubber-stamped statuses. The look is there to make records easy to scan and trust, not to decorate them. Readability, accessibility and accuracy come first.
 
@@ -210,6 +229,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 - `accessibility.spec.ts`: axe-core (WCAG 2.2 A and AA rules) at 390 and 1440px, Help Mode on and off, with every disclosure opened. Also reduced motion and 200% text.
 - `graphics.spec.ts`: figure geometry at 14 widths, 200% text, both seat modes, selected and focused seats: no painted shape past its SVG, no baseline through a seat, no overlapping figure parts, no horizontal overflow; House and Senate seats equal in size.
 - `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
+- `wrapping.spec.ts`: no single-word last lines on any page template at 390, 768, 1440 and 1920px (see the permanent rule below).
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 
 ```bash
@@ -224,15 +244,16 @@ The tests use your installed Chrome (`channel: "chrome"`), so no browser downloa
 
 ## Bill page template
 
-Every bill page uses one composition, whatever its status, summary or length (`components/bill/doc-section.tsx`, `.doc-*` in `globals.css`):
+Every bill page uses one composition, whatever its status, summary or length (`components/bill/doc-section.tsx`, `.doc-*` in `globals.css`). **The four questions are the page's spine.**
 
-- **Identity (Figma 72:8934):** a mono 12px trail ("← All bills" or "Back to your results"), the mono record line (session · chamber · filed · version), the identifier (`.type-identifier`, 120px desktop), the caption (`.type-caption`; a stated short title takes that style and the caption follows in body size), and the 12px source line, 8px apart. In the margin with Help Mode on: the caption slip and the "Official record" slip (1px ink box: the Texas Legislature Online link and when we last checked it).
-- **Four primary sections, in order:** What does it mean? · What's the status? · How could it affect you? · How can you get involved?
-  - Headings are `.type-section` (Inter SemiBold 20); 12px from heading to content, 24px between blocks, 40–48px between sections (`--space-stack`, `--space-block`, `--space-section`). No rules or accent bars between them.
-  - Reading content sits in columns 1–8 on desktop.
-- **What's the status? (Figma "Current status"):** one record in a 1px ink box on the card color: the large stamp and "as of" date; the status explanation; a tinted answer block (green once enacted, red when it did not become law, sunken otherwise) with the mono "In effect?" kicker, the standing in Inter Medium 16 and the effective-date answer; the numbered stage list (`StageTimeline`: mono 01–04, the stage, its state in words, hairlines between); and the latest official action in mono 12px.
-- **Explore the record:** the one secondary disclosure area. Legislative history, authors, votes, bill text, fiscal notes and sources are each a disclosure row. Rules appear here only, because these are dense indexed records.
-- **Kept in the primary reading:** essential qualifications (proposed vs law, not legal advice, what a summary covers) and source references.
+- **Identity (A02 case record sheet):** the breadcrumb ("← All bills" or "Back to your results"), then one sheet: a facts row (Session · Measure · Filed · Text version), then the identifier (`.type-identifier`, 120px desktop) beside the official caption (Inter SemiBold 28, with a stated short title first when the text has one) and the source line. The identifier and caption sit side by side from 1440px and stack below. With Help Mode on, the caption slip and the "Official record" slip sit in the margin.
+- **Section index (`DossierNav`):** A02 segmented tabs, A–E, sticky under the header, anchored to the four questions and the record. It scrolls sideways on phones.
+- **The four questions, in order:** Part A What does it mean? · Part B What's the status? · Part C How could it affect you? · Part D How can you get involved?
+  - Each has a kraft mono "Part A" kicker and an Inter Bold heading (`.type-pillar`, 32px on phones → 44px on desktop). Nothing else on a bill page is set this large except the identifier.
+  - All four share one left edge (column 1) and the same space above (72 → 88 → 112px) and below the heading (24 → 32px), so the rhythm is identical on every bill.
+  - No cards, accent bars, dividers, icons or containers distinguish them: scale, whitespace and alignment do.
+- **Part B status row:** a record sheet with the large stamp set 3° askew, then the "As of" date, the explanation, the "In effect?" answer (outlined in green once enacted, red when it did not become law, dashed otherwise), the stage checkboxes (`StageTimeline`: a 14px ink box crossed once reached, Courier Prime 14; the current stage is bold and says so) and the latest official action in mono 12px.
+- **Part E Explore the record:** deliberately quieter. A part bar heads it; legislative history (A02 history table), authors, votes, bill text (segmented version tabs), fiscal notes and sources (definition rows) are each a disclosure. Supporting information stays progressively disclosed.
 
 ## Help Mode (Figma: Help Mode v1, pages 07 and 09)
 
@@ -286,15 +307,25 @@ TexCivic never uses decorative vertical accent bars, thick left borders or color
   - the progress timeline;
   - data-visualization marks, such as the passage threshold line in `VoteTally`;
   - the dashed outline that marks missing data;
-  - the 1px ink rule that opens an index;
-  - hairlines between entries.
+  - the 1px ink rule that opens an index, and A02's 2px ink rule over a ledger register (`[data-register]`);
+  - hairlines between entries;
+  - A02's black part bar, which is a heading, not an edge.
 - Enforced by `e2e/fidelity.spec.ts` ("no accent bars"). It fails if any visible element on the main routes has a side border thicker than 1px, or a colored top border of 2px or more outside the allowed list.
+
+## Rule: no single-word last lines (permanent)
+
+No multiline text block may end with one word alone on its last line: headlines, section headings, body copy, legislative captions, descriptions, navigation labels, buttons, tooltips and Help Mode notes alike.
+
+- **CSS first.** `globals.css` balances short display text (`h1`–`h6`, `legend`, `caption`, `figcaption`, `summary`, `button`, `label`, `th`, navigation links, tooltips, catalog labels) with `text-wrap: balance`, and wraps running text (`p`, `li`, `dd`, `dt`, `td`, `blockquote`, `address`) with `text-wrap: pretty`. Never set `text-wrap: wrap`.
+- **Where CSS can't guarantee it** (browsers without `pretty`, monospace captions, official action text), `keepLastWordsTogether()` in `lib/typography.ts` binds the last two words with a no-break space. It changes no characters a reader sees and skips strings under four words or tails over 30 characters.
+- **Never** fix an orphan by rewriting UX copy, truncating legislative information or shrinking type. Use measure, balanced wrapping and the helper. A02's scale contrast stays.
+- **Enforced** by `src/lib/wrapping.test.ts` (the global rules exist) and `e2e/wrapping.spec.ts`, which lays out every page template at 390, 768, 1440 and 1920px and fails when any block's last line holds a single word. Run it on every visual change.
 
 ## Figma → production component map (Figma file V4wcL2bzXqhitRq1bHBD1g)
 
 | Figma | Production | Treatment |
 |---|---|---|
-| Masthead (72:8836) | `layout.tsx` header, `SiteNav`, `MobileMenu` | Card color, 1px ink rule, 14px medium ink links, bordered "Menu" on phones; compact sticky height kept so Help Mode stays reachable |
+| A02 Header + Folder tabs | `layout.tsx` header, `FolderTabs`, `FolderBar`, `FreshnessChip` | See "A02 at a glance" |
 | Help Mode status (72:8850) | `.help-strip` | Manila-soft, manila-deep bottom hairline, mono 11 label, 12px text |
 | Help toggle (68:2304) | `HelpToggle` | 44px, 12/6 padding, 20px "?" mark with a 1.5px border, 14px semibold, mono 11 ON/OFF tag (manila when on) |
 | Help note (68:2350) | `HelpNote`, `HelpPanel`, `Term` | As above, without the side rule |

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The Figma frames (Help Mode v1, page 08) set the page frame: 64px margins at
-// 1440, 16px at 390; the search spans columns 1–8; the help rail starts level
+// A02 · Public Records Office sets the page frame: 64px margins at 1440, 20px at
+// 390; the search request sheet spans columns 1–8; the help rail starts level
 // with the title; Help Mode adds only its strip and never moves the results.
 
 const box = async (page: import("@playwright/test").Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
@@ -11,11 +11,15 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   await page.goto("/bills?q=school+finance");
   const h1 = await box(page, "h1");
   expect(h1.x).toBe(64);
+  const sheet = await box(page, 'form[role="search"]');
   const field = await box(page, "#q");
   const button = await box(page, 'form[role="search"] button[type="submit"]');
-  expect(field.x).toBe(64);
-  // Columns 1–8 of 1312px with 32px gutters end at 64 + 864.
-  expect(Math.round(button.x + button.width)).toBe(928);
+  // Columns 1–8 of 1312px with 32px gutters end at 64 + 864; the sheet's 24px
+  // padding and 1px rule set the field in from both edges.
+  expect(sheet.x).toBe(64);
+  expect(Math.round(sheet.x + sheet.width)).toBe(928);
+  expect(field.x).toBe(89);
+  expect(Math.round(button.x + button.width)).toBe(903);
   expect(field.height).toBeGreaterThanOrEqual(48);
   const off = await box(page, "#results-heading");
 
@@ -28,22 +32,22 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   expect(Math.abs(on.y - off.y - strip.height)).toBeLessThanOrEqual(1);
   const rail = await box(page, 'aside[aria-label^="Help:"]:visible');
   expect(rail.x).toBeGreaterThanOrEqual(976);
-  expect(Math.abs(rail.y - (await box(page, "h1")).y)).toBeLessThanOrEqual(16);
+  expect(Math.abs(rail.y - (await box(page, "main header")).y)).toBeLessThanOrEqual(16);
 });
 
-test("directory rows: one rule under each row, no rules around filters", async ({ page }) => {
+test("directory rows: one rule under each row; filters sit inside the search sheet without extra rules", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills");
   const details = page.locator("details").filter({ hasText: "Filters and sorting" });
   expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-  expect(await page.locator('form[role="search"]').evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe("0px");
+  expect(await page.locator('form[role="search"]').evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe("1px");
   const row = page.locator("ol > li").first();
   const pad = await row.evaluate((el) => getComputedStyle(el).paddingTop);
   expect(pad).toBe("14px");
 });
 
 for (const [width, margin] of [
-  [390, 16],
+  [390, 20],
   [768, 32],
   [1920, 256],
 ] as const) {
@@ -59,7 +63,8 @@ for (const [width, margin] of [
 
 // Design rule: no decorative accent bars, thick side borders or colored strips.
 // Allowed: focus outlines, the current-link underline, status stamps, timeline
-// and data-visualization marks, dashed missing-data outlines, 1px rules.
+// and data-visualization marks, dashed missing-data outlines, 1px rules, and
+// A02's 2px ink rule over a ledger register ([data-register]).
 for (const help of ["off", "on"] as const) {
   test(`no accent bars, Help Mode ${help}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -69,7 +74,7 @@ for (const help of ["off", "on"] as const) {
       const offenders = await page.evaluate(() =>
         [...document.querySelectorAll("body *")]
           .filter((el) => {
-            if (el.closest("figure, svg, [data-viz], nav[aria-label='Main']")) return false;
+            if (el.closest("figure, svg, [data-viz], [data-register], nav[aria-label='Main']")) return false;
             const cs = getComputedStyle(el);
             if (cs.display === "none" || cs.visibility === "hidden") return false;
             const w = (side: string) => Number.parseFloat(cs.getPropertyValue(`border-${side}-width`)) || 0;
@@ -85,21 +90,20 @@ for (const help of ["off", "on"] as const) {
   });
 }
 
-// Figma v1 masthead: 120px on phones, 128px on desktop, row centred; it folds to a
-// 60px bar while reading so Help Mode stays in reach.
-for (const [width, rest, toggleTop] of [[390, 120, 38], [1440, 128, 42]] as const) {
-  test(`masthead at ${width}px: ${rest}px at rest, folds to 60px`, async ({ page }) => {
+// A02 header: 67px on phones, 70px from 1280; it stays at the top while reading
+// so Help Mode is always in reach. The folder tabs scroll away with the page.
+for (const [width, height] of [[390, 67], [1440, 70]] as const) {
+  test(`header at ${width}px: ${height}px and sticky`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/bills/89R/HB2");
     const measure = () =>
       page.evaluate(() => {
         const h = document.querySelector("header.masthead")!.getBoundingClientRect();
-        const t = document.querySelector('[role="switch"]')!.getBoundingClientRect();
-        return { bottom: Math.round(h.bottom), toggle: Math.round(t.top) };
+        return { top: Math.round(h.top), height: Math.round(h.height) };
       });
-    expect(await measure()).toEqual({ bottom: rest, toggle: toggleTop });
+    expect(await measure()).toEqual({ top: 0, height });
     await page.mouse.wheel(0, 1500);
-    await expect.poll(measure).toEqual({ bottom: 60, toggle: 8 });
+    await expect.poll(measure).toEqual({ top: 0, height });
     await expect(page.getByRole("switch", { name: /Help Mode/ })).toBeInViewport();
   });
 }

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { keepLastWordsTogether } from "@/lib/typography";
 
 /**
- * Homepage section modules and their lists, in Figma's home composition
- * (72:8712): the heading and list in the reading column (columns 1-8 on desktop),
- * Help Mode slips in the margin (columns 9-12), the same frame as a bill page
+ * Homepage section modules: A02's black part bar heads a register in the reading
+ * column (columns 1-8 on desktop); short context sits under the bar; Help Mode
+ * slips go in the margin (columns 9-12), the same frame as a bill page
  * (.doc-section). The margin is reserved with Help Mode off, so switching never
  * reflows the list.
  */
@@ -24,38 +25,40 @@ export function SectionModule({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="doc-section">
-      <h2 id={`${id}-heading`} className="doc-section__head type-section">
+      <h2 id={`${id}-heading`} className="doc-section__head part-bar">
         {title}
       </h2>
       {help && <div className="help-only doc-section__margin">{help}</div>}
       <div className="doc-section__body min-w-0">
-        {note && <div className="mb-[var(--space-stack)] space-y-1 text-sm text-ink-muted">{note}</div>}
+        {note && <div className="mb-3 space-y-1 text-sm text-ink-muted">{note}</div>}
         {children}
       </div>
     </section>
   );
 }
 
-/** Figma "Recently filed": a list under a 1px ink rule; rows carry hairlines. */
+/** A02 ledger register: a 2px ink rule on top; every entry ruled in ink below. */
 export function LaneList({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <ol aria-label={label} className="border-t border-ink">
+    <ol aria-label={label} data-register className="border-t-2 border-ink">
       {children}
     </ol>
   );
 }
 
 /**
- * One record, in Figma's index-entry anatomy: the mono bill number with its
- * session label and stamp on the first line, the caption in 14px, then mono
- * dates. The whole entry is one link target (.entry-link), with the identifier
- * as the link text.
+ * One record as an A02 ledger entry: the entry number and the bill number
+ * (Plex SemiBold 20, underlined) in a 200px column; "Caption" over the caption
+ * in Courier Prime 16/1.75; the stamp and the last action in a 260px column.
+ * Columns are divided by filing-gray hairlines; phones stack them. The whole
+ * entry is one link target (.entry-link), with the identifier as the link text.
  */
 export function LaneRow({
   href,
   identifier,
   srContext,
   tag,
+  entry,
   stamp,
   main,
   detail,
@@ -70,7 +73,9 @@ export function LaneRow({
   srContext?: string;
   /** Small label after the identifier, e.g. the session code. */
   tag?: string;
-  /** Status stamp beside the identifier. */
+  /** 1-based position in the register, shown as "Entry 001". */
+  entry?: number;
+  /** Status stamp in the right column. */
   stamp?: React.ReactNode;
   main: React.ReactNode;
   detail?: React.ReactNode;
@@ -80,33 +85,45 @@ export function LaneRow({
 }) {
   const Heading = href ? (headingLevel === 2 ? "h2" : "h3") : "p";
   return (
-    <li className="group relative flex flex-col gap-[var(--space-line)] border-b border-rule py-[var(--space-row)]">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-[var(--space-line)]">
-        <Heading className="flex items-baseline gap-x-2.5">
+    <li className="group relative grid border-b border-ink py-3 md:grid-cols-[12.5rem_minmax(0,1fr)_16.25rem] md:py-0">
+      <div className="flex flex-col gap-1 py-1 md:py-3.5 md:pr-4">
+        {(entry || tag) && (
+          <p aria-hidden="true" className="type-label text-ink-muted">
+            {[entry ? `Entry ${String(entry).padStart(3, "0")}` : null, tag].filter(Boolean).join(" · ")}
+          </p>
+        )}
+        <Heading>
           {href ? (
-            <Link href={href} className="entry-link type-bill-number no-underline [word-spacing:-0.25em] group-hover:underline">
+            <Link href={href} className="entry-link type-bill-number underline underline-offset-4 [word-spacing:-0.25em] group-hover:text-accent-deep">
               {identifier}
               {srContext && <span className="sr-only">{srContext}</span>}
             </Link>
           ) : (
             <span className="type-bill-number [word-spacing:-0.25em]">{identifier}</span>
           )}
-          {tag && (
-            <span aria-hidden="true" className="type-label text-ink-muted">
-              {tag}
-            </span>
-          )}
         </Heading>
-        {stamp}
       </div>
-      <p className="text-sm leading-normal text-pretty">{main}</p>
-      {detail && <p className="text-sm leading-normal text-ink-muted">{detail}</p>}
-      {(status || date) && (
-        <p className="meta text-ink-muted">
-          {status}
-          {status && date && " "}
-          {date}
+      <div className="flex min-w-0 flex-col gap-1.5 py-1 md:border-l md:border-rule md:px-4 md:py-3.5">
+        <p aria-hidden="true" className="type-label text-ink-muted max-md:sr-only">
+          Caption{tag ? ` · ${tag}` : ""}
         </p>
+        <p className="font-typewriter text-base leading-[1.75]">{typeof main === "string" ? keepLastWordsTogether(main) : main}</p>
+        {detail && <p className="text-sm leading-normal text-ink-muted">{detail}</p>}
+      </div>
+      {(stamp || status || date) && (
+        <div className="flex flex-col items-start gap-2 py-1 md:border-l md:border-rule md:py-3.5 md:pl-4">
+          {stamp}
+          {(status || date) && (
+            <div className="space-y-0.5">
+              <p className="type-label text-ink-muted">Last action</p>
+              <p className="meta">
+                {date}
+                {status && date && " — "}
+                {status}
+              </p>
+            </div>
+          )}
+        </div>
       )}
     </li>
   );

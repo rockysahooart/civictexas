@@ -17,7 +17,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
       return {
         loaded,
         body: family(document.body),
-        h2: family(document.querySelector("main h2")),
+        h1: family(document.querySelector("main :is(.type-display, .type-title, .type-pillar)")),
         meta: family(document.querySelector(".meta, .font-meta")),
         families: [...new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()))],
       };
@@ -25,7 +25,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
     // next/font/local names the faces after their variables: "sans", "mono" and "typewriter".
     expect(result.loaded.some((f) => /sans/i.test(f))).toBe(true);
     expect(result.body).toMatch(/sans/i);
-    if (result.h2) expect(result.h2).toMatch(/sans/i);
+    if (result.h1) expect(result.h1).toMatch(/sans/i);
     if (result.meta) {
       expect(result.meta).toMatch(/mono/i);
       expect(result.loaded.some((f) => /mono/i.test(f))).toBe(true);
@@ -53,10 +53,10 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
   await expect(credit).toHaveAttribute("href", "https://rockysahoo.space");
   await expect(page.locator("footer")).toContainText("Designed and developed by Rocky Sahoo");
   await page.goto("/about");
-  await expect(page.locator("header p").first()).toHaveText(
+  await expect(page.locator("main header p").nth(1)).toHaveText(
     "TexCivic is an independent, nonpartisan civic information platform designed and developed by Rocky Sahoo to make Texas legislation easier to understand, follow and engage with. Built on official legislative records, TexCivic aims to make government more accessible, transparent and approachable for everyone.",
   );
-  await expect(page.locator("header p").first().getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
+  await expect(page.locator("main header p").nth(1).getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
   const about = page.locator("#credits ~ p, section[aria-labelledby=credits] p").first();
   await expect(about).toHaveText(/^Rocky Sahoo\. Product design, user experience, visual identity and development of TexCivic\.$/);
   await expect(about.getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");

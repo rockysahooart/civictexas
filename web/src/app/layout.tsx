@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { SiteNav } from "@/components/admin/site-nav";
-import { MobileMenu } from "@/components/admin/mobile-menu";
+import { Suspense } from "react";
+import { FolderBar, FolderTabs } from "@/components/a02/folder-tabs";
+import { FreshnessChip } from "@/components/a02/freshness-chip";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
@@ -59,12 +60,6 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f3f0e7", width: "device-width", initialScale: 1 };
 
-const NAV = [
-  { href: "/bills", label: "Legislation" },
-  { href: "/legislature", label: "Legislature" },
-  { href: TRANSPARENCY.path, label: "Sources" },
-  { href: "/about", label: "About" },
-];
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
@@ -78,26 +73,31 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <ConnectionNotice />
-        {/* Figma v1 masthead (72:8936): 120px on phones, 128px from desktop, the row
-            centred. Scrolling folds it to a 60px bar so Help Mode stays in reach
-            (.masthead in globals.css); with enlarged text it scrolls with the page. */}
-        <header className="masthead z-30 flex min-h-[var(--masthead-rest)] items-center border-b border-ink bg-surface">
-          <div className="masthead__row mx-auto flex w-full max-w-[var(--page-max)] flex-wrap items-center gap-x-3 gap-y-2 px-[var(--page-inline)] sm:gap-x-6 lg:flex-nowrap lg:gap-x-8">
-            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 no-underline">
+        {/* A02 header (27:3110): registration mark and wordmark, the records-status
+            chip, and Help Mode. It stays on screen while reading. */}
+        <header className="masthead z-30 border-b border-ink bg-paper">
+          <div className="mx-auto flex min-h-[calc(var(--masthead-h)-1px)] max-w-[var(--page-max)] flex-wrap items-center gap-x-4 gap-y-2 px-[var(--page-inline)] py-[0.6875rem] lg:py-3">
+            <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 no-underline">
+              <span aria-hidden="true" className="size-3 shrink-0 bg-accent" />
               <span className="wordmark truncate">
                 {BRAND.name}
                 <span className="sr-only">, home</span>
               </span>
               <span className="type-label hidden text-ink-muted lg:inline">Independent · Nonpartisan</span>
             </Link>
-            <SiteNav items={NAV} className="ml-auto hidden lg:block" />
-            <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 lg:ml-0">
+            <div className="ml-auto flex min-w-0 items-center gap-3">
+              <div className="hidden xl:block">
+                <Suspense fallback={null}>
+                  <FreshnessChip />
+                </Suspense>
+              </div>
               <HelpToggle initial={help} />
-              <MobileMenu items={NAV} />
             </div>
           </div>
         </header>
-        {/* Figma: the Help Mode status line under the header, repeating the switch's state in words. */}
+        <FolderTabs />
+        <FolderBar />
+        {/* The Help Mode status line, repeating the switch's state in words. */}
         <div className="help-only help-strip">
           <p className="mx-auto grid max-w-[var(--page-max)] grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 px-[var(--page-inline)] py-2">
             <span className="type-label">Help Mode on</span>
@@ -110,50 +110,52 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>
-        <footer className="border-t border-ink text-xs leading-[1.45] text-ink-muted">
-          <div className="mx-auto grid max-w-[var(--page-max)] gap-x-8 gap-y-[var(--space-line)] px-[var(--page-inline)] pt-5 pb-7 sm:grid-cols-[2fr_1fr]">
-            <p className="max-w-prose">
-              <span className="type-label mb-[var(--space-line)] block">{BRAND.name} is independent and nonpartisan.</span> It is not affiliated with the State of Texas,
-              the Texas Legislature, any government agency or any political party. Nothing here is legal advice.
-            </p>
-            <nav aria-label="Site information" className="sm:col-start-1">
-              <ul className="flex flex-wrap gap-x-5">
-                <li>
-                  <Link href={TRANSPARENCY.path} className="link inline-flex min-h-11 items-center">
-                    {TRANSPARENCY.label}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`${TRANSPARENCY.path}#privacy`} className="link inline-flex min-h-11 items-center">
-                    Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`${TRANSPARENCY.path}#corrections`} className="link inline-flex min-h-11 items-center">
-                    Report an error
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="link inline-flex min-h-11 min-w-11 items-center">
-                    About
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-            <div className="space-y-1 sm:col-start-2 sm:row-span-2 sm:row-start-1">
-              <p className="text-ink-muted">Official source of record</p>
-              <p>
+        {/* A02 footer: the folder band, an ink rule, two columns of mono label and 12px text. */}
+        <footer className="border-t border-ink bg-folder-band text-xs leading-[1.45] text-ink-muted">
+          <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-4 px-[var(--page-inline)] pt-6 pb-8 md:grid-cols-2 lg:pt-8 lg:pb-10">
+            <div className="space-y-2">
+              <p className="type-label text-ink-muted">{BRAND.name} is independent and nonpartisan.</p>
+              <p className="max-w-[35rem]">
+                It is not affiliated with the State of Texas, the Texas Legislature, any government agency or any
+                political party. Nothing here is legal advice.
+              </p>
+              <nav aria-label="Site information">
+                <ul className="flex flex-wrap gap-x-5 text-ink">
+                  <li>
+                    <Link href={TRANSPARENCY.path} className="link inline-flex min-h-11 items-center">
+                      {TRANSPARENCY.label}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`${TRANSPARENCY.path}#privacy`} className="link inline-flex min-h-11 items-center">
+                      Privacy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`${TRANSPARENCY.path}#corrections`} className="link inline-flex min-h-11 items-center">
+                      Report an error
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/about" className="link inline-flex min-h-11 min-w-11 items-center">
+                      About
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div className="space-y-2">
+              <p className="type-label text-ink-muted">Official source of record</p>
+              <p className="text-ink">
                 <a href={OFFICIAL_SITE.url} className="link">
                   {OFFICIAL_SITE.name}
                 </a>{" "}
-                · Texas Legislative Council
-              </p>
-              <p>
+                · Texas Legislative Council.{" "}
                 <a href={BRAND.repositoryUrl} className="link">
                   Source code
                 </a>
               </p>
-              <p className="pt-3 text-ink-muted">
+              <p className="pt-2">
                 Designed and developed by{" "}
                 <a href={CREDIT.url} className="link text-ink">
                   {CREDIT.name}

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
  * content. The heading is a real h2 (or h3), so the outline stays correct for
  * screen readers whatever its visual size.
  *
- * `size="section"` is the major section scale (28–48px); `size="subsection"`
+ * `size="section"` is A02's black part bar; `size="subsection"` (Inter Medium 16)
  * suits columns of a directory, where several sections sit side by side.
  */
 export function FolderSection({
@@ -34,7 +34,7 @@ export function FolderSection({
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("min-w-0", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <Heading id={`${id}-heading`} className={cn("min-w-0", size === "section" ? "type-section" : "type-subsection")}>
+        <Heading id={`${id}-heading`} className={cn("min-w-0", size === "section" ? "part-bar flex-1" : "type-record")}>
           {title}
         </Heading>
         {aside && <div className="text-sm">{aside}</div>}

@@ -1,6 +1,6 @@
 # Source-grounded summarization
 
-Status (Dec. 4, 2026): Claude (`claude-opus-5-5`, Anthropic API) is connected through `providers.AnthropicProvider`, approved by the owner with a **$10 maximum budget** for the first run: the 10 bills on page 1 of the directory. Generation needs `SUMMARY_PROVIDER=anthropic` and `SUMMARY_API_KEY` in the environment (never committed). Nothing else is generated automatically.
+Status (Dec. 5, 2026): Claude (`claude-opus-5-5`, Anthropic API) is connected through `providers.AnthropicProvider`. The owner raised the total authorized budget from $10 to **$40** for the Dec. 5 population run (below); $39.27 is recorded. Generation needs `SUMMARY_PROVIDER=anthropic` and `SUMMARY_API_KEY` in the environment (never committed). Nothing else is generated automatically.
 
 ## Principles
 
@@ -105,6 +105,29 @@ A summary is generated only from the Legislature's own text of the version (`pip
   version stamp, the filed-form header) so quotes that cross a page still match. The prompt says the source is the PDF,
   every quote is still checked against that text, and the summary carries a `source_pdf` warning so the reviewer
   compares added and removed wording with the PDF before approving.
+
+## Population run, Dec. 5, 2026
+
+| | |
+| --- | --- |
+| Selection | `select`: 90R bills by relevance to students, technology workers, older adults, people with disabilities and property owners (official subject codes from the impact taxonomy plus caption words), one bill counted once, identical captions skipped. Official records synced first (sync workflow, incremental). |
+| Prompt | v3.0 for a 5-bill pilot, then v3.1: cited `population_impacts` (see `docs/impact-filters.md`), sixth-grade wording, no classification of institutions' owners or staff unless their own duties change |
+| Calls | 194 bills attempted (plus retries) on `claude-opus-5-5`, four parallel workers capped at $37.30, then one sequential pass to $40 |
+| Spend | $32.89 in this run; **$39.27** recorded in total of the $40 authorized. No call was made that could pass the cap |
+| Result | 181 bills with a summary that passes every check: 109 published on the owner's bulk approval in chat (recorded in `review_notes`), 72 awaiting approval |
+| By target (chosen for / also matching) | students 37 / 52 · technology workers 34 / 41 · older adults 34 / 34 · people with disabilities 40 / 53 · property owners 36 / 50 |
+| Unresolved | 13 bills: misattributed quotes (HB 113, HB 732, HB 879, SB 49), a SECTION the bill lacks (HB 529, HB 945), income classified without a quoted income test (HJR 36, SB 225, SB 251), output cut off at the token limit or unusable (HB 180, HB 605, HB 607, HB 1188) |
+
+Older adults had only 34 related unsummarized bills, so its share went to the other targets. Technology workers is
+mostly workplace bills (leave, wages, bargaining) because few 90R bills concern technology work directly.
+
+Validator fixes from this run, each re-checked against stored output without new calls (21 summaries recovered):
+subsection labels on bill SECTIONs ("SECTION 1(b)"); code or constitutional sections without their own heading
+("SECTION 2 (Sec. 11.43(c), Tax Code)", "Sec. 1-b-2"); sentences describing current law ("... Code now requires");
+the bill's own LGBTQ+ terms as identity evidence; quotes from the printed caption before SECTION 1.
+
+Reading level: 39 published and 25 pending summaries read above about grade 9 by Flesch-Kincaid (official names and
+code titles raise the score). They pass every accuracy check.
 
 ## First run, Dec. 4, 2026
 

@@ -130,3 +130,11 @@ def test_describing_current_law_is_not_presenting_the_bill_as_law():
     data["changes_to_existing_law"] = [st("The bill now requires every student to enroll.")]
     codes = [i.code for i in validate_summary(parse_summary(data), TEXT, "filed").issues]
     assert "presented_as_law" in codes
+
+
+def test_the_printed_caption_is_citable():
+    from civictexas_summarize.sections import canonical_section, split_sections
+    text = "H.B. No. 106\nA BILL TO BE ENTITLED\nAN ACT\nrelating to the minimum wage.\nSECTION 1. Text.\n"
+    assert canonical_section("Official caption") == "Caption"
+    assert "relating to the minimum wage" in split_sections(text)["Caption"]
+    assert "Caption" not in split_sections("SECTION 1. Text without a caption.")

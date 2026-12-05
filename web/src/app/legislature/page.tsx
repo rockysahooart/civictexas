@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TRANSPARENCY } from "@/config/brand";
 import { FolderSection } from "@/components/admin/folder-section";
 import { PageHeader } from "@/components/admin/page-header";
+import { folderKicker } from "@/config/folders";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
 import { DataUnavailable } from "@/components/notices";
@@ -66,7 +67,7 @@ export default async function LegislaturePage({
     if (error instanceof DataUnavailableError)
       return (
         <div className="space-y-6">
-          <PageHeader title="The Legislature" />
+          <PageHeader kicker={folderKicker("/legislature")} title="The Legislature" />
           <DataUnavailable />
         </div>
       );
@@ -79,6 +80,7 @@ export default async function LegislaturePage({
   return (
     <div className="space-y-12 sm:space-y-16">
       <PageHeader
+        kicker={folderKicker("/legislature")}
         title="The Legislature"
         meta={
           <p className="measure">

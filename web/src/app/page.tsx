@@ -6,6 +6,7 @@ import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { DataUnavailable } from "@/components/notices";
 import { TRANSPARENCY } from "@/config/brand";
+import { folderKicker } from "@/config/folders";
 import { COVERAGE } from "@/config/coverage";
 import {
   getCounts,
@@ -42,32 +43,87 @@ export default async function Home() {
 
   return (
     <div className="doc-flow">
-      {/* Figma home (72:8712): the headline, lead and ways in, in the reading column. */}
-      <section aria-labelledby="intro" className="doc-section">
-        <div className="doc-section__head space-y-[var(--space-stack)]">
+      {/* A02 home: the headline, lede and ways in on the left (columns 1-7); the
+          "Status of records" sheet on the right (columns 8-12). Phones stack them. */}
+      <section aria-labelledby="intro" className="grid gap-10 lg:grid-cols-12 lg:gap-x-8">
+        <div className="space-y-3 lg:col-span-7">
+          <p className="type-label text-kraft">{folderKicker("/")}</p>
           <h1 id="intro" className="type-display">
-            You shouldn’t need a law degree to understand Texas laws.
+            You shouldn’t need a law degree <span className="text-kraft">to understand Texas laws.</span>
           </h1>
-          <p className="type-lede max-w-[45rem] text-pretty">
+          <p className="type-lede max-w-[45rem]">
             Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
           </p>
-          <div className="space-y-6 pt-[var(--space-stack)]">
+          <div className="space-y-6 pt-5">
             <Link href="/bills" className="button inline-flex">
               Explore legislation
             </Link>
             <form action="/bills" method="get" role="search" className="max-w-[40rem]">
-              <label htmlFor="home-q" className="filing-label block">
+              <label htmlFor="home-q" className="type-label block text-ink-muted">
                 Find a bill
               </label>
               <div className="mt-1.5 flex gap-2">
                 <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
-                <button type="submit" className="button min-h-[var(--control-h)] shrink-0">
+                <button type="submit" className="button button-secondary min-h-[var(--control-h)] shrink-0">
                   Search
                 </button>
               </div>
             </form>
           </div>
         </div>
+        {data && (
+          <section aria-labelledby="freshness-heading" id="freshness" className="space-y-4 self-start border border-ink bg-surface p-5 sm:p-6 lg:col-span-5">
+            <h2 id="freshness-heading" className="part-bar">
+              Status of records
+            </h2>
+            <p className="text-sm leading-normal">
+              {COVERAGE.sessions} Not real time.{" "}
+              <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
+                What&apos;s included
+              </Link>
+            </p>
+            <table className="w-full border-y border-ink text-sm">
+              <caption className="sr-only">Sessions on this site</caption>
+              <thead>
+                <tr className="border-b border-ink text-left">
+                  <th scope="col" className="type-label py-2 pr-3 font-medium text-ink-muted">Session</th>
+                  <th scope="col" className="type-label py-2 pr-3 text-right font-medium text-ink-muted">Bills</th>
+                  <th scope="col" className="type-label py-2 font-medium text-ink-muted">Last checked</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.sessions.map((s) => {
+                  const f = data.freshness.find((x) => x.session_id === s.id);
+                  const { stale, final } = recordFreshness({
+                    billSyncedAt: null,
+                    sessionCheckedAt: f?.last_successful_at ?? null,
+                    sessionEndDate: s.end_date,
+                  });
+                  return (
+                    <tr key={s.id} className="border-b border-rule align-baseline last:border-b-0">
+                      <th scope="row" className="py-2.5 pr-3 text-left font-normal">
+                        <span className="font-meta font-semibold">{s.id}</span>
+                        <span className="block text-xs leading-[1.45] text-ink-muted">{s.name}</span>
+                      </th>
+                      <td className="meta py-2.5 pr-3 text-right">{Number(s.bill_count).toLocaleString("en-US")}</td>
+                      <td className="meta py-2.5">
+                        {f?.last_successful_at ? (
+                          <>
+                            {formatDateTime(f.last_successful_at)}
+                            {final && <span className="block text-ink-muted">Final</span>}
+                            {stale && <span className="block font-medium text-warning-ink">Overdue</span>}
+                          </>
+                        ) : (
+                          "Not yet checked"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        )}
       </section>
 
       {!data ? (
@@ -77,7 +133,12 @@ export default async function Home() {
           <SectionModule
             id="filed"
             title="Recently filed"
-            help={<HelpNote id="term.filed" />}
+            help={
+              <>
+                <HelpNote id="term.filed" />
+                <HelpNote id="system.coverage" />
+              </>
+            }
             note={
               <>
                 <p>
@@ -95,9 +156,10 @@ export default async function Home() {
               <p>No recently filed bills are available.</p>
             ) : (
               <LaneList>
-                {data.filed.map((bill) => (
+                {data.filed.map((bill, i) => (
                   <LaneRow
                     key={bill.id}
+                    entry={i + 1}
                     href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
                     identifier={bill.identifier}
                     srContext={`, ${bill.session_id} session`}
@@ -129,9 +191,10 @@ export default async function Home() {
               </p>
             ) : (
               <LaneList>
-                {data.enacted.map((bill) => (
+                {data.enacted.map((bill, i) => (
                   <LaneRow
                     key={bill.id}
+                    entry={i + 1}
                     href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
                     identifier={bill.identifier}
                     srContext={`, ${bill.session_id} session`}
@@ -146,49 +209,6 @@ export default async function Home() {
             )}
           </SectionModule>
 
-          <SectionModule
-            id="freshness"
-            title="Coverage"
-            help={<HelpNote id="system.coverage" />}
-            note={
-              <p>
-                {COVERAGE.sessions} Not real time.{" "}
-                <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
-                  What&apos;s included
-                </Link>
-              </p>
-            }
-          >
-            <LaneList label="Sessions on this site">
-              {data.sessions.map((s) => {
-                const f = data.freshness.find((x) => x.session_id === s.id);
-                const { stale, final } = recordFreshness({
-                  billSyncedAt: null,
-                  sessionCheckedAt: f?.last_successful_at ?? null,
-                  sessionEndDate: s.end_date,
-                });
-                return (
-                  <LaneRow
-                    key={s.id}
-                    identifier={s.id}
-                    main={s.name}
-                    detail={`${Number(s.bill_count).toLocaleString("en-US")} bills`}
-                    status={
-                      f?.last_successful_at ? (
-                        <>
-                          {final ? "Final; last checked" : "Last checked"}
-                          {stale && <span className="ml-1 font-medium text-warning-ink">(overdue)</span>}
-                        </>
-                      ) : (
-                        "Not yet checked"
-                      )
-                    }
-                    date={f?.last_successful_at ? formatDateTime(f.last_successful_at) : undefined}
-                  />
-                );
-              })}
-            </LaneList>
-          </SectionModule>
         </>
       )}
     </div>

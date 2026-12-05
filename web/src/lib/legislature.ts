@@ -200,6 +200,8 @@ export function orderSeats(seats: Seat[]): Seat[] {
 
 export type Point = { x: number; y: number };
 
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
+
 /**
  * Seat geometry, in SVG user units. Every chart draws seats at the same size and
  * spacing, so a House seat and a Senate seat are the same size on screen when
@@ -260,7 +262,9 @@ export function hemicycleLayout(n: number): SeatLayout {
     const c = counts[i];
     for (let j = 0; j < c; j++) {
       const angle = c === 1 ? Math.PI / 2 : Math.PI - (Math.PI * j) / (c - 1);
-      all.push({ x: cx + radius * Math.cos(angle), y: cy - radius * Math.sin(angle), angle });
+      // Rounded to 1/1000 of a unit: server and browser trig can differ in the last
+      // bits, which would make the hydrated SVG attributes mismatch.
+      all.push({ x: round3(cx + radius * Math.cos(angle)), y: round3(cy - radius * Math.sin(angle)), angle });
     }
   });
   all.sort((a, b) => b.angle - a.angle || a.y - b.y);

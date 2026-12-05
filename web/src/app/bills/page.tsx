@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COVERAGE } from "@/config/coverage";
+import { folderKicker } from "@/config/folders";
 import { PageHeader } from "@/components/admin/page-header";
 import { DirectoryEntry } from "@/components/directory/directory-entry";
 import { PreviewLinks } from "@/components/directory/preview-links";
@@ -157,17 +158,21 @@ export default async function BillsPage({
       {/* Figma 14: title, lead and search in columns 1–8; the help rail starts level with the title in columns 9–12. */}
       <div className="grid-page gap-y-[var(--space-stack)]">
         <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8">
-          <PageHeader title="Legislation" meta={<CoverageNotice checked={checkedLine} />} />
+          <PageHeader kicker={folderKicker("/bills")} title="Legislation" meta={<CoverageNotice checked={checkedLine} />} />
 
           <form
             method="get"
             action="/bills"
             role="search"
             aria-label="Search bills"
-            className="space-y-[var(--space-stack)]"
+            className="space-y-4 border border-ink bg-surface p-5 sm:p-6"
           >
+            {/* A02 "Search request" sheet: a part bar, the field, then filters. */}
+            <p aria-hidden="true" className="part-bar">
+              Search request
+            </p>
             <div>
-              <label htmlFor="q" className="sr-only">
+              <label htmlFor="q" className="type-label mb-1.5 block text-ink-muted">
                 Search by bill number, topic or keyword
               </label>
               <div className="flex gap-2">
@@ -352,9 +357,12 @@ export default async function BillsPage({
         >
           <h2
             id="results-heading"
-            className="type-subsection"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.375rem] leading-[1.18] font-semibold tracking-[-0.01em] sm:text-[1.75rem]"
             aria-live="polite"
           >
+            <span aria-hidden="true" className="part-bar inline-flex">
+              Register
+            </span>
             {results.total === 0
               ? "No bills found"
               : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
@@ -438,7 +446,7 @@ export default async function BillsPage({
                 {SORT_DESCRIPTIONS[filters.sort]}
               </p>
               <PreviewLinks>
-                <ol className="border-t border-ink">
+                <ol data-register className="border-t-2 border-ink">
                   {results.bills.map((bill) => (
                     <DirectoryEntry
                       key={bill.id}
@@ -471,7 +479,7 @@ export default async function BillsPage({
                   </Link>
                 )}
               </span>
-              <span className="meta">
+              <span className="font-meta text-sm">
                 Page {filters.page} of {totalPages}
               </span>
               <span className="text-right">

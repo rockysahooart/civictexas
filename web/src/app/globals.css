@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Administrative Modernism: design tokens.
+ * A02 · Public Records Office (Figma page 04, section 27:3291): design tokens.
  * Foundation colors are named for what they are; components use only the
  * semantic tokens below (via Tailwind utilities such as bg-surface, text-ink,
  * border-rule). Contrast ratios are against --paper unless stated.
@@ -18,6 +18,8 @@
   --filing-gray: #c9bfa9; /* Figma admin/rule: hairlines between rows; controls are outlined in ink */
   --rule-dashed: #8c8270; /* Figma admin/rule-strong: dashed outlines (missing data) */
   --kraft: #5e4a2e; /* Figma admin/kraft */
+  --folder-band: #eee6d3; /* A02: the folder-tab band and the footer */
+  --tab-edge: #b8975a; /* A02: edge of a closed folder tab */
 
   /* Surfaces */
   --paper: var(--archive-paper);
@@ -37,8 +39,8 @@
   --control-border: var(--printing-ink); /* Figma: controls are outlined in ink */
 
   /* Interaction */
-  --link: var(--admin-red-deep);
-  --link-hover: var(--printing-ink);
+  --link: var(--printing-ink); /* A02: links are ink, underlined */
+  --link-hover: var(--admin-red-deep);
   --focus: var(--printing-ink);
   --selected-bg: var(--printing-ink);
   --selected-fg: var(--archive-paper);
@@ -69,7 +71,7 @@
   /* Editorial rhythm for long documents (bill pages), from Figma 72:8934:
      40-48px between sections, 12px from a heading to its content, 24px between
      blocks inside a section. Whitespace, not rules, separates them. */
-  --space-section: clamp(2.5rem, 2.1rem + 1vw, 3rem);
+  --space-section: 1.75rem; /* A02: 28px between parts on phones, 44px on desktop */
   --space-block: 1.5rem;
 
   /* Amendment markup in bill text */
@@ -95,10 +97,8 @@
   --viz-none: var(--control-border); /* 3.9:1, dashed */
 
   /* Height of the sticky masthead bar; sticky in-page navigation sits below it. */
-  --masthead-h: 3.75rem;
+  --masthead-h: 4.1875rem; /* A02 header: 67px phone, 70px desktop */
 
-  /* Height of the masthead at rest (Figma v1: 120px phone, 128px desktop). */
-  --masthead-rest: 7.5rem;
 
   /* Figma's three families (docs/design-system.md#type). next/font sets the
      --font-*-face variables on <html>.
@@ -142,9 +142,9 @@
    * 14px row padding and 6px between lines of an index row. The help rail and
    * the record preview start 16px into column 9, giving Figma's 48px gap.
    */
-  --page-inline: 1rem;
-  --page-top: 1.25rem;
-  --page-bottom: 4rem;
+  --page-inline: 1.25rem; /* A02 mobile: 20 */
+  --page-top: 1.5rem; /* A02 mobile: 24 */
+  --page-bottom: 3rem; /* A02 mobile: 48 */
   --space-line: 0.375rem; /* 6 */
   --space-stack: 0.75rem; /* 12 */
   --space-row: 0.875rem; /* 14 */
@@ -157,12 +157,22 @@
   :root {
     --page-inline: 2rem;
     --page-top: 2rem;
+    --page-bottom: 4rem;
+    --space-section: 2.25rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --masthead-h: 4.375rem;
+    --space-section: 2.75rem;
   }
 }
 @media (min-width: 80rem) {
+  /* A02 desktop (1440): 64px margins, 48px under the folder edge, 88px at the foot. */
   :root {
     --page-inline: 4rem;
-    --page-top: 2.5rem;
+    --page-top: 3rem;
+    --page-bottom: 5.5rem;
   }
 }
 
@@ -172,6 +182,10 @@
   --color-surface-sunken: var(--surface-sunken);
   --color-folder: var(--folder);
   --color-folder-edge: var(--folder-edge);
+  --color-folder-band: var(--folder-band);
+  --color-tab-edge: var(--tab-edge);
+  --color-kraft: var(--kraft);
+  --color-rule-dashed: var(--rule-dashed);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-inverse: var(--ink-inverse);
@@ -246,6 +260,21 @@
     letter-spacing: -0.005em;
     line-height: 1.3;
     text-wrap: balance;
+  }
+  /* PERMANENT RULE — no unintended single-word lines. Every multiline text
+     block wraps so its last line carries at least two words: short display text
+     (headings, labels, buttons, navigation, captions, tooltips) is balanced;
+     running text (paragraphs, list items, definitions, table cells, Help Mode
+     notes) is wrapped with the "pretty" algorithm. Never fix an orphan by
+     rewriting copy, truncating records or shrinking type. Where a browser lacks
+     text-wrap: pretty, lib/typography.ts `keepLastWordsTogether` binds the last
+     two words of short strings with a no-break space. Audited by
+     e2e/wrapping.spec.ts at 390/768/1440/1920. */
+  :where(h1, h2, h3, h4, h5, h6, legend, caption, figcaption, summary, button, label, th, nav a, [role="tooltip"]) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, dt, td, blockquote, address) {
+    text-wrap: pretty;
   }
   strong,
   b {
@@ -428,11 +457,12 @@
   }
 
   /* The wordmark: Inter Medium 16/1.5, as Figma sets it. No mark, box or icon beside it. */
+  /* A02 wordmark: Inter SemiBold 20/1.3. */
   .wordmark {
     font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.5;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
     letter-spacing: 0;
   }
 
@@ -668,21 +698,15 @@ html[data-help="on"] .help-off-only {
   .help-note { border: 1px solid CanvasText; }
 }
 
-/* ---- Masthead ------------------------------------------------------------
-   Figma v1: 120px (phone) / 128px (desktop) at rest with the row centred. While
-   reading it folds to a --masthead-h (60px) bar: the header sticks with a negative
-   top so only its last 60px stay on screen, and the row sticks 8px from the top
-   inside it. No script. Widths are in rem, so with enlarged text (where the row
-   wraps) it scrolls with the page instead of covering it. */
-@media (min-width: 64rem) {
-  :root { --masthead-rest: 8rem; }
-}
+/* ---- Masthead (A02 header) ----------------------------------------------
+   The 67/70px header row (wordmark, records status, Help Mode) stays on screen
+   while reading; the folder-tab band beneath it scrolls away. Widths are in rem,
+   so with enlarged text (where the row wraps) it scrolls with the page. */
 body { container: page / inline-size; }
 .masthead { position: relative; }
 .sticky-under-masthead { position: sticky; top: 0; }
 @container page (min-width: 22rem) {
-  .masthead { position: sticky; top: calc(var(--masthead-h) - var(--masthead-rest)); }
-  .masthead__row { position: sticky; top: calc((var(--masthead-h) - 2.75rem) / 2); }
+  .masthead { position: sticky; top: 0; }
   .sticky-under-masthead { top: var(--masthead-h); }
 }
 
@@ -725,3 +749,89 @@ body { container: page / inline-size; }
 }
 /* A ruled index inside a section (Explore the record): rows carry their own rules. */
 .doc-section__body.doc-index > * + * { margin-top: 0; }
+
+/* ---- A02 · Public Records Office components ------------------------------ */
+/* Part heading (27:4292 "Part heading"): a black bar with a mono 11 capital label
+   on paper, 7/14 padding (6/12 on phones). Heads supporting record material. */
+.part-bar {
+  display: flex;
+  align-items: center;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-meta);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (min-width: 48rem) { .part-bar { padding: 0.4375rem 0.875rem; } }
+
+/* Case record sheet (27:4292): card stock outlined 1.5px in ink; rows ruled in
+   ink, cells divided by filing-gray hairlines; each cell a mono label over its value. */
+.record-sheet { background: var(--surface); border: 1.5px solid var(--ink); }
+.record-sheet__row { display: grid; border-bottom: 1px solid var(--ink); }
+.record-sheet__row:last-child { border-bottom: 0; }
+.record-sheet__cell { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; min-width: 0; }
+.record-sheet__cell + .record-sheet__cell { border-top: 1px solid var(--rule); }
+@media (min-width: 48rem) {
+  .record-sheet__row { grid-auto-flow: column; grid-auto-columns: minmax(0, auto); }
+  .record-sheet__cell + .record-sheet__cell { border-top: 0; border-left: 1px solid var(--rule); }
+}
+
+/* The four questions of a bill page: one oversized heading style, one left edge,
+   deliberate whitespace. Inter Bold 32 (390) → 44 (1440), A02's second headline size. */
+.type-pillar {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 1.72rem + 1.15vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* A02 catalog label (subjects): card stock, 1px ink, mono 11, 3/8 padding. */
+.catalog-label {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  padding: 0.1875rem 0.5rem;
+  font-family: var(--font-meta);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+/* The four questions of a bill page: the same deliberate space above each
+   (72px phone → 112px desktop), and a little more between the heading and its
+   answer, so the rhythm is identical on every bill whatever its length. */
+.doc-flow > .doc-section--pillar, .doc-flow > .doc-section--record { margin-top: 4.5rem; }
+.doc-section--pillar { row-gap: 1.5rem; }
+@media (min-width: 48rem) { .doc-flow > .doc-section--pillar, .doc-flow > .doc-section--record { margin-top: 5.5rem; } .doc-section--pillar { row-gap: 1.75rem; } }
+@media (min-width: 80rem) { .doc-flow > .doc-section--pillar, .doc-flow > .doc-section--record { margin-top: 7rem; } .doc-section--pillar { row-gap: 2rem; } }
+
+/* Case record sheet, identity row: the identifier and the official caption sit
+   side by side only where both fit at full size; otherwise they stack. */
+@media (min-width: 48rem) {
+  .record-sheet__row--id { grid-auto-flow: row; }
+  .record-sheet__row--id > .record-sheet__cell + .record-sheet__cell { border-left: 0; border-top: 1px solid var(--rule); }
+}
+@media (min-width: 90rem) {
+  .record-sheet__row--id { grid-auto-flow: column; grid-template-columns: auto minmax(0, 1fr); }
+  .record-sheet__row--id > .record-sheet__cell + .record-sheet__cell { border-top: 0; border-left: 1px solid var(--rule); }
+}
+/* Facts row: two cells a line on phones, one row from tablets. */
+.record-sheet__row--facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.record-sheet__row--facts > .record-sheet__cell + .record-sheet__cell { border-top: 0; }
+.record-sheet__row--facts > .record-sheet__cell:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+.record-sheet__row--facts > .record-sheet__cell:nth-child(even) { border-left: 1px solid var(--rule); }
+@media (min-width: 48rem) {
+  .record-sheet__row--facts { grid-template-columns: none; }
+  .record-sheet__row--facts > .record-sheet__cell:nth-child(n + 3) { border-top: 0; }
+  .record-sheet__row--facts > .record-sheet__cell + .record-sheet__cell { border-left: 1px solid var(--rule); }
+}

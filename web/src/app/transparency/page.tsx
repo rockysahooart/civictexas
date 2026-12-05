@@ -6,6 +6,7 @@ import { formatDateTime, staleAfterHours } from "@/lib/format";
 import { getFreshness, getSessions, type Freshness, type Session } from "@/lib/bills";
 import { parseUpstreamCursor, recordFreshness } from "@/lib/freshness";
 import { PageHeader } from "@/components/admin/page-header";
+import { folderKicker } from "@/config/folders";
 
 export const metadata: Metadata = {
   title: TRANSPARENCY.label,
@@ -34,7 +35,7 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
     <section className="measure scroll-mt-24 space-y-3" aria-labelledby={id}>
-      <h2 id={id} className="type-section scroll-mt-24">
+      <h2 id={id} className="part-bar scroll-mt-24">
         {label}
       </h2>
       {children}
@@ -99,6 +100,7 @@ export default async function TransparencyPage() {
   return (
     <article className="space-y-12">
       <PageHeader
+        kicker={folderKicker(TRANSPARENCY.path)}
         title={TRANSPARENCY.label}
         lead={<p>Where our records come from, how current they are, how we present them and what they don&apos;t include.</p>}
       />

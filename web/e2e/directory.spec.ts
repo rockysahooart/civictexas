@@ -114,6 +114,8 @@ test.describe("whole-entry links", () => {
     await expect(preview.getByRole("heading", { level: 2 })).toHaveText(first!);
     const second = entries.nth(1);
     const label = (await second.locator("a.entry-link").getAttribute("data-preview-label"))!;
+    await second.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
     const caption = (await second.locator("p").nth(1).boundingBox())!;
     await page.mouse.click(caption.x + 8, caption.y + caption.height / 2);
     await expect(page).toHaveURL(/\/bills\?preview=/);
@@ -121,7 +123,7 @@ test.describe("whole-entry links", () => {
     await expect(second).toHaveClass(/lg:bg-folder/);
     await expect(page.getByRole("status").filter({ hasText: `Showing ${label} in the preview` })).toBeAttached();
     // Index position is kept.
-    expect(await page.evaluate(() => scrollY)).toBeLessThan(400);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(50);
     // The preview leads to the full record.
     await preview.getByRole("link", { name: new RegExp(`Open the full record of ${label}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/bills/\\w+/${label.replace(" ", "")}$`));

@@ -55,7 +55,7 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
         aria-checked={on}
         onClick={toggle}
         data-cookie={HELP_COOKIE}
-        className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 border border-ink bg-surface pr-1.5 pl-3 text-sm font-semibold whitespace-nowrap aria-checked:bg-ink aria-checked:text-ink-inverse"
+        className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 border border-ink bg-paper pr-1.5 pl-3 text-sm font-semibold whitespace-nowrap hover:bg-surface aria-checked:bg-ink aria-checked:text-ink-inverse"
       >
         <span
           aria-hidden="true"

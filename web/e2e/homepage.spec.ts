@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// Figma home (72:8712): every module's heading and list share the reading
-// column's left edge (columns 1-8), with Help Mode slips in the margin.
-const MODULES = ["#filed", "#enacted", "#freshness"];
+// A02 home: the intro and every register share the page's left edge; registers
+// sit in columns 1-8, with Help Mode slips in the margin. "Status of records"
+// sits beside the intro on desktop.
+const MODULES = ["#filed", "#enacted"];
 
 async function edges(page: import("@playwright/test").Page, module: string) {
   return page.locator(module).evaluate((section) => {
@@ -33,15 +34,16 @@ for (const width of [1280, 1920, 768]) {
   });
 }
 
-test("homepage rows are single link targets; coverage rows are not links", async ({ page }) => {
+test("homepage rows are single link targets; status-of-records rows are not links", async ({ page }) => {
   await page.goto("/");
   for (const m of ["#filed", "#enacted"]) {
     const rows = page.locator(`${m} li`);
     if ((await rows.count()) === 0) continue;
     await expect(rows.first().getByRole("link")).toHaveCount(1);
   }
-  await expect(page.locator("#freshness li").first().getByRole("link")).toHaveCount(0);
-  await expect(page.locator("#freshness li").first()).toContainText(/Last checked|last checked|Not yet checked/);
+  const row = page.locator("#freshness tbody tr").first();
+  await expect(row.getByRole("link")).toHaveCount(0);
+  await expect(row).toContainText(/\d{4}|Not yet checked/);
 });
 
 test("intro: headline, lead, one primary action and search; nothing that grows with Help Mode", async ({ page, baseURL }) => {
@@ -50,7 +52,7 @@ test("intro: headline, lead, one primary action and search; nothing that grows w
   const intro = page.locator('section[aria-labelledby="intro"]');
   await expect(intro.getByRole("link", { name: "Explore legislation" })).toBeVisible();
   await expect(intro.getByRole("search")).toBeVisible();
-  const lead = (await intro.locator("p").first().boundingBox())!;
+  const lead = (await intro.locator("p.type-lede").boundingBox())!;
   const form = (await intro.getByRole("search").boundingBox())!;
   expect(form.y).toBeGreaterThan(lead.y + lead.height);
   const off = (await intro.boundingBox())!.height;

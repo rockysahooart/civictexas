@@ -6,6 +6,7 @@ import {
   Uncertainties,
 } from "@/components/explanations/explanation-frame";
 import type { Summary } from "@/lib/bills";
+import { keepLastWordsTogether } from "@/lib/typography";
 import type { Citation } from "@/lib/explanations";
 
 type Statement = { text: string; citations: Citation[] };
@@ -151,7 +152,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
             className="grid gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
           >
             <p className="font-medium">
-              {g.group}
+              {keepLastWordsTogether(g.group)}
               <span className="meta mt-0.5 block font-normal text-ink-muted">
                 {g.basis === "inferred" ? "Inferred" : "Stated in the bill"}
               </span>

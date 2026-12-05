@@ -3,6 +3,7 @@ import { StatusStamp } from "@/components/admin/status-stamp";
 import type { BillListItem } from "@/lib/bills";
 import { formatDate } from "@/lib/format";
 import { billSlug } from "@/lib/search-params";
+import { keepLastWordsTogether } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,7 +28,7 @@ export function DirectoryEntry({
         // Figma index row: 14px padding, 6px between lines, a hairline under each row.
         // The selected row's manila extends 12px into the gutter on both sides; the
         // text stays on the column edge.
-        "group relative -mx-[var(--space-stack)] flex flex-col gap-[var(--space-line)] px-[var(--space-stack)] py-[var(--space-row)] transition-colors after:absolute after:inset-x-[var(--space-stack)] after:bottom-0 after:h-px after:bg-rule",
+        "group relative -mx-[var(--space-stack)] flex flex-col gap-[var(--space-line)] px-[var(--space-stack)] py-[var(--space-row)] transition-colors after:absolute after:inset-x-[var(--space-stack)] after:bottom-0 after:h-px after:bg-ink",
         selected ? "lg:bg-folder" : "lg:hover:bg-folder/50",
       )}
     >
@@ -37,7 +38,7 @@ export function DirectoryEntry({
             href={href}
             data-preview-href={previewHref}
             data-preview-label={bill.identifier}
-            className="entry-link type-bill-number no-underline [word-spacing:-0.25em]"
+            className="entry-link type-bill-number underline underline-offset-4 [word-spacing:-0.25em]"
           >
             {bill.identifier}
             <span className="sr-only">, {bill.session_id} session</span>
@@ -59,8 +60,8 @@ export function DirectoryEntry({
           <StatusStamp status={bill.status} />
         </p>
       </div>
-      <p className="text-sm leading-normal text-pretty lg:line-clamp-3">
-        {bill.caption}
+      <p className="font-typewriter text-[0.9375rem] leading-[1.6] lg:line-clamp-3">
+        {keepLastWordsTogether(bill.caption ?? "")}
       </p>
       {bill.filed_date && (
         <p className="meta text-ink-muted">

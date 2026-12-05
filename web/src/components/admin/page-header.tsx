@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The editorial page header: one oversized, left-aligned title, then (only
- * when it orients the reader) a short lead and compact metadata. No eyebrow
- * labels. `display` is reserved for the homepage headline.
+ * A02 page title: a mono folder kicker ("Folder B · Register of bills"), the
+ * Inter Bold 44→64 headline, a 20px lede at most 45rem wide, 12px apart.
+ * `display` is reserved for the homepage headline.
  */
 export function PageHeader({
   title,
+  kicker,
   lead,
   meta,
   display = false,
@@ -15,6 +16,8 @@ export function PageHeader({
   titleClassName,
 }: {
   title: React.ReactNode;
+  /** Mono kicker above the title, e.g. folderKicker("/bills"). */
+  kicker?: React.ReactNode;
   lead?: React.ReactNode;
   /** Compact administrative metadata under the title (identifiers, dates, counts). */
   meta?: React.ReactNode;
@@ -24,23 +27,25 @@ export function PageHeader({
   titleClassName?: string;
 }) {
   return (
-    <header className={cn("space-y-[var(--space-stack)]", className)}>
+    <header className={cn("space-y-3", className)}>
+      {kicker && <p className="type-label text-kraft">{kicker}</p>}
       <h1 className={cn(display ? "type-display max-w-[21ch]" : "type-title max-w-[22ch]", titleClassName)}>{title}</h1>
-      {lead && <div className="measure text-lg leading-snug text-ink sm:text-xl">{lead}</div>}
+      {lead && <div className="type-lede max-w-[45rem] text-ink">{lead}</div>}
       {meta && <div className="text-sm text-ink-muted">{meta}</div>}
       {children}
     </header>
   );
 }
 
-/** Label–value pairs set as a compact ruled index: "Session 89R", "Filed Dec 2, 2026". */
+/** A02 definition rows: a mono 11 label in a 160px column, the value in Inter 14,
+ *  12px above and below, a filing-gray hairline under each row. */
 export function MetaList({ items, className }: { items: { label: string; value: React.ReactNode }[]; className?: string }) {
   return (
-    <dl className={cn("grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_minmax(0,1fr)]", className)}>
+    <dl className={cn("text-sm", className)}>
       {items.map((it) => (
-        <div key={it.label} className="contents">
-          <dt className="text-ink-muted">{it.label}</dt>
-          <dd className="mb-1 min-w-0 [overflow-wrap:anywhere] sm:mb-0">{it.value}</dd>
+        <div key={it.label} className="grid gap-x-6 gap-y-1 border-b border-rule py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
+          <dt className="type-label pt-px text-ink-muted">{it.label}</dt>
+          <dd className="min-w-0 [overflow-wrap:anywhere]">{it.value}</dd>
         </div>
       ))}
     </dl>

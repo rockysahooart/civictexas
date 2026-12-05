@@ -433,6 +433,11 @@ export default async function TransparencyPage() {
             When you send a report, we store what you wrote and a code derived from your network address that changes
             every day. It is used only to limit abuse; your address itself is not stored.
           </li>
+          <li>
+            The groups you choose under &ldquo;Who it affects&rdquo; are matched in your browser. They aren&apos;t
+            saved, added to the page address or sent to us; the list of bills they are matched against is the same
+            for every visitor.
+          </li>
           <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>
           <li>Like any website, our hosting provider processes requests in order to deliver pages.</li>
         </ul>

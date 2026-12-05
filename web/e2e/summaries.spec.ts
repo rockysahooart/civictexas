@@ -36,6 +36,10 @@ test.describe("approved summary on a disposable database", () => {
       effective_dates: [{ text: "SYNTHETIC date.", citations: [{ section: "SECTION 3", quote: "synthetic quote three" }] }],
       fiscal_information: null,
       uncertainties: ["SYNTHETIC uncertainty."],
+      population_impacts: [
+        { population: "renters", applicability: "conditional", explanation: "SYNTHETIC renters could be covered.", condition: "SYNTHETIC condition", citations: [{ section: "SECTION 1", quote: "synthetic quote one" }] },
+        { population: "veterans", applicability: "direct", explanation: "SYNTHETIC veterans would be named.", condition: null, citations: [{ section: "SECTION 2", quote: "synthetic quote two" }] },
+      ],
     };
     const [row] = await sql`
       insert into ai_summaries (bill_id, bill_version_id, source_document_id, source_content_hash, provider, model_id,
@@ -73,5 +77,22 @@ test.describe("approved summary on a disposable database", () => {
     await expect(impact.getByText("Inferred", { exact: true })).toBeVisible();
     await expect(impact.getByText(/This is not legal advice/)).toBeVisible();
     await expect(impact.getByText("so we won't guess")).toHaveCount(0);
+    // Groups from the impact taxonomy, strongest first, with level and condition.
+    await expect(impact.getByRole("heading", { name: "Groups it could apply to" })).toBeVisible();
+    const groups = impact.locator("section[aria-labelledby=impact-groups] li");
+    await expect(groups.nth(0)).toContainText("Veterans and military families");
+    await expect(groups.nth(0)).toContainText("Direct");
+    await expect(groups.nth(1)).toContainText("Renters");
+    await expect(groups.nth(1)).toContainText("Condition: SYNTHETIC condition");
+  });
+
+  test("the directory filter shows reviewed classifications ahead of unchecked ones", async ({ page }) => {
+    await page.goto(`${WRITE}/bills`, { waitUntil: "networkidle" });
+    await page.getByText("Find bills by who they could apply to").click();
+    await page.locator("details", { has: page.locator("summary", { hasText: "Military and veterans" }) }).last().locator("summary").click();
+    await page.getByRole("checkbox", { name: "Veterans and military families", exact: true }).check();
+    const first = page.locator("#impact-results-heading ~ ol > li").first();
+    await expect(first).toContainText("Applies directly. SYNTHETIC veterans would be named.");
+    await expect(page.getByText(/^1 checked against the bill text/)).toBeVisible();
   });
 });

@@ -4,6 +4,7 @@ import { COVERAGE } from "@/config/coverage";
 import { folderKicker } from "@/config/folders";
 import { PageHeader } from "@/components/admin/page-header";
 import { DirectoryEntry } from "@/components/directory/directory-entry";
+import { ImpactDirectory } from "@/components/directory/impact-directory";
 import { PreviewLinks } from "@/components/directory/preview-links";
 import { RecordPreview } from "@/components/directory/record-preview";
 import { SystemNotice } from "@/components/admin/system-notice";
@@ -334,6 +335,14 @@ export default async function BillsPage({
           </div>
       </div>
 
+      <ImpactDirectory
+        scope={{
+          session: filters.session,
+          chamber: filters.chamber,
+          status: filters.status,
+          q: filters.q,
+        }}
+      >
       {ignored.length > 0 && (
         <SystemNotice
           tone="warning"
@@ -506,6 +515,7 @@ export default async function BillsPage({
           </section>
         )}
       </div>
+      </ImpactDirectory>
     </div>
   );
 }

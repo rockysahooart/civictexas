@@ -81,6 +81,8 @@ def canonical_section(name: str) -> str:
     name = name.strip().rstrip(".")
     # A subsection or subdivision label after a code section ("Sec. 2306.1151(a)(1)") cites that section.
     name = re.sub(r"^((?:sec\.?|§)\s*\d+[a-z]?\.\d+[a-z0-9]*)\s*(?:\([a-z0-9-]+\))+$", r"\1", name, flags=re.I)
+    # A subsection label after a bill SECTION ("SECTION 1(b)(2)") cites that SECTION.
+    name = re.sub(r"^(section\s+\d+[a-z]?)\s*(?:\([a-z0-9-]+\))+$", r"\1", name, flags=re.I)
     m = re.match(r"^section\s+(\d+[a-z]?)$", name, re.I)
     if m:
         return f"SECTION {m.group(1).upper()}"

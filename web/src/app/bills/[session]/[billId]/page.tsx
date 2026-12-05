@@ -28,6 +28,8 @@ import { DataUnavailable, StaleNotice } from "@/components/notices";
 import { BackToResults } from "@/components/search-context";
 import {
   AffectedGroupsView,
+  PopulationImpactsView,
+  SubjectGroupsView,
   SummaryView,
   type SummaryContent,
 } from "@/components/summary-view";
@@ -482,6 +484,7 @@ export default async function BillDetailPage({
         <DocSection id="impact" part="C" title="How could it affect you?">
           {impactSummary ? (
             <>
+              <PopulationImpactsView summary={impactSummary} />
               <AffectedGroupsView summary={impactSummary} />
               <p className="measure text-sm text-ink-muted">
                 {guidance.standing === "enacted"
@@ -500,6 +503,7 @@ export default async function BillDetailPage({
                     ? " It is a proposal: it changes nothing unless it becomes law."
                     : " Resolutions like this one don’t amend state statutes."}
               </p>
+              <SubjectGroupsView subjects={bill.subjects ?? []} />
               <p className="text-sm text-ink-muted">
                 The subjects above show which areas of law it touches. Whether it applies to you depends on its exact
                 text and your circumstances. Nothing here is legal advice.

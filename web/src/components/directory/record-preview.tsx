@@ -61,7 +61,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
           {/* Figma's bill identity at its 390px size: Plex SemiBold 56, Inter SemiBold 20. */}
           <h2
             id="preview-heading"
-            className="font-meta text-[3.5rem] leading-none font-semibold tracking-[-0.04em] [word-spacing:-0.25em]"
+            className="font-meta text-[3.5rem] leading-none font-semibold tracking-[-0.04em] [word-spacing:-0.25em] 3xl:text-[5.5rem]"
           >
             {bill.identifier}
           </h2>

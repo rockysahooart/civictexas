@@ -275,7 +275,7 @@ export default async function BillDetailPage({
                   <span className="sr-only"> (short title stated in the bill text)</span>
                 </p>
               )}
-              <p className={citedAs ? "measure" : "type-caption measure"}>{keepLastWordsTogether(bill.caption ?? "")}</p>
+              <p className={citedAs ? "measure" : "type-caption measure 3xl:max-w-[60rem]"}>{keepLastWordsTogether(bill.caption ?? "")}</p>
               <p className="meta text-ink-muted">
                 {citedAs ? "Caption as the Legislature records it. " : ""}Source:{" "}
                 <a href={bill.official_url} className="link">
@@ -314,9 +314,7 @@ export default async function BillDetailPage({
         </div>
       )}
 
-      <div className="!mt-6">
-        <DossierNav items={sections} />
-      </div>
+      <DossierNav items={sections} className="!mt-6" />
 
         {/* 1. What does it mean? */}
         <DocSection

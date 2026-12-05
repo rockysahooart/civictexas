@@ -229,6 +229,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 - `accessibility.spec.ts`: axe-core (WCAG 2.2 A and AA rules) at 390 and 1440px, Help Mode on and off, with every disclosure opened. Also reduced motion and 200% text.
 - `graphics.spec.ts`: figure geometry at 14 widths, 200% text, both seat modes, selected and focused seats: no painted shape past its SVG, no baseline through a seat, no overlapping figure parts, no horizontal overflow; House and Senate seats equal in size.
 - `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
+- `wide-layout.spec.ts` and `section-index.spec.ts`: the wide editorial frame from 1280 to 3440px, and the sticky bill section index (see below).
 - `wrapping.spec.ts`: no single-word last lines on any page template at 390, 768, 1440 and 1920px (see the permanent rule below).
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 
@@ -275,7 +276,7 @@ Shared tokens in `globals.css`. Pages use these instead of their own margins, pa
 
 | Token | Value | Use |
 |---|---|---|
-| `--page-inline` | 16px · 32px (≥768) · 64px (≥1280) | Left and right page margin in the masthead, main and footer |
+| `--page-inline` | 20px · 32px (≥768) · 64px (≥1280) · fluid to 120px (≥1440) | Left and right page margin in the masthead, main and footer |
 | `--page-top` / `--page-bottom` | 20px · 32px · 40px / 64px | Space between the masthead (or Help strip) and the first line of a page; space after the last line |
 | `--space-line` | 6px | Between lines of an index row |
 | `--space-stack` | 12px | Title → lead → search → filters; heading → list |
@@ -311,6 +312,27 @@ TexCivic never uses decorative vertical accent bars, thick left borders or color
   - hairlines between entries;
   - A02's black part bar, which is a heading, not an edge.
 - Enforced by `e2e/fidelity.spec.ts` ("no accent bars"). It fails if any visible element on the main routes has a side border thicker than 1px, or a colored top border of 2px or more outside the allowed list.
+
+## Rule: wide editorial layout (permanent)
+
+Desktop and wider screens are composed for their width, never a phone layout stretched or boxed in the middle. Phones (below 768px) keep the A02 mobile frame unchanged; 1440 is the A02 desktop frame.
+
+- **Frame.** One left edge for header, page and footer. Outer margin: 20px phones, 32px tablets, 64px from 1280, then growing with the screen (88px at 1920, 120px from 2560). Content is capped only at 3200px including margins, so super-ultrawide screens keep at least 240px of margin. Tokens: `--page-inline`, `--page-max`.
+- **Grid.** 4 → 8 → 12 → 16 columns (`--grid-cols`) at 0 / 768 / 1024 / 1920px, with 16 / 24 / 32 / 40px gutters (`--grid-gap`; 48px from 2560). `.grid-page` and `.doc-section` both use it, so every page lands on the same lines. Tailwind adds `3xl` (1920) and `4xl` (2560) breakpoints.
+- **Compositions adapt as width grows,** they don't just stretch:
+  - *Bill pages:* the record sheet, section index and Part E take the whole grid; from 1920 each of the four questions turns asymmetric, with the heading in columns 1–5 (kept in view while its answer is read) and the answer in columns 6–12.
+  - *Home:* the headline and "Status of records" sheet share the top row (7/5, then 10/6 from 1920); from 1920 "Recently filed" and "Became law" run as parallel registers.
+  - *Directory:* master–detail, index 4 / preview 8 columns (6 / 10 from 1920); the search sheet takes the full grid on ultrawide when Help Mode is off.
+  - *Legislature:* figures fill their column (no 768px cap); from 1920 the House and Senate sit side by side.
+  - *Sources and About:* part bars span their column; from 1920 Sources flows in two columns; About sets its sections in two columns from 1024.
+- **Reading width.** Body copy is held to `--measure` (42rem) inside whatever column it sits in; tables, indexes, registers, figures, part bars and navigation may use the full grid.
+- **Help Mode margin.** With Help Mode on, the margin column (9–12, or 13–16 from 1920) holds the slips. With it off, wide material takes those columns instead of leaving them empty; the four questions keep their reading columns, so their text never reflows when Help Mode is switched.
+- **Restraint.** Generous negative space, but no extra containers, padding, dividers or decoration to fill width; no accidental empty columns; no arbitrary max-widths on components.
+- **Enforced** by `e2e/wide-layout.spec.ts`: at 1280, 1440, 1920, 2560 and 3440px every page has the expected margin, the header, content and footer share one edge, nothing overflows, and something painted reaches the right edge of the grid. It also checks the parallel and asymmetric compositions and that phones are unchanged.
+
+## Bill section index (sticky)
+
+`DossierNav`: A02 segmented tabs A–E, sticky directly under the header at every width and in both scroll directions (it is a direct child of the bill `<article>`). The tab for the section being read carries `aria-current="location"` and a manila fill; a click sets it at once. Plain anchors: they work without JavaScript and from the keyboard, and `scroll-padding-top` (header + 76px) lands every heading below both bars. On phones the row scrolls sideways and the active tab is scrolled into view within the row only, smoothly unless reduced motion is preferred. Tested by `e2e/section-index.spec.ts` at 320–2560px.
 
 ## Rule: no single-word last lines (permanent)
 

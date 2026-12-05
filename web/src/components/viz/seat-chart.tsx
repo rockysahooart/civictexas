@@ -185,7 +185,7 @@ export function SeatChart({
   const instructions = `${seats.length} seats. Tab to the diagram, use arrow keys to move between seats, and Enter to show details.`;
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-4 lg:max-w-none">
       {modes.length > 1 && (
         <div role="group" aria-label="Show seats by" data-viz-block="controls" className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-sm text-ink-muted" aria-hidden="true">
@@ -207,7 +207,7 @@ export function SeatChart({
 
       <div data-viz-block="diagram" className="space-y-2">
         {/* Charts are sized against a fixed reference width, so seats match across chambers. */}
-        <div className="mx-auto hidden w-full max-w-3xl sm:block">
+        <div className="mx-auto hidden w-full max-w-3xl sm:block lg:max-w-4xl">
         <svg
           ref={wide}
           viewBox={vb(hemi.viewBox)}

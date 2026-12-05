@@ -134,6 +134,7 @@ export default async function LegislaturePage({
             {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
           </p>
 
+          <div className="parallel space-y-12 sm:space-y-16 3xl:space-y-0">
           {CHAMBERS.map((chamber, i) => {
             const { seats, recorded } = seatsFor(current, chamber);
             const { parties, unmatched } = partyCounts(current, chamber);
@@ -149,7 +150,7 @@ export default async function LegislaturePage({
                 ) : (
                   <>
                     <div className="grid-page gap-y-8">
-                    <dl className="col-span-full flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5">
+                    <dl className="col-span-full flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5 3xl:col-span-full 3xl:flex-row">
                       {[...PARTY_ORDER, ...Object.keys(parties).filter((p) => !PARTY_ORDER.includes(p))]
                         .filter((p) => parties[p])
                         .map((p) => (
@@ -171,7 +172,7 @@ export default async function LegislaturePage({
                         </div>
                       )}
                     </dl>
-                    <div className="col-span-full min-w-0 space-y-4 lg:col-span-9">
+                    <div className="col-span-full min-w-0 space-y-4 lg:col-span-9 3xl:col-span-full">
                     {i === 0 && (
                       <>
                         <HelpNote id="viz.composition" />
@@ -244,6 +245,7 @@ export default async function LegislaturePage({
               </FolderSection>
             );
           })}
+          </div>
 
           {comps.length > 1 && (
           <FolderSection id="history" title="Composition over time">

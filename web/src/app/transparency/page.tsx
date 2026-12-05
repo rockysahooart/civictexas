@@ -34,7 +34,7 @@ const SECTIONS = [
 function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
-    <section className="measure scroll-mt-24 space-y-3" aria-labelledby={id}>
+    <section className="scroll-mt-24 space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby={id}>
       <h2 id={id} className="part-bar scroll-mt-24">
         {label}
       </h2>
@@ -106,7 +106,7 @@ export default async function TransparencyPage() {
       />
 
       <div className="grid-page gap-y-12">
-      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
+      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 3xl:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
         <h2 id="contents" className="text-sm text-ink-muted">
           On this page
         </h2>
@@ -121,7 +121,7 @@ export default async function TransparencyPage() {
         </ol>
       </nav>
 
-      <div className="col-span-full space-y-12 lg:col-span-8 lg:col-start-5">
+      <div className="col-span-full flex flex-col gap-12 lg:col-span-8 lg:col-start-5 3xl:col-span-12 3xl:col-start-5 3xl:block 3xl:columns-2 3xl:gap-x-[var(--grid-gap)] 3xl:[&>*]:mb-12 3xl:[&>*]:break-inside-avoid">
       <Section id="independence">
         <p>
           {BRAND.name} is an independent, nonpartisan project. It is <strong>not affiliated</strong> with the State of

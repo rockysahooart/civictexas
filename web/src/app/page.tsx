@@ -45,8 +45,8 @@ export default async function Home() {
     <div className="doc-flow">
       {/* A02 home: the headline, lede and ways in on the left (columns 1-7); the
           "Status of records" sheet on the right (columns 8-12). Phones stack them. */}
-      <section aria-labelledby="intro" className="grid gap-10 lg:grid-cols-12 lg:gap-x-8">
-        <div className="space-y-3 lg:col-span-7">
+      <section aria-labelledby="intro" className="grid-page gap-y-10">
+        <div className="col-span-full space-y-3 lg:col-span-7 3xl:col-span-10">
           <p className="type-label text-kraft">{folderKicker("/")}</p>
           <h1 id="intro" className="type-display">
             You shouldn’t need a law degree <span className="text-kraft">to understand Texas laws.</span>
@@ -72,7 +72,7 @@ export default async function Home() {
           </div>
         </div>
         {data && (
-          <section aria-labelledby="freshness-heading" id="freshness" className="space-y-4 self-start border border-ink bg-surface p-5 sm:p-6 lg:col-span-5">
+          <section aria-labelledby="freshness-heading" id="freshness" className="col-span-full space-y-4 self-start border border-ink bg-surface p-5 sm:p-6 lg:col-span-5 3xl:col-span-6">
             <h2 id="freshness-heading" className="part-bar">
               Status of records
             </h2>
@@ -129,7 +129,7 @@ export default async function Home() {
       {!data ? (
         <DataUnavailable />
       ) : (
-        <>
+        <div className="parallel">
           <SectionModule
             id="filed"
             title="Recently filed"
@@ -209,7 +209,7 @@ export default async function Home() {
             )}
           </SectionModule>
 
-        </>
+        </div>
       )}
     </div>
   );

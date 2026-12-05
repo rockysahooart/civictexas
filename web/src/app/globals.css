@@ -132,7 +132,12 @@
 
   /* Spacing: 4 8 12 16 24 32 48 64 96. Tailwind's 1 2 3 4 6 8 12 16 24. */
   --gutter: 1rem;
-  --page-max: 96rem; /* 1536px: wide compositions; reading text is held to --measure */
+  /* Wide editorial frame (permanent rule, docs/design-system.md "Wide editorial
+     layout"): pages use the whole screen up to 3200px, with fluid outer margins;
+     reading text alone is held to --measure. */
+  --page-max: 200rem; /* 3200px, margins included */
+  --grid-cols: 4;
+  --grid-gap: 1rem;
   --measure: 42rem; /* comfortable reading width */
 
   /*
@@ -155,6 +160,8 @@
 
 @media (min-width: 48rem) {
   :root {
+    --grid-cols: 8;
+    --grid-gap: 1.5rem;
     --page-inline: 2rem;
     --page-top: 2rem;
     --page-bottom: 4rem;
@@ -163,6 +170,8 @@
 }
 @media (min-width: 64rem) {
   :root {
+    --grid-cols: 12;
+    --grid-gap: 2rem;
     --masthead-h: 4.375rem;
     --space-section: 2.75rem;
   }
@@ -174,6 +183,37 @@
     --page-top: 3rem;
     --page-bottom: 5.5rem;
   }
+}
+/* Beyond A02's 1440 frame the outer margin grows with the screen (64px at 1440,
+   88 at 1920, 120 from 2560) instead of the content being boxed in the middle. */
+@media (min-width: 90rem) {
+  :root { --page-inline: min(7.5rem, calc(4rem + (100vw - 90rem) * 0.05)); }
+}
+/* Ultrawide (1920+): a 16-column grid, 40px gutters, and the display sizes step up
+   so the scale contrast holds on a wide page. Super-ultrawide (2560+): 48px gutters. */
+@media (min-width: 120rem) {
+  :root {
+    --grid-cols: 16;
+    --grid-gap: 2.5rem;
+    --text-display: 5rem;
+    --text-identifier: 9.5rem;
+    --text-caption: 2rem;
+    --text-lede: 1.375rem;
+    --page-top: 3.5rem;
+  }
+}
+@media (min-width: 160rem) {
+  :root {
+    --grid-gap: 3rem;
+    --text-display: 6rem;
+    --text-identifier: 11rem;
+    --page-top: 4rem;
+  }
+}
+
+@theme {
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
 }
 
 @theme inline {
@@ -233,7 +273,9 @@
 
 @layer base {
   html {
-    scroll-padding-top: calc(var(--masthead-h) + 3.5rem);
+    /* Anchors land below the sticky header and the bill section index (60px)
+       with 16px to spare, so a heading is never hidden. */
+    scroll-padding-top: calc(var(--masthead-h) + 4.75rem);
     font-family: var(--font-sans);
     background: var(--paper);
     color: var(--ink);
@@ -288,25 +330,13 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
-  /* Editorial grid: 4 columns on phones, 8 on tablets, 12 on desktops, with
-     16/24/32px gutters. Page sections span whole columns; lists inside a section
+  /* Editorial grid: 4 columns on phones, 8 on tablets, 12 on desktops, 16 from
+     1920px, with 16/24/32/40/48px gutters (--grid-cols, --grid-gap). Page sections span whole columns; lists inside a section
      repeat the same gutters (see IndexRow) so their columns land on page lines. */
   .grid-page {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .grid-page {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      column-gap: 1.5rem;
-    }
-  }
-  @media (min-width: 64rem) {
-    .grid-page {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 2rem;
-    }
+    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
   }
   /* Whole-entry link: the link's ::after covers its nearest positioned ancestor
      (the entry), so a click anywhere in it navigates, with one link and one tab stop.
@@ -701,11 +731,12 @@ html[data-help="on"] .help-off-only {
 /* ---- Masthead (A02 header) ----------------------------------------------
    The 67/70px header row (wordmark, records status, Help Mode) stays on screen
    while reading; the folder-tab band beneath it scrolls away. Widths are in rem,
-   so with enlarged text (where the row wraps) it scrolls with the page. */
+   so with enlarged text (where the row wraps) it scrolls with the page. From
+   320px at normal text size it is sticky, with the bill section index under it. */
 body { container: page / inline-size; }
 .masthead { position: relative; }
 .sticky-under-masthead { position: sticky; top: 0; }
-@container page (min-width: 22rem) {
+@container page (min-width: 20rem) {
   .masthead { position: sticky; top: 0; }
   .sticky-under-masthead { top: var(--masthead-h); }
 }
@@ -716,6 +747,7 @@ body { container: page / inline-size; }
    reserved whether Help Mode is on or off, so switching never reflows the text.
    Below desktop, slips sit under the heading of what they explain. */
 .doc-flow > * + * { margin-top: var(--space-section); }
+.parallel > * + * { margin-top: var(--space-section); }
 .doc-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -725,8 +757,8 @@ body { container: page / inline-size; }
 .doc-section__margin { display: grid; gap: var(--space-stack); align-content: start; }
 @media (min-width: 64rem) {
   .doc-section {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
+    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
   }
   .doc-section__head,
   .doc-section__body { grid-column: 1 / span 8; }
@@ -738,6 +770,50 @@ body { container: page / inline-size; }
     top: calc(var(--masthead-h) + var(--page-top));
     align-self: start;
   }
+}
+
+/* Ultrawide (1920+): sections widen to columns 1-12 with the help margin in 13-16.
+   The four questions turn asymmetric: the oversized heading holds columns 1-5 and
+   stays in view while its answer, at reading width, runs in columns 6-12. */
+@media (min-width: 120rem) {
+  .doc-section__head,
+  .doc-section__body { grid-column: 1 / span 12; }
+  .doc-section__margin { grid-column: 13 / span 4; }
+  .doc-section--pillar .doc-section__head {
+    grid-column: 1 / span 5;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--masthead-h) + 4.5rem);
+    align-self: start;
+    padding-right: var(--grid-gap);
+  }
+  .doc-section--pillar .doc-section__body { grid-column: 6 / span 7; grid-row: 1 / span 2; }
+}
+
+/* Parallel registers and chambers: on ultrawide screens two related lists or
+   figures sit side by side, each a single column with its help under its heading. */
+@media (min-width: 120rem) {
+  .parallel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+  .parallel > * + * { margin-top: 0; }
+  .parallel > .doc-section { grid-template-columns: minmax(0, 1fr); }
+  .parallel > .doc-section > .doc-section__head,
+  .parallel > .doc-section > .doc-section__body,
+  .parallel > .doc-section > .doc-section__margin { grid-column: 1; grid-row: auto; position: static; }
+  .parallel > .doc-section > .doc-section__margin { padding-left: 0; }
+}
+
+/* With Help Mode off there is nothing for the margin to hold, so wide material
+   (record sheets, registers, the supporting record) takes the whole grid instead
+   of leaving columns empty. The four questions keep their reading columns, so
+   their text never reflows when Help Mode is switched. */
+@media (min-width: 64rem) {
+  html[data-help="off"] .doc-section:not(.doc-section--pillar) > .doc-section__head,
+  html[data-help="off"] .doc-section:not(.doc-section--pillar) > .doc-section__body { grid-column: 1 / -1; }
 }
 
 /* The Help Mode status strip under the masthead (Figma: "HELP MODE ON"). */
@@ -791,6 +867,8 @@ body { container: page / inline-size; }
   text-wrap: balance;
   overflow-wrap: break-word;
 }
+@media (min-width: 120rem) { .type-pillar { font-size: 3.5rem; line-height: 1.02; letter-spacing: -0.025em; } }
+@media (min-width: 160rem) { .type-pillar { font-size: 4rem; } }
 
 /* A02 catalog label (subjects): card stock, 1px ink, mono 11, 3/8 padding. */
 .catalog-label {

@@ -20,15 +20,14 @@ for (const width of [1280, 1920, 768]) {
     await page.goto("/");
     const first = await edges(page, MODULES[0]);
     expect(first.list).toBe(first.heading);
-    for (const m of MODULES.slice(1)) {
-      expect(await edges(page, m), m).toEqual(first);
-    }
+    // From 1920 the two registers sit side by side; below that they share one edge.
+    if (width < 1920) for (const m of MODULES.slice(1)) expect(await edges(page, m), m).toEqual(first);
     const intro = Math.round((await page.locator("#intro").boundingBox())!.x);
     const search = Math.round((await page.locator("#home-q").boundingBox())!.x);
     expect(intro).toBe(first.heading);
     expect(search).toBe(first.heading);
-    // Desktop: the list stops at column 8, leaving the margin for Help Mode.
-    if (width >= 1024) expect(first.right).toBeLessThan(width * 0.7);
+    // Desktop, Help Mode off: registers take the whole grid (no empty margin column).
+    if (width >= 1024 && width < 1920) expect(first.right).toBeGreaterThan(width * 0.9);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBe(0);
   });

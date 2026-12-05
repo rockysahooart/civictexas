@@ -49,7 +49,7 @@ test("directory rows: one rule under each row; filters sit inside the search she
 for (const [width, margin] of [
   [390, 20],
   [768, 32],
-  [1920, 256],
+  [1920, 88],
 ] as const) {
   test(`page margin at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

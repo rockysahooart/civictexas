@@ -26,6 +26,11 @@ _ADVOCACY = re.compile(
     r"|(?:^|[.!?]\s+)vote (?:for|against)|(?:a )?(?:good|bad|great|terrible|dangerous|common[- ]sense|radical|extreme) (?:bill|law|policy)"
     r"|in order to (?:punish|reward|help (?:their|his|her) )|politically motivated|the author wants to|aims to score)\b",
     re.I)
+# "Section 62.051, Labor Code, now requires ...", "Current law now prohibits ...": a description of existing law,
+# not a claim that the bill is law.
+_EXISTING_LAW = re.compile(
+    r"(?:\b(?:code|constitution|current law|existing law|current rules?|state law|today)\b[^.;]{0,80}?|^\s*(?:it|the law)\s+)"
+    r"\b(?:now requires|now prohibits|the law now)\b", re.I)
 # "if it became law", "unless the bill becomes law": conditional, not a claim that it is law.
 _CONDITIONAL_LAW = re.compile(
     r"\b(?:if|once|unless|until|when|whether)\s+(?:it|the bill|this bill|the measure|the act|this act)\s+"
@@ -35,8 +40,8 @@ MAX_QUOTE_WORDS = 60
 # A characteristic-based group may be classified only when a quoted passage names the characteristic.
 _IDENTITY_EVIDENCE = {
     "women": re.compile(r"\b(women|woman|female|sex|pregnan\w*|mother)\b", re.I),
-    "gender_identity": re.compile(r"\b(gender|biological sex|sex)\b", re.I),
-    "sexual_orientation": re.compile(r"\bsexual orientation\b", re.I),
+    "gender_identity": re.compile(r"\b(gender|biological sex|sex|transgender|nonbinary|LGBTQ?\w*)\b", re.I),
+    "sexual_orientation": re.compile(r"\b(sexual orientation|lesbian|gay|bisexual|queer|LGBTQ?\w*)\b", re.I),
     "race_ethnicity": re.compile(r"\b(race|racial\w*|ethnic\w*|color|national origin|minority)\b", re.I),
     "immigrants": re.compile(r"\b(alien\w*|citizen\w*|immigra\w*|lawful(?:ly)? present|noncitizen\w*|visa|"
                              r"federal immigration|undocumented)\b", re.I),
@@ -201,7 +206,7 @@ def validate_summary(summary: Summary, source_text: str, bill_status: str,
     texts += [(f"uncertainties[{i}]", u) for i, u in enumerate(summary.uncertainties)]
     texts += [(f"population_impacts[{i}]", p.explanation) for i, p in enumerate(summary.population_impacts)]
     for where, text in texts:
-        if bill_status not in ENACTED_STATUSES and _ENACTED_LANGUAGE.search(_CONDITIONAL_LAW.sub("", text)):
+        if bill_status not in ENACTED_STATUSES and _ENACTED_LANGUAGE.search(_EXISTING_LAW.sub("", _CONDITIONAL_LAW.sub("", text))):
             result.issues.append(Issue("presented_as_law",
                                        f"describes the measure as law, but its status is {bill_status!r}", where))
         if _ADVOCACY.search(text):

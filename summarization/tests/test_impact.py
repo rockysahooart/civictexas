@@ -118,3 +118,15 @@ SECTION 3. This Act takes effect January 1, 2028."""
     assert _resolve_section("Sec. 1-b-2(a)", sections) == "SECTION 1"
     assert _resolve_section("SECTION 2 (Sec. 11.43(c), Tax Code)", sections) == "SECTION 2"
     assert _resolve_section("Sec. 99.1", sections) == "Sec. 99.1"
+
+
+def test_describing_current_law_is_not_presenting_the_bill_as_law():
+    st = lambda t: {"text": t, "citations": [{"section": "SECTION 1", "quote": "is exempt from tuition"}]}
+    data = _summary([])
+    data["changes_to_existing_law"] = [st("Section 54.001, Education Code, now requires enrollment by age 27."),
+                                       st("Current law now prohibits the fee.")]
+    codes = [i.code for i in validate_summary(parse_summary(data), TEXT, "filed").issues]
+    assert "presented_as_law" not in codes
+    data["changes_to_existing_law"] = [st("The bill now requires every student to enroll.")]
+    codes = [i.code for i in validate_summary(parse_summary(data), TEXT, "filed").issues]
+    assert "presented_as_law" in codes

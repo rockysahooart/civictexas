@@ -262,7 +262,12 @@ test.describe("returning visitor", () => {
   });
 
   test("a stale or tampered stored value can't select anything unknown, and isn't restored unless remembered", async ({ page }) => {
-    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: true })), KEY);
+    // Seeded once: an init script runs again on reload, and the reload below must read the tampered value.
+    await page.addInitScript((k) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: true }));
+    }, KEY);
     await page.goto("/");
     await expect(option(page, "I rent")).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();

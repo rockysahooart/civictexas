@@ -4,6 +4,7 @@ import { LaneList, LaneRow, SectionModule } from "@/components/admin/lane-list";
 import { StatusStamp } from "@/components/admin/status-stamp";
 import { HelpNote } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
+import { LensIndex, ReturningBriefing, StartingPoint } from "@/components/briefing/overview-parts";
 import { DataUnavailable } from "@/components/notices";
 import { TRANSPARENCY } from "@/config/brand";
 import { folderKicker } from "@/config/folders";
@@ -43,33 +44,18 @@ export default async function Home() {
 
   return (
     <div className="doc-flow">
-      {/* A02 home: the headline, lede and ways in on the left (columns 1-7); the
-          "Status of records" sheet on the right (columns 8-12). Phones stack them. */}
+      {/* Overview: what TexCivic does, in one sentence, then two ways in (My life, My profession). Search and
+          the bill register are one step down. The status of records stays beside the statement. */}
       <section aria-labelledby="intro" className="grid-page gap-y-10">
         <div className="col-span-full space-y-3 lg:col-span-7 3xl:col-span-10">
           <p className="type-label text-kraft">{folderKicker("/")}</p>
           <h1 id="intro" className="type-display">
-            You shouldn’t need a law degree <span className="text-kraft">to understand Texas laws.</span>
+            What the Texas Legislature is doing, <span className="text-kraft">organized around your life and work.</span>
           </h1>
           <p className="type-lede max-w-[45rem]">
-            Discover new bills, follow legislative changes and understand what they could mean for your everyday life.
+            Start from what matters to you, not from a bill number. Every bill comes from the Legislature’s official
+            record, and every match says how it was&nbsp;made.
           </p>
-          <div className="space-y-6 pt-5">
-            <Link href="/bills" className="button inline-flex">
-              Explore legislation
-            </Link>
-            <form action="/bills" method="get" role="search" className="max-w-[40rem]">
-              <label htmlFor="home-q" className="type-label block text-ink-muted">
-                Find a bill
-              </label>
-              <div className="mt-1.5 flex gap-2">
-                <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
-                <button type="submit" className="button button-secondary min-h-[var(--control-h)] shrink-0">
-                  Search
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
         {data && (
           <section aria-labelledby="freshness-heading" id="freshness" className="col-span-full space-y-4 self-start lg:col-span-5 3xl:col-span-6">
@@ -124,6 +110,27 @@ export default async function Home() {
             </table>
           </section>
         )}
+      </section>
+
+      <ReturningBriefing />
+
+      <section aria-label="Two ways in" className="grid-page gap-y-12">
+        <Door
+          kind="circumstances"
+          href="/my-life"
+          title="My life"
+          text="Bills whose reviewed analysis says how they affect households like yours: housing, health care, schooling, family, retirement, disability and work."
+          examples={["housing", "healthcare", "education", "family", "retirement", "disability"]}
+          all="All 13 circumstances"
+        />
+        <Door
+          kind="professions"
+          href="/my-profession"
+          title="My profession"
+          text="Bills whose reviewed analysis names your occupation or business, grouped by licensing, industry rules, pay, compliance and taxes."
+          examples={["small_business", "education", "government", "technology", "independent_professionals"]}
+          all="All 10 professions"
+        />
       </section>
 
       {!data ? (
@@ -207,8 +214,102 @@ export default async function Home() {
             )}
           </SectionModule>
 
+          <SectionModule
+            id="everything"
+            title="Everything TexCivic follows"
+            note={
+              <p>
+                Each line counts the bills whose reviewed summary says, citing the text, how they affect that group.
+                Topics the analysis doesn&apos;t cover yet say so.{" "}
+                <Link href="/awaiting-impact-analysis" className="link">
+                  Coverage and bills awaiting analysis
+                </Link>
+              </p>
+            }
+          >
+            <div className="grid gap-x-[var(--grid-gap)] gap-y-8 md:grid-cols-2">
+              <div className="space-y-2">
+                <h3 className="type-label text-ink-muted">My life</h3>
+                <LensIndex kind="circumstances" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="type-label text-ink-muted">My profession</h3>
+                <LensIndex kind="professions" />
+              </div>
+            </div>
+          </SectionModule>
+
+          <SectionModule id="find" title="Find a specific bill" note={<p>If you know the bill number or a topic word.</p>}>
+            <form action="/bills" method="get" role="search" className="max-w-[40rem] space-y-3">
+              <label htmlFor="home-q" className="type-label block text-ink-muted">
+                Bill number or words
+              </label>
+              <div className="flex gap-2">
+                <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
+                <button type="submit" className="button button-secondary min-h-[var(--control-h)] shrink-0">
+                  Search
+                </button>
+              </div>
+              <p className="text-sm">
+                <Link href="/bills" className="link">
+                  Browse all {data.counts.bills.toLocaleString("en-US")} bills
+                </Link>{" "}
+                ·{" "}
+                <Link href="/legislature" className="link">
+                  The Legislature and its members
+                </Link>
+              </p>
+            </form>
+          </SectionModule>
         </div>
       )}
     </div>
+  );
+}
+
+function Door({
+  kind,
+  href,
+  title,
+  text,
+  examples,
+  all,
+}: {
+  kind: "circumstances" | "professions";
+  href: string;
+  title: string;
+  text: string;
+  examples: string[];
+  all: string;
+}) {
+  return (
+    <section aria-labelledby={`door-${kind}`} className="section-head col-span-full space-y-4 lg:col-span-6 3xl:col-span-8">
+      <h2 id={`door-${kind}`} className="type-pillar">
+        <Link href={href} className="no-underline hover:underline">
+          {title}
+        </Link>
+      </h2>
+      <p className="type-lede max-w-[34rem]">{text}</p>
+      <div className="space-y-1">
+        <p className="type-label text-ink-muted">Start with</p>
+        <ul className="flex flex-wrap gap-x-5">
+          {examples.map((id) => (
+            <li key={id}>
+              <StartingPoint kind={kind} id={id} />
+            </li>
+          ))}
+          <li>
+            <Link href={href} className="link inline-flex min-h-11 items-center text-ink-muted">
+              {all}
+            </Link>
+          </li>
+        </ul>
+      </div>
+      <p>
+        <Link href={href} className="button">
+          Open {title}
+        </Link>
+      </p>
+    </section>
   );
 }

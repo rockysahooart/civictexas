@@ -24,3 +24,17 @@ export function keepLastWordsTogether(text: string, maxTailLength = 30): string 
   if (lastSpace < 0) return text;
   return `${trimmed.slice(0, lastSpace)}${NBSP}${trimmed.slice(lastSpace + 1)}${trailing}`;
 }
+
+/**
+ * Shorten a reviewed summary for a briefing without cutting a sentence in half: keep whole sentences up to the
+ * limit, or, if the first sentence is already longer, cut at a word and mark it with an ellipsis. The bill page
+ * always has the full text.
+ */
+export function clipSentences(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max + 1);
+  const end = Math.max(head.lastIndexOf(". "), head.lastIndexOf("? "), head.lastIndexOf("! "));
+  if (end > max * 0.4) return head.slice(0, end + 1);
+  return head.slice(0, head.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…";
+}
+

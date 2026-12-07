@@ -22,6 +22,7 @@ import {
   RecordVoteList,
 } from "@/components/admin/vote-records";
 import { BillText, BillTextLegend } from "@/components/bill-text";
+import { BillRelevance } from "@/components/briefing/bill-relevance";
 import { HelpNote, HelpPanel } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { DataUnavailable, StaleNotice } from "@/components/notices";
@@ -35,6 +36,7 @@ import {
 } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
+import type { SummaryImpactContent } from "@/lib/impact/eligibility";
 import { formatDate, formatDateTime, formatTimestampDate } from "@/lib/format";
 import { recordFreshness } from "@/lib/freshness";
 import { versionHelpId } from "@/lib/help/registry";
@@ -477,6 +479,7 @@ export default async function BillDetailPage({
 
         {/* 3. How could it affect you? */}
         <DocSection id="impact" part="C" title="How could it affect you?">
+          {/* Personal and professional relevance, under the same eligibility rule as the briefings. */}
           {impactSummary ? (
             <>
               <PopulationImpactsView summary={impactSummary} />
@@ -505,6 +508,11 @@ export default async function BillDetailPage({
               </p>
             </div>
           )}
+          <BillRelevance
+            content={(summaries[0]?.content as SummaryImpactContent | undefined) ?? null}
+            summaryCurrent={Boolean(summaries[0]) && summaries[0].version_code === versions[versions.length - 1]?.version_code}
+            status={bill.status}
+          />
         </DocSection>
 
         {/* 4. How can you get involved? */}

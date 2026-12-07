@@ -63,12 +63,35 @@ export type ImpactIndex = {
 
 const CODE = /\(([A-Z0-9]{5})\)\s*$/;
 
-function entryMatches(entry: string, subject: string) {
+/** Whether an official subject matches a taxonomy entry: a subject code, or a name prefix after ^. */
+export function entryMatches(entry: string, subject: string) {
   if (entry.startsWith("^")) return subject.startsWith(entry.slice(1));
   return CODE.exec(subject)?.[1] === entry;
 }
 
 export const subjectName = (s: string) => s.replace(/\s*\([A-Z0-9]{5}\)$/, "");
+
+export type ReviewedImpact = { population: string; applicability: string; explanation: string; condition?: string | null };
+
+const REVIEWED_LEVELS = new Set(["direct", "conditional", "indirect", "general"]);
+
+/**
+ * All the evidence for one bill: its official subjects, replaced for each group a reviewed summary classifies by
+ * that classification. Used by the public index and the bill page, so both say the same thing.
+ */
+export function billEvidence(subjects: string[], impacts: ReviewedImpact[] | null | undefined): Record<string, Evidence> {
+  const evidence = subjectEvidence(subjects);
+  for (const i of impacts ?? []) {
+    if (!POPULATION_BY_ID.has(i.population) || !REVIEWED_LEVELS.has(i.applicability)) continue;
+    evidence[i.population] = {
+      source: "reviewed",
+      level: i.applicability as Exclude<LevelId, "undetermined">,
+      explanation: i.explanation,
+      condition: i.condition ?? null,
+    };
+  }
+  return evidence;
+}
 
 /** Groups a bill relates to by its official subjects alone. Mirrors summarization/civictexas_summarize/impact.py. */
 export function subjectEvidence(subjects: string[]): Record<string, Evidence> {

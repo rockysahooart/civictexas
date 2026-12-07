@@ -57,17 +57,21 @@ for (const [width, left] of FRAMES) {
 test("ultrawide compositions: parallel registers and chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
+  await expect(page.locator("#enacted")).toBeVisible();
   const filed = (await page.locator("#filed").boundingBox())!;
   const enacted = (await page.locator("#enacted").boundingBox())!;
   expect(Math.abs(filed.y - enacted.y)).toBeLessThanOrEqual(1);
   expect(enacted.x).toBeGreaterThan(filed.x + filed.width);
 
   await page.goto("/legislature");
+  await expect(page.locator("#senate")).toBeVisible();
   const house = (await page.locator("#house").boundingBox())!;
   const senate = (await page.locator("#senate").boundingBox())!;
   expect(Math.abs(house.y - senate.y)).toBeLessThanOrEqual(1);
 
   await page.goto("/bills/89R/HB2");
+  // The record streams in after the loading state; measure once it has.
+  await expect(page.locator("#meaning-heading")).toBeVisible();
   for (const id of ["meaning", "status", "impact", "involved"]) {
     const heading = (await page.locator(`#${id}-heading`).boundingBox())!;
     const body = (await page.locator(`#${id} .doc-section__body`).boundingBox())!;
@@ -79,6 +83,7 @@ test("ultrawide compositions: parallel registers and chambers, asymmetric questi
 test("phones keep the A02 mobile frame", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/bills/89R/HB2");
+  await expect(page.locator("#meaning-heading")).toBeVisible();
   const heading = (await page.locator("#meaning-heading").boundingBox())!;
   const body = (await page.locator("#meaning .doc-section__body").boundingBox())!;
   expect(Math.round(heading.x)).toBe(20);

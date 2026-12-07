@@ -548,5 +548,563 @@
       ],
       "related": []
     }
-  ]
+  ],
+  "lenses": {
+    "about": "Two views over the same records, used by the My life and My profession briefings. 'populations' are taxonomy groups whose reviewed classifications carry over to the lens; 'subjects' and 'related' are official subject codes as above. A profession implication applies only when the bill relates to the profession and also carries one of the implication's official subjects; an implication with no subjects is determined only from reviewed text. Sensitive identity groups are deliberately not part of any lens.",
+    "circumstances": [
+      {
+        "id": "cost_of_living",
+        "label": "Cost of living",
+        "description": "Prices, fees and consumer protections that shape everyday costs.",
+        "populations": [],
+        "subjects": [
+          "I0080",
+          "I0362",
+          "I0361",
+          "I0800"
+        ],
+        "related": [
+          "I0442",
+          "I0435",
+          "I0830"
+        ]
+      },
+      {
+        "id": "taxes",
+        "label": "Income and taxation",
+        "description": "Sales, property and local taxes, exemptions and wages.",
+        "populations": [],
+        "subjects": [
+          "^Taxation--"
+        ],
+        "related": [
+          "I0485",
+          "I0361",
+          "I0362"
+        ]
+      },
+      {
+        "id": "housing",
+        "label": "Housing and property ownership",
+        "description": "Renting, owning, property taxes, homestead protections and homelessness.",
+        "populations": [
+          "homeowners",
+          "renters",
+          "homeless"
+        ],
+        "subjects": [
+          "^Housing--",
+          "I0616",
+          "I0610",
+          "I0595",
+          "I0605",
+          "I0618",
+          "I0792",
+          "I0798",
+          "I0793",
+          "I0794"
+        ],
+        "related": [
+          "I0615",
+          "I0408"
+        ]
+      },
+      {
+        "id": "utilities",
+        "label": "Electricity and utilities",
+        "description": "Electricity, water, gas, internet and phone service.",
+        "populations": [],
+        "subjects": [
+          "I0831",
+          "I0830",
+          "I0001",
+          "I0828",
+          "I0829",
+          "I0002"
+        ],
+        "related": [
+          "^Energy--"
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Groceries and food assistance",
+        "description": "Food assistance programs and support with daily needs.",
+        "populations": [],
+        "subjects": [
+          "I0910"
+        ],
+        "related": [
+          "I0900"
+        ]
+      },
+      {
+        "id": "transportation",
+        "label": "Transportation",
+        "description": "Driving, licenses, vehicle registration, roads and transit.",
+        "populations": [],
+        "subjects": [
+          "^Vehicles & Traffic--",
+          "^Transportation--",
+          "I0390",
+          "I0435",
+          "I0809"
+        ],
+        "related": []
+      },
+      {
+        "id": "healthcare",
+        "label": "Healthcare and insurance",
+        "description": "Health coverage, Medicaid and CHIP, hospitals, mental health and care costs.",
+        "populations": [
+          "medicaid",
+          "medicare",
+          "private_insurance",
+          "uninsured",
+          "mental_health",
+          "pregnancy"
+        ],
+        "subjects": [
+          "I0422",
+          "I0440",
+          "I0386",
+          "I0388",
+          "I0905",
+          "I0385",
+          "I0383",
+          "I0019",
+          "I0400",
+          "I0389"
+        ],
+        "related": [
+          "I0387",
+          "I0381",
+          "I0384"
+        ]
+      },
+      {
+        "id": "education",
+        "label": "Education",
+        "description": "Public schools, colleges, tuition, financial aid and testing.",
+        "populations": [
+          "k12_students",
+          "college_students"
+        ],
+        "subjects": [
+          "^Education--"
+        ],
+        "related": []
+      },
+      {
+        "id": "family",
+        "label": "Family and caregiving",
+        "description": "Parenting, child care, child support, caring for older relatives.",
+        "populations": [
+          "parents",
+          "children",
+          "older_adults"
+        ],
+        "subjects": [
+          "I0355",
+          "I0352",
+          "I0350",
+          "I0354",
+          "I0209",
+          "I0895",
+          "I0015"
+        ],
+        "related": [
+          "I0351",
+          "I0539"
+        ]
+      },
+      {
+        "id": "retirement",
+        "label": "Retirement",
+        "description": "Pensions, retirement systems and later life.",
+        "populations": [
+          "retirees",
+          "older_adults"
+        ],
+        "subjects": [
+          "^Retirement Systems--",
+          "I0015"
+        ],
+        "related": []
+      },
+      {
+        "id": "disability",
+        "label": "Disability and accessibility",
+        "description": "Rights, services and access for people with disabilities.",
+        "populations": [
+          "disabilities"
+        ],
+        "subjects": [
+          "I0380",
+          "I0243"
+        ],
+        "related": []
+      },
+      {
+        "id": "employment",
+        "label": "Employment",
+        "description": "Wages, workplace safety, unemployment, workers’ compensation and job training.",
+        "populations": [
+          "workers",
+          "job_seekers"
+        ],
+        "subjects": [
+          "I0500",
+          "I0485",
+          "I0490",
+          "I0465",
+          "I0475",
+          "I0470",
+          "I0495"
+        ],
+        "related": [
+          "I0410"
+        ]
+      },
+      {
+        "id": "rights",
+        "label": "Individual rights",
+        "description": "Privacy, equal treatment, voting access and access to public records.",
+        "populations": [],
+        "subjects": [
+          "I0003",
+          "I0410",
+          "I0265",
+          "I0260",
+          "I0548",
+          "I0546",
+          "I0389"
+        ],
+        "related": [
+          "I0646"
+        ]
+      }
+    ],
+    "professions": [
+      {
+        "id": "healthcare",
+        "label": "Healthcare",
+        "description": "Clinicians, hospitals, nursing homes, emergency services and health insurers.",
+        "populations": [],
+        "subjects": [
+          "I0540",
+          "I0387",
+          "I0400",
+          "I0539",
+          "I0384"
+        ],
+        "related": [
+          "I0422",
+          "I0905",
+          "I0019",
+          "I0385"
+        ]
+      },
+      {
+        "id": "technology",
+        "label": "Technology",
+        "description": "Software, data, artificial intelligence, data centers and telecommunications.",
+        "populations": [
+          "tech_workers"
+        ],
+        "subjects": [
+          "I0311",
+          "IQ7C5",
+          "IC4MU",
+          "I0751",
+          "S2425"
+        ],
+        "related": [
+          "I0828",
+          "I0003",
+          "S0130"
+        ]
+      },
+      {
+        "id": "education",
+        "label": "Education",
+        "description": "Teachers, school staff, school districts, charter schools and colleges.",
+        "populations": [
+          "school_staff"
+        ],
+        "subjects": [
+          "I0242",
+          "I0246",
+          "I0236",
+          "I0220",
+          "I0245",
+          "I0223",
+          "I0726"
+        ],
+        "related": [
+          "I0250",
+          "I0007",
+          "I0228",
+          "I0239",
+          "I0232"
+        ]
+      },
+      {
+        "id": "finance",
+        "label": "Finance and banking",
+        "description": "Banks, lenders, insurers, mortgages and trusts.",
+        "populations": [],
+        "subjects": [
+          "I0365",
+          "I0367",
+          "I0425",
+          "I0445",
+          "I0605"
+        ],
+        "related": [
+          "I0407",
+          "I0090",
+          "I0008"
+        ]
+      },
+      {
+        "id": "retail_hospitality",
+        "label": "Retail and hospitality",
+        "description": "Shops, restaurants, hotels, alcohol and tobacco sales, entertainment.",
+        "populations": [],
+        "subjects": [
+          "I0006",
+          "I0806",
+          "I0025",
+          "I0812",
+          "I0818",
+          "I0034",
+          "I0817"
+        ],
+        "related": [
+          "I0080",
+          "I0800"
+        ]
+      },
+      {
+        "id": "manufacturing_logistics",
+        "label": "Manufacturing and logistics",
+        "description": "Freight, rail, ports, aviation, fuels, industrial sites and emissions.",
+        "populations": [],
+        "subjects": [
+          "I0821",
+          "I0822",
+          "I0824",
+          "I0070",
+          "I0880",
+          "I0855",
+          "I0545"
+        ],
+        "related": [
+          "I0390",
+          "I0325",
+          "I0333",
+          "I0214",
+          "I0809"
+        ]
+      },
+      {
+        "id": "construction_real_estate",
+        "label": "Construction and real estate",
+        "description": "Builders, trades, brokers, landlords, property associations and appraisal.",
+        "populations": [],
+        "subjects": [
+          "I0595",
+          "I0618",
+          "I0610",
+          "I0605",
+          "I0615",
+          "I0408",
+          "I0405"
+        ],
+        "related": [
+          "I0792",
+          "I0644",
+          "I0643",
+          "I0541"
+        ]
+      },
+      {
+        "id": "government",
+        "label": "Government and public services",
+        "description": "State and local employees, police and firefighters, agencies and public purchasing.",
+        "populations": [
+          "public_employees"
+        ],
+        "subjects": [
+          "I0626",
+          "I0095",
+          "I0061",
+          "I0727",
+          "I0731",
+          "I0730",
+          "^Fire Fighters & Police",
+          "I0745"
+        ],
+        "related": [
+          "^Purchasing--",
+          "^County Government",
+          "^City Government",
+          "I0588",
+          "I0546",
+          "I0548",
+          "I0345"
+        ]
+      },
+      {
+        "id": "small_business",
+        "label": "Small businesses",
+        "description": "Business owners, franchise and sales taxes, trade practices and hiring.",
+        "populations": [
+          "business_owners"
+        ],
+        "subjects": [
+          "I0051",
+          "I0050",
+          "I0807",
+          "I0049",
+          "I0006"
+        ],
+        "related": [
+          "I0800",
+          "I0485",
+          "I0470"
+        ]
+      },
+      {
+        "id": "independent_professionals",
+        "label": "Independent professionals",
+        "description": "Licensed professionals and trades, lawyers, notaries and the self-employed.",
+        "populations": [
+          "licensed_professionals"
+        ],
+        "subjects": [
+          "I0541",
+          "I0540",
+          "I0515",
+          "I0538",
+          "S0234"
+        ],
+        "related": [
+          "I0807"
+        ]
+      }
+    ],
+    "implications": [
+      {
+        "id": "licensing",
+        "label": "Professional licensing",
+        "description": "Who may practice, and the licenses, exams and discipline that govern it.",
+        "subjects": [
+          "I0540",
+          "I0541",
+          "I0515",
+          "I0538",
+          "S0234"
+        ]
+      },
+      {
+        "id": "regulation",
+        "label": "Industry regulation",
+        "description": "Rules for how a regulated industry operates.",
+        "subjects": [
+          "I0025",
+          "I0006",
+          "I0425",
+          "I0445",
+          "I0365",
+          "I0367",
+          "I0387",
+          "I0400",
+          "I0539",
+          "IQ7C5",
+          "IC4MU",
+          "I0830",
+          "I0831",
+          "I0545",
+          "I0070",
+          "I0821",
+          "I0822",
+          "I0618"
+        ]
+      },
+      {
+        "id": "employment",
+        "label": "Employment and compensation",
+        "description": "Wages, benefits, pensions and conditions of employment.",
+        "subjects": [
+          "I0500",
+          "I0485",
+          "I0465",
+          "I0475",
+          "I0745",
+          "I0626",
+          "^Retirement Systems--"
+        ]
+      },
+      {
+        "id": "compliance",
+        "label": "Compliance requirements",
+        "description": "Reporting, privacy, consumer protection, environmental and transparency duties.",
+        "subjects": [
+          "I0080",
+          "I0003",
+          "I0389",
+          "^Environment--",
+          "I0548",
+          "I0546",
+          "I0345",
+          "I0065"
+        ]
+      },
+      {
+        "id": "funding_tax",
+        "label": "Funding and taxation",
+        "description": "Taxes, fees, public funding and economic development.",
+        "subjects": [
+          "^Taxation--",
+          "^Fees & Other Nontax Revenue--",
+          "I0250",
+          "I0232",
+          "I0905",
+          "^State Finances--",
+          "I0214"
+        ]
+      },
+      {
+        "id": "operations",
+        "label": "Operational changes",
+        "description": "Purchasing, facilities, technology systems, safety and disaster preparedness.",
+        "subjects": [
+          "^Purchasing--",
+          "I0241",
+          "I0311",
+          "I0211",
+          "I0740",
+          "I0855"
+        ]
+      },
+      {
+        "id": "workplace",
+        "label": "Workplace protections",
+        "description": "Workplace safety, workers’ compensation and protection from discrimination.",
+        "subjects": [
+          "I0490",
+          "I0470",
+          "I0410"
+        ]
+      },
+      {
+        "id": "responsibilities",
+        "label": "Professional responsibilities",
+        "description": "Duties the law places on people in the profession. Determined only from reviewed bill text.",
+        "subjects": []
+      }
+    ]
+  }
 }

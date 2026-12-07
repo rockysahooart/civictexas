@@ -165,8 +165,9 @@ export default async function BillsPage({
             method="get"
             action="/bills"
             role="search"
+            id="search"
             aria-label="Search bills"
-            className="space-y-4 pt-[var(--space-stack)]"
+            className="scroll-mt-28 space-y-4 pt-[var(--space-stack)]"
           >
             {/* A02 "Search request": a part rule and label, the field, then filters. No box. */}
             <p aria-hidden="true" className="part-bar">

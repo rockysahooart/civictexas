@@ -66,7 +66,7 @@ test.describe("Help Mode", () => {
     await page.getByRole("switch", { name: "Help Mode" }).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
-    await page.getByRole("link", { name: /Legislation/ }).first().click();
+    await page.getByRole("link", { name: "Search bills" }).first().click();
     await expect(page).toHaveURL(/\/bills/);
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await expect(page.getByRole("switch", { name: "Help Mode" })).toHaveAttribute("aria-checked", "true");

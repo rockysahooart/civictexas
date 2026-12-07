@@ -43,6 +43,8 @@ test("mobile: help slips sit under the heading of what they explain", async ({ p
   await page.setViewportSize({ width: 390, height: 900 });
   await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
   await page.goto("/bills/89R/HB2");
+  // The record streams in after the loading state; measure once it has.
+  await expect(page.locator("#status-heading")).toBeVisible();
   const heading = (await page.locator("#status-heading").boundingBox())!;
   const note = (await page.locator("#status").getByRole("complementary", { name: /Help:/ }).first().boundingBox())!;
   const body = (await page.locator("#status .doc-section__body").boundingBox())!;

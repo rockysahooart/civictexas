@@ -131,11 +131,13 @@ Rejections: quote attributed to the wrong SECTION (HB 113, HB 1089, HB 1299, SB 
 | --- | --- |
 | Why | Groceries and food assistance, Individual rights and Medicare had the fewest bills |
 | Selection | Hand-listed from official captions and, for Medicare, bill text: voting access, public information, privacy and anti-discrimination bills; food assistance and food access; the three unsummarized bills whose text names Medicare |
-| Calls | 17 bills, one or two workers, each call refused in advance if recorded spend plus its worst case could pass $96 (first worker) or $99.10 (second) |
-| Result | 14 pass every check and are pending review. 2 rejected (HB 174 cut off at the token limit; SB 313 misattributed quotes). One call (HB 905) was cut off by a connection reset and not recorded |
-| Spend | **$95.31** recorded in total |
+| Calls | 39 recorded calls on 35 bills in five passes (one or two workers). Each call was refused in advance if recorded spend plus its worst case could pass the pass's limit: $96, then $99.10, then $100 after the owner raised the cap to $100 |
+| Result | 35 summaries pass every check and are pending review (chosen for: 30 rights, 3 food, 2 Medicare). 4 rejected: HB 174 and SB 110 cut off at the token limit; SB 313 misattributed quotes twice and shouldn't be retried without a prompt or validator change. One call (HB 905) was cut off by a connection reset and not recorded; the bill was summarized on a later pass |
+| Spend | $5.80 in this run; **$98.40** recorded in total of the $100 authorized. The run stopped there rather than risk the last $1.60, because unrecorded calls may already have used it |
 
 Five calls in all have been cut off by the network and not recorded, four in batch 2 and one here. If each was billed in full, actual spend is up to $4.45 above the recorded figure at the ceiling price, more likely about $2. The remaining credit can only be checked in the Anthropic Console.
+
+After review, the rights choice was narrowed to the people a bill names: election officers, presiding judges, counties, commissioners courts, offices and organizations no longer match, and person groups the first patterns missed ("Voters", "People eligible to vote", "People who apply for a ballot", "People treated differently because of …") now do.
 
 ## Population run, Dec. 5, 2026
 

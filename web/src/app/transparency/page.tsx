@@ -212,7 +212,7 @@ export default async function TransparencyPage() {
             hasn&apos;t been checked for more than {staleHours} hours, the page and any summary on it say so. Records from
             sessions that ended more than {COVERAGE.finalAfterDays} days ago are final and are not marked out of date.
           </li>
-          <li>Summaries are never regenerated automatically when records update; a new summary is written only after review.</li>
+          <li>Summaries are never regenerated automatically when records update; a new summary is written only when the person who runs {BRAND.name} starts one, and is published only after it passes the checks and is approved.</li>
           <li>
             Every version of a bill&apos;s text (introduced, committee report, engrossed, enrolled) is kept. If the
             official text of a version changes, the earlier copy is preserved and the page says the text has changed.
@@ -343,25 +343,28 @@ export default async function TransparencyPage() {
             <strong>Automated checks.</strong> Every statement must cite the bill section it comes from with an exact
             quote. Software checks each quote against the official text and rejects the draft if any quote doesn&apos;t
             match, if it cites a section the bill doesn&apos;t have, if it presents a proposal as law, or if it takes a
-            side.
+            side. It also rejects a draft that says a bill applies to people by income, sex, gender, sexual orientation,
+            race or immigration status unless a quoted passage of the bill names that.
           </li>
           <li>
-            <strong>Review.</strong> Drafts that pass are reviewed before publication by the person who runs {BRAND.name},
-            with help from an AI tool, comparing each statement with the official text: whether it is supported, whether
-            exceptions and conditions are kept, and whether the language is neutral. This is an editorial review. It is
-            not a legal review, and no lawyer or legislative staff member checks the summaries. Drafts that fail are never
-            shown.
+            <strong>Approval.</strong> Drafts that fail any check are never shown. Drafts that pass are published only
+            when the person who runs {BRAND.name} approves them. The first summaries were also compared, statement by
+            statement, with the official text before approval, with help from an AI tool. Most summaries on the site,
+            including all published on December 5 and 6, 2026, were approved after passing the automated checks,
+            without that statement-by-statement reading. Neither is a legal review: no lawyer or legislative staff
+            member checks the summaries.
           </li>
           <li>
             <strong>Withdrawal.</strong> When the official text of that version changes, its summary is withdrawn
-            automatically until a new one is reviewed.
+            automatically until a new one passes the checks and is approved.
           </li>
         </ol>
         <p>What to keep in mind:</p>
         <ul className="ml-5 list-disc space-y-2">
           <li>
-            Summaries can still be wrong or leave something out. The official text is always the authority, and the
-            quotes behind each summary are listed under it so you can check them.
+            Summaries can still be wrong or leave something out. The automated checks confirm that every quote is in
+            the bill, not that each statement is a fair reading of it. The official text is always the authority, and
+            the quotes behind each summary are listed under it so you can check them.
           </li>
           <li>
             Each summary keeps the bill&apos;s official identifier, short title and code citations as written, and names

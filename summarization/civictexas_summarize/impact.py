@@ -3,7 +3,7 @@
 The taxonomy lives in web/src/lib/impact/taxonomy.json so the summarizer and the directory filters share one
 definition. Official subject terms only say that a bill is related to a group ("undetermined"). How it applies
 (direct, conditional, indirect or general) is stated in a summary's population_impacts, where every entry cites
-and quotes the bill text and a person reviews it before publication.
+and quotes the bill text and a person approves it before publication.
 """
 import json
 import re

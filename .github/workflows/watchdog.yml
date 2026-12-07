@@ -73,7 +73,7 @@ jobs:
           CATCH_UP: ${{ steps.check.outputs.catch_up }}
         run: |
           # Skip if a sync is already queued or running (the concurrency group would queue it anyway).
-          active=$(gh run list --workflow sync.yml --json status --jq '[.[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting")] | length')
+          active=$(gh run list --workflow sync.yml --json status --jq '[.[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending" or .status=="requested")] | length')
           if [ "$active" != "0" ]; then echo "A sync run is already queued or running; not starting another."; exit 0; fi
           for session in $CATCH_UP; do
             gh workflow run sync.yml -f session="$session" -f mode=incremental

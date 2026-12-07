@@ -4,9 +4,12 @@ name: Heartbeat
 # runs for this repository: on Dec. 6-7, 2026 about 2 of 8 sync slots and 2 of 48 watchdog slots a day ran.
 #
 # Each heartbeat starts the watchdog (which starts a sync when one is due), waits 30 minutes, then starts the next
-# heartbeat with workflow_dispatch, an event GitHub delivers reliably. Only one chain runs: a new heartbeat cancels
-# one that is waiting. If the chain ever stops, it is restarted by the watchdog (after every sync, and on its own
-# best-effort schedule), by the best-effort cron below, or by an external scheduler (docs/sync-reliability.md).
+# heartbeat with workflow_dispatch, an event GitHub delivers reliably. It then confirms the next heartbeat was
+# accepted: GitHub occasionally fails to start a run at all ("startup_failure", as on Dec. 7, 2026 at 19:25 UTC),
+# which used to end the chain. Only one chain runs: a heartbeat started while another runs waits for it, and a
+# newer waiting heartbeat replaces an older one. If the chain ever stops, it is restarted by the watchdog (after
+# every sync, and on its own best-effort schedule), by the best-effort cron below, or by an external scheduler
+# (docs/operations.md).
 #
 # Costs nothing: Actions minutes are free for public repositories. Reads and writes no data itself, and never
 # starts summary generation.
@@ -22,7 +25,8 @@ permissions:
 
 concurrency:
   group: heartbeat
-  cancel-in-progress: true
+  # false: the running heartbeat must outlive the one it starts long enough to confirm that one was accepted.
+  cancel-in-progress: false
 
 jobs:
   beat:
@@ -44,8 +48,22 @@ jobs:
         run: sleep "$INTERVAL_SECONDS"
       - name: Start the next heartbeat
         run: |
+          # Start it, then confirm GitHub accepted it (queued, waiting or running), not a startup failure.
           for attempt in 1 2 3 4 5; do
-            gh workflow run heartbeat.yml && exit 0
+            since=$(date -u -d '-10 seconds' +%Y-%m-%dT%H:%M:%SZ)
+            if gh workflow run heartbeat.yml; then
+              for check in 1 2 3 4; do
+                sleep 15
+                state=$(gh run list --workflow heartbeat.yml --event workflow_dispatch --limit 10 \
+                  --json databaseId,createdAt,status,conclusion \
+                  --jq "[.[] | select(.createdAt >= \"$since\" and .databaseId != ${GITHUB_RUN_ID})] | first | if . == null then \"\" else \"\\(.status) \\(.conclusion)\" end")
+                case "$state" in
+                  "") continue ;;  # not listed yet
+                  "completed startup_failure"|"completed failure") echo "::warning::next heartbeat did not start ($state); retrying"; break ;;
+                  *) echo "Next heartbeat accepted: $state"; exit 0 ;;
+                esac
+              done
+            fi
             sleep $((attempt * 20))
           done
           echo "::error::could not start the next heartbeat; the watchdog or cron will restart the chain"

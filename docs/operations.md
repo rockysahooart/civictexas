@@ -31,7 +31,10 @@ a paid service: summary generation is never triggered by a sync, the heartbeat o
 
 Each trigger backs up the others: if the heartbeat chain breaks (for example a failed dispatch),
 the next sync, any cron run that GitHub does deliver, or a manual run of either workflow restarts
-it. Only one heartbeat runs at a time (`concurrency: heartbeat`, newest wins).
+it. Only one heartbeat runs at a time (`concurrency: heartbeat`): a new one waits for the running
+one, and a newer waiting one replaces an older one. Each heartbeat confirms that the next one was
+accepted and retries if GitHub fails to start it (`startup_failure`, which ended the chain once on
+December 7, 2026 at 19:25 UTC until it was restarted by hand).
 
 ### External schedulers considered
 

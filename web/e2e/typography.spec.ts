@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// Two typefaces: Inter for everything, Source Serif 4 for the Legislature's own
-// words (official captions and bill text). No monospace anywhere. Both are
-// self-hosted and must actually load.
+// Inter for everything, Source Serif 4 for the Legislature's own words (official
+// captions and bill text), and IBM Plex Mono for the three core navigation tabs
+// only. All are self-hosted and must actually load.
+const NAV = ".folder-tab, .folder-bar__current, .folder-bar__tab";
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about"]) {
   test(`${path}: only the brand faces load and are applied`, async ({ page }) => {
     const fontRequests: string[] = [];
@@ -16,7 +17,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
     if (await page.locator(".type-caption:visible, .type-official:visible").count()) {
       await page.waitForFunction(() => [...document.fonts].some((f) => /serif/i.test(f.family) && f.status === "loaded"), null, { timeout: 10_000 });
     }
-    const result = await page.evaluate(() => {
+    const result = await page.evaluate((nav) => {
       const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/['"]/g, ""));
       const family = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : "");
       return {
@@ -25,9 +26,16 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
         h1: family(document.querySelector("main :is(.type-display, .type-title, .type-pillar)")),
         meta: family(document.querySelector(".meta, .type-label")),
         official: family(document.querySelector(".type-caption, .type-official")),
-        families: [...new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()))],
+        families: [
+          ...new Set(
+            [...document.querySelectorAll("body *")]
+              .filter((el) => !el.closest(nav))
+              .map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()),
+          ),
+        ],
+        tabs: [...document.querySelectorAll(nav)].map((el) => getComputedStyle(el).fontFamily),
       };
-    });
+    }, NAV);
     // next/font/local names the faces after their variables: "sans" and "serif".
     expect(result.loaded.some((f) => /sans/i.test(f))).toBe(true);
     expect(result.body).toMatch(/sans/i);
@@ -42,6 +50,9 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
       expect(f, `font in use on ${path}`).toMatch(/sans|serif/i);
       expect(f, `no monospace on ${path}`).not.toMatch(/mono|courier|plex|typewriter/i);
     }
+    // The core navigation tabs, and only they, are set in the monospace face.
+    expect(result.tabs.length, `navigation tabs on ${path}`).toBeGreaterThan(0);
+    for (const f of result.tabs) expect(f).toMatch(/mono/i);
     // Self-hosted: every font file comes from this site.
     for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
   });

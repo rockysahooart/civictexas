@@ -78,7 +78,7 @@ export function PreferenceRail({
             </button>
           )}
           <label className="flex min-h-6 cursor-pointer items-center gap-2">
-            <input type="checkbox" checked={remember} onChange={(e) => onRemember(e.target.checked)} className="size-4 accent-[var(--ink)]" />
+            <input type="checkbox" checked={remember} onChange={(e) => onRemember(e.target.checked)} className="size-4 accent-[var(--select)]" />
             Remember on this device
           </label>
           <span className="text-ink-muted">

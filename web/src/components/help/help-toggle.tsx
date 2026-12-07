@@ -61,7 +61,7 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
         Help Mode
         <span
           aria-hidden="true"
-          className="relative inline-flex h-6 w-10 shrink-0 items-center border-[1.5px] border-ink bg-paper group-aria-checked:bg-ink"
+          className="relative inline-flex h-6 w-10 shrink-0 items-center border-[1.5px] border-ink bg-paper group-aria-checked:border-select group-aria-checked:bg-select"
         >
           <span className="absolute left-[3px] size-3.5 bg-ink transition-[left] group-aria-checked:left-[19px] group-aria-checked:bg-paper motion-reduce:transition-none" />
         </span>

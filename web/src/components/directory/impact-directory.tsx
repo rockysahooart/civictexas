@@ -156,7 +156,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                                   type="checkbox"
                                   checked={selected.includes(p.id)}
                                   onChange={() => toggle(p.id)}
-                                  className="size-5 shrink-0 accent-[var(--color-ink)]"
+                                  className="size-5 shrink-0 accent-[var(--select)]"
                                 />
                                 {p.label}
                               </label>
@@ -188,7 +188,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                           setMode(value);
                           setPage(1);
                         }}
-                        className="size-5 shrink-0 accent-[var(--color-ink)]"
+                        className="size-5 shrink-0 accent-[var(--select)]"
                       />
                       {label}
                     </label>
@@ -202,7 +202,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         type="checkbox"
                         checked={levels.includes(l.id)}
                         onChange={() => toggleLevel(l.id)}
-                        className="mt-0.5 size-5 shrink-0 accent-[var(--color-ink)]"
+                        className="mt-0.5 size-5 shrink-0 accent-[var(--select)]"
                       />
                       <span>
                         <span className="font-semibold">{l.label}.</span> {l.description}

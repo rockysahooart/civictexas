@@ -15,7 +15,8 @@ import "./globals.css";
 // Font License; no request leaves the site). Inter is the system face: wordmark,
 // headlines, body, navigation, controls, labels, identifiers, dates and figures.
 // Source Serif 4 sets only the Legislature's own words: official captions, the
-// official bill text and passages quoted from it. There is no fixed-width face.
+// official bill text and passages quoted from it. IBM Plex Mono is used for one thing only: the three core
+// navigation tabs (For you, All bills, Legislature).
 const sans = localFont({
   src: [
     { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
@@ -40,6 +41,16 @@ const serif = localFont({
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
+const mono = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  display: "swap",
+  variable: "--font-mono-face",
+  fallback: ["Menlo", "Consolas", "monospace"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
   title: { default: `${BRAND.name}: Texas legislation from the official record`, template: `%s · ${BRAND.name}` },
@@ -50,13 +61,13 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#f3f0e7", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fafaf8", width: "device-width", initialScale: 1 };
 
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
   return (
-    <html lang="en" data-help={help} className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" data-help={help} className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
@@ -70,7 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <header className="masthead z-30 border-b border-ink bg-paper">
           <div className="mx-auto flex min-h-[calc(var(--masthead-h)-1px)] max-w-[var(--page-max)] flex-wrap items-center gap-x-4 gap-y-2 px-[var(--page-inline)] py-[0.6875rem] lg:py-3">
             <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 no-underline">
-              <span aria-hidden="true" className="size-3 shrink-0 bg-accent" />
+              <span aria-hidden="true" className="size-3 shrink-0 bg-cobalt" />
               <span className="wordmark truncate">
                 {BRAND.name}
                 <span className="sr-only">, home</span>

@@ -52,7 +52,7 @@ export function RecordVoteDetails({
 
   return (
     <details onToggle={(e) => e.currentTarget.open && setOpened(true)}>
-      <summary className="min-h-11 py-2 text-sm font-medium">
+      <summary className="min-h-11 py-2 text-body font-semibold">
         {listOk ? "Seat diagram and member votes" : "Member list as printed"}
         <span className="sr-only"> for {reference}</span>
       </summary>
@@ -86,7 +86,7 @@ export function RecordVoteDetails({
               <PartyBreakdown seats={seats} caption="Recorded votes by party" />
             </Figure>
           )}
-          <div className="space-y-2 text-sm">
+          <div className="space-y-2 text-body">
             <p className="filing-label text-ink-muted">Every member, by recorded vote</p>
             {groupByChoice(records).map((g) => (
               <div key={g.choice}>

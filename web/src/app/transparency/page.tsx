@@ -59,9 +59,9 @@ async function loadSyncStatus(): Promise<{ sessions: Session[]; freshness: Fresh
  * but the Legislature's change is old, records are current; the source is quiet.
  */
 function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>> }) {
-  if (!data) return <p className="text-sm text-ink-muted">Live update status is unavailable right now.</p>;
+  if (!data) return <p className="text-body text-ink-muted">Live update status is unavailable right now.</p>;
   return (
-    <dl className="divide-y divide-rule border-y border-rule text-sm">
+    <dl className="divide-y divide-rule border-y border-rule text-body">
       {data.sessions.map((s) => {
         const f = data.freshness.find((x) => x.session_id === s.id);
         const { stale, final } = recordFreshness({
@@ -77,13 +77,13 @@ function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>>
         });
         return (
           <div key={s.id} className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <dt className="font-medium">{s.name}</dt>
+            <dt className="font-semibold">{s.name}</dt>
             <dd className="space-y-0.5">
               <p>
                 Last checked:{" "}
                 <span className="meta">{f?.last_successful_at ? formatDateTime(f.last_successful_at) : "not yet"}</span>
                 {final && <span className="text-ink-muted"> (session ended; records are final)</span>}
-                {stale && <span className="font-medium text-warning-ink"> (our check is delayed; a catch-up check is scheduled)</span>}
+                {stale && <span className="font-semibold text-warning-ink"> (our check is delayed; a catch-up check is scheduled)</span>}
               </p>
               {upstream && (
                 <p className="text-ink-muted">
@@ -116,10 +116,10 @@ export default async function TransparencyPage() {
 
       <div className="grid-page gap-y-12">
       <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 3xl:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
-        <h2 id="contents" className="text-sm text-ink-muted">
+        <h2 id="contents" className="text-body text-ink-muted">
           On this page
         </h2>
-        <ol className="mt-1 grid gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-1">
+        <ol className="mt-1 grid gap-x-6 text-body sm:grid-cols-2 lg:grid-cols-1">
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center lg:min-h-9">

@@ -100,7 +100,7 @@ export default function AboutPage() {
           </a>
           . {CREDIT.roles} of {BRAND.name}.
         </p>
-        <p className="text-sm text-ink-muted">
+        <p className="text-body text-ink-muted">
           Legislative records from the Texas Legislative Council and{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}

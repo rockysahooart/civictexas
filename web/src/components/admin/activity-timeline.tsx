@@ -21,13 +21,13 @@ function ActionText({ description }: { description: string }) {
 export function ActivityTimeline({ actions, start = 0, total }: { actions: Action[]; start?: number; total?: number }) {
   const count = total ?? actions.length + start;
   return (
-    <table className="w-full table-fixed border-t border-ink text-sm">
+    <table className="w-full table-fixed border-t border-ink text-body">
       <thead className="max-sm:sr-only">
         <tr className="border-b border-ink text-left">
-          <th scope="col" className="type-label w-14 py-2 pr-4 font-medium text-ink-muted">No.</th>
-          <th scope="col" className="type-label w-32 py-2 pr-4 font-medium text-ink-muted">Date</th>
-          <th scope="col" className="type-label w-24 py-2 pr-4 font-medium text-ink-muted">Where</th>
-          <th scope="col" className="type-label py-2 font-medium text-ink-muted">Action</th>
+          <th scope="col" className="type-label w-14 py-2 pr-4 font-semibold text-ink-muted">No.</th>
+          <th scope="col" className="type-label w-32 py-2 pr-4 font-semibold text-ink-muted">Date</th>
+          <th scope="col" className="type-label w-24 py-2 pr-4 font-semibold text-ink-muted">Where</th>
+          <th scope="col" className="type-label py-2 font-semibold text-ink-muted">Action</th>
         </tr>
       </thead>
       <tbody>

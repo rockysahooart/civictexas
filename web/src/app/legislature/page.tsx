@@ -120,7 +120,7 @@ export default async function LegislaturePage({
                   key={c.legislature}
                   href={`/legislature?legislature=${c.legislature}`}
                   aria-current={c.legislature === current.legislature ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center border border-control px-3 text-sm font-medium no-underline aria-[current=page]:bg-ink aria-[current=page]:text-ink-inverse"
+                  className="inline-flex min-h-11 items-center border border-control px-3 text-body font-semibold no-underline aria-[current=page]:bg-ink aria-[current=page]:text-ink-inverse"
                 >
                   {c.name}
                 </Link>
@@ -128,10 +128,10 @@ export default async function LegislaturePage({
             </nav>
           )}
           {/* Desktop: the record date sits with the page head it qualifies, not a section's distance below it. */}
-          <p className="text-sm text-ink-muted lg:-mt-12">
+          <p className="text-body text-ink-muted lg:-mt-12">
             {current.name}. Members last checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}.
             {comps.length === 1 && " Members of the 90th Legislature will be added after they take office in January 2027."}
-            {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
+            {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-semibold text-warning-ink">(may be out of date)</span>}
           </p>
 
           <div className="parallel space-y-12 sm:space-y-16 3xl:space-y-0">
@@ -150,25 +150,25 @@ export default async function LegislaturePage({
                 ) : (
                   <>
                     <div className="grid-page gap-y-8">
-                    <dl className="col-span-full flex flex-wrap gap-x-10 gap-y-3 text-sm lg:col-span-3 lg:flex-col lg:gap-y-5 3xl:col-span-full 3xl:flex-row">
+                    <dl className="col-span-full flex flex-wrap gap-x-10 gap-y-3 text-body lg:col-span-3 lg:flex-col lg:gap-y-5 3xl:col-span-full 3xl:flex-row">
                       {[...PARTY_ORDER, ...Object.keys(parties).filter((p) => !PARTY_ORDER.includes(p))]
                         .filter((p) => parties[p])
                         .map((p) => (
                           <div key={p}>
                             <dt className="text-ink-muted">{p}</dt>
-                            <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{parties[p]}</dd>
+                            <dd className="tabular-nums text-heading">{parties[p]}</dd>
                           </div>
                         ))}
                       {unmatched > 0 && (
                         <div>
                           <dt className="text-ink-muted">Party not matched</dt>
-                          <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{unmatched}</dd>
+                          <dd className="tabular-nums text-heading">{unmatched}</dd>
                         </div>
                       )}
                       {recorded < total && (
                         <div>
                           <dt className="text-ink-muted">No member record</dt>
-                          <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{total - recorded}</dd>
+                          <dd className="tabular-nums text-heading">{total - recorded}</dd>
                         </div>
                       )}
                     </dl>
@@ -214,16 +214,16 @@ export default async function LegislaturePage({
                     </div>
                     </div>
                     <details>
-                      <summary className="min-h-11 py-2 font-medium">
+                      <summary className="min-h-11 py-2 font-semibold">
                         All {recorded} members as a list<span className="sr-only">, {CHAMBER_NAMES[chamber]}</span>
                       </summary>
                       <div className="relative overflow-x-auto">
-                        <table className="w-full min-w-[18rem] border-collapse text-sm">
+                        <table className="w-full min-w-[18rem] border-collapse text-small">
                           <thead>
                             <tr className="border-b border-ink text-left">
-                              <th scope="col" className="py-1 pr-3 font-medium">District</th>
-                              <th scope="col" className="py-1 pr-3 font-medium">Member</th>
-                              <th scope="col" className="py-1 font-medium">Party</th>
+                              <th scope="col" className="py-1 pr-3 font-semibold">District</th>
+                              <th scope="col" className="py-1 pr-3 font-semibold">Member</th>
+                              <th scope="col" className="py-1 font-semibold">Party</th>
                             </tr>
                           </thead>
                           <tbody>

@@ -36,8 +36,8 @@ export function HelpNote({
       {entry.long && (
         <details className="mt-2">
           <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2">
-            <span className="font-medium">Learn more</span>
-            <span className="text-sm text-ink-muted">formal terms and details</span>
+            <span className="font-semibold">Learn more</span>
+            <span className="text-small text-ink-muted">formal terms and details</span>
           </summary>
           <p className="mt-1">{entry.long}</p>
         </details>
@@ -82,7 +82,7 @@ export function HelpPanel({
       <p className="help-note__title">{title}</p>
       {disclosure ? (
         <details className="mt-1">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium">{disclosure}</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">{disclosure}</summary>
           <div className="mt-1 space-y-2">{children}</div>
         </details>
       ) : (

@@ -82,7 +82,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <FreshnessChip />
                 </Suspense>
               </div>
-              <Link href="/bills#search" className="link hidden min-h-11 items-center text-sm sm:inline-flex">
+              <Link href="/bills#search" className="link hidden min-h-11 items-center text-body sm:inline-flex">
                 Search
               </Link>
               <HelpToggle initial={help} />
@@ -106,7 +106,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </main>
         {/* Footer: the folder band under an ink rule. Who runs the site, where the record comes from, and the
             pages about how it works. */}
-        <footer className="border-t border-ink bg-folder-band text-sm leading-normal text-ink-muted">
+        <footer className="border-t border-ink bg-folder-band text-body text-ink-muted">
           <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-6 px-[var(--page-inline)] pt-8 pb-10 md:grid-cols-2 lg:pt-10 lg:pb-12">
             <div className="space-y-2">
               <p className="font-semibold text-ink">{BRAND.name} is independent and nonpartisan.</p>

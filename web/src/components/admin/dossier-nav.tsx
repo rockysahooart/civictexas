@@ -90,7 +90,7 @@ export function DossierNav({ items, className }: { items: { id: string; label: s
                 className={cn(
                   // The section being read: ink text on a 2px ink underline that sits on
                   // the row's hairline. No fill, no box.
-                  "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 text-sm font-medium whitespace-nowrap no-underline",
+                  "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 text-body font-semibold whitespace-nowrap no-underline",
                   isActive ? "border-ink text-ink" : "border-transparent text-ink-muted hover:border-rule-dashed hover:text-ink",
                 )}
               >

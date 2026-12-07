@@ -26,10 +26,10 @@ export function FolderTabs() {
                 href={f.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center border px-[1.125rem] py-2.5 text-[0.9375rem] leading-[1.45] text-ink no-underline",
+                  "flex min-h-11 items-center border px-[1.125rem] py-2.5 text-body text-ink no-underline",
                   active
                     ? "border-ink border-b-paper bg-paper font-semibold"
-                    : "border-tab-edge bg-folder font-medium hover:bg-[color-mix(in_srgb,var(--folder)_70%,var(--paper))]",
+                    : "border-tab-edge bg-folder font-semibold hover:bg-[color-mix(in_srgb,var(--folder)_70%,var(--paper))]",
                 )}
               >
                 {f.label}
@@ -58,8 +58,8 @@ export function FolderBar() {
     <div className="relative border-b border-tab-edge bg-folder md:hidden">
       <details ref={ref} className="group">
         <summary className="mx-auto flex min-h-11 max-w-[var(--page-max)] cursor-pointer list-none items-center justify-between gap-3 px-[var(--page-inline)] [&::-webkit-details-marker]:hidden">
-          <span className="text-[0.9375rem] font-semibold text-ink">{current ? current.label : "TexCivic"}</span>
-          <span className="flex items-center gap-1.5 text-sm font-medium">
+          <span className="text-body font-semibold text-ink">{current ? current.label : "TexCivic"}</span>
+          <span className="flex items-center gap-1.5 text-body font-semibold">
             Menu
             <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M3.5 5.5 7 9l3.5-3.5" />
@@ -75,7 +75,7 @@ export function FolderBar() {
                   <Link
                     href={f.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("flex min-h-11 items-center text-[0.9375rem] text-ink no-underline", active ? "font-semibold underline decoration-2 underline-offset-4" : "font-medium")}
+                    className={cn("flex min-h-11 items-center text-body text-ink no-underline", active ? "font-semibold underline decoration-2 underline-offset-4" : "font-semibold")}
                   >
                     {f.label}
                   </Link>
@@ -87,7 +87,7 @@ export function FolderBar() {
                 <Link
                   href={p.href}
                   aria-current={pathname === p.href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center text-[0.9375rem] text-ink no-underline", pathname === p.href ? "font-semibold underline decoration-2 underline-offset-4" : "font-medium")}
+                  className={cn("flex min-h-11 items-center text-body text-ink no-underline", pathname === p.href ? "font-semibold underline decoration-2 underline-offset-4" : "font-semibold")}
                 >
                   {p.label}
                 </Link>

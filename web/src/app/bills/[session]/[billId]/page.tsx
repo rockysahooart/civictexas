@@ -119,7 +119,7 @@ function SubjectList({ subjects }: { subjects: string[] }) {
       </ul>
       {rest.length > 0 && (
         <details>
-          <summary className="min-h-11 py-2 text-sm font-medium">
+          <summary className="min-h-11 py-2 text-body font-semibold">
             Show {rest.length} more subjects
           </summary>
           <ul className="measure flex flex-wrap gap-x-1.5 gap-y-2.5">
@@ -235,7 +235,7 @@ export default async function BillDetailPage({
     <article className="doc-flow">
       <OpenOnHash />
 
-      <nav aria-label="Breadcrumb" className="text-sm">
+      <nav aria-label="Breadcrumb" className="text-body">
         <BackToResults />
       </nav>
 
@@ -243,7 +243,7 @@ export default async function BillDetailPage({
           Legislature's own identifier and caption. Without a summary, the identifier and caption lead. */}
       <header className="doc-section bill-header !mt-4">
         <div className="doc-section__head space-y-5">
-          <p className="text-sm text-ink-muted">
+          <p className="text-body text-ink-muted">
             <span className="font-semibold text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
           </p>
           {lead ? (
@@ -293,22 +293,22 @@ export default async function BillDetailPage({
             </p>
           )}
           {(lead || citedAs) && (
-            <p className="measure text-sm text-ink-muted">
+            <p className="measure text-body text-ink-muted">
               {citedAs ? (
                 <>
-                  Short title: <span className="type-official text-[0.9375rem] text-ink">{citedAs}</span>.{" "}
+                  Short title: <span className="type-official text-body text-ink">{citedAs}</span>.{" "}
                 </>
               ) : null}
               Official <Term id="term.caption">caption</Term>
               {bill.caption_version ? ` (${bill.caption_version} version)` : ""}:{" "}
-              <span className="type-official text-[0.9375rem] text-ink">{keepLastWordsTogether(bill.caption ?? "")}</span>{" "}
+              <span className="type-official text-body text-ink">{keepLastWordsTogether(bill.caption ?? "")}</span>{" "}
               <a href={bill.official_url} className="link whitespace-nowrap text-ink">
                 Texas Legislature Online
               </a>
             </p>
           )}
           {!lead && !citedAs && (
-            <p className="text-sm text-ink-muted">
+            <p className="text-body text-ink-muted">
               Official caption from{" "}
               <a href={bill.official_url} className="link text-ink">
                 Texas Legislature Online
@@ -320,7 +320,7 @@ export default async function BillDetailPage({
         <div className="help-only doc-section__margin">
           <HelpNote id="term.caption" />
           {checkedAt && (
-            <p className="text-sm">
+            <p className="text-body">
               Last checked against the official record on {formatDateTime(checkedAt)}.
             </p>
           )}
@@ -392,7 +392,7 @@ export default async function BillDetailPage({
             <>
               <AffectedGroupsView summary={impactSummary} />
               <PopulationImpactsView summary={impactSummary} />
-              <p className="measure text-sm text-ink-muted">
+              <p className="measure text-body text-ink-muted">
                 {guidance.standing === "enacted"
                   ? "Whether it applies to you depends on your situation and the law’s exact text. This isn’t legal advice."
                   : "This is a proposal. It changes nothing unless it becomes law, and its text may change first. This isn’t legal advice."}
@@ -428,11 +428,11 @@ export default async function BillDetailPage({
           margin={
             <HelpNote id="guide.status">
               <p>
-                <span className="font-medium">Where this stands:</span> {guidance.stage}. {guidance.stageExplanation}
+                <span className="font-semibold">Where this stands:</span> {guidance.stage}. {guidance.stageExplanation}
               </p>
               {guidance.missing.length > 0 && (
                 <>
-                  <p className="font-medium">Not in this record:</p>
+                  <p className="font-semibold">Not in this record:</p>
                   <ul className="ml-4 list-disc">
                     {guidance.missing.map((m) => (
                       <li key={m}>{m}</li>
@@ -470,7 +470,7 @@ export default async function BillDetailPage({
               <StageTimeline step={step} stopped={stopped} enacted={guidance.standing === "enacted"} />
             )}
             {lastSignificant && (
-              <p className="text-sm text-ink-muted">
+              <p className="text-body text-ink-muted">
                 Latest official action: {lastSignificant.description}
                 {lastSignificant.comment && <> ({lastSignificant.comment})</>}, {formatDate(lastSignificant.action_date)}
                 {ACTOR[lastSignificant.actor] ? `, ${ACTOR[lastSignificant.actor]}` : ""}.{" "}
@@ -508,12 +508,12 @@ export default async function BillDetailPage({
           title="History"
           note={`${actions.length} official actions`}
         >
-          <p className="text-sm text-ink-muted">Newest first</p>
+          <p className="text-body text-ink-muted">Newest first</p>
           <HelpNote id="guide.history" />
           <ActivityTimeline actions={newestFirst.slice(0, VISIBLE_ACTIONS)} total={actions.length} />
           {actions.length > VISIBLE_ACTIONS && (
             <details>
-              <summary className="min-h-11 py-2 font-medium">
+              <summary className="min-h-11 py-2 font-semibold">
                 Show {actions.length - VISIBLE_ACTIONS} earlier actions
               </summary>
               <ActivityTimeline
@@ -532,14 +532,14 @@ export default async function BillDetailPage({
         >
           <LegislatorList sponsors={sponsors} />
           {hasMemberDetails && (
-            <p className="text-sm text-ink-muted">
+            <p className="text-body text-ink-muted">
               Party and district for the {bill.session_name.split(",")[0]} are
               from Open States and are not part of the official bill record.
             </p>
           )}
           <HelpNote id="system.party-district" />
           {bill.companions && (
-            <p className="text-sm">
+            <p className="text-body">
               <Term id="term.companion">Companion bills</Term>:{" "}
               <span className="meta">{bill.companions}</span>
             </p>
@@ -558,7 +558,7 @@ export default async function BillDetailPage({
           >
             {committees.length > 0 && (
               <div className="space-y-1">
-                <p className="text-sm text-ink-muted">Committees</p>
+                <p className="text-body text-ink-muted">Committees</p>
                 <CommitteeVotes committees={committees} />
               </div>
             )}
@@ -570,7 +570,7 @@ export default async function BillDetailPage({
               />
             )}
             {floorVotes.length > 0 && (
-              <p className="text-sm text-ink-muted">
+              <p className="text-body text-ink-muted">
                 {hasMemberVotes
                   ? "Counts and member votes are from the official House Journal, with names as the journal prints them. Party and district are from Open States. "
                   : "Individual member votes for this bill are not shown here; the House and Senate Journals are the official record. "}
@@ -583,7 +583,7 @@ export default async function BillDetailPage({
             <HelpNote id="viz.status">
               <p className="mt-1">
                 Current status:{" "}
-                <span className="font-medium">
+                <span className="font-semibold">
                   {STANDING_LABELS[guidance.standing]}
                 </span>
                 .
@@ -619,10 +619,10 @@ export default async function BillDetailPage({
               />
               {selected && (
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body">
                     <p>
                       Showing the{" "}
-                      <span className="font-medium">
+                      <span className="font-semibold">
                         {selected.description}
                       </span>{" "}
                       version.
@@ -734,15 +734,15 @@ export default async function BillDetailPage({
             <dl className="space-y-3">
               {statutes.map((c) => (
                 <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                  <dt className="font-medium">{c.code}</dt>
-                  <dd className="min-w-0 space-y-1 tabular-nums text-sm leading-relaxed [overflow-wrap:anywhere]">
+                  <dt className="font-semibold">{c.code}</dt>
+                  <dd className="min-w-0 space-y-1 tabular-nums text-small [overflow-wrap:anywhere]">
                     <StatuteUnits verb="Amends" units={c.amended} />
                     <StatuteUnits verb="Repeals" units={c.repealed} />
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="measure text-sm text-ink-muted">
+            <p className="measure text-body text-ink-muted">
               Taken from the {selected.description} text. Sections it adds inside these codes aren&apos;t listed
               separately; the{" "}
               <a href="#text" className="link">
@@ -756,7 +756,7 @@ export default async function BillDetailPage({
 
         {bill.subjects.length > 0 && (
           <RecordPanel id="subjects" title="Subjects" note={`${bill.subjects.length} listed`}>
-            <p className="text-sm text-ink-muted">
+            <p className="text-body text-ink-muted">
               <Term id="term.subjects">Topics the Legislature filed it under</Term>. Each one lists other bills on
               the same topic.
             </p>
@@ -775,7 +775,7 @@ export default async function BillDetailPage({
         >
           <HelpNote id="term.fiscal-note" />
           {fiscalNotes.length === 0 ? (
-            <p className="text-sm">
+            <p className="text-body">
               The official record lists no fiscal note for this measure.
               {isBillLike
                 ? " Fiscal notes are usually added when a committee considers a bill."
@@ -786,9 +786,9 @@ export default async function BillDetailPage({
               {fiscalNotes.map((f) => (
                 <li
                   key={f.version_code}
-                  className="flex flex-wrap items-center gap-x-4 py-1.5 text-sm"
+                  className="flex flex-wrap items-center gap-x-4 py-1.5 text-body"
                 >
-                  <span className="font-medium">{f.description}</span>
+                  <span className="font-semibold">{f.description}</span>
                   {!f.html_url && !f.pdf_url && (
                     <span className="text-ink-muted">
                       Listed in the official record, with no document link

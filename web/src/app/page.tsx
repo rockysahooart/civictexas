@@ -45,8 +45,8 @@ export default async function Home() {
   return (
     <div className="doc-flow">
       <section aria-labelledby="front" className="grid-page gap-y-5">
-        <p className="col-span-full text-sm text-ink-muted tabular-nums">{texasDateline()}</p>
-        <h1 id="front" className="type-display front-title col-span-full lg:col-span-8 3xl:col-span-10">
+        <p className="col-span-full text-small text-ink-muted tabular-nums">{texasDateline()}</p>
+        <h1 id="front" className="type-display col-span-full lg:col-span-8 3xl:col-span-10">
           {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
         </h1>
         {/* Phones and tablets: the standfirst under the headline, as before. */}
@@ -94,7 +94,7 @@ export default async function Home() {
         </div>
         <div className="col-span-full space-y-4 pt-3 lg:col-span-8 3xl:col-span-11">
           <form action="/bills" method="get" role="search" className="max-w-[40rem] space-y-2">
-            <label htmlFor="home-q" className="block font-medium">
+            <label htmlFor="home-q" className="block font-semibold">
               Search by bill number or words
             </label>
             <div className="flex gap-2">
@@ -121,7 +121,7 @@ export default async function Home() {
               </Link>
             </li>
           </ul>
-          <p className="text-sm text-ink-muted">
+          <p className="text-body text-ink-muted">
             {keepLastWordsTogether(
               `${COVERAGE.sessions} We check for updates ${COVERAGE.frequency}${lastChecked ? `; last on ${formatDateTime(lastChecked)}` : ""}.`,
             )}{" "}

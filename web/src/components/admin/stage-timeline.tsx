@@ -36,14 +36,14 @@ export function StageTimeline({
           const isCurrent = pos === step && !enacted;
           const state = isCurrent ? (stopped ? "stopped here" : "current stage") : reached ? "reached" : "not reached";
           return (
-            <li key={s.key} className="inline-flex items-center gap-1.5 text-sm leading-[1.55]">
+            <li key={s.key} className="inline-flex items-center gap-1.5 text-body">
               <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0" fill="none" stroke="currentColor">
                 <rect x="0.5" y="0.5" width="13" height="13" />
                 {reached && <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" strokeWidth="1.5" />}
               </svg>
-              <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-bold")}>{s.label}</span>
+              <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-semibold")}>{s.label}</span>
               {isCurrent ? (
-                <span className={cn("text-sm", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
+                <span className={cn("text-small", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
               ) : (
                 <span className="sr-only">({state})</span>
               )}
@@ -51,7 +51,7 @@ export function StageTimeline({
           );
         })}
       </ol>
-      <figcaption className="text-sm leading-[1.45] text-ink-muted">
+      <figcaption className="text-body text-ink-muted">
         Bills can stall, be sent back or die at any stage; most never reach the end.
       </figcaption>
     </figure>

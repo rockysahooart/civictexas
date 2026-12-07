@@ -55,7 +55,7 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
     <article aria-labelledby="preview-heading" className="record-sheet">
       <header className="record-sheet__row">
         <div className="record-sheet__cell gap-3 py-6">
-          <p className="text-sm text-ink-muted">{bill.session_name}</p>
+          <p className="text-small text-ink-muted">{bill.session_name}</p>
           <h2 id="preview-heading" className="type-identifier tabular-nums">
             {bill.identifier}
           </h2>
@@ -76,9 +76,9 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
         <div className="record-sheet__cell gap-3 py-6">
           <p className="flex flex-wrap items-center gap-x-3">
             <StatusStamp status={bill.status} size="lg" />
-            <span className="font-medium">{STANDING_LABELS[standing]}</span>
+            <span className="font-semibold">{STANDING_LABELS[standing]}</span>
           </p>
-          <p className="measure leading-normal text-ink-muted">
+          <p className="measure text-ink-muted">
             {statusExplanation(bill.status, bill.bill_type)}
           </p>
           {billLike && step > 0 && (

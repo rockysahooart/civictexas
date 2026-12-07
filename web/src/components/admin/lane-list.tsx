@@ -30,7 +30,7 @@ export function SectionModule({
       </h2>
       {help && <div className="help-only doc-section__margin">{help}</div>}
       <div className="doc-section__body min-w-0">
-        {note && <div className="mb-3 space-y-1 text-sm text-ink-muted">{note}</div>}
+        {note && <div className="mb-3 space-y-1 text-body text-ink-muted">{note}</div>}
         {children}
       </div>
     </section>
@@ -101,7 +101,7 @@ export function LaneRow({
       </Heading>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className="type-official measure">{typeof main === "string" ? keepLastWordsTogether(main) : main}</p>
-        {detail && <p className="text-sm leading-normal text-ink-muted">{detail}</p>}
+        {detail && <p className="text-body text-ink-muted">{detail}</p>}
       </div>
       {(stamp || status || date) && (
         <div className="flex flex-col items-start gap-1.5">

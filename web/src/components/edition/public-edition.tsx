@@ -56,7 +56,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
                   · {t.total} {t.total === 1 ? "bill" : "bills"}
                 </span>
               </h4>
-              <ul className="space-y-2 leading-[1.45]">
+              <ul className="space-y-2">
                 {t.matches.slice(0, 3).map((m) => (
                   <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
                     <Link href={billHref(m.bill)} className="link">

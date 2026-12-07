@@ -55,7 +55,7 @@ export function IndexRow({
         </Link>
         <span
           aria-hidden="true"
-          className="ml-2 tabular-nums text-sm font-normal text-ink-muted"
+          className="ml-2 tabular-nums text-small font-normal text-ink-muted"
         >
           {bill.session_id}
         </span>
@@ -63,11 +63,11 @@ export function IndexRow({
       <div className="col-span-2 self-baseline justify-self-end md:col-start-1 md:row-start-2 md:self-start md:justify-self-start">
         <StatusStamp status={bill.status} />
       </div>
-      <p className="measure col-span-full leading-snug md:col-start-3 md:row-start-1 md:[grid-column-end:-1]">
+      <p className="measure col-span-full md:col-start-3 md:row-start-1 md:[grid-column-end:-1]">
         {bill.caption}
       </p>
       {(bill.filed_date || showLatest) && (
-        <p className="col-span-full text-sm text-ink-muted md:col-start-3 md:row-start-2 md:[grid-column-end:-1]">
+        <p className="col-span-full text-body text-ink-muted md:col-start-3 md:row-start-2 md:[grid-column-end:-1]">
           {bill.filed_date && (
             <>
               Filed{" "}

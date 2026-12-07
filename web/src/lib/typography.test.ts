@@ -53,12 +53,31 @@ describe("typography", () => {
     }
   });
 
-  // Figma's weights: 400-600, plus 700 for page headlines and stamps.
-  it("uses weights 400–700 only", () => {
+  // Two weights: 400 for reading, 600 for headings and emphasis.
+  it("uses weights 400 and 600 only", () => {
     for (const { path, text } of sources) {
-      expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|extrabold|black)\b/);
-      for (const m of text.matchAll(/font-weight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(700);
-      for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect(Number(m[1]), path).toBeLessThanOrEqual(700);
+      if (path.endsWith("opengraph-image.tsx")) continue; // a generated PNG, not interface text
+      expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|medium|bold|extrabold|black)\b/);
+      for (const m of text.matchAll(/font-weight:\s*(\w+)/g)) expect(["400", "600"], path).toContain(m[1]);
+      for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect([400, 600], path).toContain(Number(m[1]));
+    }
+  });
+
+  // Four sizes, each a token in rem so text follows the reader's browser setting:
+  // display 40px, heading 24px, body 16px, small 14px. Line height and tracking
+  // come from the same tokens. Nothing else sets a size.
+  it("sets type only through the four size tokens", () => {
+    const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
+    for (const [name, rem] of [["display", "2.5rem"], ["heading", "1.5rem"], ["body", "1rem"], ["small", "0.875rem"]]) {
+      expect(css).toContain(`--font-size-${name}: ${rem};`);
+    }
+    for (const { path, text } of sources) {
+      if (path.endsWith("opengraph-image.tsx")) continue;
+      for (const m of text.matchAll(/font-size:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-size-(display|heading|body|small)\)$/);
+      for (const m of text.matchAll(/(?<![\w-])letter-spacing:\s*([^;\]]+)[;\]]/g)) expect(m[1], path).toMatch(/^(0|inherit|var\(--tracking-(display|heading|body)\))$/);
+      expect(text, path).not.toMatch(/(?<![\w-])text-(xs|sm|base|lg|[2-9]?xl|\[[^\]]+\])(?![\w-])/);
+      expect(text, path).not.toMatch(/(?<![\w-])(leading-\[|leading-(snug|normal|relaxed|loose)\b|tracking-(tight|tighter|wide|wider|widest|\[))/);
+      expect(text, path).not.toMatch(/\bclamp\(/);
     }
   });
 });

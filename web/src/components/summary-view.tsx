@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatTimestampDate } from "@/lib/format";
 // Renders an approved plain-language summary. Shape is defined in summarization/civictexas_summarize/schema.py.
 import {
   Attribution,
@@ -233,7 +233,7 @@ export function SummaryStaleNote({ staleSince }: { staleSince: Date | null }) {
   if (!staleSince) return null;
   return (
     <p className="measure text-sm text-warning-ink">
-      Our copy of this bill was last checked on <span className="meta">{formatDate(staleSince)}</span>. A newer version
+      Our copy of this bill was last checked on <span className="meta">{formatTimestampDate(staleSince)}</span>. A newer version
       may have been published since; this summary describes only the version named above.
     </p>
   );

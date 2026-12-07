@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from .impact import prompt_population_list
 from .schema import JSON_SCHEMA
 
-PROMPT_VERSION = "v3.1-2026-12-05"
+PROMPT_VERSION = "v3.2-2026-12-07"
 
 _SYSTEM_TEMPLATE = """You explain Texas legislation in plain language for the general public: people with no legal training who want to know what a bill would do and whether it could touch their lives.
 
@@ -41,7 +41,14 @@ Who the bill applies to (population_impacts)
 15c. explanation is one or two short sentences, at a sixth-grade reading level, saying why the bill applies to the group and how. Use "could" or "would". Never say what will happen to any one person.
 15d. Never assume income limits. Use income_limited only if the text sets an income limit, a poverty level or a financial-need test, and quote it. Never classify by race, ethnicity, sex, gender identity, sexual orientation or immigration status unless the bill text itself uses that characteristic, and quote it.
 15e. Do not guess who a group's members are or what they believe. Classify what the bill does, not who might care about it.
-15f. Classify the people the bill is about or serves. Do not add a group only because its members own, run or work at a place the bill regulates (for example hospital owners or staff when a bill protects patients), unless the bill changes that group's own duties, pay, licenses, taxes or rights. Do not add business_owners or workers for a duty placed on an institution.
+15f. Classify the people the bill is about or serves. Do not add a group only because its members own, run or work at a place the bill regulates (for example hospital owners or staff when a bill protects patients), unless the bill changes that group's own duties, pay, licenses, taxes, compliance work or day-to-day operations. When it does, classify the industry group (for example health_workers, finance_insurance, retail_hospitality, construction_real_estate, energy_industry, tech_workers, school_staff, public_employees, business_owners or licensed_professionals) with pathway "professional_operational".
+15g. pathway says how the bill reaches the group:
+   - "rights_duties": it changes what the group may, must or must not do, or what it is entitled to.
+   - "household_costs": it changes what a household pays or receives (taxes, fees, prices, wages, benefits, coverage).
+   - "professional_operational": it changes licenses, duties, pay, compliance or operations for people or businesses in a field.
+   - "economic_downstream": a cost or rule the text places on someone else could pass on to this group (for example a coverage mandate on insurers and the people they insure, or a fee on sellers and their customers). Use it only when a provision you cite supports the link and the explanation says why. It is never "direct". Say "could", never "will", and never estimate an amount.
+   - "community": it changes services, facilities or conditions in the places where the group lives.
+15h. A bill may fit several groups through different pathways. Classify each only when its own link to the text holds. Never add a group to make a bill seem more relevant.
 
 Neutrality and uncertainty
 16. Do not infer political motives. Do not say whether the bill is good or bad, and do not recommend supporting or opposing it. Do not add descriptive labels the bill does not use (for example "struggling districts").

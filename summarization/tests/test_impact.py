@@ -138,3 +138,26 @@ def test_the_printed_caption_is_citable():
     assert canonical_section("Official caption") == "Caption"
     assert "relating to the minimum wage" in split_sections(text)["Caption"]
     assert "Caption" not in split_sections("SECTION 1. Text without a caption.")
+
+
+def test_pathways_and_downstream_effects():
+    homestead = [{"section": "SECTION 2", "quote": "owns a residence homestead may receive an exemption"}]
+    stated = parse_summary(_summary([{"population": "homeowners", "applicability": "direct", "pathway": "household_costs",
+                                      "explanation": "Homeowners with a homestead could get a property tax exemption.",
+                                      "condition": None, "citations": homestead}]))
+    assert stated.population_impacts[0].pathway == "household_costs"
+    assert validate_summary(stated, TEXT, "filed").passed
+    with pytest.raises(SchemaError):
+        parse_summary(_summary([{"population": "homeowners", "applicability": "direct", "pathway": "guaranteed_savings",
+                                 "explanation": "x", "condition": None, "citations": homestead}]))
+    # A wider economic effect is never direct, and is always phrased as a possibility.
+    direct = parse_summary(_summary([{"population": "renters", "applicability": "direct", "pathway": "economic_downstream",
+                                      "explanation": "Rents will fall because landlords pay less tax.",
+                                      "condition": None, "citations": homestead}]))
+    codes = [i.code for i in validate_summary(direct, TEXT, "filed").issues]
+    assert "downstream_as_direct" in codes and "downstream_as_certain" in codes
+    possible = parse_summary(_summary([{"population": "renters", "applicability": "indirect", "pathway": "economic_downstream",
+                                        "explanation": "Landlords who get the exemption could pass some savings to renters.",
+                                        "condition": None, "citations": homestead}]))
+    codes = [i.code for i in validate_summary(possible, TEXT, "filed").issues]
+    assert "downstream_as_direct" not in codes and "downstream_as_certain" not in codes

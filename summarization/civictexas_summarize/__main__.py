@@ -50,6 +50,7 @@ def main(argv=None) -> int:
     sel.add_argument("--session", default="90R")
     sel.add_argument("--total", type=int, default=100)
     sel.add_argument("--per-target", type=int, default=20)
+    sel.add_argument("--targets", default="dec5", help="dec5 (population run), dec7 or dec7b (front-page coverage run, batches 1-2 and 3)")
     ep = sub.add_parser("estimate-plan")
     ep.add_argument("--plan", required=True)
     gp = sub.add_parser("generate-plan")
@@ -194,15 +195,16 @@ def _page_command(conn, args) -> int:
 
 
 def _plan_command(conn, args) -> int:
-    from .selection import TARGETS, candidates, coverage, read_plan, select, write_plan
+    from .selection import TARGET_SETS, candidates, coverage, read_plan, select, write_plan
     if args.command == "select":
-        cands = candidates(conn, args.session)
-        chosen, too_long = select(cands, args.total, args.per_target)
+        targets = TARGET_SETS[args.targets]
+        cands = candidates(conn, args.session, targets)
+        chosen, too_long = select(cands, args.total, args.per_target, targets)
         write_plan(args.out, chosen)
         print(f"{len(cands)} unsummarized {args.session} bills relate to at least one target; chose {len(chosen)}")
-        for key, row in coverage(chosen).items():
+        for key, row in coverage(chosen, targets).items():
             available = sum(key in c.scores for c in cands)
-            print(f"  {TARGETS[key]['label']:<26} chosen for {row['chosen_for']:>3}, "
+            print(f"  {targets[key]['label']:<26} chosen for {row['chosen_for']:>3}, "
                   f"matching {row['matching']:>3} of the chosen, {available:>4} related in all")
         if too_long:
             print(f"  left out {len(too_long)} related bills over the length limit: "

@@ -4,8 +4,8 @@
 //
 // A bill qualifies only when its published, reviewed summary — written from the bill's current text — gives:
 //   1. a plain-language summary;
-//   2. why it matters: at least one classified impact on a specific group (direct, conditional or indirect), with
-//      an explanation that cites the bill text;
+//   2. why it matters: how the bill would change things for a specific group, citing the bill text — either a
+//      classified impact (direct, conditional or indirect, with an explanation) or a named group's cited effect;
 //   3. who could be affected: at least one named group with how it is affected, citing the bill text;
 //   4. supporting evidence: the citations above;
 //   5. its current legislative status.
@@ -22,6 +22,7 @@ export type SummaryImpactContent = {
   population_impacts?: {
     population: string;
     applicability: string;
+    pathway?: string | null;
     explanation: string;
     condition?: string | null;
     citations?: Citation[] | null;
@@ -41,17 +42,29 @@ const LEVELS = new Set<string>(["direct", "conditional", "indirect"]);
 /** What a briefing shows for a qualifying bill. Only cited, reviewed statements; quotes stay on the bill page. */
 export type ImpactAnalysis = {
   overview: string;
-  impacts: { population: string; level: ImpactLevel; explanation: string; condition: string | null; sections: string[] }[];
+  impacts: {
+    population: string;
+    level: ImpactLevel;
+    /** How the impact reaches the group (taxonomy "pathways"); null for summaries written before prompt v3.2. */
+    pathway: string | null;
+    explanation: string;
+    condition: string | null;
+    sections: string[];
+  }[];
   affected: { group: string; effect: string; basis: "stated" | "inferred"; sections: string[] }[];
   exceptions: { text: string; sections: string[] }[];
   /** How many exceptions the summary lists in all; a briefing sends only the first few. */
   exceptions_total: number;
 };
 
+/** What the public index sends for a qualifying bill: the analysis, plus a headline and deck derived from its
+ * reviewed overview (edition.ts headlineOf) and the summary's own statement of when it would take effect. */
+export type PublishedAnalysis = ImpactAnalysis & { headline: string; deck: string; effective: string | null };
+
 export type Criterion = "summary" | "why" | "who" | "evidence" | "status" | "current";
 export const CRITERIA: { id: Criterion; label: string }[] = [
   { id: "summary", label: "A plain-language summary" },
-  { id: "why", label: "Why it matters, for a specific group" },
+  { id: "why", label: "How it would change things for a specific group" },
   { id: "who", label: "Who could be affected, and how" },
   { id: "evidence", label: "Citations to the bill text" },
   { id: "status", label: "Current legislative status" },
@@ -59,17 +72,12 @@ export const CRITERIA: { id: Criterion; label: string }[] = [
 ];
 
 /** Why a bill is waiting, in the order a reader would care. */
-export type AwaitingReason = "no_summary" | "outdated" | "no_classification" | "incomplete";
+export type AwaitingReason = "no_summary" | "outdated" | "incomplete";
 export const AWAITING_REASONS: { id: AwaitingReason; label: string; text: string }[] = [
   {
     id: "no_summary",
     label: "No reviewed summary yet",
     text: "The bill has its official record and text, but no plain-language summary has been written and approved.",
-  },
-  {
-    id: "no_classification",
-    label: "Summary without impact classification",
-    text: "A reviewed summary is published, but it was written before summaries classified which groups a bill affects.",
   },
   {
     id: "outdated",
@@ -79,7 +87,7 @@ export const AWAITING_REASONS: { id: AwaitingReason; label: string; text: string
   {
     id: "incomplete",
     label: "Impact analysis incomplete",
-    text: "The summary doesn’t yet name a specific group with a cited explanation of how the bill affects it.",
+    text: "The summary doesn’t yet name a specific group with a cited explanation of how the bill would affect it.",
   },
 ];
 
@@ -129,6 +137,7 @@ export function assessEligibility({
     .map((i) => ({
       population: i.population,
       level: i.applicability as ImpactLevel,
+      pathway: i.pathway ?? null,
       explanation: i.explanation.trim(),
       condition: i.condition?.trim() || null,
       sections: sectionsOf(i.citations),
@@ -147,7 +156,8 @@ export function assessEligibility({
 
   const missing: Criterion[] = [];
   if (overview.length < MIN_OVERVIEW) missing.push("summary");
-  if (impacts.length === 0) missing.push("why");
+  // A named group's cited effect says why the bill matters to that group as well as a classification does.
+  if (impacts.length === 0 && affected.length === 0) missing.push("why");
   if (affected.length === 0) missing.push("who");
   if (impacts.length === 0 && affected.length === 0) missing.push("evidence");
   if (!status) missing.push("status");
@@ -155,10 +165,7 @@ export function assessEligibility({
 
   if (missing.length === 0)
     return { eligible: true, analysis: { overview, impacts, affected, exceptions, exceptions_total: exceptions.length } };
-  const reason: AwaitingReason = !summaryCurrent
-    ? "outdated"
-    : !rawImpacts || rawImpacts.length === 0
-      ? "no_classification"
-      : "incomplete";
+  // A summary without a classification still qualifies through the groups it names, so only these two remain.
+  const reason: AwaitingReason = !summaryCurrent ? "outdated" : "incomplete";
   return { eligible: false, reason, missing };
 }

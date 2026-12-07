@@ -8,7 +8,7 @@ web/src/components/summary-view.tsx.
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .impact import LEVELS, population_ids
+from .impact import LEVELS, PATHWAYS, population_ids
 
 SCHEMA_VERSION = "2026-12-05"
 
@@ -44,6 +44,7 @@ class PopulationImpact:
     explanation: str  # why it applies, in plain words
     condition: Optional[str]  # the condition from the text, for 'conditional'
     citations: List[Citation] = field(default_factory=list)
+    pathway: Optional[str] = None  # how it reaches the group (impact.PATHWAYS); absent before prompt v3.2
 
 
 @dataclass
@@ -107,11 +108,12 @@ JSON_SCHEMA = {
                 "properties": {
                     "population": {"type": "string", "enum": population_ids()},
                     "applicability": {"type": "string", "enum": list(LEVELS)},
+                    "pathway": {"type": "string", "enum": list(PATHWAYS)},
                     "explanation": {"type": "string"},
                     "condition": {"anyOf": [{"type": "string"}, {"type": "null"}]},
                     "citations": _CITATIONS,
                 },
-                "required": ["population", "applicability", "explanation", "condition", "citations"],
+                "required": ["population", "applicability", "pathway", "explanation", "condition", "citations"],
                 "additionalProperties": False,
             },
         },
@@ -183,11 +185,14 @@ def parse_summary(data: Any) -> Summary:
         if not str(item.get("explanation", "")).strip():
             raise SchemaError(f"{where} needs an explanation")
         condition = item.get("condition")
+        pathway = item.get("pathway")
+        if pathway is not None and pathway not in PATHWAYS:
+            raise SchemaError(f"{where}.pathway must be one of {', '.join(PATHWAYS)}")
         impacts.append(PopulationImpact(
             population=item["population"], applicability=item["applicability"],
             explanation=item["explanation"].strip(),
             condition=condition.strip() if isinstance(condition, str) and condition.strip() else None,
-            citations=_citations(item.get("citations", []), where)))
+            citations=_citations(item.get("citations", []), where), pathway=pathway))
     fiscal = data["fiscal_information"]
     return Summary(
         overview=_statement(data["overview"], "overview"),

@@ -9,7 +9,9 @@ import { TRANSPARENCY } from "@/config/brand";
 import { folderKicker } from "@/config/folders";
 import { DataUnavailableError } from "@/lib/db";
 import { AWAITING_REASONS, CRITERIA, type AwaitingReason } from "@/lib/impact/eligibility";
-import { LENSES, lensCounts, lensHasGroups, type BriefingIndex, type LensKind } from "@/lib/impact/lenses";
+import { FACETS, INDUSTRIES, type Choice } from "@/lib/impact/choices";
+import { matchChoices } from "@/lib/impact/edition";
+import { isEligible, lensCounts, type BriefingIndex } from "@/lib/impact/lenses";
 import { getImpactIndex } from "@/lib/impact/server";
 import { billSlug } from "@/lib/search-params";
 import { keepLastWordsTogether } from "@/lib/typography";
@@ -18,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Awaiting impact analysis",
-  description: "Bills in the record that are not yet in personalized briefings, and why.",
+  description: "Bills in the record that are not yet on the front page, and why.",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -33,8 +35,8 @@ async function load(): Promise<BriefingIndex | null> {
 }
 
 /**
- * Every bill that the shared eligibility rule keeps out of personalized briefings, with the reason. The bills stay
- * in the register and search; this page says plainly how much of the record briefings cover.
+ * Every bill that the shared eligibility rule keeps off the front page, with the reason. The bills stay
+ * in the register and search; this page says plainly how much of the record the front page covers.
  */
 export default async function AwaitingPage() {
   const index = await load();
@@ -66,7 +68,7 @@ export default async function AwaitingPage() {
             kicker={folderKicker("/awaiting-impact-analysis")}
             title="Awaiting impact analysis"
             lead={keepLastWordsTogether(
-              `Personalized briefings include only bills whose reviewed summary says who they affect and how, citing the bill text. ${n(qualified)} of the ${n(total)} bills in the record (${pct}%) meet that bar today. The other ${n(awaiting)} are accounted for here by reason, and every one is still in the register and search.`,
+              `The front page includes only bills whose reviewed summary says who they affect and how, citing the bill text. ${n(qualified)} of the ${n(total)} bills in the record (${pct}%) meet that bar today. The other ${n(awaiting)} are accounted for here by reason, and every one is still in the register and search.`,
             )}
           />
         </div>
@@ -78,13 +80,13 @@ export default async function AwaitingPage() {
           title="Coverage today"
           note={
             <p>
-              A bill joins briefings automatically once a summary that meets every requirement is approved, and leaves
+              A bill joins the front page automatically once a summary that meets every requirement is approved, and leaves
               them when the Legislature publishes new text, until that text is summarized.
             </p>
           }
         >
           <table className="w-full max-w-[48rem] border-b border-ink text-sm">
-            <caption className="sr-only">Bills by eligibility for personalized briefings</caption>
+            <caption className="sr-only">Bills by eligibility for the front page</caption>
             <thead>
               <tr className="border-b border-rule text-left">
                 <th scope="col" className="type-label py-2 pr-3 text-ink-muted">
@@ -98,7 +100,7 @@ export default async function AwaitingPage() {
             <tbody>
               <tr className="border-b border-rule align-baseline">
                 <th scope="row" className="py-2.5 pr-3 text-left font-semibold">
-                  In personalized briefings
+                  On the front page
                 </th>
                 <td className="meta py-2.5 text-right">{n(qualified)}</td>
               </tr>
@@ -122,7 +124,7 @@ export default async function AwaitingPage() {
             <p>
               All of it comes from one reviewed summary of the bill’s current text.{" "}
               <Link href={`${TRANSPARENCY.path}#personalization`} className="link">
-                How briefings work
+                How the front page works
               </Link>
             </p>
           }
@@ -136,24 +138,25 @@ export default async function AwaitingPage() {
 
         <SectionModule
           id="by-topic"
-          title="By circumstance and profession"
+          title="By what you can choose"
           note={
             <p>
-              Awaiting counts use the subjects the Legislature filed each bill under. That is enough to say a bill is
-              related, not that it affects anyone, so these bills are counted here and not shown in briefings.
+              A bill counts for a choice when its reviewed summary classifies an impact on that group or names it with a
+              cited effect; an occupation includes its field. Awaiting counts use the subjects the Legislature filed each
+              bill under, which is enough to say a bill is related, not that it affects anyone.
             </p>
           }
         >
           <div className="grid gap-x-[var(--grid-gap)] gap-y-8 md:grid-cols-2">
-            {(["circumstances", "professions"] as LensKind[]).map((kind) => (
-              <LensTable key={kind} kind={kind} index={index} />
+            {(["life", "work"] as const).map((kind) => (
+              <ChoiceTable key={kind} kind={kind} index={index} />
             ))}
           </div>
         </SectionModule>
 
         <SectionModule
           id="summarized"
-          title="Summarized, not yet in briefings"
+          title="Summarized, not yet on the front page"
           note={<p>These bills have a reviewed summary on their page; it doesn’t yet meet every requirement above.</p>}
         >
           {withSummary.length === 0 ? (
@@ -189,7 +192,7 @@ export default async function AwaitingPage() {
         >
           <p className="measure">
             {keepLastWordsTogether(
-              `${n(byReason.get("no_summary")?.length ?? 0)} bills have no reviewed summary yet. Summaries are written and reviewed in batches, so these bills are not in briefings.`,
+              `${n(byReason.get("no_summary")?.length ?? 0)} bills have no reviewed summary yet. Summaries are written and reviewed in batches, so these bills are not on the front page yet.`,
             )}
           </p>
           <p>
@@ -203,18 +206,27 @@ export default async function AwaitingPage() {
   );
 }
 
-function LensTable({ kind, index }: { kind: LensKind; index: BriefingIndex }) {
-  const counts = lensCounts(index.bills, index.subjects, kind);
+function ChoiceTable({ kind, index }: { kind: "life" | "work"; index: BriefingIndex }) {
+  const eligible = index.bills.filter(isEligible);
+  const lensKind = kind === "life" ? "circumstances" : "professions";
+  const counts = lensCounts(index.bills, index.subjects, lensKind);
+  const rows: { choice: Choice; group: string; indent: boolean }[] =
+    kind === "life"
+      ? FACETS.flatMap((f) => f.choices.map((choice) => ({ choice, group: f.label, indent: false })))
+      : INDUSTRIES.flatMap(({ choice, occupations }) => [
+          { choice, group: choice.label, indent: false },
+          ...occupations.map((o) => ({ choice: o, group: choice.label, indent: true })),
+        ]);
   return (
     <table className="w-full border-b border-ink text-sm">
-      <caption className="type-label pb-2 text-left text-ink-muted">{kind === "circumstances" ? "My life" : "My profession"}</caption>
+      <caption className="type-label pb-2 text-left text-ink-muted">{kind === "life" ? "Your life" : "Your work"}</caption>
       <thead>
         <tr className="border-b border-rule text-left">
           <th scope="col" className="type-label py-2 pr-3 font-normal text-ink-muted">
-            {kind === "circumstances" ? "Circumstance" : "Profession"}
+            Choice
           </th>
           <th scope="col" className="type-label py-2 pr-3 text-right font-normal text-ink-muted">
-            In briefings
+            On the front&nbsp;page
           </th>
           <th scope="col" className="type-label py-2 text-right font-normal text-ink-muted">
             Related, awaiting
@@ -222,16 +234,13 @@ function LensTable({ kind, index }: { kind: LensKind; index: BriefingIndex }) {
         </tr>
       </thead>
       <tbody>
-        {LENSES[kind].map((lens) => (
-          <tr key={lens.id} className="border-b border-rule align-baseline last:border-b-0">
-            <th scope="row" className="py-2 pr-3 text-left font-normal">
-              {lens.label}
-              {!lensHasGroups(lens) && (
-                <span className="block text-xs text-ink-muted">Not yet a group in the impact analysis</span>
-              )}
+        {rows.map(({ choice, indent }) => (
+          <tr key={choice.id} className="border-b border-rule align-baseline last:border-b-0">
+            <th scope="row" className={indent ? "py-2 pr-3 pl-4 text-left font-normal text-ink-muted" : "py-2 pr-3 text-left font-normal"}>
+              {keepLastWordsTogether(choice.label)}
             </th>
-            <td className="meta py-2 pr-3 text-right">{n(counts[lens.id].qualified)}</td>
-            <td className="meta py-2 text-right">{n(counts[lens.id].awaiting)}</td>
+            <td className="meta py-2 pr-3 text-right">{n(matchChoices(eligible, [choice.id]).length)}</td>
+            <td className="meta py-2 text-right">{choice.lens && !indent ? n(counts[choice.lens]?.awaiting ?? 0) : "–"}</td>
           </tr>
         ))}
       </tbody>

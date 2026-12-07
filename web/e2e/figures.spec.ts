@@ -67,6 +67,8 @@ test.describe("Legislature figures", () => {
     await page.goto("/bills/89R/HB2#votes");
     const vote = page.locator('[id^="vote-house"]').first();
     await vote.locator("summary", { hasText: "Seat diagram" }).click();
+    // The diagram draws once the disclosure opens; measure after it has.
+    await expect(visibleSeats(page, `#${await vote.getAttribute("id")}`).first()).toBeVisible();
     const labels = await visibleSeats(page, `#${await vote.getAttribute("id")}`).evaluateAll((els) =>
       els.map((e) => e.getAttribute("aria-label") ?? ""),
     );

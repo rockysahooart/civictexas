@@ -397,6 +397,17 @@ const ENTRIES: HelpEntry[] = [
     reviewed: REVIEWED,
   },
   {
+    id: "guide.briefing",
+    term: "Your briefing",
+    short:
+      "A briefing lists only bills whose reviewed summary says, citing the bill text, which group they affect and how. Bills still waiting for that analysis are counted, not listed.",
+    long:
+      "Each impact is marked direct, conditional or indirect. Whether a bill applies to you depends on its exact text and your situation. Bills are ordered by how direct the impact is and by the date of the latest official action, never by popularity. Your choices stay in this browser.",
+    source: METHODOLOGY,
+    contexts: ["system", "directory"],
+    reviewed: "2026-12-07",
+  },
+  {
     id: "system.coverage",
     term: "Coverage",
     short: `This site holds ${COVERAGE.short}. A bill missing here may still exist on the official site.`,

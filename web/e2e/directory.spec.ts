@@ -152,6 +152,7 @@ test.describe("whole-entry links", () => {
   test("keyboard focus outlines the whole entry", async ({ page }) => {
     await page.goto("/bills");
     const link = page.locator("a.entry-link").first();
+    await expect(link).toBeVisible();
     await link.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");

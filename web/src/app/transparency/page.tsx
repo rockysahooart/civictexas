@@ -27,6 +27,7 @@ const SECTIONS = [
   { id: "summaries", label: "Plain-language summaries" },
   { id: "accuracy", label: "Accuracy and review" },
   { id: "corrections", label: "Reporting errors and corrections" },
+  { id: "personalization", label: "My life and My profession" },
   { id: "privacy", label: "Privacy" },
   { id: "disclaimer", label: "Legal disclaimer" },
 ];
@@ -425,6 +426,37 @@ export default async function TransparencyPage() {
         </p>
       </Section>
 
+      <Section id="personalization">
+        <p>
+          My life and My profession are briefings built from the same public record as every other page. A bill
+          appears in one only when its reviewed summary of the current text gives a plain-language summary, says which
+          specific group it affects and how, cites the bill text for both, and the record gives its current status.
+        </p>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each impact is marked <strong>direct</strong>, <strong>conditional</strong> (only in some cases, with the
+            condition) or <strong>indirect</strong>. Exceptions the summary lists are shown with it.
+          </li>
+          <li>
+            Nothing is placed in a briefing because of the subjects it was filed under, keywords, or anything about
+            you. Official subjects only group bills that already qualify, and count related bills that are waiting.
+          </li>
+          <li>
+            A bill leaves the briefings when the Legislature publishes new text, until that text is summarized and
+            reviewed. Bills that don&apos;t qualify stay in the register and search, and are counted on{" "}
+            <Link href="/awaiting-impact-analysis" className="link">
+              Awaiting impact analysis
+            </Link>
+            .
+          </li>
+          <li>
+            Your choices are kept in this browser (or only on the open page, if you untick &ldquo;Remember&rdquo;).
+            They aren&apos;t sent to us, put in the page address or used to infer anything about you. The list of
+            bills they are compared with is the same for every visitor.
+          </li>
+        </ul>
+      </Section>
+
       <Section id="privacy">
         <ul className="ml-5 list-disc space-y-2">
           <li>No account is needed, and there are no advertising, analytics or tracking scripts.</li>
@@ -437,7 +469,8 @@ export default async function TransparencyPage() {
             every day. It is used only to limit abuse; your address itself is not stored.
           </li>
           <li>
-            The groups you choose under &ldquo;Who it affects&rdquo; are matched in your browser. They aren&apos;t
+            The groups you choose under &ldquo;Who it affects&rdquo;, and your choices in My life and My profession,
+            are matched in your browser. They aren&apos;t
             saved, added to the page address or sent to us; the list of bills they are matched against is the same
             for every visitor.
           </li>

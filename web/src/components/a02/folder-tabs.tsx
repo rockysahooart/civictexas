@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { FOLDERS, folderFor } from "@/config/folders";
+import { FOLDERS, SUPPORTING, folderFor } from "@/config/folders";
 import { cn } from "@/lib/utils";
 
 /**
@@ -90,6 +90,17 @@ export function FolderBar() {
                 </li>
               );
             })}
+            {SUPPORTING.map((p) => (
+              <li key={p.href} className="first:border-t-0 [&:nth-child(6)]:mt-1 [&:nth-child(6)]:border-t [&:nth-child(6)]:border-rule [&:nth-child(6)]:pt-1">
+                <Link
+                  href={p.href}
+                  aria-current={pathname === p.href ? "page" : undefined}
+                  className={cn("flex min-h-11 items-center pl-[1.375rem] text-sm text-ink no-underline", pathname === p.href ? "font-semibold" : "font-medium")}
+                >
+                  {p.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </details>

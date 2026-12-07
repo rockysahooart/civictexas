@@ -83,6 +83,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <FreshnessChip />
                 </Suspense>
               </div>
+              <Link href="/bills#search" className="link hidden min-h-11 items-center text-sm sm:inline-flex">
+                Search bills
+              </Link>
               <HelpToggle initial={help} />
             </div>
           </div>

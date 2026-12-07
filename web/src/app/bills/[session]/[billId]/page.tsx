@@ -346,7 +346,7 @@ export default async function BillDetailPage({
           ) : (
             <div className="measure space-y-3">
               <p>
-                We haven&apos;t published a reviewed plain-language explanation of this {isBillLike ? "bill" : "measure"}{" "}
+                We haven&apos;t published a plain-language explanation of this {isBillLike ? "bill" : "measure"}{" "}
                 yet. The caption above is the Legislature&apos;s own one-line description; it says what the{" "}
                 {isBillLike ? "bill" : "measure"} is about, not what it changes.
               </p>
@@ -495,7 +495,7 @@ export default async function BillDetailPage({
           ) : (
             <div className="measure space-y-3">
               <p>
-                We don&apos;t yet have a reviewed explanation of who this {isBillLike ? "bill" : "measure"} could
+                We don&apos;t yet have a checked explanation of who this {isBillLike ? "bill" : "measure"} could
                 affect, so we won&apos;t guess.
                 {guidance.standing === "enacted"
                   ? " It has been enacted: if it applies to you, the effective date above is when it starts to."

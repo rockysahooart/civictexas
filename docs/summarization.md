@@ -33,9 +33,15 @@ Only `approved` summaries are visible to the public, enforced by RLS. A summary 
 | `not_neutral` | Advocacy ("you should support"), loaded labels ("common-sense bill") and motive language |
 | `fiscal_without_source` (warning) | Fiscal claims when no official fiscal note exists |
 
-Passing validation does **not** mean a summary is accurate. These checks catch mechanical failures. A reviewer still reads every summary against the official text.
+Passing validation does **not** mean a summary is accurate. These checks catch mechanical failures: every quote is in the bill, but not every statement is a fair reading of it.
 
 ## Human review
+
+Approval is always a person's decision, but not every approved summary was read against the official text. The
+summaries from the Dec. 3–4 runs were compared statement by statement by an AI-assisted reviewer before approval.
+The 181 summaries from the Dec. 5 population run were approved by the owner in bulk (109 on Dec. 5, 72 on Dec. 6)
+after passing the automated checks, without that reading; each one's `review_notes` says so. Sources & Transparency
+(`#summaries`) describes both.
 
 ```bash
 cd summarization

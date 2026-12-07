@@ -1,7 +1,7 @@
 """Generate, validate and store summaries; record human review decisions.
 
 Lifecycle of a summary (public.ai_summaries.review_status):
-  pending_review -> approved   (a reviewer checked it against the official text)
+  pending_review -> approved   (a person approved it for publication)
   pending_review -> rejected   (automatic validation failed, or a reviewer rejected it)
   approved       -> superseded (the official text changed; done by a database trigger)
 

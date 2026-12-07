@@ -2,8 +2,9 @@
 
 These checks catch mechanical problems: fabricated or misquoted citations,
 describing a bill as law when it isn't, advocacy language and unlabeled
-inferences. Passing them does NOT mean a summary is accurate. A person still
-reviews every summary against the official text before it is published.
+inferences. Passing them does NOT mean a summary is accurate. A person decides
+whether each summary is published; not every approval included a reading
+against the official text (docs/summarization.md, "Human review").
 """
 import re
 from dataclasses import asdict, dataclass, field

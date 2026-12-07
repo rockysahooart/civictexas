@@ -73,7 +73,7 @@ test.describe("Bill index", () => {
 });
 
 test.describe("whole-entry links", () => {
-  for (const [path, width] of [["/", 375], ["/", 1280], ["/bills", 375]] as const) {
+  for (const [path, width] of [["/bills", 375]] as const) {
     {
       test(`${path} at ${width}px: clicking the caption or blank space opens the bill`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

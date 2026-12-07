@@ -15,7 +15,13 @@ const nextConfig: NextConfig = {
   // The methodology page became Sources and transparency. Fragments (#sources,
   // #status, #summaries …) are kept by the browser across the redirect.
   async redirects() {
-    return [{ source: "/methodology", destination: "/transparency", permanent: true }];
+    return [
+      { source: "/methodology", destination: "/transparency", permanent: true },
+      // My life and My profession became the reader's own edition on the front page. Temporary, so the names stay
+      // free if they come back.
+      { source: "/my-life", destination: "/#your-edition", permanent: false },
+      { source: "/my-profession", destination: "/#your-edition", permanent: false },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

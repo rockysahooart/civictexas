@@ -4,11 +4,12 @@ import taxonomy from "./taxonomy.json";
 import { clipSentences } from "../typography";
 import { assessEligibility, type SummaryImpactContent } from "./eligibility";
 import { billEvidence } from "./index";
-import { officialBillUrl, type BriefingBill, type BriefingIndex } from "./lenses";
+import { headlineOf } from "./edition";
+import { LENSES, isEligible, lensCounts, officialBillUrl, type BriefingBill, type BriefingIndex, type EligibleBill } from "./lenses";
 
 type Row = Omit<BriefingBill, "evidence" | "reviewed" | "subject_ids" | "eligible" | "awaiting" | "analysis"> & {
   subjects: string[];
-  content: SummaryImpactContent | null;
+  content: (SummaryImpactContent & { effective_dates?: { text?: string | null }[] | null }) | null;
   summary_current: boolean | null;
 };
 
@@ -16,7 +17,22 @@ type Row = Omit<BriefingBill, "evidence" | "reviewed" | "subject_ids" | "eligibl
  * Every bill with the groups it relates to and what a briefing shows. The same for every visitor and holds no
  * personal data: matching to the circumstances, professions or groups a visitor chooses happens in their browser.
  */
-export async function getImpactIndex(): Promise<BriefingIndex> {
+// The index is the same for every visitor and changes only when records sync (every few hours) or a summary is
+// approved, so each server instance keeps it for a few minutes instead of rebuilding it for every page view.
+const TTL_MS = 5 * 60_000;
+let cached: { at: number; value: Promise<BriefingIndex> } | null = null;
+
+export function getImpactIndex(): Promise<BriefingIndex> {
+  if (cached && Date.now() - cached.at < TTL_MS) return cached.value;
+  const value = buildImpactIndex();
+  cached = { at: Date.now(), value };
+  value.catch(() => {
+    if (cached?.value === value) cached = null; // never keep a failure
+  });
+  return value;
+}
+
+async function buildImpactIndex(): Promise<BriefingIndex> {
   const [rows, sessions] = await asPublic((tx) => Promise.all([tx<Row[]>`
       select b.session_id, b.bill_type, b.bill_number, b.identifier, b.chamber, b.caption, b.status,
              f.filed_date::text as filed_date, b.subjects,
@@ -34,7 +50,8 @@ export async function getImpactIndex(): Promise<BriefingIndex> {
                                 jsonb_build_object('overview', s.content->'overview',
                                                    'population_impacts', s.content->'population_impacts',
                                                    'affected_groups', s.content->'affected_groups',
-                                                   'exceptions_and_conditions', s.content->'exceptions_and_conditions')
+                                                   'exceptions_and_conditions', s.content->'exceptions_and_conditions',
+                                                   'effective_dates', s.content->'effective_dates')
                                   as content
                          from ai_summaries s join bill_versions v on v.id = s.bill_version_id
                          where s.bill_id = b.id order by v.ordinal desc, s.reviewed_at desc nulls last limit 1) s
@@ -85,6 +102,8 @@ export async function getImpactIndex(): Promise<BriefingIndex> {
         analysis: e.eligible
           ? {
               ...e.analysis,
+              ...deckClipped(headlineOf(e.analysis.overview, bill.bill_type)),
+              effective: (content?.effective_dates ?? []).map((d) => d.text?.trim() ?? "").find(Boolean) ?? null,
               overview: clipSentences(e.analysis.overview, 420),
               // A briefing shows two; the bill page has them all.
               exceptions: e.analysis.exceptions.slice(0, 2),
@@ -93,4 +112,71 @@ export async function getImpactIndex(): Promise<BriefingIndex> {
       };
     }),
   };
+}
+
+function deckClipped(h: { headline: string; deck: string }) {
+  return { headline: h.headline, deck: clipSentences(h.deck, 360) };
+}
+
+/** The front page's data: only bills that meet the eligibility rule, and counts of what is still waiting. */
+export type EditionData = {
+  generated_at: string;
+  sessions: BriefingIndex["sessions"];
+  /** Bills on record, and how many of them meet the eligibility rule. */
+  total: number;
+  bills: EligibleBill[];
+  /** Per taxonomy lens: bills related to it by official subject whose analysis isn't complete. */
+  awaiting: Record<"circumstances" | "professions", Record<string, number>>;
+};
+
+export async function getEdition(): Promise<EditionData> {
+  const index = await getImpactIndex();
+  const awaiting: EditionData["awaiting"] = { circumstances: {}, professions: {} };
+  for (const kind of Object.keys(LENSES) as (keyof typeof LENSES)[]) {
+    for (const [id, c] of Object.entries(lensCounts(index.bills, index.subjects, kind))) awaiting[kind][id] = c.awaiting;
+  }
+  return {
+    generated_at: index.generated_at,
+    sessions: index.sessions,
+    total: index.bills.length,
+    // The directory's subject evidence and subject ids aren't needed on the front page.
+    bills: index.bills.filter(isEligible).map((b) => ({ ...b, evidence: {}, subject_ids: [] })),
+    awaiting,
+  };
+}
+
+export type TakingEffect = {
+  session_id: string;
+  bill_type: string;
+  bill_number: number;
+  identifier: string;
+  caption: string;
+  /** The official history's words, e.g. "Effective on 9/1/25". */
+  text: string;
+  /** The date those words give, as YYYY-MM-DD. */
+  date: string;
+};
+
+/**
+ * Enacted bills whose official history records an effective date on or after today. Dates are read from the
+ * Legislature's own words ("Effective on 9/1/25"); "Effective immediately" and "See remarks" give no date and are
+ * left out, because the page would have to guess.
+ */
+export async function getLawsTakingEffect(today: string): Promise<TakingEffect[]> {
+  const rows = await asPublic(
+    (tx) => tx<Omit<TakingEffect, "date">[]>`
+      select b.session_id, b.bill_type, b.bill_number, b.identifier, b.caption, a.description as text
+      from bills b join bill_actions a on a.bill_id = b.id
+      where b.status in ('signed', 'became_law_without_signature')
+        and a.description ilike 'Effective%'`,
+  );
+  const out: TakingEffect[] = [];
+  for (const r of rows) {
+    const m = r.text.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (!m) continue;
+    const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const date = `${year}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+    if (date >= today) out.push({ ...r, date });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.identifier.localeCompare(b.identifier));
 }

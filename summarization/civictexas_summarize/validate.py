@@ -177,6 +177,12 @@ def validate_summary(summary: Summary, source_text: str, bill_status: str,
             result.issues.append(Issue("missing_citation", "a population classification needs a citation", where))
         for c in impact.citations:
             _check_citation(c, where, sections, source_text, result)
+        if impact.pathway == "economic_downstream" and impact.applicability == "direct":
+            result.issues.append(Issue("downstream_as_direct",
+                                       "a possible downstream effect cannot be classified as direct", where))
+        if impact.pathway == "economic_downstream" and not re.search(r"\b(could|might|may)\b", impact.explanation, re.I):
+            result.issues.append(Issue("downstream_as_certain",
+                                       "a possible downstream effect must be phrased as a possibility", where))
         if impact.applicability == "conditional" and not impact.condition:
             result.issues.append(Issue("missing_condition", "a conditional classification must state the condition",
                                        where))

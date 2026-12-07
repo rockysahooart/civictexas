@@ -1,0 +1,1057 @@
+{
+  "version": "2026-12-07",
+  "about": "What a visitor can choose on the front page, and how each choice is matched to reviewed, cited bill summaries. A choice matches a bill in two ways, both evidence-backed: 'populations' are taxonomy groups the summary classifies an impact for; 'named' are patterns (case-insensitive regular expressions) for affected groups the summary names and cites, with 'exclude' patterns that rule a name out. 'lens' points to the taxonomy lens whose official subject codes identify bills that are possibly related but not yet analyzed. An occupation inherits its industry's patterns, so a nurse also sees bills that name health care providers. Sensitive characteristics (gender identity, sexual orientation, race, immigration status, justice involvement, crime victimization) are never offered as choices.",
+  "facets": [
+    {
+      "id": "home",
+      "label": "Home",
+      "options": [
+        {
+          "id": "renter",
+          "label": "I rent",
+          "phrase": "rents",
+          "lens": "housing",
+          "populations": [
+            "renters"
+          ],
+          "named": [
+            "\\btenants?\\b",
+            "\\brenters?\\b",
+            "applying to rent",
+            "people who rent"
+          ],
+          "exclude": [
+            "vehicles?",
+            "\\bcars?\\b",
+            "equipment",
+            "rent-to-own"
+          ]
+        },
+        {
+          "id": "homeowner",
+          "label": "I own a home",
+          "phrase": "owns a home",
+          "lens": "housing",
+          "populations": [
+            "homeowners"
+          ],
+          "named": [
+            "homeowners?\\b",
+            "homestead",
+            "property owners?\\b",
+            "owners? of (real |residential )?property",
+            "people who own (real )?property",
+            "own their home"
+          ],
+          "exclude": [
+            "owners'? association"
+          ]
+        },
+        {
+          "id": "unhoused",
+          "label": "Without stable housing",
+          "phrase": "is without stable housing",
+          "lens": "housing",
+          "populations": [
+            "homeless"
+          ],
+          "named": [
+            "homeless"
+          ],
+          "exclude": [
+            "response systems?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "label": "Work",
+      "options": [
+        {
+          "id": "employed",
+          "label": "I work for an employer",
+          "phrase": "works for an employer",
+          "lens": "employment",
+          "populations": [
+            "workers"
+          ],
+          "named": [
+            "^(all |most |many |hourly |low-wage |private[- ]sector )?(workers|employees)\\b",
+            "^people who work\\b",
+            "minimum wage"
+          ],
+          "exclude": [
+            "^employees of (public|state|school|the)",
+            "compensation insurance carriers",
+            "retirement systems?",
+            "public colleges",
+            "employees of (cities|counties|public|state)",
+            "drive public transportation",
+            "^employees of (a |the )?(city|county|governmental|political)"
+          ]
+        },
+        {
+          "id": "job_seeker",
+          "label": "I'm looking for work",
+          "phrase": "is looking for work",
+          "lens": "employment",
+          "populations": [
+            "job_seekers"
+          ],
+          "named": [
+            "job ?seekers?",
+            "unemploy",
+            "looking for work",
+            "job applicants?",
+            "applicants for (a )?jobs?"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "label": "School",
+      "options": [
+        {
+          "id": "k12",
+          "label": "A K–12 student in the family",
+          "phrase": "has a child in school",
+          "lens": "education",
+          "populations": [
+            "k12_students"
+          ],
+          "named": [
+            "(public|high|middle|elementary|charter|primary|secondary) school students?",
+            "students in (texas )?(public |charter )?schools?",
+            "students in (kindergarten|pre-?k|prekindergarten|grades?)",
+            "\\bgrade\\b",
+            "graders?\\b",
+            "\\bpupils?\\b",
+            "special education",
+            "school-age",
+            "parents of students",
+            "emergent bilingual",
+            "students (with|who receive) (disabilit|dyslexi|special)",
+            "k-12"
+          ],
+          "exclude": [
+            "college",
+            "universit",
+            "graduate",
+            "medical students",
+            "higher education",
+            "professional programs?",
+            "law school",
+            "postsecondary",
+            "student (loan|borrow|athlet)",
+            "residence hall",
+            "financial aid",
+            "campus housing",
+            "emergency aid",
+            "exemptions?",
+            "rotc",
+            "cadets?",
+            "maritime",
+            "correctional",
+            "group discounts|discounts? (for|on)"
+          ]
+        },
+        {
+          "id": "college",
+          "label": "In college or paying for it",
+          "phrase": "is in college or paying for it",
+          "lens": "education",
+          "populations": [
+            "college_students"
+          ],
+          "named": [
+            "(college|university|graduate|undergraduate|higher education|postsecondary|community college|medical|professional program) students?",
+            "students (at|in|of) (accredited |public |private )?(texas )?(colleges?|universit|institutions of higher|graduate|community college|health career)",
+            "student (loan )?borrowers?",
+            "\\bborrowers\\b",
+            "student athletes?"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "label": "Family and caregiving",
+      "options": [
+        {
+          "id": "parent",
+          "label": "Raising children",
+          "phrase": "is raising children",
+          "lens": "family",
+          "populations": [
+            "parents",
+            "children"
+          ],
+          "named": [
+            "\\bparents?\\b",
+            "guardians?\\b",
+            "families with children",
+            "foster",
+            "kinship",
+            "\\bchildren\\b",
+            "\\bminors?\\b",
+            "child care"
+          ],
+          "exclude": [
+            "children of military",
+            "fetal alcohol",
+            "students formerly",
+            "formerly in foster",
+            "foster (youth|care alumni)",
+            "youth who (were|aged)",
+            "surviving",
+            "estates?",
+            "victims of these offenses",
+            "accused"
+          ]
+        },
+        {
+          "id": "expecting",
+          "label": "Expecting or a new parent",
+          "phrase": "is expecting or a new parent",
+          "lens": "family",
+          "populations": [
+            "pregnancy"
+          ],
+          "named": [
+            "pregnan",
+            "new parents?",
+            "postpartum",
+            "\\bbirth\\b",
+            "newborn",
+            "breast ?milk",
+            "adoptive parents?",
+            "(who|to) adopt (a |an )?child",
+            "adopt or take in"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "caregiver",
+          "label": "Caring for an older or disabled relative",
+          "phrase": "cares for a relative",
+          "lens": "family",
+          "populations": [],
+          "named": [
+            "caregivers?",
+            "family members? who (care|provide)",
+            "relatives? (who|caring)",
+            "agents under a (statutory )?(durable )?power of attorney"
+          ],
+          "exclude": [
+            "child care"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "Health care",
+      "options": [
+        {
+          "id": "medicaid",
+          "label": "Medicaid or CHIP",
+          "phrase": "is on Medicaid or CHIP",
+          "lens": "healthcare",
+          "populations": [
+            "medicaid"
+          ],
+          "named": [
+            "medicaid",
+            "\\bchip\\b",
+            "medical assistance program"
+          ],
+          "exclude": [
+            "providers?\\b",
+            "managed care organizations?",
+            "interest lists?"
+          ]
+        },
+        {
+          "id": "medicare",
+          "label": "Medicare",
+          "phrase": "is on Medicare",
+          "lens": "healthcare",
+          "populations": [
+            "medicare"
+          ],
+          "named": [
+            "medicare"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "private_insurance",
+          "label": "Health insurance through work or a plan",
+          "phrase": "has private health insurance",
+          "lens": "healthcare",
+          "populations": [
+            "private_insurance"
+          ],
+          "named": [
+            "(covered|enrolled) (by|in|under) (a |their |an )?(employer |work |health |private )?(health )?plans?",
+            "health plan (enrollees|members|policyholders)",
+            "people covered by health plans",
+            "employer health plan",
+            "work health plan"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "uninsured",
+          "label": "No health insurance",
+          "phrase": "has no health insurance",
+          "lens": "healthcare",
+          "populations": [
+            "uninsured"
+          ],
+          "named": [
+            "uninsured",
+            "without (health )?insurance"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "disability",
+          "label": "Living with a disability",
+          "phrase": "lives with a disability",
+          "lens": "disability",
+          "populations": [
+            "disabilities"
+          ],
+          "named": [
+            "disabilit",
+            "disabled",
+            "special education",
+            "intellectual or developmental",
+            "section 504",
+            "\\bdeaf\\b",
+            "\\bblind\\b",
+            "dyslexi"
+          ],
+          "exclude": [
+            "disability retire",
+            "disabled veterans"
+          ]
+        },
+        {
+          "id": "mental_health",
+          "label": "Mental health or substance use care",
+          "phrase": "follows mental health care",
+          "lens": "healthcare",
+          "populations": [
+            "mental_health"
+          ],
+          "named": [
+            "mental health",
+            "substance use",
+            "behavioral health",
+            "overdose",
+            "addiction",
+            "suicid"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "later_life",
+      "label": "Retirement",
+      "options": [
+        {
+          "id": "retired",
+          "label": "Retired or in a pension system",
+          "phrase": "is retired or in a pension system",
+          "lens": "retirement",
+          "populations": [
+            "retirees"
+          ],
+          "named": [
+            "retire",
+            "pension",
+            "annuit",
+            "\\b(ers|trs)\\b"
+          ],
+          "exclude": [
+            "boards? of trustees",
+            "retirement system boards?",
+            "retirement communit",
+            "^teacher retirement system of texas$",
+            "employers that participate",
+            "public retirement systems and"
+          ]
+        },
+        {
+          "id": "older",
+          "label": "65 or older",
+          "phrase": "is 65 or older",
+          "lens": "retirement",
+          "populations": [
+            "older_adults"
+          ],
+          "named": [
+            "(65|sixty-five|75) (years|or older)",
+            "older adults",
+            "older texans",
+            "senior citizens?",
+            "\\bseniors\\b",
+            "elderly",
+            "age 65",
+            "55 and older"
+          ],
+          "exclude": [
+            "accused",
+            "owners of",
+            "landlords"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "label": "Money and everyday costs",
+      "options": [
+        {
+          "id": "limited_income",
+          "label": "A limited income",
+          "phrase": "has a limited income",
+          "lens": "cost_of_living",
+          "populations": [
+            "income_limited"
+          ],
+          "named": [
+            "low[- ]income",
+            "indigent",
+            "poverty",
+            "financial need",
+            "supplemental nutrition",
+            "\\bsnap\\b",
+            "\\bebt\\b",
+            "public assistance",
+            "low credit scores"
+          ],
+          "exclude": [
+            "stores and other businesses"
+          ]
+        },
+        {
+          "id": "utility_bills",
+          "label": "Utility bills",
+          "phrase": "pays utility bills",
+          "lens": "utilities",
+          "populations": [
+            "utility_customers"
+          ],
+          "named": [
+            "(electric|electricity|water|sewer|utility|gas|internet|broadband) (customers?|users|ratepayers)",
+            "residential (electric|electricity|water|utility) customers",
+            "customers who get retail (water|sewer|electric)",
+            "ratepayers"
+          ],
+          "exclude": [
+            "staff",
+            "commercial",
+            "successors"
+          ]
+        },
+        {
+          "id": "consumer",
+          "label": "Prices and consumer protection",
+          "phrase": "follows prices and consumer protections",
+          "lens": "cost_of_living",
+          "populations": [
+            "consumers"
+          ],
+          "named": [
+            "consumers?\\b",
+            "shoppers",
+            "\\bbuyers?\\b",
+            "\\bpurchasers?\\b",
+            "customers?\\b",
+            "policyholders",
+            "people applying for (home |personal |car )*insurance"
+          ],
+          "exclude": [
+            "^(utilities|electric companies|businesses|companies|stores|retailers)",
+            "customers on the ercot",
+            "staff",
+            "commercial",
+            "successors"
+          ]
+        },
+        {
+          "id": "taxes",
+          "label": "Taxes",
+          "phrase": "follows taxes",
+          "lens": "taxes",
+          "populations": [
+            "taxpayers"
+          ],
+          "named": [
+            "taxpayers?",
+            "people who pay .*tax",
+            "property tax(es)? payers",
+            "owe .*tax"
+          ],
+          "exclude": [
+            "sellers of taxable",
+            "businesses that collect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "getting_around",
+      "label": "Getting around",
+      "options": [
+        {
+          "id": "driver",
+          "label": "Driving or commuting",
+          "phrase": "drives or commutes",
+          "lens": "transportation",
+          "populations": [
+            "drivers"
+          ],
+          "named": [
+            "\\bdrivers?\\b",
+            "motorists?",
+            "vehicle owners?",
+            "car owners?",
+            "commuters?",
+            "transit riders?",
+            "people who drive",
+            "license holders? .*driver"
+          ],
+          "exclude": [
+            "employees who drive public transportation",
+            "commercial",
+            "staff",
+            "state department"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "also",
+      "label": "Also",
+      "options": [
+        {
+          "id": "veteran",
+          "label": "A veteran or military family",
+          "phrase": "is a veteran or in a military family",
+          "lens": null,
+          "populations": [
+            "veterans"
+          ],
+          "named": [
+            "veteran",
+            "military",
+            "service members?",
+            "armed forces",
+            "national guard"
+          ],
+          "exclude": [
+            "group discounts|discounts? (for|on)"
+          ]
+        },
+        {
+          "id": "rural",
+          "label": "Living in a rural area",
+          "phrase": "lives in a rural area",
+          "lens": null,
+          "populations": [
+            "rural"
+          ],
+          "named": [
+            "rural"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "border",
+          "label": "Living in the border region",
+          "phrase": "lives in the border region",
+          "lens": null,
+          "populations": [
+            "border"
+          ],
+          "named": [
+            "border (region|count|communit)"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "coast",
+          "label": "Living on the Gulf Coast",
+          "phrase": "lives on the Gulf Coast",
+          "lens": null,
+          "populations": [
+            "coast"
+          ],
+          "named": [
+            "gulf coast",
+            "coastal"
+          ],
+          "exclude": []
+        }
+      ]
+    }
+  ],
+  "industries": [
+    {
+      "id": "healthcare",
+      "label": "Health care",
+      "phrase": "works in health care",
+      "lens": "healthcare",
+      "populations": [
+        "health_workers"
+      ],
+      "named": [
+        "health care (providers?|professionals?|practitioners?|workers?|facilit|systems?)",
+        "licensed medical",
+        "medical (professionals?|providers?|directors?|schools?|staff)",
+        "hospitals?",
+        "clinics?\\b",
+        "nursing (facilit|homes?)",
+        "assisted living",
+        "intermediate care facilit",
+        "long-term (care|services and supports) providers?",
+        "health centers?",
+        "home health"
+      ],
+      "exclude": [
+        "patients? who",
+        "residents\\b",
+        "concern about",
+        "^patients",
+        "^people with",
+        "prescribed a",
+        "group discounts|discounts? (for|on)",
+        "school counselors|full-time counselors|classroom teachers",
+        "companies that",
+        "agencies"
+      ],
+      "occupations": [
+        {
+          "id": "nurse",
+          "label": "Nurse",
+          "phrase": "is a nurse",
+          "named": [
+            "\\bnurses?\\b",
+            "nursing staff"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "physician",
+          "label": "Physician or physician assistant",
+          "phrase": "is a physician or physician assistant",
+          "named": [
+            "physicians?",
+            "doctors?\\b",
+            "physician assistants?",
+            "medical (students|residents|interns)",
+            "residents and fellows",
+            "prescrib"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "pharmacist",
+          "label": "Pharmacist",
+          "phrase": "is a pharmacist",
+          "named": [
+            "pharmac"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "therapist",
+          "label": "Therapist, counselor or social worker",
+          "phrase": "is a therapist, counselor or social worker",
+          "named": [
+            "therapists?",
+            "counselors?",
+            "psycholog",
+            "social workers?",
+            "peer support specialists?"
+          ],
+          "exclude": [
+            "school counselors?"
+          ]
+        },
+        {
+          "id": "ems",
+          "label": "EMS or paramedic",
+          "phrase": "works in emergency medical services",
+          "named": [
+            "\\bems\\b",
+            "emergency medical",
+            "paramedics?",
+            "first responders?"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "phrase": "works in education",
+      "lens": "education",
+      "populations": [
+        "school_staff"
+      ],
+      "named": [
+        "school (staff|employees|personnel|nurses|counselors|librarians|administrators|board)",
+        "educators?",
+        "(school|charter school) employees",
+        "employees of (public )?schools?",
+        "school districts? employees"
+      ],
+      "exclude": [
+        "retirement system",
+        "board of trustees"
+      ],
+      "occupations": [
+        {
+          "id": "teacher",
+          "label": "Teacher",
+          "phrase": "is a teacher",
+          "named": [
+            "teachers?",
+            "classroom",
+            "educators?"
+          ],
+          "exclude": [
+            "teacher retirement system"
+          ]
+        },
+        {
+          "id": "faculty",
+          "label": "College faculty or staff",
+          "phrase": "works at a college or university",
+          "named": [
+            "faculty",
+            "professors?",
+            "adjunct",
+            "employees of (public )?(colleges|universities|institutions of higher)",
+            "college (staff|employees)",
+            "financial aid (officers|offices)"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "school_leader",
+          "label": "Principal or school administrator",
+          "phrase": "is a principal or school administrator",
+          "named": [
+            "principals?\\b",
+            "superintendents?",
+            "school administrators?"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "government",
+      "label": "Government and public safety",
+      "phrase": "works in government or public safety",
+      "lens": "government",
+      "populations": [
+        "public_employees"
+      ],
+      "named": [
+        "(state|public|government|county|city|municipal|local government) employees",
+        "employees of (the state|state agencies|a state agency|political subdivisions|public colleges)",
+        "public servants?",
+        "state agency (staff|employees)"
+      ],
+      "exclude": [
+        "registering a vehicle",
+        "drivers who"
+      ],
+      "occupations": [
+        {
+          "id": "police",
+          "label": "Police or peace officer",
+          "phrase": "is a peace officer",
+          "named": [
+            "peace officers?",
+            "police",
+            "law enforcement (officers|agencies|personnel)",
+            "sheriffs?",
+            "constables?",
+            "jailers?",
+            "correctional officers?"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "firefighter",
+          "label": "Firefighter",
+          "phrase": "is a firefighter",
+          "named": [
+            "fire ?fighters?",
+            "first responders?"
+          ],
+          "exclude": []
+        },
+        {
+          "id": "state_employee",
+          "label": "State employee",
+          "phrase": "is a state employee",
+          "named": [
+            "state employees?",
+            "employees of (the state|state agencies|a state agency)",
+            "\\bers\\b members"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "label": "Technology",
+      "phrase": "works in technology",
+      "lens": "technology",
+      "populations": [
+        "tech_workers"
+      ],
+      "named": [
+        "artificial intelligence",
+        "\\bai\\b",
+        "software",
+        "data centers?",
+        "frontier developers?",
+        "social media",
+        "online platforms?",
+        "technology (companies|vendors|businesses)",
+        "app stores?",
+        "websites?",
+        "telecommunications",
+        "internet service"
+      ],
+      "exclude": [
+        "people living near",
+        "residents of a county",
+        "people living in counties"
+      ],
+      "occupations": []
+    },
+    {
+      "id": "finance",
+      "label": "Finance and insurance",
+      "phrase": "works in finance or insurance",
+      "lens": "finance",
+      "populations": [
+        "finance_insurance"
+      ],
+      "named": [
+        "\\bbanks?\\b",
+        "lenders?",
+        "credit unions?",
+        "mortgage (lenders|servicers|companies)",
+        "insurance (companies|agents|adjusters|carriers|issuers)",
+        "\\binsurers?\\b",
+        "adjusters?",
+        "actuaries",
+        "financial institutions?",
+        "\\bhmos?\\b",
+        "plan issuers",
+        "housing finance corporations?"
+      ],
+      "exclude": [
+        "financial aid",
+        "people covered"
+      ],
+      "occupations": [
+        {
+          "id": "insurance_agent",
+          "label": "Insurance agent or adjuster",
+          "phrase": "is an insurance agent or adjuster",
+          "named": [
+            "insurance agents?",
+            "adjusters?"
+          ],
+          "exclude": []
+        }
+      ]
+    },
+    {
+      "id": "retail_hospitality",
+      "label": "Retail and hospitality",
+      "phrase": "works in retail or hospitality",
+      "lens": "retail_hospitality",
+      "populations": [
+        "retail_hospitality"
+      ],
+      "named": [
+        "retail(ers)?\\b",
+        "\\bstores?\\b",
+        "sellers?\\b",
+        "merchants?",
+        "restaurants?",
+        "hotels?",
+        "liquor",
+        "alcohol(ic beverage)? (sellers|permit|distribut)",
+        "tobacco (retailers|sellers)",
+        "vape",
+        "bars?\\b"
+      ],
+      "exclude": [
+        "retail (water|sewer|electric)",
+        "customers who get retail",
+        "shoppers at",
+        "fetal alcohol",
+        "people who buy"
+      ],
+      "occupations": []
+    },
+    {
+      "id": "construction_real_estate",
+      "label": "Construction and real estate",
+      "phrase": "works in construction or real estate",
+      "lens": "construction_real_estate",
+      "populations": [
+        "construction_real_estate"
+      ],
+      "named": [
+        "contractors?",
+        "subcontractors?",
+        "builders?",
+        "construction",
+        "developers? of (small )?housing",
+        "landlords?",
+        "real estate",
+        "brokers?",
+        "apprais(ers?|al districts?)",
+        "chief appraisers?",
+        "property managers?",
+        "manufactured home communit"
+      ],
+      "exclude": [
+        "independent contractors and certain state employees",
+        "contractors of the state",
+        "government (bodies|entities)",
+        "employees, former employees, and contractors",
+        "ai vendors",
+        "fined contractors"
+      ],
+      "occupations": []
+    },
+    {
+      "id": "manufacturing_logistics",
+      "label": "Energy, manufacturing and logistics",
+      "phrase": "works in energy, manufacturing or logistics",
+      "lens": "manufacturing_logistics",
+      "populations": [
+        "energy_industry"
+      ],
+      "named": [
+        "manufactur",
+        "trucking",
+        "freight",
+        "carriers?\\b",
+        "shipp(ers|ing)",
+        "railroads?",
+        "\\bports?\\b",
+        "pipelines?",
+        "\\boil\\b",
+        "natural gas",
+        "refiner",
+        "electric (companies|utilities|cooperatives|providers)",
+        "retail electric providers?",
+        "electric utilities",
+        "power (generat|plant)",
+        "transmission and distribution",
+        "utilities that provide",
+        "water utilit"
+      ],
+      "exclude": [
+        "customers",
+        "manufactured home",
+        "compensation insurance carriers"
+      ],
+      "occupations": []
+    },
+    {
+      "id": "small_business",
+      "label": "Business ownership",
+      "phrase": "owns or runs a business",
+      "lens": "small_business",
+      "populations": [
+        "business_owners"
+      ],
+      "named": [
+        "business owners?",
+        "small businesses",
+        "^employers?\\b",
+        "^businesses\\b",
+        "employers (with|that|who)",
+        "franchis",
+        "self-employed"
+      ],
+      "exclude": [],
+      "occupations": []
+    },
+    {
+      "id": "independent_professionals",
+      "label": "Licensed professions and trades",
+      "phrase": "is a licensed professional or tradesperson",
+      "lens": "independent_professionals",
+      "populations": [
+        "licensed_professionals"
+      ],
+      "named": [
+        "licensed (professionals?|practitioners?|trades?)",
+        "license holders?",
+        "licensees",
+        "attorneys?",
+        "lawyers?",
+        "notar",
+        "electricians?",
+        "plumbers?",
+        "independent contractors?",
+        "certified public accountants?",
+        "engineers?"
+      ],
+      "exclude": [
+        "attorney general",
+        "prosecuting attorneys?",
+        "district attorneys?",
+        "county attorneys?",
+        "power of attorney"
+      ],
+      "occupations": []
+    },
+    {
+      "id": "agriculture",
+      "label": "Farming and ranching",
+      "phrase": "farms or ranches",
+      "lens": null,
+      "populations": [
+        "farmers"
+      ],
+      "named": [
+        "farm",
+        "ranch",
+        "agricultur",
+        "livestock",
+        "crops?\\b",
+        "growers?"
+      ],
+      "exclude": [],
+      "occupations": []
+    }
+  ]
+}

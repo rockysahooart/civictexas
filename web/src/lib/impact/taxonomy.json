@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-05",
+  "version": "2026-12-07",
   "about": "Legislative impact taxonomy. Shared by the summarizer (summarization/civictexas_summarize/impact.py) and the directory filters (web/src/lib/impact). Subject entries are Texas Legislative Council subject codes (the code in parentheses on each bill's official subject) or, when prefixed with ^, the start of an official subject name. 'subjects' name the group itself; 'related' are institutions or programs that serve the group. A subject match only says a bill is related; how it applies (direct, conditional, indirect, general) comes from a reviewed summary that cites the bill text.",
   "levels": [
     {
@@ -547,6 +547,158 @@
         "I0067"
       ],
       "related": []
+    },
+    {
+      "id": "health_workers",
+      "category": "work",
+      "label": "Health care workers and providers",
+      "subjects": [
+        "I0540",
+        "I0387",
+        "I0400",
+        "I0539",
+        "I0384"
+      ],
+      "related": [
+        "I0422",
+        "I0905",
+        "I0019",
+        "I0385"
+      ]
+    },
+    {
+      "id": "finance_insurance",
+      "category": "work",
+      "label": "Banks, lenders and insurers",
+      "subjects": [
+        "I0365",
+        "I0367",
+        "I0425",
+        "I0445",
+        "I0605"
+      ],
+      "related": [
+        "I0407",
+        "I0090",
+        "I0008"
+      ]
+    },
+    {
+      "id": "retail_hospitality",
+      "category": "work",
+      "label": "Retail, restaurant and hospitality businesses",
+      "subjects": [
+        "I0006",
+        "I0806",
+        "I0025",
+        "I0812",
+        "I0818",
+        "I0034",
+        "I0817"
+      ],
+      "related": [
+        "I0080",
+        "I0800"
+      ]
+    },
+    {
+      "id": "construction_real_estate",
+      "category": "work",
+      "label": "Construction, real estate and landlords",
+      "subjects": [
+        "I0595",
+        "I0618",
+        "I0610",
+        "I0605",
+        "I0615",
+        "I0408",
+        "I0405"
+      ],
+      "related": [
+        "I0792",
+        "I0644",
+        "I0643",
+        "I0541"
+      ]
+    },
+    {
+      "id": "energy_industry",
+      "category": "work",
+      "label": "Energy, manufacturing and logistics",
+      "subjects": [
+        "I0821",
+        "I0822",
+        "I0824",
+        "I0070",
+        "I0880",
+        "I0855",
+        "I0545"
+      ],
+      "related": [
+        "I0390",
+        "I0325",
+        "I0333",
+        "I0214",
+        "I0809"
+      ]
+    },
+    {
+      "id": "utility_customers",
+      "category": "home",
+      "label": "Utility customers",
+      "subjects": [
+        "I0831",
+        "I0830",
+        "I0001",
+        "I0828",
+        "I0829",
+        "I0002"
+      ],
+      "related": [
+        "^Energy--"
+      ]
+    },
+    {
+      "id": "drivers",
+      "category": "place",
+      "label": "Drivers and vehicle owners",
+      "subjects": [
+        "^Vehicles & Traffic--",
+        "^Transportation--",
+        "I0390",
+        "I0435",
+        "I0809"
+      ],
+      "related": []
+    },
+    {
+      "id": "consumers",
+      "category": "income",
+      "label": "Consumers and shoppers",
+      "subjects": [
+        "I0080",
+        "I0362",
+        "I0361",
+        "I0800"
+      ],
+      "related": [
+        "I0442",
+        "I0435",
+        "I0830"
+      ]
+    },
+    {
+      "id": "taxpayers",
+      "category": "income",
+      "label": "Taxpayers",
+      "subjects": [
+        "^Taxation--"
+      ],
+      "related": [
+        "I0485",
+        "I0361",
+        "I0362"
+      ]
     }
   ],
   "lenses": {
@@ -556,7 +708,10 @@
         "id": "cost_of_living",
         "label": "Cost of living",
         "description": "Prices, fees and consumer protections that shape everyday costs.",
-        "populations": [],
+        "populations": [
+          "consumers",
+          "income_limited"
+        ],
         "subjects": [
           "I0080",
           "I0362",
@@ -573,7 +728,10 @@
         "id": "taxes",
         "label": "Income and taxation",
         "description": "Sales, property and local taxes, exemptions and wages.",
-        "populations": [],
+        "populations": [
+          "taxpayers",
+          "homeowners"
+        ],
         "subjects": [
           "^Taxation--"
         ],
@@ -613,7 +771,9 @@
         "id": "utilities",
         "label": "Electricity and utilities",
         "description": "Electricity, water, gas, internet and phone service.",
-        "populations": [],
+        "populations": [
+          "utility_customers"
+        ],
         "subjects": [
           "I0831",
           "I0830",
@@ -642,7 +802,9 @@
         "id": "transportation",
         "label": "Transportation",
         "description": "Driving, licenses, vehicle registration, roads and transit.",
-        "populations": [],
+        "populations": [
+          "drivers"
+        ],
         "subjects": [
           "^Vehicles & Traffic--",
           "^Transportation--",
@@ -790,7 +952,9 @@
         "id": "healthcare",
         "label": "Healthcare",
         "description": "Clinicians, hospitals, nursing homes, emergency services and health insurers.",
-        "populations": [],
+        "populations": [
+          "health_workers"
+        ],
         "subjects": [
           "I0540",
           "I0387",
@@ -853,7 +1017,9 @@
         "id": "finance",
         "label": "Finance and banking",
         "description": "Banks, lenders, insurers, mortgages and trusts.",
-        "populations": [],
+        "populations": [
+          "finance_insurance"
+        ],
         "subjects": [
           "I0365",
           "I0367",
@@ -871,7 +1037,9 @@
         "id": "retail_hospitality",
         "label": "Retail and hospitality",
         "description": "Shops, restaurants, hotels, alcohol and tobacco sales, entertainment.",
-        "populations": [],
+        "populations": [
+          "retail_hospitality"
+        ],
         "subjects": [
           "I0006",
           "I0806",
@@ -890,7 +1058,9 @@
         "id": "manufacturing_logistics",
         "label": "Manufacturing and logistics",
         "description": "Freight, rail, ports, aviation, fuels, industrial sites and emissions.",
-        "populations": [],
+        "populations": [
+          "energy_industry"
+        ],
         "subjects": [
           "I0821",
           "I0822",
@@ -912,7 +1082,9 @@
         "id": "construction_real_estate",
         "label": "Construction and real estate",
         "description": "Builders, trades, brokers, landlords, property associations and appraisal.",
-        "populations": [],
+        "populations": [
+          "construction_real_estate"
+        ],
         "subjects": [
           "I0595",
           "I0618",
@@ -1106,5 +1278,32 @@
         "subjects": []
       }
     ]
-  }
+  },
+  "pathways": [
+    {
+      "id": "rights_duties",
+      "label": "Rights and duties",
+      "description": "The text changes what this group may, must or must not do, or what it is entitled to."
+    },
+    {
+      "id": "household_costs",
+      "label": "Household costs",
+      "description": "The text changes what a household pays or receives: taxes, fees, prices, wages, benefits or coverage."
+    },
+    {
+      "id": "professional_operational",
+      "label": "Work and operations",
+      "description": "The text changes licenses, duties, pay, compliance or day-to-day operations for people or businesses in a field."
+    },
+    {
+      "id": "economic_downstream",
+      "label": "Possible downstream effect",
+      "description": "A cost or rule the text places on others could pass on to this group. A possibility the text supports, not a stated outcome."
+    },
+    {
+      "id": "community",
+      "label": "Community",
+      "description": "The text changes services, facilities or conditions in the places where this group lives."
+    }
+  ]
 }

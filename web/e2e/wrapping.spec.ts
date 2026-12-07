@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Permanent rule (docs/design-system.md#wrapping): no multiline text block ends
 // with a single word alone on its last line. Audits every page template at
 // phone, tablet, desktop and ultrawide widths, Help Mode on and off.
-const PAGES = ["/", "/my-life", "/my-profession", "/awaiting-impact-analysis", "/bills", "/bills?q=school+finance", "/bills/89R/HB2", "/bills/90R/HB1353", "/legislature", "/transparency", "/about", "/no-such-page"];
+const PAGES = ["/", "/awaiting-impact-analysis", "/bills", "/bills?q=school+finance", "/bills/89R/HB2", "/bills/90R/HB1353", "/legislature", "/transparency", "/about", "/no-such-page"];
 const WIDTHS = [390, 768, 1440, 1920];
 
 async function orphans(page: import("@playwright/test").Page) {

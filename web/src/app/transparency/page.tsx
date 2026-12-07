@@ -27,7 +27,7 @@ const SECTIONS = [
   { id: "summaries", label: "Plain-language summaries" },
   { id: "accuracy", label: "Accuracy and review" },
   { id: "corrections", label: "Reporting errors and corrections" },
-  { id: "personalization", label: "My life and My profession" },
+  { id: "personalization", label: "Your edition" },
   { id: "privacy", label: "Privacy" },
   { id: "disclaimer", label: "Legal disclaimer" },
 ];
@@ -428,31 +428,47 @@ export default async function TransparencyPage() {
 
       <Section id="personalization">
         <p>
-          My life and My profession are briefings built from the same public record as every other page. A bill
-          appears in one only when its reviewed summary of the current text gives a plain-language summary, says which
-          specific group it affects and how, cites the bill text for both, and the record gives its current status.
+          The front page is an edition built from the same public record as every other page. A bill appears on it
+          only when its reviewed summary of the current text gives a plain-language summary, names at least one group
+          it affects and how, cites the bill text for that, and the record gives its current status. Headlines are
+          taken from that summary&apos;s own first sentences, with the bill number moved to the end.
         </p>
         <ul className="ml-5 list-disc space-y-2">
           <li>
-            Each impact is marked <strong>direct</strong>, <strong>conditional</strong> (only in some cases, with the
-            condition) or <strong>indirect</strong>. Exceptions the summary lists are shown with it.
+            A bill is in your edition when its reviewed summary classifies an impact on a group you chose, or names a
+            group you chose (for example &ldquo;tenants&rdquo; for someone who rents) with a cited effect. Each story
+            says which, in the summary&apos;s words. An occupation includes its field: a bill that names hospitals is
+            shown to a nurse, and says it named hospitals rather than nurses.
           </li>
           <li>
-            Nothing is placed in a briefing because of the subjects it was filed under, keywords, or anything about
-            you. Official subjects only group bills that already qualify, and count related bills that are waiting.
+            Impacts are marked <strong>direct</strong>, <strong>conditional</strong> (with the condition) or{" "}
+            <strong>indirect</strong>, and summaries written since December 2026 also say how an impact would reach
+            people: rights and duties, household costs, work and business operations, wider economic effects, or the
+            community. Wider economic effects are described as possibilities the text supports, never as outcomes.
           </li>
           <li>
-            A bill leaves the briefings when the Legislature publishes new text, until that text is summarized and
-            reviewed. Bills that don&apos;t qualify stay in the register and search, and are counted on{" "}
+            Official subjects, keywords and anything about you never place a bill in an edition. Bills filed under a
+            related subject whose analysis isn&apos;t complete are listed separately as{" "}
+            <strong>possibly related</strong>, and counted on{" "}
             <Link href="/awaiting-impact-analysis" className="link">
               Awaiting impact analysis
             </Link>
-            .
+            . A missing bill is never evidence that nothing affects you.
           </li>
           <li>
-            Your choices are kept in this browser (or only on the open page, if you untick &ldquo;Remember&rdquo;).
-            They aren&apos;t sent to us, put in the page address or used to infer anything about you. The list of
-            bills they are compared with is the same for every visitor.
+            &ldquo;What&apos;s changing in Texas&rdquo; is the same for everyone. It is chosen by how many groups the
+            reviewed analysis says a bill could reach, one part of life at a time, never by party, sponsor or
+            popularity.
+          </li>
+          <li>
+            Automated checks verify every summary&apos;s structure and citations before it can be published; a person
+            then approves it. The checks are not a human reading of the bill.
+          </li>
+          <li>
+            Your choices, and the date of your last visit, are kept in this browser only (or only in the open tab, if
+            you untick &ldquo;Remember&rdquo;). They aren&apos;t sent to us, put in the page address, a cookie,
+            analytics or a log. The bills they are compared with are the same for every visitor, fetched with no
+            parameters.
           </li>
         </ul>
       </Section>
@@ -469,10 +485,10 @@ export default async function TransparencyPage() {
             every day. It is used only to limit abuse; your address itself is not stored.
           </li>
           <li>
-            The groups you choose under &ldquo;Who it affects&rdquo;, and your choices in My life and My profession,
-            are matched in your browser. They aren&apos;t
-            saved, added to the page address or sent to us; the list of bills they are matched against is the same
-            for every visitor.
+            The groups you choose under &ldquo;Who it affects&rdquo;, and what you choose for your edition on the
+            front page, are matched in your browser. Edition choices are kept in this browser only, and only if you
+            leave &ldquo;Remember&rdquo; ticked. Neither is added to the page address or sent to us; the bills they
+            are matched against are the same for every visitor.
           </li>
           <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>
           <li>Like any website, our hosting provider processes requests in order to deliver pages.</li>

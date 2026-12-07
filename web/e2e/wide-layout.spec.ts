@@ -54,14 +54,14 @@ for (const [width, left] of FRAMES) {
   });
 }
 
-test("ultrawide compositions: parallel registers and chambers, asymmetric questions", async ({ page }) => {
+test("ultrawide compositions: lead story beside its briefs, parallel chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
-  await expect(page.locator("#enacted")).toBeVisible();
-  const filed = (await page.locator("#filed").boundingBox())!;
-  const enacted = (await page.locator("#enacted").boundingBox())!;
-  expect(Math.abs(filed.y - enacted.y)).toBeLessThanOrEqual(1);
-  expect(enacted.x).toBeGreaterThan(filed.x + filed.width);
+  await expect(page.locator("#texas article").first()).toBeVisible();
+  const lead = (await page.locator("#texas > article").first().boundingBox())!;
+  const briefs = (await page.locator("#texas > ul").first().boundingBox())!;
+  expect(Math.abs(lead.y - briefs.y)).toBeLessThanOrEqual(1);
+  expect(briefs.x).toBeGreaterThan(lead.x + lead.width);
 
   await page.goto("/legislature");
   await expect(page.locator("#senate")).toBeVisible();

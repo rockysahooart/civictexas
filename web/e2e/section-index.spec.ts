@@ -5,11 +5,11 @@ import { expect, test } from "@playwright/test";
 // the section being read is marked (aria-current, a 2px ink underline, no fill); on phones the active
 // tab is scrolled into view inside the row.
 const TABS = [
-  ["What it means", "meaning"],
-  ["Status", "status"],
-  ["Who it affects", "impact"],
-  ["Get involved", "involved"],
-  ["The record", "record"],
+  ["What it would do", "meaning"],
+  ["Who it could affect", "impact"],
+  ["Where it stands", "status"],
+  ["What you can do", "involved"],
+  ["Official record", "record"],
 ] as const;
 
 const INK = "rgb(27, 26, 23)";
@@ -60,7 +60,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
 
 test("section index works from the keyboard", async ({ page }) => {
   await page.goto("/bills/90R/HB1353", { waitUntil: "networkidle" });
-  const tab = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "Get involved" });
+  const tab = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "What you can do" });
   await tab.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#involved$/);

@@ -103,6 +103,6 @@ test.describe("Legislature figures", () => {
     await page.goto("/bills/89R/HB2#votes");
     for (const name of ["What was voted on", "Vote classifications", "Votes needed", "Did it carry?", "Reading the marks", "Votes and the bill's status"])
       await expect(page.getByRole("complementary", { name: `Help: ${name}` })).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Help: Votes and the bill's status" })).toContainText("Enacted — became law");
+    await expect(page.getByRole("complementary", { name: "Help: Votes and the bill's status" })).toContainText("Became law");
   });
 });

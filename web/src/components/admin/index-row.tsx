@@ -55,7 +55,7 @@ export function IndexRow({
         </Link>
         <span
           aria-hidden="true"
-          className="ml-2 tabular-nums text-xs font-normal text-ink-muted"
+          className="ml-2 tabular-nums text-sm font-normal text-ink-muted"
         >
           {bill.session_id}
         </span>

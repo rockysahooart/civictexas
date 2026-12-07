@@ -75,7 +75,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 {BRAND.name}
                 <span className="sr-only">, home</span>
               </span>
-              <span className="type-label hidden text-ink-muted lg:inline">Independent · Nonpartisan</span>
             </Link>
             <div className="ml-auto flex min-w-0 items-center gap-3">
               <div className="hidden xl:block">
@@ -84,7 +83,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </Suspense>
               </div>
               <Link href="/bills#search" className="link hidden min-h-11 items-center text-sm sm:inline-flex">
-                Search bills
+                Search
               </Link>
               <HelpToggle initial={help} />
             </div>
@@ -95,27 +94,33 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* The Help Mode status line, repeating the switch's state in words. */}
         <div className="help-only help-strip">
           <p className="mx-auto grid max-w-[var(--page-max)] grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 px-[var(--page-inline)] py-2">
-            <span className="type-label">Help Mode on</span>
+            <span className="font-semibold">Help Mode is on.</span>
             <span>
-              Explanations appear <span className="lg:hidden">under</span>
-              <span className="hidden lg:inline">beside</span> what they explain. The official record is unchanged.
+              Short explanations appear <span className="lg:hidden">under</span>
+              <span className="hidden lg:inline">beside</span> terms and records.
             </span>
           </p>
         </div>
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>
-        {/* A02 footer: the folder band, an ink rule, two columns of a capital label and 12px text. */}
-        <footer className="border-t border-ink bg-folder-band text-xs leading-[1.45] text-ink-muted">
-          <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-4 px-[var(--page-inline)] pt-6 pb-8 md:grid-cols-2 lg:pt-8 lg:pb-10">
+        {/* Footer: the folder band under an ink rule. Who runs the site, where the record comes from, and the
+            pages about how it works. */}
+        <footer className="border-t border-ink bg-folder-band text-sm leading-normal text-ink-muted">
+          <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-6 px-[var(--page-inline)] pt-8 pb-10 md:grid-cols-2 lg:pt-10 lg:pb-12">
             <div className="space-y-2">
-              <p className="type-label text-ink-muted">{BRAND.name} is independent and nonpartisan.</p>
-              <p className="max-w-[35rem]">
-                It is not affiliated with the State of Texas, the Texas Legislature, any government agency or any
-                political party. Nothing here is legal advice.
+              <p className="font-semibold text-ink">{BRAND.name} is independent and nonpartisan.</p>
+              <p className="max-w-[36rem]">
+                It isn’t part of the State of Texas, the Legislature, any government agency or any political party.
+                Nothing here is legal advice.
               </p>
-              <nav aria-label="Site information">
-                <ul className="flex flex-wrap gap-x-5 text-ink">
+              <nav aria-label="About this site">
+                <ul className="flex flex-wrap gap-x-6 text-ink">
+                  <li>
+                    <Link href="/about" className="link inline-flex min-h-11 items-center">
+                      About
+                    </Link>
+                  </li>
                   <li>
                     <Link href={TRANSPARENCY.path} className="link inline-flex min-h-11 items-center">
                       {TRANSPARENCY.label}
@@ -128,30 +133,27 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   </li>
                   <li>
                     <Link href={`${TRANSPARENCY.path}#corrections`} className="link inline-flex min-h-11 items-center">
-                      Report an error
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about" className="link inline-flex min-h-11 min-w-11 items-center">
-                      About
+                      Report a mistake
                     </Link>
                   </li>
                 </ul>
               </nav>
             </div>
             <div className="space-y-2">
-              <p className="type-label text-ink-muted">Official source of record</p>
-              <p className="text-ink">
-                <a href={OFFICIAL_SITE.url} className="link">
+              <p className="font-semibold text-ink">Where the information comes from</p>
+              <p>
+                Bills, votes and history come from{" "}
+                <a href={OFFICIAL_SITE.url} className="link text-ink">
                   {OFFICIAL_SITE.name}
                 </a>{" "}
-                · Texas Legislative Council.{" "}
-                <a href={BRAND.repositoryUrl} className="link">
-                  Source code
-                </a>
+                and the Texas Legislative Council. The{" "}
+                <a href={BRAND.repositoryUrl} className="link text-ink">
+                  source code
+                </a>{" "}
+                is public.
               </p>
-              <p className="pt-2">
-                Designed and developed by{" "}
+              <p>
+                Designed and built by{" "}
                 <a href={CREDIT.url} className="link text-ink">
                   {CREDIT.name}
                 </a>

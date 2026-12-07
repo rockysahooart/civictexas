@@ -10,50 +10,53 @@ import { keepLastWordsTogether } from "@/lib/typography";
  * For a visitor who has chosen parts of their life or work in this browser: whether this bill is in their edition,
  * and why. The page is the same for everyone; the comparison happens here and is never sent.
  */
-export function WhyInYourEdition({ analysis, awaiting }: { analysis: ImpactAnalysis | null; awaiting: string | null }) {
+export function WhyInYourEdition({
+  analysis,
+  awaiting,
+  onlyMatches = false,
+}: {
+  analysis: ImpactAnalysis | null;
+  awaiting: string | null;
+  /** Show nothing unless the bill matches the reader's choices. */
+  onlyMatches?: boolean;
+}) {
   const { prefs, hydrated } = useEditionPrefs();
   if (!hydrated || prefs.choices.length === 0) return null;
   const chosen = prefs.choices.map((id) => CHOICES.get(id)).filter((c): c is Choice => Boolean(c));
   const mine = analysis ? chosen.map((c) => evidenceFor(c, analysis)).filter((e) => e !== null) : [];
+  if (awaiting || (onlyMatches && mine.length === 0)) return null;
   return (
-    <section aria-labelledby="why-in-edition" className="measure space-y-3">
-      <h3 id="why-in-edition" className="type-subsection border-t border-ink pt-3">
-        {mine.length > 0 ? "Why this is in your edition" : "Your edition"}
+    <section aria-labelledby="why-in-edition" className="why-for-you measure space-y-2">
+      <h3 id="why-in-edition" className="type-subsection">
+        {mine.length > 0 ? "Why this could matter to you" : "Your interests"}
       </h3>
-      {awaiting ? (
-        <p className="text-sm">
+      {mine.length === 0 ? (
+        <p>
           {keepLastWordsTogether(
-            `Not in your edition. The front page includes only bills with a complete impact analysis, and this one is waiting (${awaiting.toLowerCase()}).`,
-          )}
-        </p>
-      ) : mine.length === 0 ? (
-        <p className="text-sm">
-          {keepLastWordsTogether(
-            "Not in your edition: its reviewed analysis doesn’t name a group within what you chose. That isn’t a finding that it can’t affect you.",
+            "This summary doesn’t name anyone in what you chose. That doesn’t rule out that it could affect you.",
           )}
         </p>
       ) : (
-        <dl className="space-y-3 text-sm">
+        <ul className="space-y-2">
           {mine.map((e) => {
             const r = reasonText(e);
             return (
-              <div key={e.choice.id}>
-                <dt className="font-medium">For someone who {e.choice.phrase}</dt>
-                <dd className="mt-1">
-                  {r.source === "named" && <span className="text-ink-muted">The bill names “{r.label}”: </span>}
-                  {keepLastWordsTogether(r.text)}
-                  {r.condition && <span className="block text-ink-muted">Only if: {r.condition}</span>}
-                </dd>
-              </div>
+              <li key={e.choice.id}>
+                <span className="for-you__label">As someone who {e.choice.phrase}: </span>
+                {keepLastWordsTogether(r.text)}
+                {r.condition && <span className="block text-sm text-ink-muted">Only if: {r.condition}</span>}
+                {r.source === "named" && <span className="block text-sm text-ink-muted">The bill names “{r.label}”.</span>}
+              </li>
             );
           })}
-        </dl>
+        </ul>
       )}
       <p className="text-sm text-ink-muted">
-        Your choices are kept in this browser only.{" "}
+        Based on the interests you chose on{" "}
         <Link href="/#your-edition" className="link">
-          Your edition
+          For you
         </Link>
+        . They stay in this browser.
       </p>
     </section>
   );

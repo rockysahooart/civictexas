@@ -109,26 +109,22 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span aria-hidden="true" className="type-label">
-                  Who it affects
-                </span>
                 <span id="impact-heading" className="font-medium">
-                  Find bills by who they could apply to
+                  Find bills by who they could affect
                   {active && (
-                    <span className="ml-2 tabular-nums text-xs font-normal">({selected.length} chosen)</span>
+                    <span className="ml-2 tabular-nums text-sm font-normal">({selected.length} chosen)</span>
                   )}
                 </span>
               </span>
-              <span aria-hidden="true" className="tabular-nums text-xs group-open:rotate-180">
-                ▾
-              </span>
+              <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M3.5 5.5 7 9l3.5-3.5" />
+              </svg>
             </summary>
 
             <div className="space-y-[var(--space-stack)] pt-[var(--space-line)]">
-              <p className="measure text-sm text-ink-muted">
-                Choose any groups, including ones you aren&apos;t part of. Your choices stay on this page. They
-                aren&apos;t saved, added to the page address or sent to TexCivic. A match means a bill could apply
-                to a group, not that it will change any one person&apos;s life.
+              <p className="measure text-ink-muted">
+                Choose any groups, even ones you&apos;re not in. Nothing is saved or sent. A match means a bill could
+                apply to a group, not that it will change any one person&apos;s life.
               </p>
 
               <fieldset className="space-y-2">
@@ -146,11 +142,11 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-medium">
                           <span>
                             {c.label}
-                            {count > 0 && <span className="ml-2 tabular-nums text-xs font-normal">({count})</span>}
+                            {count > 0 && <span className="ml-2 tabular-nums text-sm font-normal">({count})</span>}
                           </span>
-                          <span aria-hidden="true" className="tabular-nums text-xs group-open/cat:rotate-180">
-                            ▾
-                          </span>
+                          <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open/cat:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
+                            <path d="M3.5 5.5 7 9l3.5-3.5" />
+                          </svg>
                         </summary>
                         <ul className="space-y-0.5 pb-2">
                           {members.map((p) => (
@@ -258,7 +254,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           >
             {!index
               ? failed
-                ? "The group index couldn’t be loaded"
+                ? "These bills couldn’t be loaded"
                 : "Loading bills…"
               : matches.length === 0
                 ? "No bills found for these groups"
@@ -267,7 +263,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
 
           {failed && (
             <p className="measure">
-              Legislative data is unavailable right now. Try again later, or use the search above.
+              Something went wrong on our side. Try again in a few minutes, or use the search above.
             </p>
           )}
 
@@ -275,8 +271,8 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
             <div className="measure meta space-y-1 text-ink-muted">
               {matches.length > 0 && (
                 <p>
-                  {coverage.reviewed.toLocaleString("en-US")} checked against the bill text ·{" "}
-                  {coverage.unclassified.toLocaleString("en-US")} related by official subject, not yet checked
+                  {coverage.reviewed.toLocaleString("en-US")} analyzed ·{" "}
+                  {coverage.unclassified.toLocaleString("en-US")} related by topic, not yet analyzed
                 </p>
               )}
               {scopeNote.length > 0 && <p>Within your search: {scopeNote.join(", ")}.</p>}
@@ -286,10 +282,9 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           {index && matches.length === 0 && (
             <div className="measure space-y-2">
               <p>
-                No bill in this record is linked to {mode === "all" && selected.length > 1 ? "all of these groups" : "these groups"}{" "}
-                {levels.length < LEVELS.length ? "at the levels you chose" : ""}. That doesn&apos;t mean no bill
-                could apply: most bills haven&apos;t been checked yet, and official subjects don&apos;t name every
-                group.
+                We&apos;re still reviewing bills for {mode === "all" && selected.length > 1 ? "all of these groups together" : "these groups"}
+                {levels.length < LEVELS.length ? " at the levels you chose" : ""}. Most bills haven&apos;t been
+                analyzed yet, so a bill could still apply.
               </p>
               <ul className="ml-5 list-disc space-y-1">
                 {mode === "all" && selected.length > 1 && (
@@ -302,7 +297,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                 {!levels.includes("undetermined") && (
                   <li>
                     <button type="button" className="link" onClick={() => toggleLevel("undetermined")}>
-                      Include bills not yet checked
+                      Include bills not yet analyzed
                     </button>
                   </li>
                 )}

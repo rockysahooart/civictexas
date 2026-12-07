@@ -13,10 +13,10 @@ export function ParticipationList({ guidance, idPrefix = "involved" }: { guidanc
     <div className="space-y-10">
       <p className="type-record measure font-normal text-pretty">{guidance.lede}</p>
 
-      <ItemGroup id={`${idPrefix}-now`} title="Open now" items={guidance.now} />
+      <ItemGroup id={`${idPrefix}-now`} title="What you can do now" items={guidance.now} />
 
       {guidance.later.length > 0 ? (
-        <ItemGroup id={`${idPrefix}-later`} title="If it advances" items={guidance.later} muted />
+        <ItemGroup id={`${idPrefix}-later`} title="If the bill moves forward" items={guidance.later} muted />
       ) : (
         guidance.laterNote && (
           <section aria-labelledby={`${idPrefix}-later-heading`} className="space-y-2">
@@ -29,8 +29,8 @@ export function ParticipationList({ guidance, idPrefix = "involved" }: { guidanc
       )}
 
       <p className="measure text-sm text-ink-muted">
-        Links go to official government websites. Contacting officials happens there: we don&apos;t collect, store or
-        send anything for you. Links checked <span className="meta">{formatDate(PARTICIPATION_REVIEWED)}</span>.
+        Links go to official government websites. You contact officials there; we don&apos;t collect or send anything for
+        you. Links checked <span className="meta">{formatDate(PARTICIPATION_REVIEWED)}</span>.
       </p>
     </div>
   );
@@ -62,10 +62,10 @@ function ItemGroup({
             <div className="min-w-0 space-y-2">
               <p className="measure text-pretty">{item.body}</p>
               {item.links.length > 0 && (
-                <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <ul className="flex flex-wrap gap-x-5 gap-y-1">
                   {item.links.map((l) => (
                     <li key={l.href}>
-                      <a href={l.href} rel="external noreferrer" className="link inline-flex min-h-11 items-center sm:min-h-0">
+                      <a href={l.href} rel="external noreferrer" className="link inline-flex min-h-11 items-center sm:min-h-6">
                         {l.label}
                       </a>
                     </li>

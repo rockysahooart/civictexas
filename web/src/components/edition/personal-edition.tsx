@@ -3,7 +3,7 @@
 // same for everyone (/api/edition, no parameters) and the matching happens here, so nothing about a visitor's
 // life or work is ever sent.
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CHOICES, FACETS, INDUSTRIES, describeChoices, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
 import { possiblyRelated } from "@/lib/impact/lenses";
@@ -13,22 +13,24 @@ import type { EditionData } from "@/lib/impact/server";
 import { useEditionPrefs, useLastVisit } from "@/lib/edition-preferences";
 import { formatDate } from "@/lib/format";
 import { keepLastWordsTogether } from "@/lib/typography";
-import { cn } from "@/lib/utils";
 import { Story, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
-/** Stories shown in a section before "Show more". */
+/** Stories shown in a section before "Show more": a lead, two beside it, four below. */
 const FIRST = 7;
+const SIDE = 2;
 /** Longest headline set at the lead size. */
 export const LEAD_MAX = 110;
 
 const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "life" ? "circumstances" : "professions");
 
-function awaitingFor(data: EditionData, c: Choice): number {
-  return c.lens ? (data.awaiting[lensKind(c)][c.lens] ?? 0) : 0;
-}
-
 /* ---- The chooser and the two personal sections -------------------------------------------------------------- */
+
+const Check = () => (
+  <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M2 6.5 4.75 9 10 3" />
+  </svg>
+);
 
 export function PersonalEdition() {
   const { prefs, hydrated, toggle, setRemember, reset } = useEditionPrefs();
@@ -38,9 +40,10 @@ export function PersonalEdition() {
   const life = chosen.filter((c) => c.kind === "life");
   const work = chosen.filter((c) => c.kind === "work");
   const [editing, setEditing] = useState(false);
-  const open = editing || chosen.length === 0;
+  const none = !hydrated || chosen.length === 0;
+  const open = editing || none;
 
-  // How many verified bills each choice has, for the chooser and the coverage note.
+  // How many analyzed bills each choice has, for the coverage note.
   const counts = useMemo(() => {
     const out = new Map<string, number>();
     if (!data) return out;
@@ -56,32 +59,45 @@ export function PersonalEdition() {
     [data, prefs.choices],
   );
   const total = new Set([...lifeMatches, ...workMatches].map((m) => `${m.bill.session_id}-${m.bill.identifier}`)).size;
+  const who = describeChoices(prefs.choices);
 
   return (
     <>
       <section aria-labelledby="your-edition-heading" id="your-edition" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-3 lg:col-span-8 3xl:col-span-10">
-          <p className="type-label text-kraft">Your edition</p>
-          <h2 id="your-edition-heading" className="type-pillar">
-            {!hydrated || chosen.length === 0
-              ? "Tell TexCivic about your life and work"
-              : keepLastWordsTogether(`For someone who ${describeChoices(prefs.choices)}`)}
+        <div className="col-span-full space-y-3">
+          <h2 id="your-edition-heading" className="section-head type-pillar">
+            {none ? "Choose what applies to you" : "For you"}
           </h2>
-          <p className="type-lede measure" aria-live="polite">
-            {!hydrated || chosen.length === 0 ? (
-              "Choose what applies to you. The page changes as you choose, nothing is sent anywhere, and no account is needed."
+          <p id="your-edition-lede" className="type-lede measure" aria-live="polite">
+            {none ? (
+              "Pick anything that fits your life or work. This page will show the bills that could affect you. Your choices stay in this browser."
             ) : !data ? (
               "Finding the bills that could affect you…"
             ) : total === 0 ? (
-              "We’re still analyzing legislation relevant to your circumstances. Bills with the broadest reach are below, in What’s changing in Texas."
+              keepLastWordsTogether(`We’re still analyzing legislation relevant to your circumstances. You chose: someone who ${who}.`)
             ) : (
-              `${total} ${total === 1 ? "bill" : "bills"} with a reviewed, cited analysis could affect you.`
+              keepLastWordsTogether(
+                `${total} ${total === 1 ? "bill" : "bills"} could affect someone who ${who}.`,
+              )
             )}
           </p>
         </div>
 
-        {hydrated && chosen.length > 0 && (
-          <div className="col-span-full flex flex-wrap items-center gap-x-4 gap-y-2 lg:col-span-4 lg:self-end 3xl:col-span-6">
+        {!none && (
+          <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-3">
+            {!open && (
+              <ul aria-label="What you chose" className="choice-list choice-list--chosen">
+                {chosen.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" className="choice" aria-pressed="true" onClick={() => toggle(c.id)}>
+                      {c.label}
+                      <span aria-hidden="true" className="text-lg leading-none">×</span>
+                      <span className="sr-only">, remove</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <button
               type="button"
               className="button button-secondary"
@@ -89,39 +105,24 @@ export function PersonalEdition() {
               aria-controls="edition-chooser"
               onClick={() => setEditing((v) => !v)}
             >
-              {open ? "Done choosing" : "Change what applies to you"}
+              {open ? "Done" : "Change your interests"}
             </button>
-            <button type="button" className="link min-h-11" onClick={() => { reset(); setEditing(false); }}>
-              Reset
+            <button type="button" className="link min-h-11 text-sm" onClick={() => { reset(); setEditing(false); }}>
+              Clear all
             </button>
           </div>
         )}
 
-        {hydrated && chosen.length > 0 && !open && (
-          <ul aria-label="What you chose" className="col-span-full flex flex-wrap gap-2">
-            {chosen.map((c) => (
-              <li key={c.id}>
-                <button type="button" className="chip" aria-pressed="true" onClick={() => toggle(c.id)}>
-                  {c.label}
-                  <span aria-hidden="true" className="chip__x">×</span>
-                  <span className="sr-only">: remove</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div id="edition-chooser" hidden={!open} className="col-span-full">
+        <div id="edition-chooser" hidden={!open} className="col-span-full lg:col-span-10 3xl:col-span-12">
           <Chooser
             chosen={prefs.choices}
-            counts={data ? counts : null}
             onToggle={(id) => {
-              // Choosing keeps the choices open; they fold into chips only for a returning visitor.
+              // Choosing keeps the choices open; they fold away only for a returning visitor or on "Done".
               setEditing(true);
               toggle(id);
             }}
           />
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
@@ -129,12 +130,10 @@ export function PersonalEdition() {
                 onChange={(e) => setRemember(e.target.checked)}
                 className="size-5 accent-[var(--ink)]"
               />
-              Remember my choices on this device
+              Remember on this device
             </label>
             <p className="text-ink-muted">
-              {keepLastWordsTogether(
-                "Kept only in this browser. Not in the address, a cookie, analytics or our logs.",
-              )}{" "}
+              Nothing you choose is sent to us.{" "}
               <Link href="/transparency#personalization" className="link">
                 How this works
               </Link>
@@ -144,7 +143,7 @@ export function PersonalEdition() {
 
         {state.status === "error" && (
           <div role="alert" className="col-span-full measure space-y-2">
-            <p>The bills couldn’t be loaded. Your choices are safe in this browser.</p>
+            <p>The bills couldn’t be loaded. Your choices are still saved in this browser.</p>
             <button type="button" className="button button-secondary" onClick={retry}>
               Try again
             </button>
@@ -157,7 +156,7 @@ export function PersonalEdition() {
       {data && life.length > 0 && (
         <EditionSection
           id="your-life"
-          title="What could affect your life"
+          title="Bills that could affect your life"
           matches={lifeMatches}
           empty="We’re still analyzing legislation relevant to your circumstances."
         />
@@ -165,7 +164,7 @@ export function PersonalEdition() {
       {data && work.length > 0 && (
         <EditionSection
           id="your-work"
-          title="What could affect your profession"
+          title="Bills that could affect your work"
           matches={workMatches}
           empty="We’re still analyzing legislation relevant to your circumstances."
         />
@@ -174,29 +173,22 @@ export function PersonalEdition() {
   );
 }
 
-function Chooser({
-  chosen,
-  counts,
-  onToggle,
-}: {
-  chosen: string[];
-  counts: Map<string, number> | null;
-  onToggle: (id: string) => void;
-}) {
+function Chooser({ chosen, onToggle }: { chosen: string[]; onToggle: (id: string) => void }) {
   const showOccupations = (industry: string) =>
     chosen.includes(industry) || chosen.some((id) => CHOICES.get(id)?.parent === industry);
+  const openIndustries = INDUSTRIES.filter((i) => i.occupations.length > 0 && showOccupations(i.choice.id));
   return (
-    <div className="space-y-10">
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <div className="space-y-4">
         <h3 className="type-section">Your life</h3>
-        <div className="chooser-grid">
+        <div className="choice-facets">
           {FACETS.map((facet) => (
-            <fieldset key={facet.id} className="min-w-0">
-              <legend className="type-label pb-1 text-ink-muted">{facet.label}</legend>
-              <ul>
+            <fieldset key={facet.id} className="choice-group min-w-0">
+              <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">{facet.label}</legend>
+              <ul className="choice-list clear-left md:clear-none">
                 {facet.choices.map((c) => (
                   <li key={c.id}>
-                    <ChoiceBox choice={c} on={chosen.includes(c.id)} count={counts?.get(c.id)} onToggle={onToggle} />
+                    <ChoiceBox choice={c} on={chosen.includes(c.id)} onToggle={onToggle} />
                   </li>
                 ))}
               </ul>
@@ -204,108 +196,76 @@ function Chooser({
           ))}
         </div>
       </div>
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h3 className="type-section">Your work</h3>
-        <p className="measure text-sm text-ink-muted">
-          {keepLastWordsTogether(
-            "Choose your field. Where it lists occupations, choosing one adds what the bill says about your occupation to what it says about your field.",
-          )}
-        </p>
-        <fieldset className="min-w-0">
-          <legend className="sr-only">Your field</legend>
-          <ul className="chooser-grid">
-            {INDUSTRIES.map(({ choice, occupations }) => (
-              <li key={choice.id} className="min-w-0">
-                <ChoiceBox
-                  choice={choice}
-                  on={chosen.includes(choice.id)}
-                  count={counts?.get(choice.id)}
-                  onToggle={onToggle}
-                />
-                {occupations.length > 0 && showOccupations(choice.id) && (
-                  <fieldset className="ml-8 border-l border-rule pl-3">
-                    <legend className="type-label pt-1 text-ink-muted">Occupation (optional)</legend>
-                    <ul>
-                      {occupations.map((o) => (
-                        <li key={o.id}>
-                          <ChoiceBox choice={o} on={chosen.includes(o.id)} count={counts?.get(o.id)} onToggle={onToggle} />
-                        </li>
-                      ))}
-                    </ul>
-                  </fieldset>
-                )}
+        <fieldset className="choice-group min-w-0">
+          <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">Your field</legend>
+          <ul className="choice-list clear-left md:clear-none">
+            {INDUSTRIES.map(({ choice }) => (
+              <li key={choice.id}>
+                <ChoiceBox choice={choice} on={chosen.includes(choice.id)} onToggle={onToggle} />
               </li>
             ))}
           </ul>
         </fieldset>
+        {openIndustries.map(({ choice, occupations }) => (
+          <fieldset key={choice.id} className="choice-group min-w-0">
+            <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">
+              Your job, if listed <span className="sr-only">in {choice.label}</span>
+            </legend>
+            <ul className="choice-list clear-left md:clear-none">
+              {occupations.map((o) => (
+                <li key={o.id}>
+                  <ChoiceBox choice={o} on={chosen.includes(o.id)} onToggle={onToggle} />
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        ))}
       </div>
     </div>
   );
 }
 
-function ChoiceBox({
-  choice,
-  on,
-  count,
-  onToggle,
-}: {
-  choice: Choice;
-  on: boolean;
-  count: number | undefined;
-  onToggle: (id: string) => void;
-}) {
-  const id = useId();
+function ChoiceBox({ choice, on, onToggle }: { choice: Choice; on: boolean; onToggle: (id: string) => void }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1.5">
-      <input
-        type="checkbox"
-        checked={on}
-        onChange={() => onToggle(choice.id)}
-        className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
-        aria-describedby={count !== undefined ? `${id}-n` : undefined}
-      />
-      <span className="min-w-0">
-        <span className={cn("block leading-[1.35]", on ? "font-semibold" : "font-medium")}>
-          {keepLastWordsTogether(choice.label)}
-        </span>
-        {count !== undefined && (
-          <span id={`${id}-n`} className="meta block text-ink-muted">
-            {count === 0 ? "Still being analyzed" : `${count} ${count === 1 ? "bill" : "bills"} analyzed`}
-          </span>
-        )}
+    <label className="choice">
+      <input type="checkbox" checked={on} onChange={() => onToggle(choice.id)} />
+      <span aria-hidden="true" className="choice__mark">
+        <Check />
       </span>
+      {choice.label}
     </label>
   );
 }
 
 /**
  * One short statement of what the edition is built from, and what it can't say yet. A choice with nothing
- * analyzed is named, with what's waiting, so an empty result never reads as "nothing affects you".
+ * analyzed is named, so an empty result never reads as "nothing affects you".
  */
 function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Choice[]; counts: Map<string, number> }) {
   const [related, setRelated] = useState(false);
   const empty = chosen.filter((c) => (counts.get(c.id) ?? 0) === 0);
   const lenses = [...new Map(chosen.filter((c) => c.lens).map((c) => [`${lensKind(c)}:${c.lens}`, c])).values()];
-  const waiting = lenses.reduce((n, c) => n + awaitingFor(data, c), 0);
   return (
-    <div className="col-span-full measure space-y-2 text-[0.9375rem] leading-[1.5]">
+    <div className="col-span-full measure space-y-1 text-[0.9375rem] leading-[1.55] text-ink-muted">
+      {empty.length > 0 && (
+        <p className="text-ink">
+          {keepLastWordsTogether(`We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`)}
+        </p>
+      )}
       <p>
         {keepLastWordsTogether(
-          `Built from the ${data.bills.length} bills whose reviewed summary says, citing the text, who they affect and how, out of ${data.total.toLocaleString("en-US")} on record.` +
-            (empty.length > 0
-              ? ` We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`
-              : "") +
-            " A bill that isn’t listed hasn’t been ruled out: it may not be analyzed yet." +
-            (waiting > 0 ? " Bills on related subjects are waiting for analysis." : ""),
+          `So far we’ve analyzed ${data.bills.length} of the ${data.total.toLocaleString("en-US")} bills filed. A bill that isn’t listed may not be analyzed yet.`,
         )}
       </p>
       {lenses.length > 0 && (
-        <p className="flex flex-wrap gap-x-4">
-          <button type="button" className="link min-h-11" aria-expanded={related} onClick={() => setRelated((v) => !v)}>
-            {related ? "Hide possibly related bills" : "Possibly related bills, not yet analyzed"}
+        <p className="flex flex-wrap gap-x-5">
+          <button type="button" className="link min-h-11 text-ink" aria-expanded={related} onClick={() => setRelated((v) => !v)}>
+            {related ? "Hide related bills" : "Related bills not yet analyzed"}
           </button>
-          <Link href={AWAITING_PATH} className="link inline-flex min-h-11 items-center">
-            What “awaiting analysis” means
+          <Link href={AWAITING_PATH} className="link inline-flex min-h-11 items-center text-ink">
+            What “not yet analyzed” means
           </Link>
         </p>
       )}
@@ -321,11 +281,11 @@ const listOf = (items: string[]) =>
 function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
   const { state, retry } = useBriefingIndex(true);
   const [shown, setShown] = useState(20);
-  if (state.status === "loading") return <p className="meta text-ink-muted">Loading…</p>;
+  if (state.status === "loading") return <p className="meta text-ink-muted" role="status">Loading related bills…</p>;
   if (state.status === "error")
     return (
       <p role="alert">
-        Couldn’t load them.{" "}
+        The related bills couldn’t be loaded.{" "}
         <button type="button" className="link" onClick={retry}>
           Try again
         </button>
@@ -337,18 +297,18 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
     chosen.map((c) => ({ kind: lensKind(c), id: c.lens! })),
   );
   return (
-    <section aria-labelledby="possibly-related" className="space-y-3 border-t border-rule pt-4">
+    <section aria-labelledby="possibly-related" className="space-y-3 pt-4 text-ink">
       <h3 id="possibly-related" className="type-subsection">
-        Possibly related: {bills.length.toLocaleString("en-US")} {bills.length === 1 ? "bill" : "bills"} awaiting analysis
+        Possibly related: {bills.length.toLocaleString("en-US")} {bills.length === 1 ? "bill" : "bills"} not yet analyzed
       </h3>
-      <p className="text-sm text-ink-muted">
+      <p className="text-ink-muted">
         {keepLastWordsTogether(
-          "The Legislature files these under subjects related to what you chose. No reviewed analysis says who they affect or how, so they aren’t in your edition.",
+          "The Legislature lists these under topics close to what you chose. We haven’t analyzed them yet, so we can’t say whether or how they affect you.",
         )}
       </p>
       <ul className="space-y-2">
         {bills.slice(0, shown).map((b) => (
-          <li key={`${b.session_id}-${b.identifier}`} className="text-sm">
+          <li key={`${b.session_id}-${b.identifier}`}>
             <Link href={billHref(b)} className="link font-semibold">
               {b.identifier}
             </Link>{" "}
@@ -357,7 +317,7 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
         ))}
       </ul>
       {bills.length > shown && (
-        <button type="button" className="link min-h-11 text-sm" onClick={() => setShown((n) => n + 40)}>
+        <button type="button" className="link min-h-11" onClick={() => setShown((n) => n + 40)}>
           Show more ({bills.length - shown} left)
         </button>
       )}
@@ -388,20 +348,27 @@ function EditionSection({
   const leadAt = Math.max(0, matches.slice(0, 4).findIndex((m) => m.bill.analysis.headline.length <= LEAD_MAX));
   const lead = matches[leadAt];
   const rest = matches.filter((_, i) => i !== leadAt);
-  const side = rest.slice(0, FIRST - 1);
+  const side = rest.slice(0, SIDE);
+  const below = rest.slice(SIDE, FIRST - 1);
   const more = rest.slice(FIRST - 1);
   return (
-    <section aria-labelledby={`${id}-heading`} id={id} className="grid-page gap-y-8">
+    <section aria-labelledby={`${id}-heading`} id={id} className="grid-page gap-y-10">
       <h2 id={`${id}-heading`} className="section-head type-pillar col-span-full">
         {title}
-        {matches.length > 0 && <span className="meta ml-3 align-middle font-normal text-ink-muted">{matches.length}</span>}
+        {matches.length > 0 && " "}
+        {matches.length > 0 && (
+          <span className="ml-2 align-middle text-base font-normal tracking-normal text-ink-muted tabular-nums">
+            {matches.length}
+            <span className="sr-only"> {matches.length === 1 ? "bill" : "bills"}</span>
+          </span>
+        )}
       </h2>
       {matches.length < LIMITED && (
-        <p className="col-span-full measure">
-          {matches.length === 0 ? empty : "Analysis of bills relevant to this is still limited."} Bills with the broadest
-          reach are in{" "}
+        <p className="col-span-full measure -mt-4">
+          {matches.length === 0 ? empty : "We’ve analyzed only a few bills on this so far."} Bills that reach the most
+          people are in{" "}
           <a href="#texas" className="link whitespace-nowrap">
-            What’s changing in Texas
+            What’s happening in Texas
           </a>
           .
         </p>
@@ -416,7 +383,7 @@ function EditionSection({
             className="col-span-full lg:col-span-7 3xl:col-span-9"
           />
           {side.length > 0 && (
-            <ul className="story-columns col-span-full content-start lg:col-span-5 3xl:col-span-7">
+            <ul className="col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
               {side.map((m) => (
                 <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
                   <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
@@ -424,20 +391,20 @@ function EditionSection({
               ))}
             </ul>
           )}
-          {more.length > 0 && (
-            <div className="col-span-full space-y-8">
-              {all && (
-                <ul className="story-columns">
-                  {more.map((m) => (
-                    <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
-                      <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
-                    </li>
-                  ))}
-                </ul>
+          {(below.length > 0 || more.length > 0) && (
+            <div className="col-span-full space-y-10">
+              <ul className="story-columns">
+                {[...below, ...(all ? more : [])].map((m) => (
+                  <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
+                    <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
+                  </li>
+                ))}
+              </ul>
+              {more.length > 0 && (
+                <button type="button" className="button button-secondary" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+                  {all ? "Show fewer" : `Show ${more.length} more`}
+                </button>
               )}
-              <button type="button" className="button button-secondary" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-                {all ? "Show fewer" : `Show ${more.length} more`}
-              </button>
             </div>
           )}
         </>
@@ -463,15 +430,13 @@ export function PersonalLater() {
       <section aria-labelledby="new-proposals-heading" id="new-proposals" className="grid-page gap-y-6">
         <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
           <h2 id="new-proposals-heading" className="section-head type-section">
-            New proposals relevant to you
+            New bills for you
           </h2>
-          <p className="text-sm text-ink-muted">
-            {keepLastWordsTogether("Filed in the last 14 days, by the official filing date. A filed bill is a proposal, not a law.")}
-          </p>
+          <p className="text-ink-muted">Filed in the last 14 days.</p>
         </div>
         <div className="col-span-full lg:col-span-8 3xl:col-span-11">
           {fresh.length === 0 ? (
-            <p className="measure">No bill filed in the last 14 days has a complete analysis that names what you chose.</p>
+            <p className="measure">None of the bills filed in the last 14 days that we’ve analyzed are about what you chose.</p>
           ) : (
             <ul className="story-columns">
               {fresh.slice(0, 8).map((m) => (
@@ -488,15 +453,13 @@ export function PersonalLater() {
         <section aria-labelledby="since-heading" id="since-last-visit" className="grid-page gap-y-6">
           <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
             <h2 id="since-heading" className="section-head type-section">
-              Developments since your last visit
+              What’s new since your last visit
             </h2>
-            <p className="text-sm text-ink-muted">
-              {keepLastWordsTogether(`Official filings and actions after ${formatDate(since)}, for what you chose.`)}
-            </p>
+            <p className="text-ink-muted">{keepLastWordsTogether(`New filings and official actions since ${formatDate(since)}.`)}</p>
           </div>
           <div className="col-span-full lg:col-span-8 3xl:col-span-11">
             {developments.length === 0 ? (
-              <p className="measure">No new official filings or actions on these bills since then.</p>
+              <p className="measure">Nothing new on these bills since then.</p>
             ) : (
               <ul className="story-columns">
                 {developments.slice(0, 12).map(({ match, kind }) => (
@@ -505,7 +468,7 @@ export function PersonalLater() {
                       bill={match.bill}
                       evidence={match.evidence}
                       size="brief"
-                      note={kind === "filed" ? "Newly filed" : "New official action"}
+                      note={kind === "filed" ? "Newly filed" : "New action"}
                     />
                   </li>
                 ))}

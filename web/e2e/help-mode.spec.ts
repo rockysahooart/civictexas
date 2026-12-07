@@ -66,7 +66,7 @@ test.describe("Help Mode", () => {
     await page.getByRole("switch", { name: "Help Mode" }).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
-    await page.getByRole("link", { name: "Search bills" }).first().click();
+    await page.getByRole("link", { name: "Search", exact: true }).first().click();
     await expect(page).toHaveURL(/\/bills/);
     await expect(page.locator("html")).toHaveAttribute("data-help", "on");
     await expect(page.getByRole("switch", { name: "Help Mode" })).toHaveAttribute("aria-checked", "true");
@@ -84,10 +84,10 @@ test.describe("Help Mode", () => {
     // Essential information never depends on Help Mode.
     await page.context().addCookies([{ name: "ct_help", value: "off", url: baseURL! }]);
     await page.reload();
-    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
+    await expect(page.locator("#status").getByText(/^Became law/)).toBeVisible();
     // The official source stays visible without opening any panel.
     await expect(page.locator("header").getByRole("link", { name: "Texas Legislature Online" })).toBeVisible();
-    await expect(page.locator("#status").getByText("Effective date", { exact: true }).first()).toBeVisible();
+    await expect(page.locator("#status").getByText("When it takes effect", { exact: true }).first()).toBeVisible();
   });
 
   test("definitions open by click or keyboard and close with Escape", async ({ page, baseURL }) => {
@@ -108,12 +108,12 @@ test.describe("Help Mode", () => {
   test("status guidance matches the official record", async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
     await page.goto("/bills/89R/HB2");
-    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
+    await expect(page.locator("#status").getByText(/^Became law/)).toBeVisible();
     await expect(page.getByText(/official history says "See remarks for effective date"/)).toBeVisible();
     await page.goto("/bills/90R/HB101");
-    await expect(page.getByText("Proposed — not law")).toBeVisible();
+    await expect(page.getByText("Proposed, not law", { exact: true })).toBeVisible();
     await expect(page.getByText(/official history (records|says)/)).toHaveCount(0); // no effective date for a proposal
     await page.goto("/bills/89R/HJR1");
-    await expect(page.getByText(/needs voter approval|Did not become law|not law/).first()).toBeVisible();
+    await expect(page.getByText(/needs voter approval|did not become law|not law/i).first()).toBeVisible();
   });
 });

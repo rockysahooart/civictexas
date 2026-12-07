@@ -16,18 +16,20 @@ for (const width of [390, 768, 1280, 1920]) {
   });
 }
 
-test("hierarchy: a story leads with what could change, then who, then status, then the identifier and source", async ({ page }) => {
+test("hierarchy: a story leads with what could change, then who, then status and identifier, then the source", async ({ page }) => {
   await page.goto("/");
   const story = page.locator("#texas article").first();
   const order = await story.evaluate((el) => {
     const y = (sel: string) => el.querySelector(sel)?.getBoundingClientRect().top ?? -1;
     return {
       headline: y("h3"),
-      who: y("ul"),
-      status: y("p.meta"),
-      source: y('a[rel="external"]'),
+      who: y(".story__who, .why-for-you"),
+      status: y(".story__status"),
+      // The official title and Texas Legislature Online link are under "Details".
+      source: y("details.disclosure"),
     };
   });
+  await expect(story.locator('details.disclosure a[rel="external"]')).toHaveAttribute("href", /capitol\.texas\.gov/);
   expect(order.headline).toBeGreaterThanOrEqual(0);
   expect(order.who).toBeGreaterThan(order.headline);
   expect(order.status).toBeGreaterThan(order.who);
@@ -43,7 +45,7 @@ test("search and the register are one step down; Help Mode doesn't grow the head
   const front = page.locator('section[aria-labelledby="front"]');
   await expect(front.getByRole("search")).toHaveCount(0);
   expect((await page.locator("#home-q").boundingBox())!.y).toBeGreaterThan((await page.locator("#texas").boundingBox())!.y);
-  await expect(page.getByRole("link", { name: "The register of every bill" })).toHaveAttribute("href", "/bills");
+  await expect(page.locator("#find").getByRole("link", { name: "All bills", exact: true })).toHaveAttribute("href", "/bills");
   const off = (await front.boundingBox())!.height;
   await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
   await page.reload();

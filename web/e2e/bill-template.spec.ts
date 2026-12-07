@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Every bill page uses one composition, whatever its status, summary or length;
 // Help Mode slips sit in the margin on desktop and never move the reading text.
 const BILLS = ["/bills/90R/HB1353", "/bills/89R/HB2", "/bills/90R/HJR83"];
-const ORDER = ["meaning", "status", "impact", "involved", "record"];
+const ORDER = ["meaning", "impact", "status", "involved", "record"];
 
 for (const href of BILLS) {
   test(`${href}: same sections in the same order`, async ({ page }) => {
@@ -35,7 +35,7 @@ for (const width of [1440, 1920]) {
     expect(on.height).toBe(off.height);
     const note = (await page.locator("#status").getByRole("complementary", { name: /Help:/ }).first().boundingBox())!;
     expect(note.x).toBeGreaterThanOrEqual(on.x + on.width);
-    await expect(page.getByText("Help Mode on", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^Help Mode is on\./)).toBeVisible();
   });
 }
 

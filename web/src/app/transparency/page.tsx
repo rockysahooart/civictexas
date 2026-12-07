@@ -6,7 +6,6 @@ import { formatDateTime, staleAfterHours } from "@/lib/format";
 import { getFreshness, getSessions, type Freshness, type Session } from "@/lib/bills";
 import { parseUpstreamCursor, recordFreshness, sessionUpdateState } from "@/lib/freshness";
 import { PageHeader } from "@/components/admin/page-header";
-import { folderKicker } from "@/config/folders";
 
 export const metadata: Metadata = {
   title: TRANSPARENCY.label,
@@ -27,7 +26,7 @@ const SECTIONS = [
   { id: "summaries", label: "Plain-language summaries" },
   { id: "accuracy", label: "Accuracy and review" },
   { id: "corrections", label: "Reporting errors and corrections" },
-  { id: "personalization", label: "Your edition" },
+  { id: "personalization", label: "How For you works" },
   { id: "privacy", label: "Privacy" },
   { id: "disclaimer", label: "Legal disclaimer" },
 ];
@@ -111,7 +110,6 @@ export default async function TransparencyPage() {
   return (
     <article className="space-y-12">
       <PageHeader
-        kicker={folderKicker(TRANSPARENCY.path)}
         title={TRANSPARENCY.label}
         lead={<p>Where our records come from, how current they are, how we present them and what they don&apos;t include.</p>}
       />
@@ -135,7 +133,7 @@ export default async function TransparencyPage() {
       <div className="col-span-full flex flex-col gap-12 lg:col-span-8 lg:col-start-5 3xl:col-span-12 3xl:col-start-5 3xl:block 3xl:columns-2 3xl:gap-x-[var(--grid-gap)] 3xl:[&>*]:mb-12 3xl:[&>*]:break-inside-avoid">
       <Section id="independence">
         <p>
-          {BRAND.name} is an independent, nonpartisan project. It is <strong>not affiliated</strong> with the State of
+          {BRAND.name} is an independent, nonpartisan project. It isn&apos;t affiliated with the State of
           Texas, the Texas Legislature, the Texas Legislative Council, any government agency or any political party, and
           it does not use official seals or state branding. It receives no funding from campaigns, parties or advocacy
           groups.
@@ -168,7 +166,7 @@ export default async function TransparencyPage() {
           , matched to the record votes in each bill&apos;s history by record number.
         </p>
         <p>
-          <strong>Supplementary source.</strong> Each member&apos;s party and district come from{" "}
+          Supplementary source: Each member&apos;s party and district come from{" "}
           <a href="https://openstates.org/" className="link">
             Open States
           </a>
@@ -206,7 +204,7 @@ export default async function TransparencyPage() {
           <li>
             Records are checked against the official files {COVERAGE.frequency}. Only bills the Council lists as recently
             changed are downloaded again. The Council generally refreshes its files once a day, so this site is{" "}
-            <strong>not real time</strong>.
+            not real time.
           </li>
           <li>
             A separate monitor looks at these checks twice an hour. If a scheduled check is missed, it starts a catch-up
@@ -249,13 +247,13 @@ export default async function TransparencyPage() {
           than guessed.
         </p>
         <p>
-          <strong>Proposed is never described as law.</strong> A bill becomes law only after it passes both chambers in
+          Proposed is never described as law. A bill becomes law only after it passes both chambers in
           the same form and the Governor signs it or lets it become law without a signature. Proposed constitutional
           amendments also need voter approval. When a regular session ends, bills that hadn&apos;t passed both chambers
           are shown as not passed.
         </p>
         <p>
-          <strong>Effective dates are never calculated.</strong> We show the effective date only as the official history
+          Effective dates are never calculated. We show the effective date only as the official history
           records it, such as &ldquo;Effective on 9/1/25&rdquo; or &ldquo;Effective immediately&rdquo;. When the history
           says &ldquo;See remarks for effective date&rdquo;, the date varies by section or depends on a condition, and the
           page says to read the enrolled text. When no date is recorded, the page says so.
@@ -334,8 +332,8 @@ export default async function TransparencyPage() {
 
       <Section id="summaries">
         <p>
-          <strong>Plain-language summaries are drafted with AI.</strong> They appear on some bills under &ldquo;What does
-          it mean?&rdquo; and &ldquo;How could it affect you?&rdquo;, with one line naming the version of the bill they
+          Plain-language summaries are drafted with AI. They appear on some bills under &ldquo;What it
+          would do&rdquo; and &ldquo;Who it could affect&rdquo;, with one line naming the version of the bill they
           describe and when they were published, and a link to this page. This page is where their use of AI, checks,
           review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
           Mode notes are written by people, and bill text is the official text.
@@ -343,7 +341,7 @@ export default async function TransparencyPage() {
         <p>How a summary is made:</p>
         <ol className="ml-5 list-decimal space-y-2">
           <li>
-            <strong>Drafting.</strong> A large language model, Anthropic&apos;s Claude, writes a draft from one official
+            Drafting: A large language model, Anthropic&apos;s Claude, writes a draft from one official
             version of the bill as published by the Texas Legislative Council (its web text, or text read from the
             official PDF when that is all that was published), its record details (caption, session, status), the code
             sections the text says it amends or repeals, and the official fiscal note when there is one. It is told to use
@@ -351,14 +349,14 @@ export default async function TransparencyPage() {
             and to say what the text leaves unclear.
           </li>
           <li>
-            <strong>Automated checks.</strong> Every statement must cite the bill section it comes from with an exact
+            Automated checks: Every statement must cite the bill section it comes from with an exact
             quote. Software checks each quote against the official text and rejects the draft if any quote doesn&apos;t
             match, if it cites a section the bill doesn&apos;t have, if it presents a proposal as law, or if it takes a
             side. It also rejects a draft that says a bill applies to people by income, sex, gender, sexual orientation,
             race or immigration status unless a quoted passage of the bill names that.
           </li>
           <li>
-            <strong>Approval.</strong> Drafts that fail any check are never shown. Drafts that pass are published only
+            Approval: Drafts that fail any check are never shown. Drafts that pass are published only
             when the person who runs {BRAND.name} approves them. The first summaries were also compared, statement by
             statement, with the official text before approval, with help from an AI tool. Most summaries on the site,
             including all published on December 5 and 6, 2026, were approved after passing the automated checks,
@@ -366,7 +364,7 @@ export default async function TransparencyPage() {
             member checks the summaries.
           </li>
           <li>
-            <strong>Withdrawal.</strong> When the official text of that version changes, its summary is withdrawn
+            Withdrawal: When the official text of that version changes, its summary is withdrawn
             automatically until a new one passes the checks and is approved.
           </li>
         </ol>
@@ -382,7 +380,7 @@ export default async function TransparencyPage() {
             the bill sections behind each statement.
           </li>
           <li>
-            &ldquo;How could it affect you?&rdquo; describes possible relevance, not whether the law applies to you. Each
+            &ldquo;Who it could affect&rdquo; describes possible relevance, not whether the law applies to you. Each
             group is marked as stated in the bill or inferred from it. Nothing here is legal advice.
           </li>
           <li>
@@ -419,7 +417,7 @@ export default async function TransparencyPage() {
 
       <Section id="corrections">
         <p>
-          Every bill page has a <strong>Report a problem with this information</strong> form at the bottom. No account is
+          Every bill page has a &ldquo;Report a mistake&rdquo; form at the bottom. No account is
           needed. Reports are stored privately for review; we don&apos;t publish a response time.
         </p>
         <p>
@@ -438,35 +436,34 @@ export default async function TransparencyPage() {
 
       <Section id="personalization">
         <p>
-          The front page is an edition built from the same public record as every other page. A bill appears on it
-          only when its reviewed summary of the current text gives a plain-language summary, names at least one group
+          For you is built from the same public record as every other page. A bill appears there only when its reviewed summary of the current text gives a plain-language summary, names at least one group
           it affects and how, cites the bill text for that, and the record gives its current status. Headlines are
           taken from that summary&apos;s own first sentences, with the bill number moved to the end.
         </p>
         <ul className="ml-5 list-disc space-y-2">
           <li>
-            A bill is in your edition when its reviewed summary classifies an impact on a group you chose, or names a
-            group you chose (for example &ldquo;tenants&rdquo; for someone who rents) with a cited effect. Each story
+            A bill is shown to you when its reviewed summary classifies an impact on a group you chose, or names a
+            group you chose (for example &ldquo;tenants&rdquo; for someone who rents) with a cited effect. Each bill
             says which, in the summary&apos;s words. An occupation includes its field: a bill that names hospitals is
             shown to a nurse, and says it named hospitals rather than nurses.
           </li>
           <li>
-            Impacts are marked <strong>direct</strong>, <strong>conditional</strong> (with the condition) or{" "}
-            <strong>indirect</strong>, and summaries written since December 2026 also say how an impact would reach
+            Impacts are marked &ldquo;direct&rdquo;, &ldquo;conditional&rdquo; (with the condition) or{" "}
+            &ldquo;indirect&rdquo;, and summaries written since December 2026 also say how an impact would reach
             people: rights and duties, household costs, work and business operations, wider economic effects, or the
             community. Wider economic effects are described as possibilities the text supports, never as outcomes.
           </li>
           <li>
-            Official subjects, keywords and anything about you never place a bill in an edition. Bills filed under a
+            Official subjects, keywords and anything about you never place a bill in For you. Bills filed under a
             related subject whose analysis isn&apos;t complete are listed separately as{" "}
-            <strong>possibly related</strong>, and counted on{" "}
+            &ldquo;related, not yet analyzed&rdquo;, and counted on{" "}
             <Link href="/awaiting-impact-analysis" className="link">
-              Awaiting impact analysis
+              Bills not yet analyzed
             </Link>
             . A missing bill is never evidence that nothing affects you.
           </li>
           <li>
-            &ldquo;What&apos;s changing in Texas&rdquo; is the same for everyone. It is chosen by how many groups the
+            &ldquo;What&apos;s happening in Texas&rdquo; is the same for everyone. It is chosen by how many groups the
             reviewed analysis says a bill could reach, one part of life at a time, never by party, sponsor or
             popularity.
           </li>
@@ -476,7 +473,7 @@ export default async function TransparencyPage() {
           </li>
           <li>
             Your choices, and the date of your last visit, are kept in this browser only (or only in the open tab, if
-            you untick &ldquo;Remember&rdquo;). They aren&apos;t sent to us, put in the page address, a cookie,
+            you untick &ldquo;Remember on this device&rdquo;). They aren&apos;t sent to us, put in the page address, a cookie,
             analytics or a log. The bills they are compared with are the same for every visitor, fetched with no
             parameters.
           </li>
@@ -495,9 +492,9 @@ export default async function TransparencyPage() {
             every day. It is used only to limit abuse; your address itself is not stored.
           </li>
           <li>
-            The groups you choose under &ldquo;Who it affects&rdquo;, and what you choose for your edition on the
-            front page, are matched in your browser. Edition choices are kept in this browser only, and only if you
-            leave &ldquo;Remember&rdquo; ticked. Neither is added to the page address or sent to us; the bills they
+            The groups you choose under &ldquo;Find bills by who they could affect&rdquo;, and what you choose on For
+            you, are matched in your browser. Your For you choices are kept in this browser only, and only if you
+            leave &ldquo;Remember on this device&rdquo; ticked. Neither is added to the page address or sent to us; the bills they
             are matched against are the same for every visitor.
           </li>
           <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>

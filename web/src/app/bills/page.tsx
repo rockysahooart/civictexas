@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { keepLastWordsTogether } from "@/lib/typography";
 import { COVERAGE } from "@/config/coverage";
-import { folderKicker } from "@/config/folders";
 import { PageHeader } from "@/components/admin/page-header";
 import { DirectoryEntry } from "@/components/directory/directory-entry";
 import { ImpactDirectory } from "@/components/directory/impact-directory";
@@ -33,9 +33,10 @@ import {
   parseBillSlug,
 } from "@/lib/search-params";
 import { STATUS_LABELS, statusLabel } from "@/lib/status";
+import { getImpactIndex } from "@/lib/impact/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Legislation" };
+export const metadata: Metadata = { title: "All bills" };
 
 const topicName = (t: string) => t.replace(/\s*\([A-Z]\d+\)$/, "");
 
@@ -56,12 +57,17 @@ export default async function BillsPage({
 
   let data;
   try {
-    const [sessions, topics, results, freshness] = await Promise.all([
+    const [sessions, topics, results, freshness, index] = await Promise.all([
       getSessions(),
       getTopics(filters.session),
       searchBills(filters),
       getFreshness(),
+      // Plain-language headlines for analyzed bills. The directory works without them.
+      getImpactIndex().catch(() => null),
     ]);
+    const headlines = new Map(
+      (index?.bills ?? []).flatMap((b) => (b.analysis ? [[`${b.session_id}-${b.identifier}`, b.analysis.headline] as const] : [])),
+    );
     // The record shown in the preview pane (desktop): the one asked for, else the first result.
     const asked =
       typeof raw.preview === "string"
@@ -85,12 +91,12 @@ export default async function BillsPage({
       const b = results.bills[0];
       preview = await getBillPreview(b.session_id, b.bill_type, b.bill_number);
     }
-    data = { sessions, topics, results, freshness, preview };
+    data = { sessions, topics, results, freshness, preview, headlines };
   } catch (error) {
     if (error instanceof DataUnavailableError) {
       return (
         <div className="space-y-6">
-          <h1 className="type-title">Legislation</h1>
+          <h1 className="type-title">All bills</h1>
           <DataUnavailable />
         </div>
       );
@@ -98,7 +104,7 @@ export default async function BillsPage({
     throw error;
   }
 
-  const { sessions, topics, results, freshness, preview } = data;
+  const { sessions, topics, results, freshness, preview, headlines } = data;
   const totalPages = Math.max(1, Math.ceil(results.total / PAGE_SIZE));
   const base = {
     q: filters.q,
@@ -159,7 +165,11 @@ export default async function BillsPage({
       {/* Figma 14: title, lead and search in columns 1–8; the help rail starts level with the title in columns 9–12. */}
       <div className="grid-page gap-y-[var(--space-stack)]">
         <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full">
-          <PageHeader kicker={folderKicker("/bills")} title="Legislation" meta={<CoverageNotice checked={checkedLine} />} />
+          <PageHeader
+            title="All bills"
+            lead={keepLastWordsTogether("Every bill we have from the Texas Legislature. Search by number or words, or find bills by who they could affect.")}
+            meta={<CoverageNotice checked={checkedLine} />}
+          />
 
           <form
             method="get"
@@ -169,13 +179,9 @@ export default async function BillsPage({
             aria-label="Search bills"
             className="scroll-mt-28 space-y-4 pt-[var(--space-stack)]"
           >
-            {/* A02 "Search request": a part rule and label, the field, then filters. No box. */}
-            <p aria-hidden="true" className="part-bar">
-              Search request
-            </p>
             <div>
-              <label htmlFor="q" className="type-label mb-1.5 block text-ink-muted">
-                Search by bill number, topic or keyword
+              <label htmlFor="q" className="mb-1.5 block font-medium">
+                Search by bill number or words
               </label>
               <div className="flex gap-2">
                 <input
@@ -183,7 +189,7 @@ export default async function BillsPage({
                   name="q"
                   type="search"
                   defaultValue={filters.q}
-                  placeholder="HB 2, school finance, property tax"
+                  placeholder="For example, HB 2 or property tax"
                   className="control control-search"
                 />
                 <button
@@ -202,19 +208,16 @@ export default async function BillsPage({
             >
               <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
                 <span>
-                  Filters and sorting
+                  Filter and sort
                   {active.length > 0 && (
-                    <span className="ml-2 tabular-nums text-xs font-normal">
+                    <span className="ml-2 tabular-nums text-sm font-normal">
                       ({active.length} active)
                     </span>
                   )}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="tabular-nums text-xs group-open:rotate-180"
-                >
-                  ▾
-                </span>
+                <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M3.5 5.5 7 9l3.5-3.5" />
+                </svg>
               </summary>
               <div className="space-y-[var(--space-stack)] pt-[var(--space-line)]">
             <HelpNote id="search.filters" />
@@ -323,7 +326,7 @@ export default async function BillsPage({
                       href="/bills"
                       className="link inline-flex min-h-11 items-center"
                     >
-                      Clear search and filters
+                      Clear all
                     </Link>
                   )}
                 </div>
@@ -347,11 +350,11 @@ export default async function BillsPage({
       {ignored.length > 0 && (
         <SystemNotice
           tone="warning"
-          title="Part of this search address couldn't be used"
+          title="Some of this search couldn’t be used"
         >
           <p>
-            We ignored {ignored.join(", ")} because the value wasn&apos;t
-            recognized. The results below use the remaining criteria.
+            We skipped {ignored.join(", ")} because we didn&apos;t recognize the value. The results below use the
+            rest of your search.
           </p>
         </SystemNotice>
       )}
@@ -402,15 +405,15 @@ export default async function BillsPage({
               <SystemNotice
                 title={
                   hasFilters
-                    ? "No bills match this search"
-                    : "No bills are available"
+                    ? "No bills match your search"
+                    : "No bills to show yet"
                 }
               >
                 <ul className="ml-5 list-disc space-y-1">
                   {filters.billNumber && (
                     <li>
                       {filters.billNumber.billType} {filters.billNumber.number}{" "}
-                      isn&apos;t in our index
+                      isn&apos;t on this site
                       {filters.session ? ` for session ${filters.session}` : ""}
                       . It may still exist on{" "}
                       <a href={OFFICIAL_SITE.url} className="link">
@@ -429,14 +432,14 @@ export default async function BillsPage({
                   {filters.q && !filters.billNumber && (
                     <li>Try fewer or different words.</li>
                   )}
-                  <li>This site holds {COVERAGE.short}.</li>
+                  <li>This site has {COVERAGE.short}.</li>
                 </ul>
               </SystemNotice>
               <HelpNote id="search.empty" />
             </div>
           ) : results.bills.length === 0 ? (
             <SystemNotice
-              title={`There is no page ${filters.page} for this search`}
+              title={`This search doesn’t have a page ${filters.page}`}
             >
               <p>
                 The results end at page {totalPages}.{" "}
@@ -458,6 +461,7 @@ export default async function BillsPage({
                     <DirectoryEntry
                       key={bill.id}
                       bill={bill}
+                      headline={headlines.get(`${bill.session_id}-${bill.identifier}`) ?? null}
                       selected={preview?.bill.id === bill.id}
                       previewHref={billsHref({
                         ...base,
@@ -509,7 +513,7 @@ export default async function BillsPage({
             tabIndex={0}
             className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-8 lg:block 3xl:col-span-10 lg:pl-[var(--rail-offset)] lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto"
           >
-            <RecordPreview preview={preview} />
+            <RecordPreview preview={preview} headline={headlines.get(`${preview.bill.session_id}-${preview.bill.identifier}`) ?? null} />
           </section>
         )}
       </div>

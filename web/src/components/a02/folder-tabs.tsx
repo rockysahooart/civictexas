@@ -26,15 +26,12 @@ export function FolderTabs() {
                 href={f.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2.5 border pt-2.5 pr-[1.125rem] pb-2.5 pl-3.5 text-sm leading-[1.45] text-ink no-underline",
+                  "flex min-h-11 items-center border px-[1.125rem] py-2.5 text-[0.9375rem] leading-[1.45] text-ink no-underline",
                   active
                     ? "border-ink border-b-paper bg-paper font-semibold"
                     : "border-tab-edge bg-folder font-medium hover:bg-[color-mix(in_srgb,var(--folder)_70%,var(--paper))]",
                 )}
               >
-                <span aria-hidden="true" className="type-label text-kraft">
-                  {f.ref}
-                </span>
                 {f.label}
               </Link>
             </li>
@@ -61,11 +58,9 @@ export function FolderBar() {
     <div className="relative border-b border-tab-edge bg-folder md:hidden">
       <details ref={ref} className="group">
         <summary className="mx-auto flex min-h-11 max-w-[var(--page-max)] cursor-pointer list-none items-center justify-between gap-3 px-[var(--page-inline)] [&::-webkit-details-marker]:hidden">
-          <span className="type-label text-ink">
-            {current ? `Folder ${current.ref} · ${current.label}` : "Folders"}
-          </span>
+          <span className="text-[0.9375rem] font-semibold text-ink">{current ? current.label : "TexCivic"}</span>
           <span className="flex items-center gap-1.5 text-sm font-medium">
-            Change folder
+            Menu
             <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M3.5 5.5 7 9l3.5-3.5" />
             </svg>
@@ -80,22 +75,19 @@ export function FolderBar() {
                   <Link
                     href={f.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("flex min-h-11 items-center gap-2.5 text-sm text-ink no-underline", active ? "font-semibold" : "font-medium")}
+                    className={cn("flex min-h-11 items-center text-[0.9375rem] text-ink no-underline", active ? "font-semibold underline decoration-2 underline-offset-4" : "font-medium")}
                   >
-                    <span aria-hidden="true" className="type-label w-3 text-kraft">
-                      {f.ref}
-                    </span>
                     {f.label}
                   </Link>
                 </li>
               );
             })}
             {SUPPORTING.map((p) => (
-              <li key={p.href} className="first:border-t-0 [&:nth-child(6)]:mt-1 [&:nth-child(6)]:border-t [&:nth-child(6)]:border-rule [&:nth-child(6)]:pt-1">
+              <li key={p.href} className="[&:nth-child(4)]:mt-1 [&:nth-child(4)]:border-t [&:nth-child(4)]:border-rule [&:nth-child(4)]:pt-1">
                 <Link
                   href={p.href}
                   aria-current={pathname === p.href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center pl-[1.375rem] text-sm text-ink no-underline", pathname === p.href ? "font-semibold" : "font-medium")}
+                  className={cn("flex min-h-11 items-center text-[0.9375rem] text-ink no-underline", pathname === p.href ? "font-semibold underline decoration-2 underline-offset-4" : "font-medium")}
                 >
                   {p.label}
                 </Link>

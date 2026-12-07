@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 // Rubber-stamp status. The words always state the status; color is secondary.
 // Tones avoid party colors: green for enacted, red for stopped, ink otherwise.
 const TONES: Record<StatusTone, string> = {
-  enacted: "border-stamp-enacted text-stamp-enacted",
-  stopped: "border-stamp-stopped text-stamp-stopped",
-  progress: "border-stamp-progress text-stamp-progress",
-  neutral: "border-stamp-neutral text-stamp-neutral",
+  enacted: "text-stamp-enacted",
+  stopped: "text-stamp-stopped",
+  progress: "text-stamp-progress",
+  neutral: "text-stamp-neutral",
 };
 
 /** Figma's stamp glyph: a check once enacted, a cross when stopped, a ring otherwise. */
@@ -29,10 +29,10 @@ export function StatusStamp({ status, size = "sm", className }: { status: string
   return (
     <span
       className={cn(
-        // Figma Stamp, set in the system face: a 1px rule in the tone; Inter SemiBold
-        // 11/1.3 (12 when large), +7%, capitals. Upright: the status is a fact, not a prop.
-        "inline-flex max-w-full items-center gap-1.5 border font-semibold leading-[1.3] tracking-[0.07em] uppercase [overflow-wrap:anywhere]",
-        size === "lg" ? "px-2.5 py-1 text-xs" : "px-1.5 py-[0.1875rem] text-[0.6875rem]",
+        // The status in words, in its tone, after a small mark (check, cross or ring). No box and no capitals:
+        // the words carry it, the color and mark only repeat it.
+        "inline-flex max-w-full items-center gap-1.5 font-semibold leading-[1.3] [overflow-wrap:anywhere]",
+        size === "lg" ? "text-base" : "text-sm",
         TONES[statusTone(status)],
         className,
       )}

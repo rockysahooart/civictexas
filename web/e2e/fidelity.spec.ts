@@ -41,7 +41,7 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
 test("directory rows: one rule under each row; the search request is open, with no box or extra rules", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills");
-  const details = page.locator("details").filter({ hasText: "Filters and sorting" });
+  const details = page.locator("details").filter({ hasText: "Filter and sort" });
   expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
   const form = await page.locator('form[role="search"]').evaluate((el) => {
     const cs = getComputedStyle(el);

@@ -37,13 +37,13 @@ test.describe("Bill index", () => {
 
   test("invalid parameters are reported, not silently dropped", async ({ page }) => {
     await page.goto("/bills?session=banana&status=nope");
-    await expect(page.getByText("Part of this search address couldn't be used")).toBeVisible();
+    await expect(page.getByText("Some of this search couldn’t be used")).toBeVisible();
     await expect(page.getByText(/session, status/)).toBeVisible();
   });
 
   test("empty results offer working recovery", async ({ page }) => {
     await page.goto("/bills?q=zzzqqqxx&session=90R");
-    await expect(page.getByText("No bills match this search")).toBeVisible();
+    await expect(page.getByText("No bills match your search")).toBeVisible();
     await page.getByRole("link", { name: "Search again without filters" }).click();
     await expect(page).toHaveURL(/q=zzzqqqxx/);
     await expect(page).not.toHaveURL(/session=/);
@@ -51,7 +51,7 @@ test.describe("Bill index", () => {
 
   test("a page past the end says so and links to page 1", async ({ page }) => {
     await page.goto("/bills?page=999");
-    await expect(page.getByText("There is no page 999 for this search")).toBeVisible();
+    await expect(page.getByText("This search doesn’t have a page 999")).toBeVisible();
     await expect(page.getByRole("link", { name: "Go to the first page" })).toHaveAttribute("href", "/bills");
   });
 
@@ -66,9 +66,9 @@ test.describe("Bill index", () => {
   test("filters fold away on mobile and open when active", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/bills");
-    await expect(page.locator("details").filter({ hasText: "Filters and sorting" })).not.toHaveAttribute("open", "");
+    await expect(page.locator("details").filter({ hasText: "Filter and sort" })).not.toHaveAttribute("open", "");
     await page.goto("/bills?status=signed");
-    await expect(page.locator("details").filter({ hasText: "Filters and sorting" })).toHaveAttribute("open", "");
+    await expect(page.locator("details").filter({ hasText: "Filter and sort" })).toHaveAttribute("open", "");
   });
 });
 
@@ -126,7 +126,7 @@ test.describe("whole-entry links", () => {
     // Index position is kept.
     expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(50);
     // The preview leads to the full record.
-    await preview.getByRole("link", { name: new RegExp(`Open the full record of ${label}`) }).click();
+    await preview.getByRole("link", { name: new RegExp(`See the full bill for ${label}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/bills/\\w+/${label.replace(" ", "")}$`));
   });
 

@@ -5,17 +5,17 @@ const OFFICIAL_HOST = /^https:\/\/([a-z0-9-]+\.)*(texas\.gov|votetexas\.gov)\//;
 async function involved(page: import("@playwright/test").Page, path: string) {
   await page.goto(path);
   const section = page.locator("section#involved");
-  await expect(section.getByRole("heading", { level: 2, name: "How can you get involved?" })).toBeVisible();
+  await expect(section.getByRole("heading", { level: 2, name: "What you can do" })).toBeVisible();
   return section;
 }
 
-test.describe("How can you get involved?", () => {
-  test("follows “How could it affect you?” and is in the section index", async ({ page }) => {
+test.describe("What you can do", () => {
+  test("follows “Where it stands” and is in the section index", async ({ page }) => {
     await involved(page, "/bills/89R/HB2");
     const h2s = await page.getByRole("heading", { level: 2 }).allTextContents();
-    expect(h2s.indexOf("How can you get involved?")).toBe(h2s.indexOf("How could it affect you?") + 1);
+    expect(h2s.indexOf("What you can do")).toBe(h2s.indexOf("Where it stands") + 1);
     const nav = page.getByRole("navigation", { name: "Sections of this record" });
-    await expect(nav.getByRole("link", { name: "Get involved" })).toHaveAttribute("href", "#involved");
+    await expect(nav.getByRole("link", { name: "What you can do" })).toHaveAttribute("href", "#involved");
   });
 
   test("every link is an official government site and sends no referrer", async ({ page }) => {
@@ -39,10 +39,10 @@ test.describe("How can you get involved?", () => {
 
   test("enacted: agency rules are open now; the process is complete", async ({ page }) => {
     const section = await involved(page, "/bills/89R/HB2");
-    await expect(section.getByRole("heading", { level: 3, name: "Open now" })).toBeVisible();
+    await expect(section.getByRole("heading", { level: 3, name: "What you can do now" })).toBeVisible();
     await expect(section.getByRole("heading", { level: 4, name: /Comment on agency rules/ })).toBeVisible();
     await expect(section.getByText("The legislative process for this bill is complete.")).toBeVisible();
-    await expect(section.getByRole("heading", { name: "If it advances" })).toHaveCount(0);
+    await expect(section.getByRole("heading", { name: "If the bill moves forward" })).toHaveCount(0);
   });
 
   test("vetoed: nothing more can happen to this bill", async ({ page }) => {
@@ -67,10 +67,10 @@ test.describe("How can you get involved?", () => {
 
   test("a bill still moving separates what's open now from what comes later", async ({ page }) => {
     const section = await involved(page, "/bills/90R/HB101");
-    await expect(section.getByRole("heading", { level: 3, name: "Open now" })).toBeVisible();
-    await expect(section.getByRole("heading", { level: 3, name: "If it advances" })).toBeVisible();
+    await expect(section.getByRole("heading", { level: 3, name: "What you can do now" })).toBeVisible();
+    await expect(section.getByRole("heading", { level: 3, name: "If the bill moves forward" })).toBeVisible();
     await expect(section.getByRole("link", { name: /Who Represents Me/ })).toHaveAttribute("href", "https://wrm.capitol.texas.gov/");
-    // Hearings appear under "Open now" only when the official history lists one.
+    // Hearings appear under "What you can do now" only when the official history lists one.
     const listed = section.getByText(/The official history lists a public hearing on this bill/);
     if ((await listed.count()) === 0) {
       await expect(section.getByRole("heading", { level: 4, name: "Testify at a committee hearing" })).toBeVisible();

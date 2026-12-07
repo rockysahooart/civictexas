@@ -15,8 +15,8 @@ export function StaleNotice({ freshness }: { freshness: RecordFreshness }) {
       <SystemNotice tone="warning" title="This record may be out of date">
         <p>
           Last checked against the official source{" "}
-          {checkedAt ? `${relativeAge(checkedAt)} (${formatDateTime(checkedAt)})` : "at an unknown time"}; we aim to check{" "}
-          {COVERAGE.frequency}. The official page linked under Sources may have newer actions.
+          {checkedAt ? `${relativeAge(checkedAt)} (${formatDateTime(checkedAt)})` : "at an unknown time"}. We usually check{" "}
+          {COVERAGE.frequency}. The official page may have newer actions.
         </p>
       </SystemNotice>
       <HelpNote id="system.stale" />
@@ -27,22 +27,21 @@ export function StaleNotice({ freshness }: { freshness: RecordFreshness }) {
 export function DataUnavailable() {
   return (
     <div className="space-y-2">
-      <SystemNotice tone="error" role="alert" title="Legislative records can't be loaded right now">
+      <SystemNotice tone="error" role="alert" title="We can’t load the bills right now">
         <p>
-          This is a problem on our side; the official records are not affected. Every bill is available on{" "}
+          This is a problem on our side. The official records are fine, and every bill is on{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
           .
         </p>
         <p>
-          Try again in a few minutes. Meanwhile, <Link href={TRANSPARENCY.path} className="link">{TRANSPARENCY.label}</Link>{" "}
-          and <Link href="/about" className="link">About</Link> still work.
+          Please try again in a few minutes.
         </p>
         {/* An empty href reloads the current address, query included. */}
         <p>
           <a href="" className="button mt-1 inline-flex">
-            Reload this page
+            Try again
           </a>
         </p>
       </SystemNotice>
@@ -56,7 +55,7 @@ export function CoverageNotice({ className, checked }: { className?: string; che
   return (
     <div className={className}>
       <p className="measure text-sm text-ink-muted">
-        {COVERAGE.sessions} Checked against official records {COVERAGE.frequency}, not in real time.{checked ? ` ${checked}.` : ""}{" "}
+        {COVERAGE.sessions} Updated {COVERAGE.frequency}.{checked ? ` ${checked}.` : ""}{" "}
         <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
           What&apos;s included
         </Link>

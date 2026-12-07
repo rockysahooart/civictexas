@@ -18,10 +18,9 @@ export function ErrorState({ reset, digest }: { reset: () => void; digest?: stri
       <h1 ref={heading} tabIndex={-1} className="type-section">
         This page couldn&apos;t be loaded
       </h1>
-      <SystemNotice tone="error" role="alert" title="Something went wrong on our side">
+      <SystemNotice tone="error" role="alert" title="Something went wrong on our end">
         <p>
-          The official records are not affected, and other pages on this site may still work. Try again, or look up the
-          bill on{" "}
+          The official records aren&apos;t affected, and other pages may still work. Try again, or look up the bill on{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
@@ -34,7 +33,7 @@ export function ErrorState({ reset, digest }: { reset: () => void; digest?: stri
           Try again
         </button>
         <Link href="/bills" className="button button-secondary">
-          Go to the bill index
+          Go to All bills
         </Link>
       </div>
       <HelpNote id="system.error" />

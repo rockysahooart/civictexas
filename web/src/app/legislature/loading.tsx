@@ -1,8 +1,8 @@
 export default function Loading() {
   return (
     <div className="space-y-5" aria-busy="true">
-      <p role="status" className="filing-label text-ink-muted">
-        Retrieving records…
+      <p role="status" className="text-ink-muted">
+        Loading…
       </p>
       <div className="h-9 w-1/2 max-w-48 bg-surface-sunken" />
       <div className="h-24 w-full bg-surface" />

@@ -11,7 +11,7 @@ test.describe("database unavailable", () => {
       const problems = watchConsole(page);
       const response = await page.goto(`${UNAVAILABLE}${path}`);
       expect(response!.status()).toBeLessThan(500);
-      await expect(page.getByText("Legislative records can't be loaded right now")).toBeVisible();
+      await expect(page.getByText("We can’t load the bills right now")).toBeVisible();
       await expect(page.getByRole("link", { name: "Texas Legislature Online" }).first()).toBeVisible();
       await expectNoProblems(problems.filter((p) => !/status of 50\d/.test(p)));
     });
@@ -23,7 +23,7 @@ test.describe("report submissions on a disposable database", () => {
   test.describe.configure({ mode: "serial" });
 
   async function send(page: import("@playwright/test").Page, details: string) {
-    const form = page.locator("details").filter({ hasText: "Report a problem with this information" }).last();
+    const form = page.locator("details").filter({ hasText: "Report a mistake" }).last();
     if (!(await form.evaluate((d) => (d as HTMLDetailsElement).open))) await form.locator("summary").click();
     await form.getByLabel("What kind of problem?").selectOption("inaccurate");
     await form.getByLabel("Details").fill(details);
@@ -74,8 +74,8 @@ test.describe("transparency", () => {
 
   test("footer links to transparency, privacy and corrections", async ({ page }) => {
     await page.goto("/");
-    const footer = page.getByRole("navigation", { name: "Site information" });
-    for (const name of ["Sources and transparency", "Privacy", "Report an error", "About"])
+    const footer = page.getByRole("navigation", { name: "About this site" });
+    for (const name of ["Sources and transparency", "Privacy", "Report a mistake", "About"])
       await expect(footer.getByRole("link", { name })).toBeVisible();
   });
 });

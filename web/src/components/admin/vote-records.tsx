@@ -77,7 +77,7 @@ export function RecordVoteList({
             {chamberName(v.chamber)} record vote {v.source_reference.replace(/^RV#/, "")}
           </span>
           <span className="meta text-ink-muted">{formatDate(v.vote_date)}</span>
-          <span className="filing-label border border-rule px-1.5 py-0.5 text-ink-muted">{VOTE_KIND_LABELS[kind]}</span>
+          <span className="filing-label text-ink-muted">{VOTE_KIND_LABELS[kind]}</span>
         </div>
         <p>
           <span className="font-medium">{v.motion ?? "Result not recorded"}</span>

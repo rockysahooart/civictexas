@@ -30,7 +30,7 @@ const AUTHORS_SHOWN = 4;
  * exists, then definition rows. Everything links onward to the full record;
  * nothing here replaces it.
  */
-export function RecordPreview({ preview }: { preview: BillPreview }) {
+export function RecordPreview({ preview, headline = null }: { preview: BillPreview; headline?: string | null }) {
   const { bill, authors, summary } = preview;
   const href = `/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`;
   const standing = legalStanding(bill.status, bill.bill_type);
@@ -54,23 +54,19 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
   return (
     <article aria-labelledby="preview-heading" className="record-sheet">
       <header className="record-sheet__row">
-        <div className="record-sheet__cell gap-2 py-6">
-          <p className="type-label text-ink-muted">{bill.session_name}</p>
-          {/* Figma's bill identity at its 390px size: Inter Bold 56, the caption in the serif. */}
-          <h2
-            id="preview-heading"
-            className="text-[3.5rem] leading-none font-bold tracking-[-0.03em] tabular-nums 3xl:text-[5.5rem]"
-          >
+        <div className="record-sheet__cell gap-3 py-6">
+          <p className="text-sm text-ink-muted">{bill.session_name}</p>
+          <h2 id="preview-heading" className="type-identifier tabular-nums">
             {bill.identifier}
           </h2>
-          <p className="type-label pt-2 text-ink-muted">Official caption</p>
-          <p className="type-caption max-w-[44ch] text-[1.25rem] leading-[1.32]">
+          {headline && <p className="type-headline max-w-[34ch]">{keepLastWordsTogether(headline)}</p>}
+          <p className={headline ? "type-official max-w-[60ch] text-ink-muted" : "type-caption max-w-[44ch]"}>
             {keepLastWordsTogether(bill.caption ?? "")}
           </p>
-          <p className="pt-3">
+          <p className="pt-2">
             <Link href={href} className="button px-5">
-              Open the full record
-              <span className="sr-only"> of {bill.identifier}</span>
+              See the full bill
+              <span className="sr-only"> for {bill.identifier}</span>
             </Link>
           </p>
         </div>
@@ -78,11 +74,11 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
 
       <section aria-label="Where it stands" className="record-sheet__row">
         <div className="record-sheet__cell gap-3 py-6">
-          <p>
+          <p className="flex flex-wrap items-center gap-x-3">
             <StatusStamp status={bill.status} size="lg" />
+            <span className="font-medium">{STANDING_LABELS[standing]}</span>
           </p>
-          <p className="type-record pt-1">{STANDING_LABELS[standing]}</p>
-          <p className="measure text-sm leading-normal text-ink-muted">
+          <p className="measure leading-normal text-ink-muted">
             {statusExplanation(bill.status, bill.bill_type)}
           </p>
           {billLike && step > 0 && (
@@ -105,7 +101,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
         >
           <div className="record-sheet__cell gap-3 py-6">
             <h3 id="preview-meaning" className="type-section">
-              What does it mean?
+              Summary
             </h3>
             <p className="measure">{overview}</p>
             <Attribution
@@ -166,7 +162,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
                   ]
                 : []),
               {
-                label: "In the record",
+                label: "On record",
                 value: (
                   <>
                     <span className="meta">{preview.actionCount}</span> official

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { TRANSPARENCY } from "@/config/brand";
 import { FolderSection } from "@/components/admin/folder-section";
 import { PageHeader } from "@/components/admin/page-header";
-import { folderKicker } from "@/config/folders";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { HelpNote } from "@/components/help/help-note";
 import { DataUnavailable } from "@/components/notices";
@@ -67,7 +66,7 @@ export default async function LegislaturePage({
     if (error instanceof DataUnavailableError)
       return (
         <div className="space-y-6">
-          <PageHeader kicker={folderKicker("/legislature")} title="The Legislature" />
+          <PageHeader title="The Legislature" />
           <DataUnavailable />
         </div>
       );
@@ -80,27 +79,27 @@ export default async function LegislaturePage({
   return (
     <div className="space-y-12 sm:space-y-16">
       <PageHeader
-        kicker={folderKicker("/legislature")}
         title="The Legislature"
+        lead={
+          <>
+            Texas has {CHAMBER_SEATS.house} state representatives and {CHAMBER_SEATS.senate} state senators. Every
+            Texan has one of each.{" "}
+            <a href="https://wrm.capitol.texas.gov/" className="link">
+              Find yours
+            </a>
+            .
+          </>
+        }
         meta={
           <p className="measure">
-            Party and district come from Open States, not from the official bill records; where they differ, the official
-            record wins.{" "}
+            Party and district come from Open States, not the official bill records. If they differ, the official
+            record is right.{" "}
             <Link href={`${TRANSPARENCY.path}#sources`} className="link">
               About sources
             </Link>
           </p>
         }
-      >
-        <dl className="flex flex-wrap gap-x-12 gap-y-4 border-t border-rule pt-4">
-          {CHAMBERS.map((c) => (
-            <div key={c} className="flex flex-col-reverse">
-              <dt className="text-sm text-ink-muted">{c === "house" ? "House seats" : "Senate seats"}</dt>
-              <dd className="type-figure">{CHAMBER_SEATS[c]}</dd>
-            </div>
-          ))}
-        </dl>
-      </PageHeader>
+      />
 
       {ignored && (
         <SystemNotice tone="warning" title="No member records for that Legislature">
@@ -129,8 +128,8 @@ export default async function LegislaturePage({
             </nav>
           )}
           <p className="text-sm text-ink-muted">
-            {current.name} · member records checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}
-            {comps.length === 1 && " · The 90th Legislature's members are added after they take office in January 2027."}
+            {current.name}. Members last checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}.
+            {comps.length === 1 && " Members of the 90th Legislature will be added after they take office in January 2027."}
             {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
           </p>
 

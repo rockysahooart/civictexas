@@ -7,10 +7,10 @@ import { COVERAGE } from "@/config/coverage";
 export default function BillNotFound() {
   return (
     <div className="space-y-4">
-      <h1 className="type-title">Bill not in our index</h1>
-      <SystemNotice title="We don't have a record for this address">
+      <h1 className="type-title">We don’t have this bill</h1>
+      <SystemNotice title="It may still exist">
         <p>
-          This site holds {COVERAGE.short}, so the bill may still exist. Check{" "}
+          This site has {COVERAGE.short}. Check{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>{" "}

@@ -88,7 +88,7 @@ test.describe("approved summary on a disposable database", () => {
 
   test("the directory filter shows reviewed classifications ahead of unchecked ones", async ({ page }) => {
     await page.goto(`${WRITE}/bills`, { waitUntil: "networkidle" });
-    await page.getByText("Find bills by who they could affect", { exact: true }).click();
+    await page.getByText("Find bills by who they’re relevant to", { exact: true }).click();
     await page.locator("details", { has: page.locator("summary", { hasText: "Military and veterans" }) }).last().locator("summary").click();
     await page.getByRole("checkbox", { name: "Veterans and military families", exact: true }).check();
     const first = page.locator("#impact-results-heading ~ ol > li").first();

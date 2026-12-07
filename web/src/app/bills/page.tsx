@@ -167,7 +167,7 @@ export default async function BillsPage({
         <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full">
           <PageHeader
             title="All bills"
-            lead={keepLastWordsTogether("Every bill we have from the Texas Legislature. Search by number or words, or find bills by who they could affect.")}
+            lead={keepLastWordsTogether("Every bill we have from the Texas Legislature. Search by number or words, or find bills by who they’re relevant to.")}
             meta={<CoverageNotice checked={checkedLine} />}
           />
 

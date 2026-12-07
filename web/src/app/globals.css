@@ -983,41 +983,109 @@ body { container: page / inline-size; }
   .disclosure > summary::before { transition: transform 120ms ease-out; }
 }
 
-/* Choices: native checkboxes, drawn as compact toggles. The check mark, the fill and the weight all change, so
-   the state never rests on color. The input stays in the accessibility tree and takes keyboard focus. */
-.choice-group {
-  display: grid;
-  gap: 0.5rem;
+/* The preference panel (components/edition/preference-panel.tsx). Three parts: the categories (two tab lists,
+   life and work), the stage that shows one category's options, and the tray of what's chosen. On desktop the stage
+   sits beside the categories and keeps one height whichever category is open: every category's options occupy
+   the same grid cell, and only the open one is visible. Phones stack the parts; the stage takes its own height.
+   States never rest on color alone: the open category is filled, a ticked option gets a check, a heavier border
+   and weight, and a category with choices carries a count. */
+.prefs { display: grid; row-gap: 1.5rem; }
+.prefs__body { display: grid; row-gap: 1.5rem; align-items: start; }
+@media (max-width: 63.99rem) {
+  .prefs[data-folded] .prefs__body { display: none; }
 }
-@media (min-width: 48rem) {
-  .choice-group { grid-template-columns: 10rem minmax(0, 1fr); column-gap: var(--grid-gap); align-items: baseline; }
+/* Desktop: categories and the tray in the left columns, the open category's options beside them, spanning their
+   full height. The body box dissolves so its parts sit on the panel's grid. */
+@media (min-width: 64rem) {
+  .prefs, .prefs__head { grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: var(--grid-gap); }
+  .prefs { grid-template-rows: auto auto 1fr; row-gap: 1.25rem; align-items: start; }
+  .prefs__body { display: contents; }
+  .prefs__group--life { grid-column: 1 / span 8; grid-row: 1; }
+  .prefs__group--work { grid-column: 1 / span 8; grid-row: 2; }
+  .prefs__tray { grid-column: 1 / span 8; grid-row: 3; padding-top: 0.5rem; }
+  .prefs__stage { grid-column: 9 / -1; grid-row: 1 / span 3; }
+  .prefs__head { display: grid; align-items: end; }
+  .prefs__head > h2 { grid-column: 1 / span 8; }
+  .prefs__head > p { grid-column: 9 / -1; }
 }
-.choice-list { display: flex; flex-wrap: wrap; column-gap: 1.25rem; row-gap: 0; }
-/* Folded, chosen interests are filled tokens: they need space between rows as well as between items. */
-.choice-list--chosen { gap: 0.5rem 0.75rem; }
-.choice-facets { display: grid; row-gap: 1rem; column-gap: calc(var(--grid-gap) * 2); }
-@media (min-width: 90rem) { .choice-facets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 160rem) { .choice-facets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.choice {
-  position: relative;
+@media (min-width: 120rem) {
+  .prefs__group--life, .prefs__group--work, .prefs__tray, .prefs__head > h2 { grid-column: 1 / span 10; }
+  .prefs__stage, .prefs__head > p { grid-column: 11 / -1; }
+}
+
+.prefs__heading { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.prefs__group { display: grid; row-gap: 0.625rem; min-width: 0; }
+.prefs__tabs { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.prefs__tab {
   display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.prefs__tab:hover { border-color: var(--ink); background: var(--surface); }
+.prefs__tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--ink-inverse); font-weight: 600; }
+.prefs__tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.prefs__count {
+  display: inline-flex;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.3125rem;
+  border-radius: 999px;
+  background: var(--kraft);
+  color: var(--ink-inverse);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.prefs__tab[aria-selected="true"] .prefs__count { background: var(--paper); color: var(--ink); }
+
+.prefs__stage {
+  display: grid;
+  min-width: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+}
+.prefs__panel { grid-area: 1 / 1; min-width: 0; }
+.prefs__panel[data-active="false"] { display: none; }
+@media (min-width: 64rem) {
+  .prefs__panel[data-active="false"] { display: block; visibility: hidden; }
+}
+.prefs__legend { padding: 0 0 0.625rem; font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+/* As many columns of options as fit at a comfortable width: one beside the categories at 1440, up to four on
+   a 3440 screen, so a wide stage is shorter rather than stretched. */
+.prefs__options { display: grid; gap: 0.375rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.prefs__sublabel { grid-column: 1 / -1; }
+.prefs__sublabel { padding-top: 0.5rem; color: var(--ink-muted); font-size: 0.9375rem; font-weight: 600; }
+.prefs__note { margin-top: 0.75rem; color: var(--ink-muted); font-size: 0.9375rem; text-wrap: pretty; }
+.prefs__option {
+  position: relative;
+  display: flex;
   min-height: 2.75rem;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.25rem 0.75rem 0.25rem 0;
+  gap: 0.75rem;
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
   font-size: 1rem;
-  font-weight: 400;
   line-height: 1.3;
-  cursor: pointer;
   text-wrap: balance;
+  cursor: pointer;
 }
-.choice input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.choice__mark {
+.prefs__option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.prefs__mark {
   display: inline-flex;
   width: 1.25rem;
   height: 1.25rem;
@@ -1028,14 +1096,43 @@ body { container: page / inline-size; }
   background: var(--surface);
   color: var(--ink-inverse);
 }
-.choice__mark svg { width: 0.875rem; height: 0.875rem; visibility: hidden; }
-.choice:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.choice:has(input:checked) { font-weight: 600; }
-.choice:has(input:checked) .choice__mark { background: var(--ink); }
-.choice:has(input:checked) .choice__mark svg { visibility: visible; }
-.choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.prefs__mark svg { width: 0.875rem; height: 0.875rem; opacity: 0; } /* opacity, not visibility: a closed panel is visibility:hidden, and a visible child would show through */
+.prefs__option:hover { border-color: var(--ink); }
+.prefs__option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+.prefs__option:has(input:checked) .prefs__mark { background: var(--ink); }
+.prefs__option:has(input:checked) .prefs__mark svg { opacity: 1; }
+.prefs__option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.prefs__tray { display: grid; row-gap: 0.75rem; align-content: start; min-width: 0; }
+.prefs__tokens { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.prefs__token {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem 0.375rem 0.875rem;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.prefs__x { font-size: 1.25rem; font-weight: 400; line-height: 1; }
+.prefs__token:hover { background: var(--ink); color: var(--ink-inverse); }
+.prefs__token:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.prefs__privacy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: 0.9375rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .prefs__tab, .prefs__option, .prefs__token { transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; }
+  .prefs__tokens > li { animation: prefs-in 160ms ease-out; }
+}
+@keyframes prefs-in { from { opacity: 0; transform: translateY(2px); } }
 @media (forced-colors: active) {
-  .choice:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .prefs__tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .prefs__option:has(input:checked) { outline: 2px solid Highlight; }
+  .prefs__option:has(input:checked) .prefs__mark { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .prefs__count { forced-color-adjust: none; background: CanvasText; color: Canvas; }
 }
 
 /* Briefs flow in as many columns as fit at a readable width. */
@@ -1061,7 +1158,3 @@ body { container: page / inline-size; }
 .dates { display: grid; row-gap: 1.25rem; }
 .dates > div { display: grid; gap: 0.125rem 1.5rem; }
 @media (min-width: 40rem) { .dates > div { grid-template-columns: 11rem minmax(0, 1fr); } }
-/* A chosen interest, folded: pressing it removes it. An ink token with its own × so removal is plain. */
-.choice[aria-pressed="true"] { background: var(--ink); color: var(--ink-inverse); font-weight: 600; padding-inline: 0.875rem 0.75rem; text-decoration: none; }
-.choice[aria-pressed="true"]:hover { background: var(--admin-red-deep); }
-.choice:is(button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -4,7 +4,7 @@
 // life or work is ever sent.
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CHOICES, FACETS, INDUSTRIES, describeChoices, type Choice } from "@/lib/impact/choices";
+import { CHOICES, describeChoices, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
 import { possiblyRelated } from "@/lib/impact/lenses";
 import { useBriefingIndex } from "@/lib/impact/use-index";
@@ -13,6 +13,7 @@ import type { EditionData } from "@/lib/impact/server";
 import { useEditionPrefs, useLastVisit } from "@/lib/edition-preferences";
 import { formatDate } from "@/lib/format";
 import { keepLastWordsTogether } from "@/lib/typography";
+import { PreferencePanel } from "./preference-panel";
 import { Story, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
@@ -26,12 +27,6 @@ const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "li
 
 /* ---- The chooser and the two personal sections -------------------------------------------------------------- */
 
-const Check = () => (
-  <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M2 6.5 4.75 9 10 3" />
-  </svg>
-);
-
 export function PersonalEdition() {
   const { prefs, hydrated, toggle, setRemember, reset } = useEditionPrefs();
   const { state, retry } = useEdition();
@@ -39,9 +34,9 @@ export function PersonalEdition() {
   const chosen = prefs.choices.map((id) => CHOICES.get(id)).filter((c): c is Choice => Boolean(c));
   const life = chosen.filter((c) => c.kind === "life");
   const work = chosen.filter((c) => c.kind === "work");
+  // Narrow screens only: a returning visitor's categories stay folded until asked for. Desktop always shows them.
   const [editing, setEditing] = useState(false);
   const none = !hydrated || chosen.length === 0;
-  const open = editing || none;
 
   // How many analyzed bills each choice has, for the coverage note.
   const counts = useMemo(() => {
@@ -64,82 +59,46 @@ export function PersonalEdition() {
   return (
     <>
       <section aria-labelledby="your-edition-heading" id="your-edition" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-3">
-          <h2 id="your-edition-heading" className="section-head type-pillar">
+        <div className="prefs__head section-head col-span-full grid gap-y-3">
+          <h2 id="your-edition-heading" className="type-pillar">
             {none ? "Choose what applies to you" : "For you"}
           </h2>
-          <p id="your-edition-lede" className="type-lede measure" aria-live="polite">
+          <p id="your-edition-lede" className="measure text-[1.0625rem] leading-[1.5]" aria-live="polite">
             {none ? (
-              "Pick anything that fits your life or work. This page will show the bills that could affect you. Your choices stay in this browser."
+              keepLastWordsTogether("Pick a topic, then tick what fits you. Bills relevant to you appear below.")
             ) : !data ? (
-              "Finding the bills that could affect you…"
+              "Finding the bills relevant to you…"
             ) : total === 0 ? (
               keepLastWordsTogether(`We’re still analyzing legislation relevant to your circumstances. You chose: someone who ${who}.`)
             ) : (
-              keepLastWordsTogether(
-                `${total} ${total === 1 ? "bill" : "bills"} could affect someone who ${who}.`,
-              )
+              keepLastWordsTogether(`${total} ${total === 1 ? "bill is" : "bills are"} relevant to someone who ${who}.`)
             )}
           </p>
         </div>
 
+        <PreferencePanel
+          chosen={chosen}
+          remember={prefs.remember}
+          onToggle={toggle}
+          onClear={() => {
+            reset();
+            setEditing(false);
+          }}
+          onRemember={setRemember}
+          onEdit={() => setEditing(true)}
+          folded={!none && !editing}
+        />
         {!none && (
-          <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-3">
-            {!open && (
-              <ul aria-label="What you chose" className="choice-list choice-list--chosen">
-                {chosen.map((c) => (
-                  <li key={c.id}>
-                    <button type="button" className="choice" aria-pressed="true" onClick={() => toggle(c.id)}>
-                      {c.label}
-                      <span aria-hidden="true" className="text-lg leading-none">×</span>
-                      <span className="sr-only">, remove</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              className="button button-secondary"
-              aria-expanded={open}
-              aria-controls="edition-chooser"
-              onClick={() => setEditing((v) => !v)}
-            >
-              {open ? "Done" : "Change your interests"}
-            </button>
-            <button type="button" className="link min-h-11 text-sm" onClick={() => { reset(); setEditing(false); }}>
-              Clear all
-            </button>
-          </div>
+          <button
+            type="button"
+            className="button button-secondary col-span-full justify-self-start lg:hidden"
+            aria-expanded={editing}
+            aria-controls="edition-chooser"
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? "Hide the categories" : "Change your interests"}
+          </button>
         )}
-
-        <div id="edition-chooser" hidden={!open} className="col-span-full lg:col-span-10 3xl:col-span-12">
-          <Chooser
-            chosen={prefs.choices}
-            onToggle={(id) => {
-              // Choosing keeps the choices open; they fold away only for a returning visitor or on "Done".
-              setEditing(true);
-              toggle(id);
-            }}
-          />
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-            <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
-              <input
-                type="checkbox"
-                checked={prefs.remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="size-5 accent-[var(--ink)]"
-              />
-              Remember on this device
-            </label>
-            <p className="text-ink-muted">
-              Nothing you choose is sent to us.{" "}
-              <Link href="/transparency#personalization" className="link">
-                How this works
-              </Link>
-            </p>
-          </div>
-        </div>
 
         {state.status === "error" && (
           <div role="alert" className="col-span-full measure space-y-2">
@@ -156,7 +115,7 @@ export function PersonalEdition() {
       {data && life.length > 0 && (
         <EditionSection
           id="your-life"
-          title="Bills that could affect your life"
+          title="Bills relevant to your life"
           matches={lifeMatches}
           empty="We’re still analyzing legislation relevant to your circumstances."
         />
@@ -164,78 +123,12 @@ export function PersonalEdition() {
       {data && work.length > 0 && (
         <EditionSection
           id="your-work"
-          title="Bills that could affect your work"
+          title="Bills relevant to your work"
           matches={workMatches}
           empty="We’re still analyzing legislation relevant to your circumstances."
         />
       )}
     </>
-  );
-}
-
-function Chooser({ chosen, onToggle }: { chosen: string[]; onToggle: (id: string) => void }) {
-  const showOccupations = (industry: string) =>
-    chosen.includes(industry) || chosen.some((id) => CHOICES.get(id)?.parent === industry);
-  const openIndustries = INDUSTRIES.filter((i) => i.occupations.length > 0 && showOccupations(i.choice.id));
-  return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <h3 className="type-section">Your life</h3>
-        <div className="choice-facets">
-          {FACETS.map((facet) => (
-            <fieldset key={facet.id} className="choice-group min-w-0">
-              <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">{facet.label}</legend>
-              <ul className="choice-list clear-left md:clear-none">
-                {facet.choices.map((c) => (
-                  <li key={c.id}>
-                    <ChoiceBox choice={c} on={chosen.includes(c.id)} onToggle={onToggle} />
-                  </li>
-                ))}
-              </ul>
-            </fieldset>
-          ))}
-        </div>
-      </div>
-      <div className="space-y-4">
-        <h3 className="type-section">Your work</h3>
-        <fieldset className="choice-group min-w-0">
-          <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">Your field</legend>
-          <ul className="choice-list clear-left md:clear-none">
-            {INDUSTRIES.map(({ choice }) => (
-              <li key={choice.id}>
-                <ChoiceBox choice={choice} on={chosen.includes(choice.id)} onToggle={onToggle} />
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-        {openIndustries.map(({ choice, occupations }) => (
-          <fieldset key={choice.id} className="choice-group min-w-0">
-            <legend className="float-left pb-1 text-[0.9375rem] font-medium text-ink-muted md:pt-2.5 md:pb-0">
-              Your job, if listed <span className="sr-only">in {choice.label}</span>
-            </legend>
-            <ul className="choice-list clear-left md:clear-none">
-              {occupations.map((o) => (
-                <li key={o.id}>
-                  <ChoiceBox choice={o} on={chosen.includes(o.id)} onToggle={onToggle} />
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ChoiceBox({ choice, on, onToggle }: { choice: Choice; on: boolean; onToggle: (id: string) => void }) {
-  return (
-    <label className="choice">
-      <input type="checkbox" checked={on} onChange={() => onToggle(choice.id)} />
-      <span aria-hidden="true" className="choice__mark">
-        <Check />
-      </span>
-      {choice.label}
-    </label>
   );
 }
 
@@ -303,7 +196,7 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
       </h3>
       <p className="text-ink-muted">
         {keepLastWordsTogether(
-          "The Legislature lists these under topics close to what you chose. We haven’t analyzed them yet, so we can’t say whether or how they affect you.",
+          "The Legislature lists these under topics close to what you chose. We haven’t analyzed them yet, so we can’t yet say whether or how they relate to you.",
         )}
       </p>
       <ul className="space-y-2">

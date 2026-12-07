@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Bills not yet analyzed",
-  description: "Bills we haven’t analyzed yet for who they could affect, and why.",
+  description: "Bills we haven’t analyzed yet for who they’re relevant to, and why.",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -66,7 +66,7 @@ export default async function AwaitingPage() {
           <PageHeader
             title="Bills not yet analyzed"
             lead={keepLastWordsTogether(
-              `We’ve analyzed ${n(qualified)} of the ${n(total)} bills on this site (${pct}%). Only analyzed bills appear on For you, because we only say a bill could affect you when its summary shows who and how, citing the bill text. The other ${n(awaiting)} are listed here, and every bill is in All bills.`,
+              `We’ve analyzed ${n(qualified)} of the ${n(total)} bills on this site (${pct}%). Only analyzed bills appear on For you, because we only say a bill is relevant to you when its summary shows who and how, citing the bill text. The other ${n(awaiting)} are listed here, and every bill is in All bills.`,
             )}
           />
         </div>
@@ -139,9 +139,9 @@ export default async function AwaitingPage() {
           title="By interest"
           note={
             <p>
-              A bill counts for an interest when its summary says, citing the bill text, how it affects that group. A job
+              A bill counts for an interest when its summary says, citing the bill text, what it would mean for that group. A job
               includes its field. &ldquo;Related&rdquo; counts use the Legislature&apos;s topics, which show a bill is on a
-              related subject, not that it affects anyone.
+              related subject, not that it applies to anyone.
             </p>
           }
         >

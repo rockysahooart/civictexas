@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // tab is scrolled into view inside the row.
 const TABS = [
   ["What it would do", "meaning"],
-  ["Who it could affect", "impact"],
+  ["Who it’s relevant to", "impact"],
   ["Where it stands", "status"],
   ["What you can do", "involved"],
   ["Official record", "record"],

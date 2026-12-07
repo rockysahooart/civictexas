@@ -8,7 +8,7 @@ import { WhyInYourEdition } from "./why-in-briefing";
  * visitor's choices in the browser only; "Professional relevance" is the same for everyone and names a field only
  * where the reviewed analysis classifies an impact on it or names a group in it with a cited effect.
  */
-/** "Why this could matter to you", for the top of a bill page. */
+/** "What this means for you", for the top of a bill page. */
 export function PersonalRelevance({
   content,
   summaryCurrent,
@@ -31,7 +31,7 @@ export function BillRelevance({
   content: SummaryImpactContent | null;
   summaryCurrent: boolean;
   status: string | null;
-  /** Whether to include "Why this could matter to you" (the bill page shows it near the top instead). */
+  /** Whether to include "What this means for you" (the bill page shows it near the top instead). */
   personal?: boolean;
 }) {
   const e = assessEligibility({ content, summaryCurrent, status });

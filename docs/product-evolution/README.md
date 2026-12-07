@@ -10,3 +10,4 @@ Branch `feat/research-driven-evolution`. Working draft for review; not released 
 6. [Testing report](06-testing-report.md)
 7. [Assumptions and open questions](07-assumptions.md)
 8. [Coverage and cost of expansion](08-coverage-and-cost.md)
+9. [The front page as a personal edition](09-front-page-edition.md): branch `feat/personalized-publication`; replaces My life and My profession, and the December 7 coverage run

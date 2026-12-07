@@ -158,6 +158,15 @@ describe("matching a reader's choices", () => {
     expect(matchChoices(eligible([b]), ["manufacturing_logistics"])).toHaveLength(0);
   });
 
+  it("keeps agency staff and foster families out of caring for a relative", () => {
+    const caregiver = CHOICES.get("caregiver")!;
+    const names = (n: string) => caregiver.include.some((p) => p.test(n)) && !caregiver.exclude.some((p) => p.test(n));
+    expect(names("Unpaid caregivers who own their home")).toBe(true);
+    expect(names("Parents and caregivers of children who get home and community-based services")).toBe(true);
+    expect(names("Caregivers and administrators of licensed child-placing agencies")).toBe(false);
+    expect(names("Foster and kinship caregivers of infants in Department of Family and Protective Services conservatorship")).toBe(false);
+  });
+
   it("has evidence only when the summary gives some", () => {
     const renter = CHOICES.get("renter")!;
     expect(evidenceFor(renter, other.analysis!)).toBeNull();

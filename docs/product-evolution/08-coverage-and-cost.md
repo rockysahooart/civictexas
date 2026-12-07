@@ -18,6 +18,8 @@ All 205 approved summaries were checked for impact information that can be reuse
 
 The 28 summaries without usable `population_impacts` were written before the impact taxonomy existed (24 have no key; 4 have an empty list). Their `affected_groups` are good, but placing them in a circumstance or profession from that free text would mean keyword matching, which the classification rules forbid. They wait for classification.
 
+> Update, December 7: the front page ([9](09-front-page-edition.md)) also matches a choice to a group the reviewed summary names and cites, using patterns over those group names (never the bill text) and showing the group in quotation marks. These 28 bills can now appear through their named groups.
+
 ## Coverage today
 
 | Bills | Count |
@@ -66,5 +68,7 @@ Prices and token counts are those measured in [the operating cost audit](../audi
 | A + B + C | 1,870 | Full coverage of today's record | about $330 | about $165 |
 
 New bills keep arriving: each additional bill costs about $0.19 (or $0.10 with Batches) to bring into briefings. Text changes also remove a bill until its new version is summarized.
+
+> Update, December 7: part of step C was run under a $100 cumulative authorization. See [the coverage run](09-front-page-edition.md#coverage-run-december-7-2026).
 
 **None of these runs has been started.** The $40 authorization is used up. Each step needs your explicit approval and a budget.

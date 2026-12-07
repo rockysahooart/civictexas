@@ -247,7 +247,10 @@
             "agents under a (statutory )?(durable )?power of attorney"
           ],
           "exclude": [
-            "child care"
+            "child care",
+            "foster",
+            "adopt",
+            "child-placing"
           ]
         }
       ]

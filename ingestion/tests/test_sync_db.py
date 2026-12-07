@@ -301,6 +301,63 @@ def test_stale_running_runs_are_closed(conn):
     assert rows[1][0] == "running"  # a recent run may still be alive; leave it alone
 
 
+def test_a_second_sync_of_a_running_session_does_not_start(conn):
+    from civictexas_ingest import db
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    first = db.claim_run(conn, "tlc_ftp", "90R", "incremental")
+    assert first is not None and db.running_run(conn, "tlc_ftp", "90R") == first
+    result = sync_bills(conn, FixtureProvider(), "90R", [BillRef("90R", "HB", 101)], mode="incremental",
+                        fetch_documents=False)
+    assert result.status == "already_running" and result.run_id is None and result.seen == 0
+    assert count(conn, "select count(*) from bills") == 0  # nothing written by the second start
+    # Another session is independent.
+    assert db.claim_run(conn, "tlc_ftp", "89R", "incremental") is not None
+    # Once the first run finishes, the next sync starts normally.
+    db.finish_run(conn, first, "succeeded", 0, 0, 0, [], None)
+    assert db.running_run(conn, "tlc_ftp", "90R") is None
+    assert sync_bills(conn, FixtureProvider(), "90R", [], mode="incremental").status == "succeeded"
+
+
+def test_a_run_left_by_a_crash_does_not_block_the_next(conn):
+    from civictexas_ingest import db
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    conn.execute("insert into sync_runs (source_id, session_id, mode, status, started_at)"
+                 " values ('tlc_ftp', '90R', 'incremental', 'running', now() - interval '5 hours')")
+    conn.commit()
+    assert db.running_run(conn, "tlc_ftp", "90R") is None
+    assert sync_bills(conn, FixtureProvider(), "90R", [], mode="incremental").status == "succeeded"
+
+
+def test_two_simultaneous_claims_cannot_both_win(conn):
+    from civictexas_ingest import db
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    url = ADMIN_URL.rsplit("/", 1)[0] + "/civictexas_test"
+    with psycopg.connect(url) as other:
+        # The other connection holds the lock mid-claim: this claim waits, then sees its run and stands down.
+        other.execute("select pg_advisory_xact_lock(hashtext('civictexas-sync:tlc_ftp:90R'))")
+        other.execute("insert into sync_runs (source_id, session_id, mode) values ('tlc_ftp', '90R', 'incremental')")
+        import threading
+        out = {}
+        waiter = threading.Thread(target=lambda: out.setdefault("id", db.claim_run(conn, "tlc_ftp", "90R", "incremental")))
+        waiter.start()
+        waiter.join(1.0)
+        assert waiter.is_alive()  # blocked on the lock, not racing past it
+        other.commit()
+        waiter.join(10)
+    assert out["id"] is None
+    assert count(conn, "select count(*) from sync_runs where status = 'running'") == 1
+
+
+def test_ingest_role_can_claim_a_run(conn):
+    """The restricted sync role, not only the owner, can take the overlap lock and claim a run."""
+    from civictexas_ingest import db
+    sync_bills(conn, FixtureProvider(), "90R", [], mode="sample")
+    conn.execute("set role civictexas_ingest")
+    run_id = db.claim_run(conn, "tlc_ftp", "90R", "incremental")
+    assert run_id is not None and db.claim_run(conn, "tlc_ftp", "90R", "incremental") is None
+    conn.execute("reset role")
+
+
 def test_report_rate_limits(conn):
     sync_bills(conn, FixtureProvider(), "90R", [BillRef("90R", "HB", 101)], mode="sample", fetch_documents=False)
     bill_id = conn.execute("select id from bills").fetchone()[0]

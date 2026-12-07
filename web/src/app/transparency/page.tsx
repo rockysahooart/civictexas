@@ -4,7 +4,7 @@ import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import { formatDateTime, staleAfterHours } from "@/lib/format";
 import { getFreshness, getSessions, type Freshness, type Session } from "@/lib/bills";
-import { parseUpstreamCursor, recordFreshness } from "@/lib/freshness";
+import { parseUpstreamCursor, recordFreshness, sessionUpdateState } from "@/lib/freshness";
 import { PageHeader } from "@/components/admin/page-header";
 import { folderKicker } from "@/config/folders";
 
@@ -71,6 +71,11 @@ function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>>
           sessionEndDate: s.end_date,
         });
         const upstream = parseUpstreamCursor(f?.upstream_cursor ?? null);
+        const state = sessionUpdateState({
+          checkedAt: f?.last_successful_at ?? null,
+          upstreamCursor: f?.upstream_cursor ?? null,
+          sessionEndDate: s.end_date,
+        });
         return (
           <div key={s.id} className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <dt className="font-medium">{s.name}</dt>
@@ -79,12 +84,17 @@ function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>>
                 Last checked:{" "}
                 <span className="meta">{f?.last_successful_at ? formatDateTime(f.last_successful_at) : "not yet"}</span>
                 {final && <span className="text-ink-muted"> (session ended; records are final)</span>}
-                {stale && <span className="font-medium text-warning-ink"> (overdue; a catch-up check is scheduled)</span>}
+                {stale && <span className="font-medium text-warning-ink"> (our check is delayed; a catch-up check is scheduled)</span>}
               </p>
               {upstream && (
                 <p className="text-ink-muted">
                   Latest change published by the Legislature at that check:{" "}
                   <span className="meta">{formatDateTime(upstream)}</span>
+                </p>
+              )}
+              {state === "quiet" && (
+                <p className="text-ink-muted">
+                  Records are up to date: the Legislature has published no changes since then.
                 </p>
               )}
             </dd>

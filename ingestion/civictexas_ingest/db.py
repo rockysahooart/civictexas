@@ -229,6 +229,39 @@ def recently_synced(conn: psycopg.Connection, session_id: str, hours: float) -> 
     return {(r[0], r[1]) for r in rows}
 
 
+def running_run(conn: psycopg.Connection, source_id: str, session_id: str) -> Optional[str]:
+    """The id of a sync run for this session that is running now (not left over from a crash), if any."""
+    row = conn.execute(
+        "select id from sync_runs where source_id = %s and session_id = %s and status = 'running' "
+        "and started_at >= now() - make_interval(hours => %s) order by started_at desc limit 1",
+        (source_id, session_id, STALE_RUN_HOURS)).fetchone()
+    conn.rollback()
+    return str(row[0]) if row else None
+
+
+def claim_run(conn: psycopg.Connection, source_id: str, session_id: str, mode: str) -> Optional[str]:
+    """Start a run unless another is already running for this session; None when one is.
+
+    Works whichever way a sync is started (the schedule, the watchdog, the heartbeat, by hand), so two can never
+    write the same session at once. The check and the insert happen under a transaction-scoped advisory lock,
+    which holds through any connection pooler, so two starts at the same moment can't both pass the check.
+    A run left 'running' by a crashed job stops counting after STALE_RUN_HOURS (see close_stale_runs).
+    """
+    conn.execute("select pg_advisory_xact_lock(hashtext(%s))", (f"civictexas-sync:{source_id}:{session_id}",))
+    active = conn.execute(
+        "select 1 from sync_runs where source_id = %s and session_id = %s and status = 'running' "
+        "and started_at >= now() - make_interval(hours => %s) limit 1",
+        (source_id, session_id, STALE_RUN_HOURS)).fetchone()
+    if active:
+        conn.rollback()
+        return None
+    run_id = conn.execute(
+        "insert into sync_runs (source_id, session_id, mode) values (%s, %s, %s) returning id",
+        (source_id, session_id, mode)).fetchone()[0]
+    conn.commit()
+    return str(run_id)
+
+
 def start_run(conn: psycopg.Connection, source_id: str, session_id: str, mode: str) -> str:
     run_id = conn.execute(
         "insert into sync_runs (source_id, session_id, mode) values (%s, %s, %s) returning id",

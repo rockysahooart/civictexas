@@ -7,7 +7,10 @@ name: Sync legislative data
 # and opens an alert issue after 6 hours without a successful check.
 # Runs are idempotent: the change-index cursor only advances when every bill
 # succeeds, full runs resume from checkpoints, and the concurrency group below
-# queues overlapping starts instead of running them in parallel.
+# queues overlapping starts instead of running them in parallel. The database also refuses
+# a second run of a session while one is running, however it was started (see db.claim_run).
+# Started by this schedule (best effort) and, more reliably, by the watchdog, which
+# heartbeat.yml runs every 30 minutes without cron.
 # Requires the repository secret DATABASE_URL (Supabase connection string).
 # Sessions: repository variable SYNC_SESSIONS (space-separated, default "90R").
 # After each sync: member party and district from Open States (no key needed;
@@ -83,15 +86,22 @@ jobs:
           OPEN_STATES_API_KEY: ${{ secrets.OPEN_STATES_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}  # only for reading the public Open States people repo
         run: |
+          # Exit status 75: another sync of the session is already running (started from anywhere; the database
+          # keeps two from running at once). Nothing was done, so skip that session's follow-up steps.
+          sync_then_follow_up() {
+            local session="$1"; shift
+            local rc=0
+            python -m civictexas_ingest sync --session "$session" "$@" || rc=$?
+            if [ "$rc" -eq 75 ]; then echo "Another sync of $session is running; skipped."; return 0; fi
+            if [ "$rc" -ne 0 ]; then return "$rc"; fi
+            # Retry versions published only as a placeholder or PDF; real HTML replaces them.
+            python -m civictexas_ingest recover-documents --session "$session" --limit 100 || echo "document recovery failed (synced records unaffected)"
+            python -m civictexas_ingest enrich --session "$session" --members --journal-votes || echo "enrichment failed (official data unaffected)"
+          }
           if [ "$EVENT" = "workflow_dispatch" ]; then
-            python -m civictexas_ingest sync --session "$SESSION" --mode "$MODE" --limit "$LIMIT" --force
-            python -m civictexas_ingest recover-documents --session "$SESSION" --limit 100 || echo "document recovery failed (synced records unaffected)"
-            python -m civictexas_ingest enrich --session "$SESSION" --members --journal-votes || echo "enrichment failed (official data unaffected)"
+            sync_then_follow_up "$SESSION" --mode "$MODE" --limit "$LIMIT" --force
           else
             for session in $SESSIONS; do
-              python -m civictexas_ingest sync --session "$session" --mode incremental
-              # Retry versions published only as a placeholder or PDF; real HTML replaces them.
-              python -m civictexas_ingest recover-documents --session "$session" --limit 100 || echo "document recovery failed (synced records unaffected)"
-              python -m civictexas_ingest enrich --session "$session" --members --journal-votes || echo "enrichment failed (official data unaffected)"
+              sync_then_follow_up "$session" --mode incremental
             done
           fi

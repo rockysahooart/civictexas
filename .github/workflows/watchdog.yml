@@ -1,6 +1,7 @@
 name: Freshness watchdog
 
-# Independent of the sync schedule: twice an hour, checks when legislative data
+# Independent of the sync schedule: every 30 minutes (started by heartbeat.yml, since
+# GitHub drops most cron runs here), and after every sync, checks when legislative data
 # was last successfully checked against the official source.
 # - Over 3.5 hours (one missed 3-hour slot) and no sync running: starts a
 #   catch-up incremental sync (sync.yml; its concurrency group prevents overlap).
@@ -12,7 +13,11 @@ name: Freshness watchdog
 
 on:
   schedule:
-    - cron: "7,41 * * * *"
+    - cron: "7,41 * * * *" # best effort; GitHub drops most of these, so heartbeat.yml starts the watchdog too
+  # Right after every sync: closes the alert as soon as data is current, and restarts the heartbeat if it stopped.
+  workflow_run:
+    workflows: ["Sync legislative data"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       simulate_hours_since_success:
@@ -74,6 +79,13 @@ jobs:
             gh workflow run sync.yml -f session="$session" -f mode=incremental
             echo "Started catch-up sync for $session" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Keep the heartbeat running
+        run: |
+          # The heartbeat starts this watchdog every 30 minutes. If its chain has stopped, start it again.
+          active=$(gh run list --workflow heartbeat.yml --json status --jq '[.[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting")] | length')
+          if [ "$active" = "0" ]; then
+            gh workflow run heartbeat.yml && echo "Restarted the heartbeat" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Alert or resolve
         env:
           ALERT: ${{ steps.check.outputs.alert }}

@@ -472,9 +472,9 @@ export default async function TransparencyPage() {
             then approves it. The checks are not a human reading of the bill.
           </li>
           <li>
-            Your choices, and the date of your last visit, are kept in this browser only (or only in the open tab, if
-            you untick &ldquo;Remember on this device&rdquo;). They aren&apos;t sent to us, put in the page address, a cookie,
-            analytics or a log. The bills they are compared with are the same for every visitor, fetched with no
+            Nothing is chosen when you arrive. Your choices last only as long as the page unless you tick
+            &ldquo;Remember on this device&rdquo;; then they, and the date of your last visit, are kept in this browser
+            only. They aren&apos;t sent to us, put in the page address, a cookie, analytics or a log. The bills they are compared with are the same for every visitor, fetched with no
             parameters.
           </li>
         </ul>
@@ -494,7 +494,7 @@ export default async function TransparencyPage() {
           <li>
             The groups you choose under &ldquo;Find bills by who they&rsquo;re relevant to&rdquo;, and what you choose on For
             you, are matched in your browser. Your For you choices are kept in this browser only, and only if you
-            leave &ldquo;Remember on this device&rdquo; ticked. Neither is added to the page address or sent to us; the bills they
+            tick &ldquo;Remember on this device&rdquo;. Neither is added to the page address or sent to us; the bills they
             are matched against are the same for every visitor.
           </li>
           <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>

@@ -1,25 +1,28 @@
 "use client";
-// The front page's preferences: the parts of life and work a visitor chose, and when they last visited. They live
-// only in this browser (localStorage, or this tab when "Remember" is off), never in the address bar, a cookie, a
-// request, analytics or a server log. No account exists.
+// The front page's preferences: the parts of life and work a visitor chose, and when they last visited. Nothing is
+// chosen on arrival. Choices last only as long as the page unless the visitor ticks "Remember on this device"; only
+// then are they kept (localStorage) and restored on a later visit. Never in the address bar, a cookie, a request,
+// analytics or a server log. No account exists.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { CHOICES, knownChoices } from "./impact/choices";
 
-export const EDITION_KEY = "texcivic.edition.v1";
-/** The briefing preferences this replaces. Professions that still exist as industries carry over once. */
-const LEGACY_KEY = "texcivic.briefing.v1";
+export const EDITION_KEY = "texcivic.edition.v2";
+/** Earlier stores. Their choices were kept by default rather than by the visitor's choice, so they are removed, not
+ * restored. */
+const RETIRED_KEYS = ["texcivic.edition.v1", "texcivic.briefing.v1"];
 /** This visit's "since" date, so reloading the page doesn't reset "since your last visit". */
 const SINCE_KEY = "texcivic.edition.since";
 
 export type EditionPrefs = {
   choices: string[];
-  /** Whether to keep the choices on this device. When false they last only until the tab is closed. */
+  /** Whether to keep the choices on this device. Off unless the visitor ticks it; when off, choices last only as
+   * long as the page. */
   remember: boolean;
   /** The calendar day (YYYY-MM-DD, the visitor's own) of the last visit, kept only when remember is on. */
   lastVisit: string | null;
 };
 
-const EMPTY: EditionPrefs = { choices: [], remember: true, lastVisit: null };
+const EMPTY: EditionPrefs = { choices: [], remember: false, lastVisit: null };
 const listeners = new Set<() => void>();
 let memory: EditionPrefs | null = null;
 let cached: { raw: string | null; value: EditionPrefs } | null = null;
@@ -28,7 +31,7 @@ export function sanitize(value: unknown): EditionPrefs {
   if (!value || typeof value !== "object") return EMPTY;
   const v = value as Partial<Record<keyof EditionPrefs, unknown>>;
   const day = typeof v.lastVisit === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.lastVisit) ? v.lastVisit : null;
-  return { choices: knownChoices(v.choices), remember: v.remember !== false, lastVisit: day };
+  return { choices: knownChoices(v.choices), remember: v.remember === true, lastVisit: day };
 }
 
 function local(): Storage | null {
@@ -46,31 +49,25 @@ function session(): Storage | null {
   }
 }
 
-function migrate(store: Storage): string | null {
+function retire(store: Storage) {
   try {
-    const legacy = store.getItem(LEGACY_KEY);
-    if (!legacy) return null;
-    const old = JSON.parse(legacy) as { professions?: unknown; remember?: unknown };
-    const choices = knownChoices(old.professions).filter((id) => CHOICES.get(id)?.kind === "work");
-    store.removeItem(LEGACY_KEY);
-    if (choices.length === 0 || old.remember === false) return null;
-    const raw = JSON.stringify({ choices, remember: true, lastVisit: null });
-    store.setItem(EDITION_KEY, raw);
-    return raw;
+    for (const key of RETIRED_KEYS) store.removeItem(key);
   } catch {
-    return null;
+    // storage blocked: nothing to remove
   }
 }
 
 function read(): EditionPrefs {
   if (memory) return memory;
   const store = local();
-  let raw = store?.getItem(EDITION_KEY) ?? null;
-  if (raw === null && store) raw = migrate(store);
+  if (store) retire(store);
+  const raw = store?.getItem(EDITION_KEY) ?? null;
   if (cached && cached.raw === raw) return cached.value;
   let value = EMPTY;
   try {
     value = raw ? sanitize(JSON.parse(raw)) : EMPTY;
+    // Only a value the visitor chose to remember is restored.
+    if (!value.remember) value = EMPTY;
   } catch {
     value = EMPTY;
   }
@@ -126,13 +123,13 @@ export function useEditionPrefs() {
     write({ ...current, choices });
   }, []);
   const setRemember = useCallback((remember: boolean) => write({ ...read(), remember }), []);
+  // Clear all: no choices and no visit history. "Remember on this device" stays as the visitor set it.
   const reset = useCallback(() => {
-    memory = null;
-    local()?.removeItem(EDITION_KEY);
+    const { remember } = read();
     session()?.removeItem(SINCE_KEY);
     sinceMemo = null;
     cached = null;
-    listeners.forEach((l) => l());
+    write({ choices: [], remember, lastVisit: null });
   }, []);
   return { prefs, hydrated, toggle, setRemember, reset };
 }

@@ -62,7 +62,7 @@ Choices stay in the browser: `localStorage` when Remember is on, otherwise memor
 
 Authorized by the owner: up to $100 cumulative recorded model spending, from existing Anthropic credits, with no credit purchased. Run in controlled batches on `claude-opus-5-5`, four parallel workers, each call refused in advance if the recorded total plus that call's worst case could pass the batch's limit.
 
-| Batch | Bills attempted | Passed validation (pending review) | Rejected | Spend | Recorded total after |
+| Batch | Bills attempted | Passed validation | Rejected | Spend | Recorded total after |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Before the run | | | | | $39.27 |
 | 1: zero-coverage choices first | 112 | 108 | 4 | $15.42 | $54.69 |
@@ -79,9 +79,9 @@ Rejected, and not shown: misattributed quotes (HB 113, HB 1089, HB 1299, SB 49, 
 
 ### Coverage by choice
 
-"Published before" counts the 205 published summaries. "With pending, after" adds the 343 new summaries, which appear only once approved. Both columns use today's matching rules. An occupation's count includes the bills that name its field.
+"Published before" counts the 205 summaries published before the run. "Published after" adds the 343 new summaries, approved by the owner on December 7. Both columns use today's matching rules. An occupation's count includes the bills that name its field.
 
-| Group | Choice | Published before | With pending, after | Range |
+| Group | Choice | Published before | Published after | Range |
 | --- | --- | ---: | ---: | --- |
 | Home | I rent | 5 | 32 | 21–50 |
 | Home | I own a home | 45 | 90 | over 50 |
@@ -146,4 +146,4 @@ Bills weren't added to a choice to reach a number. A bill counts only when its o
 
 Every new summary passed automated validation: every quote is found in the official text and in the SECTION it is attributed to, each classification has the evidence its rules require (for example a quoted income test before "low-income"), and nothing is presented as law that isn't. Summaries that failed were rejected and are not shown.
 
-Automated validation is not a human reading. **The new summaries are `pending_review`.** None of them appears on the site until the owner approves them, and no summary was approved by the system or by Claude. The "with pending" figures above are what coverage would be after approval.
+Automated validation is not a human reading. The new summaries were saved as `pending_review`, and none appeared on the site until the owner approved them. No summary was approved by the system or by Claude. On December 7 the owner approved all 343 in chat, as a bulk approval. Each one's `review_notes` records that approval and that the summaries were not read one by one against the official text before approval.

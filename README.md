@@ -1,10 +1,15 @@
 # TexCivic
 
-**Texas legislation, made accessible.**
+**Texas legislation that's relevant to you.**
 
-TexCivic is an independent, nonpartisan civic information platform designed and developed by [Rocky Sahoo](https://rockysahoo.space) to make Texas legislation easier to understand, follow and engage with. Built on official legislative records, TexCivic aims to make government more accessible, transparent and approachable for everyone.
+TexCivic helps Texans stay informed about legislation relevant to their lives, work and communities, without having to search for it. Tell it a little about your life and work, and the front page becomes your own edition: the bills relevant to you, what could change, who could be affected and what it would mean for you, with the official record a click away.
 
-**Status: Early public version.** The legislative directory is live at **https://civictexas-seven.vercel.app**. It holds bills filed for the 90th Legislature (2027) and a small sample from the 89th, copied from the official Texas Legislative Council files every 6 hours. AI summaries use Claude (Anthropic) for a small, reviewed set of recently filed bills.
+TexCivic is an independent, nonpartisan project designed and developed by [Rocky Sahoo](https://rockysahoo.space). Everything it says about a bill comes from the official legislative record.
+
+**Status: early public version**, live at **https://civictexas-seven.vercel.app**.
+
+- 1,855 bills filed for the 90th Legislature (2027), and a sample of 15 from the 89th, checked against the official Texas Legislative Council files every three hours.
+- 583 of those bills have a plain-language summary written with Claude (Anthropic) from the official bill text. Each one cites the bill and was approved by a person before publication. Only bills with a summary can be matched to your choices so far.
 
 **Public waitlist:** https://rockysahooart.github.io/civictexas/
 
@@ -12,19 +17,61 @@ TexCivic is an independent, nonpartisan civic information platform designed and 
 
 ## Contents
 
-1. [Mission](#mission)
-2. [Planned features](#planned-features)
-3. [Technology stack](#technology-stack)
-4. [Legislative data sources](#legislative-data-sources)
-5. [System architecture](#system-architecture)
-6. [Accuracy and transparency](#accuracy-and-transparency)
-7. [Repository structure](#repository-structure)
-8. [Development roadmap](#development-roadmap)
-9. [Getting started](#getting-started)
-10. [Credits](#credits)
-11. [Contributing](#contributing)
-12. [Privacy and independence](#privacy-and-independence)
-13. [License](#license)
+1. [What TexCivic is for](#what-texcivic-is-for)
+2. [Supporting tools](#supporting-tools)
+3. [How it differs from other sources](#how-it-differs-from-other-sources)
+4. [Future opportunities](#future-opportunities)
+5. [Mission](#mission)
+6. [Feature status](#feature-status)
+7. [Technology stack](#technology-stack)
+8. [Legislative data sources](#legislative-data-sources)
+9. [System architecture](#system-architecture)
+10. [Accuracy and transparency](#accuracy-and-transparency)
+11. [Repository structure](#repository-structure)
+12. [Development roadmap](#development-roadmap)
+13. [Getting started](#getting-started)
+14. [Credits](#credits)
+15. [Contributing](#contributing)
+16. [Privacy and independence](#privacy-and-independence)
+17. [License](#license)
+
+## What TexCivic is for
+
+Most people never look up a bill. They hear about a law after it passes, if at all. TexCivic is built for that reader, around five priorities.
+
+1. **Personalized discovery.** Find legislation relevant to your everyday life. Under My Life you choose what describes you: renting or owning a home, raising children, caring for a relative, your health coverage, retirement, utility bills, taxes, getting to work, and more. The front page then leads with the bills that relate to those choices.
+2. **Professional intelligence.** Follow legislative developments in your field. My Profession covers 11 industries, from health care and education to farming, construction, finance and the licensed trades.
+3. **Continuous awareness.** See what's new since your last visit, what's moving, and which enacted laws take effect soon. Each bill says where it stands now and what has to happen next.
+4. **Accessible information.** Explanations are written in plain language and backed by official evidence: each statement quotes the section of the bill it comes from. Help Mode explains legislative terms and steps where they appear.
+5. **Privacy-first personalization.** You don't need an account, and you're never asked for personal details. Your choices stay in your browser: they are not sent to the server or put in the address, a cookie or analytics. You can turn off remembering them, or clear them at any time.
+
+Choices are matched only to what a reviewed summary says, and each match shows its evidence. When there are few matches, the page says relevant legislation is still being analyzed. It never says that nothing affects you, and it keeps showing legislation of broad public interest.
+
+## Supporting tools
+
+The personal edition sits on top of a complete public record, available to anyone:
+
+- **Bill directory and search.** Every bill in the current session, searchable by number, subject or text, with filters for status, chamber and topic.
+- **Bill pages.** Each bill's summary, status, full action history, every official version with changes marked, committee and floor votes, and links to the official record.
+- **The Legislature.** Who holds each House and Senate seat, by party and district. Bill pages show how each House member voted on record votes.
+- **Awaiting Impact Analysis.** Bills that don't have a summary yet, listed so that missing coverage is visible rather than hidden.
+- **Sources and Transparency.** Where the data comes from, when it was last checked, how summaries are written and approved, and how to report an error.
+
+## How it differs from other sources
+
+**Legislative databases**, including the Legislature's own website, are the authoritative record, and TexCivic links to them throughout. They are organized around bills: you need to know what to look for. TexCivic starts from the reader and works back to the bills, and explains them in plain language.
+
+**General-purpose AI chat tools** can explain a bill on request, but their answers vary with the question, may not say which text they relied on, and aren't reviewed. TexCivic's summaries are written ahead of time from one specific official version of a bill, quote the sections they rely on, pass automated checks, and are approved by a person before anyone sees them. When the official text changes, the old summary is withdrawn. Everyone reading a bill sees the same explanation.
+
+TexCivic covers less than either: only Texas state legislation, and only the bills that have been summarized so far.
+
+## Future opportunities
+
+These are not built. They are directions the project could take.
+
+- **Geographic personalization.** Today you can say you live in a rural area, the border region or on the Gulf Coast. Going further would mean legislation that names your county or city, and your own representatives found from your address.
+- **Local government.** City councils, county commissioners courts and school boards, whose decisions often matter as much as state law but are harder to follow.
+- **Optional accounts and notifications.** Saved bills and alerts when a bill you follow moves, for people who want them. Personalization would continue to work without an account.
 
 ## Mission
 
@@ -36,18 +83,19 @@ TexCivic exists to narrow the distance between Texans and their state government
 - **Informed participation.** Give people the context they need to form their own views and take part in public conversations.
 - **Political neutrality.** Present legislation without endorsing or opposing it, and without attributing motives to its authors.
 
-## Planned features
+## Feature status
 
 | Feature | Current state |
 | --- | --- |
-| Near-real-time Texas legislative updates | **Live**: sync every 6 hours from the official files, which refresh about daily. Not real-time. |
+| Personalized front page | **Live**: a personal edition built from your My Life and My Profession choices, updated as you choose, with each bill's relevance explained from its cited summary. Choices never leave the browser. |
+| Near-real-time Texas legislative updates | **Live**: checked against the official files every three hours, with a watchdog every 30 minutes that catches up missed checks. The official files refresh about daily. Not real-time. |
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
-| Plain-language, source-grounded bill summaries | Claude adapter, validation, budget guard and review built; first run limited to page 1 of the directory. |
+| Plain-language, source-grounded bill summaries | **Live** for 583 bills. Each is generated from one official bill version, checked automatically and approved by a person. Bills without one are listed under Awaiting Impact Analysis. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
 | Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. House record votes show counts and each member's vote from the official House Journal. Senate member votes are not included yet. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
-| Legislative impact explanations | Planned, as part of summaries |
-| Personalized bill tracking and notifications | Database tables only |
+| Legislative impact explanations | **Live**: who could be affected and how, from each summary's cited statements, matched to the My Life and My Profession choices |
+| Saved bills and notifications | Database tables only |
 | Community feedback and discussions | Database tables only |
 | Transparent sourcing and AI accuracy reporting | **Live**: sources and sync times on every bill, plus anonymous error reports |
 
@@ -66,7 +114,7 @@ TexCivic exists to narrow the distance between Texans and their state government
 | Legislative data | Texas Legislative Council bulk files (official) | **Implemented**. Open States supplies member party and district. LegiScan is not used. |
 | AI summarization | Claude (Anthropic API), provider-agnostic interface | **Implemented.** Runs only when started by a maintainer, within an approved budget. |
 | Search | PostgreSQL full-text search | **Implemented** |
-| Automation | GitHub Actions | **Live**: CI, and a sync every 6 hours |
+| Automation | GitHub Actions | **Live**: CI; a sync every three hours; a watchdog every 30 minutes, kept running by a self-restarting heartbeat rather than GitHub's unreliable cron ([docs/operations.md](docs/operations.md)) |
 | Application hosting | Vercel (Hobby) | **Live** |
 
 Deviations from the proposed stack, and the reasons for them, are documented in [docs/architecture.md](docs/architecture.md#deviations-from-the-proposed-stack).
@@ -87,7 +135,7 @@ The application currently uses only the official Texas Legislative Council bulk 
 
 ## System architecture
 
-Everything except the AI model works locally today. Details are in [docs/architecture.md](docs/architecture.md).
+Everything except the AI model runs locally. Details are in [docs/architecture.md](docs/architecture.md).
 
 ```mermaid
 flowchart LR
@@ -118,14 +166,15 @@ Community feedback is kept apart from legislative records and generated summarie
 
 These are the standards the project holds itself to. Where a standard is already enforced in code, the item says so.
 
-- **Source-grounded AI summarization.** Summaries will be generated from the text of a specific official bill version, not from a title or description alone. AI-generated summaries can contain errors. They will be clearly labeled and will never be presented as guaranteed to be accurate.
-- **Direct citations.** Summary statements will point to the bill sections they are based on, and those citations will be checked against the source text.
+- **Source-grounded AI summarization.** Enforced: summaries are generated from the text of one specific official bill version, never from a title or description alone. AI-generated summaries can contain errors. They are labeled and never presented as guaranteed to be accurate.
+- **Direct citations.** Enforced: every summary statement quotes the bill section it is based on, and quotes and sections are checked against the source text before a summary can be approved.
 - **Bill version tracking.** Enforced: every version is stored, changed text is saved as a new snapshot instead of overwriting the old one (a database trigger blocks edits), and summaries of outdated text are automatically withdrawn.
 - **Data freshness.** Enforced: each bill shows when it was last synchronized and when the source last changed it, and records past the freshness threshold are flagged. The application does not claim real-time updates.
-- **Political neutrality.** Summaries will not recommend supporting or opposing legislation and will not infer political motives.
-- **Human review and error reporting.** Summaries are public only after a person approves them (enforced by row-level security). Anyone can report an error on a bill or summary without an account.
+- **Political neutrality.** Enforced in validation: summaries never recommend supporting or opposing legislation and never infer motives. Interface copy describes relevance, not threat or benefit, unless the bill's text supports it.
+- **Human review and error reporting.** Summaries are public only after a person approves them (enforced by row-level security). Some were approved in bulk after passing the automated checks rather than read line by line; Sources & Transparency says which. Anyone can report an error on a bill or summary without an account.
+- **Coverage is never presented as relevance.** When the personal edition has few results, it says legislation relevant to you is still being analyzed, never that nothing affects you.
 - **Proposed versus enacted law.** Statuses come from the official action history using published rules, and each status carries a plain explanation that never calls proposed legislation law. Summary validation rejects "now law" wording for bills that aren't enacted.
-- **Facts, interpretations and opinions.** Official legislative facts, AI-generated explanations and community opinions will be visually and structurally separated.
+- **Facts, interpretations and opinions.** Official legislative facts and AI-generated explanations are visually and structurally separated; community opinions will be too.
 
 ## Repository structure
 
@@ -134,9 +183,10 @@ These are the standards the project holds itself to. Where a standard is already
 ├── index.html, styles.css, script.js, assets/   # Public waitlist (GitHub Pages, unchanged)
 ├── web/                          # Application (Next.js)
 │   └── src/
-│       ├── app/                  # Routes: /, /bills, /bills/[session]/[billId], /about, /transparency
-│       ├── components/           # Design-system components (admin/), Help Mode (help/), bill text, notices
-│       └── lib/                  # Database access, queries, search parsing, status labels
+│       ├── app/                  # Routes: / (personal edition), /bills, /bills/[session]/[billId], /legislature,
+│       │                         #   /awaiting-impact-analysis, /about, /transparency
+│       ├── components/           # Personal edition and preferences (edition/), design system, Help Mode (help/), notices
+│       └── lib/                  # Database access, queries, impact taxonomy and matching (impact/), freshness
 ├── ingestion/                    # Legislative data ingestion (Python)
 │   ├── civictexas_ingest/        # Providers, parsing, status mapping, sync
 │   ├── sample_bills.json         # The proof-of-concept bill sample
@@ -149,13 +199,13 @@ These are the standards the project holds itself to. Where a standard is already
 │   ├── migrations/               # Database schema, indexes, triggers, RLS
 │   └── local/                    # Local-only Supabase stand-in for plain PostgreSQL
 ├── scripts/dev-db.sh             # Start, reset and stop the local database
-├── docs/                         # Architecture, data sources, deployment, summarization, roadmap
-├── .github/workflows/            # CI, scheduled sync, and the Pages deploy (waitlist files only)
+├── docs/                         # Architecture, data sources, deployment, operations, summarization, audits
+├── .github/workflows/            # CI; sync, watchdog and heartbeat; the Pages deploy (waitlist files only)
 ├── .env.example                  # Every environment variable, without real values
 └── pytest.ini
 ```
 
-The waitlist and the application are independent. The waitlist is static files at the root. GitHub Pages publishes only those four files (`index.html`, `styles.css`, `script.js`, `assets/`) through `.github/workflows/pages.yml`, so application code, docs and tests are not served. The application lives in `web/` and will be hosted separately on Vercel. Neither depends on the other.
+The waitlist and the application are independent. The waitlist is static files at the root. GitHub Pages publishes only those four files (`index.html`, `styles.css`, `script.js`, `assets/`) through `.github/workflows/pages.yml`, so application code, docs and tests are not served. The application lives in `web/` and is hosted separately on Vercel. Neither depends on the other.
 
 ## Development roadmap
 
@@ -173,7 +223,8 @@ Items are checked only when their implementation has been verified.
 - [x] Data source research ([docs/data-sources.md](docs/data-sources.md))
 - [x] Official data integration (Texas Legislative Council bulk files). Open States supplies member party and district. House member-level floor votes come from the official House Journal.
 - [x] Database architecture (migrations, RLS, tested on PostgreSQL 16)
-- [x] Automated bill synchronization (every 6 hours on GitHub Actions; reconnects after dropped connections and resumes interrupted runs)
+- [x] Automated bill synchronization (every three hours on GitHub Actions; reconnects after dropped connections, resumes interrupted runs, never runs twice at once)
+- [x] Freshness watchdog with catch-up syncs and alerts, kept running every 30 minutes by a heartbeat that doesn't depend on cron
 
 ### Phase 3: Legislative explorer
 
@@ -182,19 +233,24 @@ Items are checked only when their implementation has been verified.
 - [x] Legislative status tracking
 - [x] Original document viewing
 - [x] Help Mode: definitions, reading guides and status guidance from official sources ([docs/help-mode.md](docs/help-mode.md))
-- [x] Administrative Modernism design system ([docs/design-system.md](docs/design-system.md))
+- [x] Editorial design system: one sans and one serif, wide layouts up to ultrawide ([docs/design-system.md](docs/design-system.md))
+- [x] Legislature page: who holds each seat, by party and district
 - [x] Legislative figures: chamber seats, roll-call votes and party breakdowns ([docs/design-system.md](docs/design-system.md#legislative-figures))
 
 ### Phase 4: AI-powered comprehension
 
-- [ ] Plain-language summarization (no model connected)
-- [ ] Source citations (citation checking built and tested; no real summaries yet)
-- [ ] Accuracy evaluation (harness and starter dataset built; no model evaluated yet)
+- [x] Plain-language summarization (583 bills; Claude; generated only when a maintainer starts a run, within an approved budget)
+- [x] Source citations (every statement quotes the bill; quotes and sections are checked automatically)
+- [x] Impact classification by population and industry ([docs/impact-filters.md](docs/impact-filters.md))
+- [ ] Accuracy evaluation at scale (harness and a three-case dataset; automated checks don't prove a summary is a fair reading)
 - [ ] Bill version comparisons
 
 ### Phase 5: Personalization
 
-- [ ] User accounts
+- [x] Personal edition: choices from My Life and My Profession reshape the front page, stored only in the browser
+- [x] Neutral relevance copy: "Bills relevant to you" and "What this means for you", never implying a bill doesn't apply because it hasn't been analyzed yet
+- [ ] Geographic personalization by county, city and district (future opportunity)
+- [ ] Optional user accounts
 - [ ] Saved bills
 - [ ] Legislative notifications
 
@@ -204,6 +260,10 @@ Items are checked only when their implementation has been verified.
 - [ ] Community feedback
 - [ ] Content moderation
 - [x] Reporting mechanisms (anonymous error reports on bills and summaries; no moderation queue yet)
+
+### Future: Local government
+
+- [ ] City councils, county commissioners courts and school boards (not started; see [Future opportunities](#future-opportunities))
 
 ## Getting started
 
@@ -300,13 +360,13 @@ The waitlist is published at https://rockysahooart.github.io/civictexas/ by the 
 
 ### Production
 
-The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting.
+The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. Summary generation is the only paid service, and it runs only when a maintainer starts it. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting. [docs/operations.md](docs/operations.md) covers the sync schedule, the watchdog and heartbeat, and what to do when data looks old.
 
 ## Credits
 
 [Rocky Sahoo](https://rockysahoo.space). Product design, user experience, visual identity and development of TexCivic.
 
-Type: Inter, IBM Plex Mono and Courier Prime, self-hosted under the SIL Open Font License (`web/src/fonts`).
+Type: Inter and Source Serif 4, self-hosted under the SIL Open Font License (`web/src/fonts`).
 
 ## Contributing
 

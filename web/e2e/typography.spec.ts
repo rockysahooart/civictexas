@@ -65,7 +65,7 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
   await expect(page.locator("footer")).toContainText("Designed and built by Rocky Sahoo");
   await page.goto("/about");
   await expect(page.locator("main header p").first()).toHaveText(
-    "TexCivic explains bills in the Texas Legislature in plain language and shows which ones could affect you. It’s independent and nonpartisan, and every fact comes from the official record. It was designed and built by Rocky Sahoo.",
+    "TexCivic explains bills in the Texas Legislature in plain language and shows which ones are relevant to you. It’s independent and nonpartisan, and every fact comes from the official record. It was designed and built by Rocky Sahoo.",
   );
   await expect(page.locator("main header p").first().getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
   const about = page.locator("#credits ~ p, section[aria-labelledby=credits] p").first();

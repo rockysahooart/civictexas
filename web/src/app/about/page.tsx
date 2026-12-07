@@ -16,7 +16,7 @@ export default function AboutPage() {
         title="About"
         lead={
           <p>
-            {BRAND.name} explains bills in the Texas Legislature in plain language and shows which ones could affect you.
+            {BRAND.name} explains bills in the Texas Legislature in plain language and shows which ones are relevant to you.
             It’s independent and nonpartisan, and every fact comes from the official record. It was designed and built by{" "}
             <a href={CREDIT.url} className="link">
               {CREDIT.name}
@@ -49,7 +49,7 @@ export default function AboutPage() {
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
-          <li>Choose what applies to your life and work, and see the bills that could affect you.</li>
+          <li>Choose what applies to your life and work, and see the bills relevant to you.</li>
           <li>Search bills by number, keyword, subject, chamber, session or status.</li>
           <li>Follow each bill&apos;s official history, from filing to the Governor&apos;s action.</li>
           <li>Read every version of a bill&apos;s text, with additions and removals marked.</li>

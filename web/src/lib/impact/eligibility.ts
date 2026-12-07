@@ -65,7 +65,7 @@ export type Criterion = "summary" | "why" | "who" | "evidence" | "status" | "cur
 export const CRITERIA: { id: Criterion; label: string }[] = [
   { id: "summary", label: "A plain-language summary" },
   { id: "why", label: "How it would change things for a specific group" },
-  { id: "who", label: "Who could be affected, and how" },
+  { id: "who", label: "Who it’s relevant to, and what it would mean" },
   { id: "evidence", label: "Citations to the bill text" },
   { id: "status", label: "Current legislative status" },
   { id: "current", label: "Written from the current text" },

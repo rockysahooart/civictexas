@@ -24,7 +24,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           What’s happening in Texas
         </h2>
         <p className="measure text-ink-muted">
-          {keepLastWordsTogether("The bills we’ve analyzed that could reach the most people. Everyone sees this list.")}
+          {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
         </p>
       </div>
       <Story bill={lead} size="lead" className="col-span-full lg:col-span-7 3xl:col-span-9" />

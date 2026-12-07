@@ -110,7 +110,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span id="impact-heading" className="font-medium">
-                  Find bills by who they could affect
+                  Find bills by who they’re relevant to
                   {active && (
                     <span className="ml-2 tabular-nums text-sm font-normal">({selected.length} chosen)</span>
                   )}

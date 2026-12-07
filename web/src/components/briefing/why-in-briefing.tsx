@@ -28,12 +28,12 @@ export function WhyInYourEdition({
   return (
     <section aria-labelledby="why-in-edition" className="why-for-you measure space-y-2">
       <h3 id="why-in-edition" className="type-subsection">
-        {mine.length > 0 ? "Why this could matter to you" : "Your interests"}
+        {mine.length > 0 ? "What this means for you" : "Your interests"}
       </h3>
       {mine.length === 0 ? (
         <p>
           {keepLastWordsTogether(
-            "This summary doesn’t name anyone in what you chose. That doesn’t rule out that it could affect you.",
+            "This summary doesn’t name anyone in what you chose. That doesn’t rule out that it’s relevant to you.",
           )}
         </p>
       ) : (

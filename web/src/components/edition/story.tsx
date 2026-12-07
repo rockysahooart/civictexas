@@ -123,7 +123,7 @@ export function Story({
       ) : (
         groups.length > 0 && (
           <p className="story__who measure leading-[1.55]">
-            <span className="font-semibold">Could affect: </span>
+            <span className="font-semibold">Relevant to: </span>
             <KeepTogether text={`${groupNames(groups, size === "brief" ? 2 : 3)}.`} />
           </p>
         )
@@ -138,7 +138,7 @@ export function Story({
         <div className="space-y-4 pt-1 pb-2">
           {groups.length > 0 && (
             <div className="space-y-2">
-              <p className="font-semibold">Who could be affected, and how</p>
+              <p className="font-semibold">Who it’s relevant to, and what it would mean</p>
               <ul className="space-y-2 leading-[1.55]">
                 {groups.map((g, i) => (
                   <li key={`${g.group}-${i}`}>
@@ -171,18 +171,18 @@ export function Story({
   );
 }
 
-/** "For you: <the summary's sentence>", for the strongest of the reader's choices, with any condition. */
+/** "What this means for you: <the summary's sentence>", for the strongest of the reader's choices, with any condition. */
 export function WhyForYou({ evidence, compact = false, more = false }: { evidence: Evidence[]; compact?: boolean; more?: boolean }) {
   const shown = compact ? evidence.slice(0, 1) : evidence.slice(0, 3);
   return (
     <div className="why-for-you measure space-y-2 leading-[1.55]">
-      {more && <p className="font-semibold">Also for you</p>}
+      {more && <p className="font-semibold">Also relevant to you</p>}
       <ul className="space-y-2">
         {shown.map((e) => {
           const r = reasonText(e);
           return (
             <li key={e.choice.id}>
-              {!more && <span className="for-you__label">For you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
+              {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
               {more && <span className="font-medium">As someone who {e.choice.phrase}: </span>}
               <KeepTogether text={r.text} />
               {r.condition && <span className="block text-sm text-ink-muted">Only if {lowerFirst(r.condition)}</span>}

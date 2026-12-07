@@ -333,7 +333,7 @@ export default async function TransparencyPage() {
       <Section id="summaries">
         <p>
           Plain-language summaries are drafted with AI. They appear on some bills under &ldquo;What it
-          would do&rdquo; and &ldquo;Who it could affect&rdquo;, with one line naming the version of the bill they
+          would do&rdquo; and &ldquo;Who it&rsquo;s relevant to&rdquo;, with one line naming the version of the bill they
           describe and when they were published, and a link to this page. This page is where their use of AI, checks,
           review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
           Mode notes are written by people, and bill text is the official text.
@@ -380,7 +380,7 @@ export default async function TransparencyPage() {
             the bill sections behind each statement.
           </li>
           <li>
-            &ldquo;Who it could affect&rdquo; describes possible relevance, not whether the law applies to you. Each
+            &ldquo;Who it&rsquo;s relevant to&rdquo; describes possible relevance, not whether the law applies to you. Each
             group is marked as stated in the bill or inferred from it. Nothing here is legal advice.
           </li>
           <li>
@@ -460,11 +460,11 @@ export default async function TransparencyPage() {
             <Link href="/awaiting-impact-analysis" className="link">
               Bills not yet analyzed
             </Link>
-            . A missing bill is never evidence that nothing affects you.
+            . A missing bill is never evidence that nothing is relevant to you.
           </li>
           <li>
             &ldquo;What&apos;s happening in Texas&rdquo; is the same for everyone. It is chosen by how many groups the
-            reviewed analysis says a bill could reach, one part of life at a time, never by party, sponsor or
+            reviewed analysis says a bill is relevant to, one part of life at a time, never by party, sponsor or
             popularity.
           </li>
           <li>
@@ -492,7 +492,7 @@ export default async function TransparencyPage() {
             every day. It is used only to limit abuse; your address itself is not stored.
           </li>
           <li>
-            The groups you choose under &ldquo;Find bills by who they could affect&rdquo;, and what you choose on For
+            The groups you choose under &ldquo;Find bills by who they&rsquo;re relevant to&rdquo;, and what you choose on For
             you, are matched in your browser. Your For you choices are kept in this browser only, and only if you
             leave &ldquo;Remember on this device&rdquo; ticked. Neither is added to the page address or sent to us; the bills they
             are matched against are the same for every visitor.

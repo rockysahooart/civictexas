@@ -218,7 +218,7 @@ export default async function BillDetailPage({
 
   const sections = [
     { id: "meaning", label: "What it would do" },
-    { id: "impact", label: "Who it could affect" },
+    { id: "impact", label: "Who it’s relevant to" },
     { id: "status", label: "Where it stands" },
     { id: "involved", label: "What you can do" },
     { id: "record", label: "Official record" },
@@ -382,8 +382,8 @@ export default async function BillDetailPage({
           )}
         </DocSection>
 
-        {/* 3. How could it affect you? */}
-        <DocSection id="impact" part="B" title="Who it could affect">
+        {/* 3. Who it's relevant to */}
+        <DocSection id="impact" part="B" title="Who it’s relevant to">
           {/* Personal and professional relevance, under the same eligibility rule as the briefings. */}
           {impactSummary ? (
             <>
@@ -398,7 +398,7 @@ export default async function BillDetailPage({
           ) : (
             <div className="measure space-y-3">
               <p>
-                We haven&apos;t analyzed who this {isBillLike ? "bill" : "measure"} could affect yet, so we won&apos;t
+                We haven&apos;t analyzed who this {isBillLike ? "bill" : "measure"} is relevant to yet, so we won&apos;t
                 guess.
                 {guidance.standing === "enacted"
                   ? " It became law. If it applies to you, it starts on its effective date."

@@ -51,7 +51,7 @@ export default async function Home() {
         </h1>
         <p className="type-lede col-span-full max-w-[44rem] lg:col-span-7 3xl:col-span-9">
           {keepLastWordsTogether(
-            "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills that could affect your life and work.",
+            "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills relevant to your life and work.",
           )}
         </p>
       </section>

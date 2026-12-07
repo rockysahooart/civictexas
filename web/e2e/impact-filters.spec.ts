@@ -3,7 +3,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 // "Who it affects" filters in the directory. Selections are transient and client-side: the address never changes,
 // and no request carries a chosen group (the only request is the public, parameter-free index).
 async function openPanel(page: Page) {
-  await page.getByText("Find bills by who they could affect", { exact: true }).click();
+  await page.getByText("Find bills by who they’re relevant to", { exact: true }).click();
   await expect(page.getByRole("group", { name: "Groups" })).toBeVisible();
 }
 async function choose(page: Page, category: string, group: string) {

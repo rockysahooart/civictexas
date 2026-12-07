@@ -400,7 +400,7 @@ const ENTRIES: HelpEntry[] = [
     id: "guide.briefing",
     term: "Your edition",
     short:
-      "Your edition lists only bills whose reviewed summary says, citing the bill text, which group they affect and how. Bills still waiting for that analysis are listed apart, as possibly related.",
+      "Your edition lists only bills whose reviewed summary says, citing the bill text, which groups they’re relevant to and what they would mean for them. Bills still waiting for that analysis are listed apart, as possibly related.",
     long:
       "A bill is in your edition when its reviewed summary classifies an impact on a group you chose, or names that group with a cited effect. Impacts are marked direct, conditional or indirect. Whether a bill applies to you depends on its exact text and your situation. Bills are ordered by how direct the evidence is and by the date of the latest official action, never by popularity. Your choices stay in this browser.",
     source: METHODOLOGY,

@@ -120,10 +120,22 @@ A summary is generated only from the Legislature's own text of the version (`pip
 | Selection | `select --targets dec7` (choices with no or few published bills: renters, people without stable housing, job seekers, Medicaid, private insurance, the uninsured, limited income, utilities, consumers, taxpayers, drivers, rural, border and coast residents, and seven industries), then `--targets dec7b` (caregivers, pregnancy, retirees, mental health, licensed trades, veterans, drivers, consumers, taxpayers, retail, energy, finance). Bills already attempted were left out of later plans |
 | Calls | 363 bills in three batches, four workers, each call refused in advance if recorded spend plus its worst case could pass the batch limit ($95 for batches 1 and 2, $93 for batch 3) |
 | Spend | $53.34 in this run; **$92.60** recorded in total. Up to $3.56 more may be unrecorded (four calls cut off by a network timeout), so the run stopped with $7.40 of the authorization unused |
-| Result | 343 summaries pass every check and are **pending review**; none is published. 20 rejected |
+| Result | 343 summaries pass every check. All 343 were published on the owner's bulk approval in chat on Dec. 7, recorded in `review_notes` and not read one by one before approval. 20 rejected |
 | Coverage | see [the front page coverage run](product-evolution/09-front-page-edition.md#coverage-run-december-7-2026) |
 
 Rejections: quote attributed to the wrong SECTION (HB 113, HB 1089, HB 1299, SB 49), quote not found (HB 473), unknown SECTION (HB 547, SB 34, SB 42), income not established (HJR 36, SB 225), proposal presented as law (HB 1009, SB 92, SB 227), identity not in the text (HB 286, HB 1219), output cut off (HB 180, HB 362). HB 113, SB 49, SB 225, HJR 36 and HB 180 have now failed in two or three runs and shouldn't be retried without a prompt or validator change.
+
+### Continued: food, individual rights and Medicare
+
+| | |
+| --- | --- |
+| Why | Groceries and food assistance, Individual rights and Medicare had the fewest bills |
+| Selection | Hand-listed from official captions and, for Medicare, bill text: voting access, public information, privacy and anti-discrimination bills; food assistance and food access; the three unsummarized bills whose text names Medicare |
+| Calls | 17 bills, one or two workers, each call refused in advance if recorded spend plus its worst case could pass $96 (first worker) or $99.10 (second) |
+| Result | 14 pass every check and are pending review. 2 rejected (HB 174 cut off at the token limit; SB 313 misattributed quotes). One call (HB 905) was cut off by a connection reset and not recorded |
+| Spend | **$95.31** recorded in total |
+
+Five calls in all have been cut off by the network and not recorded, four in batch 2 and one here. If each was billed in full, actual spend is up to $4.45 above the recorded figure at the ceiling price, more likely about $2. The remaining credit can only be checked in the Anthropic Console.
 
 ## Population run, Dec. 5, 2026
 

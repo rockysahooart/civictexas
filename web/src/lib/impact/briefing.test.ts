@@ -158,6 +158,23 @@ describe("matching a reader's choices", () => {
     expect(matchChoices(eligible([b]), ["manufacturing_logistics"])).toHaveLength(0);
   });
 
+  it("places food assistance and individual rights only on the people the bill names, not institutions or ballots", () => {
+    const names = (id: string, n: string) => {
+      const c = CHOICES.get(id)!;
+      return c.include.some((p) => p.test(n)) && !c.exclude.some((p) => p.test(n));
+    };
+    expect(names("food", "People who use SNAP or WIC benefits")).toBe(true);
+    expect(names("food", "Needy or low-income people served by food banks and local food programs")).toBe(true);
+    expect(names("food", "Food banks headquartered in Texas")).toBe(false);
+    expect(names("food", "Businesses, nonprofits, cooperatives, universities, and government entities that want to build or improve grocery stores")).toBe(false);
+    expect(names("rights", "Qualified voters who will be in the second or third trimester of pregnancy on election day")).toBe(true);
+    expect(names("rights", "People whose personal information is held in business records shared with AI vendors")).toBe(true);
+    // Deciding a constitutional amendment or a tax rate is a vote, not a change to anyone's rights.
+    expect(names("rights", "Texas voters")).toBe(false);
+    expect(names("rights", "Voters in a taxing unit")).toBe(false);
+    expect(names("rights", "People applying to register a vehicle")).toBe(false);
+  });
+
   it("keeps agency staff and foster families out of caring for a relative", () => {
     const caregiver = CHOICES.get("caregiver")!;
     const names = (n: string) => caregiver.include.some((p) => p.test(n)) && !caregiver.exclude.some((p) => p.test(n));

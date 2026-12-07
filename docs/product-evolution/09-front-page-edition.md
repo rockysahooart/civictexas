@@ -35,9 +35,25 @@ Status lines say "Proposed — not law", "Law" or "Stopped" from the official st
 
 ### Choices
 
-There are 27 life choices in nine groups (home, work, school, family and caregiving, health care, retirement, money and everyday costs, getting around, also). Work choices are 11 fields; four of them offer occupations (nurse, physician, pharmacist, therapist, EMS; teacher, faculty, school leader; police, firefighter, state employee; insurance agent). Choosing an occupation replaces its field: the occupation already includes the field's bills, and the page says when a bill names the field rather than the occupation.
+There are 29 life choices in ten groups (home, work, school, family and caregiving, health care, retirement, money and everyday costs, getting around, rights and public life, also). Work choices are 11 fields; four of them offer occupations (nurse, physician, pharmacist, therapist, EMS; teacher, faculty, school leader; police, firefighter, state employee; insurance agent). Choosing an occupation replaces its field: the occupation already includes the field's bills, and the page says when a bill names the field rather than the occupation.
 
-Each choice shows its count of analyzed bills, or "No analyzed bills yet".
+Each choice shows its count of analyzed bills, or "Still being analyzed".
+
+### The 23 categories
+
+The impact taxonomy has 23 categories of personal and professional life (13 and 10). Each is reached through one or more choices: for example Cost of living through "A limited income" and "Prices and consumer protection", and Healthcare (profession) through the health care field and its five occupations. "Groceries and food assistance" and "Voting, privacy and equal treatment" (Individual rights) were added on December 7; until then those two categories had no choice at all.
+
+### What an empty or short result means
+
+A missing bill means the analysis isn't finished, never that legislation doesn't affect the reader. The page never says "nothing affects you" or "no legislation affects your choices".
+
+- A choice with nothing analyzed reads "Still being analyzed".
+- An empty section reads "We're still analyzing legislation relevant to your circumstances." and links to What's changing in Texas.
+- A section with fewer than three bills says that analysis is still limited and links there too.
+- The coverage note always says that a bill that isn't listed hasn't been ruled out.
+- What's changing in Texas (the public edition) is on the page whatever is chosen.
+
+Bills that have no established relevance and bills not yet analyzed are kept apart. A bill appears for a choice only when its reviewed analysis names the group or classifies an impact on it. Possibly related bills (same official subject, no analysis) are listed separately, and never described as affecting anyone.
 
 ## How a bill is matched to a choice
 
@@ -62,7 +78,7 @@ Choices stay in the browser: `localStorage` when Remember is on, otherwise memor
 
 Authorized by the owner: up to $100 cumulative recorded model spending, from existing Anthropic credits, with no credit purchased. Run in controlled batches on `claude-opus-5-5`, four parallel workers, each call refused in advance if the recorded total plus that call's worst case could pass the batch's limit.
 
-| Batch | Bills attempted | Passed validation (pending review) | Rejected | Spend | Recorded total after |
+| Batch | Bills attempted | Passed validation | Rejected | Spend | Recorded total after |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Before the run | | | | | $39.27 |
 | 1: zero-coverage choices first | 112 | 108 | 4 | $15.42 | $54.69 |
@@ -79,9 +95,9 @@ Rejected, and not shown: misattributed quotes (HB 113, HB 1089, HB 1299, SB 49, 
 
 ### Coverage by choice
 
-"Published before" counts the 205 published summaries. "With pending, after" adds the 343 new summaries, which appear only once approved. Both columns use today's matching rules. An occupation's count includes the bills that name its field.
+"Published before" counts the 205 summaries published before the run. "Published after" adds the 343 new summaries, approved by the owner on December 7. Both columns use today's matching rules. An occupation's count includes the bills that name its field.
 
-| Group | Choice | Published before | With pending, after | Range |
+| Group | Choice | Published before | Published after | Range |
 | --- | --- | ---: | ---: | --- |
 | Home | I rent | 5 | 32 | 21–50 |
 | Home | I own a home | 45 | 90 | over 50 |
@@ -142,8 +158,48 @@ Rejected, and not shown: misattributed quotes (HB 113, HB 1089, HB 1299, SB 49, 
 
 Bills weren't added to a choice to reach a number. A bill counts only when its own reviewed analysis classifies an impact on the group or names the group with a cited effect.
 
+## All 23 categories, December 7
+
+Production before is what `/awaiting-impact-analysis` rendered on the live site, from PR #52, where 11 categories had no group in the impact analysis and so could show nothing. The other columns use this branch's matching on the same database.
+
+| | Category | In production before | Published now | With 14 pending |
+| --- | --- | ---: | ---: | ---: |
+| My life | Cost of living | 0 | 79 | 82 |
+| My life | Income and taxation | 0 | 33 | 34 |
+| My life | Housing and property ownership | 122 | 126 | 128 |
+| My life | Electricity and utilities | 0 | 27 | 27 |
+| My life | Groceries and food assistance | 0 | 10 | 11 |
+| My life | Transportation | 0 | 47 | 47 |
+| My life | Healthcare and insurance | 112 | 96 | 98 |
+| My life | Education | 87 | 91 | 92 |
+| My life | Family and caregiving | 101 | 112 | 113 |
+| My life | Retirement | 32 | 36 | 36 |
+| My life | Disability and accessibility | 75 | 79 | 80 |
+| My life | Employment | 49 | 54 | 56 |
+| My life | Individual rights | 0 | 8 | 11 |
+| My profession | Healthcare | 0 | 90 | 92 |
+| My profession | Technology | 23 | 29 | 29 |
+| My profession | Education | 31 | 41 | 41 |
+| My profession | Finance and banking | 0 | 51 | 52 |
+| My profession | Retail and hospitality | 0 | 38 | 41 |
+| My profession | Manufacturing and logistics | 0 | 56 | 56 |
+| My profession | Construction and real estate | 0 | 67 | 69 |
+| My profession | Government and public services | 83 | 102 | 109 |
+| My profession | Small businesses | 78 | 96 | 100 |
+| My profession | Independent professionals | 30 | 38 | 40 |
+
+Why 11 were empty: their categories in `taxonomy.json` had no populations (`"populations": []`), and the briefings placed bills only through classified populations. So no published summary could reach them, however many were approved. Fixes:
+
+- Nine populations were added and mapped: health workers, finance and insurance, retail and hospitality, construction and real estate, energy and industry, utility customers, drivers, consumers and taxpayers.
+- Choices also match the groups a reviewed summary names and cites.
+- Two categories, food and rights, got choices of their own.
+
+Each new choice's matches were reviewed one by one, and false matches were excluded and tested: food banks and stores as institutions; constitutional amendment and tax elections (being asked a question isn't a change in voting rights); vehicle registration.
+
+**Medicare**, a choice within Healthcare and insurance, has 2 published bills. Medicare is federal; no unsummarized Texas bill names its enrollees except SB 332 (billing deadlines for Medicare and other payers, pending review), which would make 3. SB 313 (one plan for people eligible for both Medicaid and Medicare) failed validation for misattributed quotes.
+
 ## Automated validation is not human review
 
 Every new summary passed automated validation: every quote is found in the official text and in the SECTION it is attributed to, each classification has the evidence its rules require (for example a quoted income test before "low-income"), and nothing is presented as law that isn't. Summaries that failed were rejected and are not shown.
 
-Automated validation is not a human reading. **The new summaries are `pending_review`.** None of them appears on the site until the owner approves them, and no summary was approved by the system or by Claude. The "with pending" figures above are what coverage would be after approval.
+Automated validation is not a human reading. The new summaries were saved as `pending_review`, and none appeared on the site until the owner approved them. No summary was approved by the system or by Claude. On December 7 the owner approved all 343 in chat, as a bulk approval. Each one's `review_notes` records that approval and that the summaries were not read one by one against the official text before approval.

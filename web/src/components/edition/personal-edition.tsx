@@ -73,7 +73,7 @@ export function PersonalEdition() {
             ) : !data ? (
               "Finding the bills that could affect you…"
             ) : total === 0 ? (
-              "No bill with a complete, cited analysis names what you chose yet."
+              "We’re still analyzing legislation relevant to your circumstances. Bills with the broadest reach are below, in What’s changing in Texas."
             ) : (
               `${total} ${total === 1 ? "bill" : "bills"} with a reviewed, cited analysis could affect you.`
             )}
@@ -159,7 +159,7 @@ export function PersonalEdition() {
           id="your-life"
           title="What could affect your life"
           matches={lifeMatches}
-          empty="No bill with a complete, cited analysis names what you chose about your life yet."
+          empty="We’re still analyzing legislation relevant to your circumstances."
         />
       )}
       {data && work.length > 0 && (
@@ -167,7 +167,7 @@ export function PersonalEdition() {
           id="your-work"
           title="What could affect your profession"
           matches={workMatches}
-          empty="No bill with a complete, cited analysis names your field yet."
+          empty="We’re still analyzing legislation relevant to your circumstances."
         />
       )}
     </>
@@ -270,7 +270,7 @@ function ChoiceBox({
         </span>
         {count !== undefined && (
           <span id={`${id}-n`} className="meta block text-ink-muted">
-            {count === 0 ? "No analyzed bills yet" : `${count} ${count === 1 ? "bill" : "bills"}`}
+            {count === 0 ? "Still being analyzed" : `${count} ${count === 1 ? "bill" : "bills"} analyzed`}
           </span>
         )}
       </span>
@@ -293,11 +293,10 @@ function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Cho
         {keepLastWordsTogether(
           `Built from the ${data.bills.length} bills whose reviewed summary says, citing the text, who they affect and how, out of ${data.total.toLocaleString("en-US")} on record.` +
             (empty.length > 0
-              ? ` Nothing analyzed yet for ${listOf(empty.map((c) => c.label.toLowerCase()))}.`
+              ? ` We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`
               : "") +
-            (waiting > 0
-              ? ` Other bills on related subjects are still awaiting analysis, so a bill missing here may still affect you.`
-              : ""),
+            " A bill that isn’t listed hasn’t been ruled out: it may not be analyzed yet." +
+            (waiting > 0 ? " Bills on related subjects are waiting for analysis." : ""),
         )}
       </p>
       {lenses.length > 0 && (
@@ -368,6 +367,9 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
 
 /* ---- A section of stories ----------------------------------------------------------------------------------- */
 
+/** Fewer results than this, and the section points to the public edition as well. */
+const LIMITED = 3;
+
 function EditionSection({
   id,
   title,
@@ -394,9 +396,17 @@ function EditionSection({
         {title}
         {matches.length > 0 && <span className="meta ml-3 align-middle font-normal text-ink-muted">{matches.length}</span>}
       </h2>
-      {!lead ? (
-        <p className="col-span-full measure">{keepLastWordsTogether(empty)}</p>
-      ) : (
+      {matches.length < LIMITED && (
+        <p className="col-span-full measure">
+          {matches.length === 0 ? empty : "Analysis of bills relevant to this is still limited."} Bills with the broadest
+          reach are in{" "}
+          <a href="#texas" className="link whitespace-nowrap">
+            What’s changing in Texas
+          </a>
+          .
+        </p>
+      )}
+      {!lead ? null : (
         <>
           <Story
             bill={lead.bill}

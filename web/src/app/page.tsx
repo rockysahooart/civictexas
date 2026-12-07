@@ -46,14 +46,19 @@ export default async function Home() {
     <div className="doc-flow">
       <section aria-labelledby="front" className="grid-page gap-y-5">
         <p className="col-span-full text-sm text-ink-muted tabular-nums">{texasDateline()}</p>
-        <h1 id="front" className="type-display col-span-full lg:col-span-9 3xl:col-span-10">
+        <h1 id="front" className="type-display front-title col-span-full lg:col-span-8 3xl:col-span-10">
           {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
         </h1>
-        {/* 1920+: the standfirst sits beside the headline, level with its last line, as in a broadsheet. */}
-        <p className="type-lede col-span-full max-w-[44rem] lg:col-span-7 3xl:col-span-6 3xl:col-start-11 3xl:row-start-2 3xl:self-end">
+        {/* Phones and tablets: the standfirst under the headline, as before. */}
+        <p className="type-lede col-span-full max-w-[44rem] lg:hidden">
           {keepLastWordsTogether(
             "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills relevant to your life and work.",
           )}
+        </p>
+        {/* Desktop: a shorter standfirst beside the headline, level with its last line, as in a broadsheet; what you
+            choose is explained where you choose it. */}
+        <p className="type-lede hidden lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:block lg:self-end 3xl:col-span-6 3xl:col-start-11">
+          {keepLastWordsTogether("Plain-language summaries of Texas bills, checked against each bill’s text.")}
         </p>
       </section>
 

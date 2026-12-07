@@ -55,7 +55,7 @@ export function PreferenceRail({
     </div>
   );
   const section = (key: string, title: string, body: React.ReactNode) => (
-    <div role="group" aria-labelledby={`${uid}-${key}`} className="prefs__part">
+    <div role="group" aria-labelledby={`${uid}-${key}`} className={`prefs__part prefs__part--${key}`}>
       <h3 id={`${uid}-${key}`} className="prefs__title">
         {title}
       </h3>

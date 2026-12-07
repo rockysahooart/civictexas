@@ -150,9 +150,9 @@ Rejected, and not shown: misattributed quotes (HB 113, HB 1089, HB 1299, SB 49, 
 | Work | Licensed professions and trades | 12 | 38 | 21–50 |
 | Work | Farming and ranching | 2 | 27 | 21–50 |
 
-**Every choice has at least three bills except Medicare.** Four choices stay under 10 because the record doesn't have more that a reviewed analysis could honestly place there, not because of budget:
+**Every choice has at least three bills.** Medicare reached three with SB 332 on Dec. 7. Four choices stay under 10 because the record doesn't have more that a reviewed analysis could honestly place there, not because of budget:
 
-- **Medicare** (2): Medicare is federal. No unsummarized 90R bill concerns it.
+- **Medicare** (3): Medicare is federal. SB 332 counts because it names Medicare as a payer; no other unsummarized 90R bill concerns it.
 - **No health insurance** (4), **Living on the Gulf Coast** (4): every candidate bill found by official subject and caption was summarized. Most don't name these groups.
 - **Caring for an older or disabled relative** (4): the bills filed under disability and aging subjects name the people served, not family caregivers. Review also removed three false matches: agency staff and foster or adoptive families, who aren't "caring for a relative".
 
@@ -162,7 +162,7 @@ Bills weren't added to a choice to reach a number. A bill counts only when its o
 
 Production before is what `/awaiting-impact-analysis` rendered on the live site, from PR #52, where 11 categories had no group in the impact analysis and so could show nothing. The other columns use this branch's matching on the same database.
 
-| | Category | In production before | Published now | With 35 pending |
+| | Category | In production before | Published before the last 35 | Published now |
 | --- | --- | ---: | ---: | ---: |
 | My life | Cost of living | 0 | 79 | 82 |
 | My life | Income and taxation | 0 | 33 | 35 |
@@ -196,7 +196,7 @@ Why 11 were empty: their categories in `taxonomy.json` had no populations (`"pop
 
 Each new choice's matches were reviewed one by one, and false matches were excluded and tested: food banks and stores as institutions; constitutional amendment and tax elections (being asked a question isn't a change in voting rights); vehicle registration. A second review of the 35 summaries pending after the continued run removed officials and institutions from Individual rights (election officers, presiding judges, counties, commissioners courts, registration offices, organizations) and added person groups the first patterns missed ("Voters", "People eligible to vote", "People who apply for a ballot", "People treated differently because of …").
 
-**Medicare**, a choice within Healthcare and insurance, has 2 published bills. Medicare is federal; no unsummarized Texas bill names its enrollees except SB 332 (billing deadlines for Medicare and other payers, pending review), which would make 3. SB 313 (one plan for people eligible for both Medicaid and Medicare) failed validation for misattributed quotes.
+**Medicare**, a choice within Healthcare and insurance, had 2 published bills. Medicare is federal; no unsummarized Texas bill names its enrollees except SB 332 (billing deadlines for Medicare and other payers), published on Dec. 7, which makes 3. It is an indirect impact: the bill names Medicare as a payer that providers bill. SB 313 (one plan for people eligible for both Medicaid and Medicare) failed validation for misattributed quotes.
 
 ## Automated validation is not human review
 

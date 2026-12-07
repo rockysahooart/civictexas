@@ -164,7 +164,7 @@ export default async function BillsPage({
       <RememberSearch />
       {/* Figma 14: title, lead and search in columns 1–8; the help rail starts level with the title in columns 9–12. */}
       <div className="grid-page gap-y-[var(--space-stack)]">
-        <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full">
+        <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-8 3xl:in-data-[help=off]:col-span-full">
           <PageHeader
             title="All bills"
             lead={keepLastWordsTogether("Every bill we have from the Texas Legislature. Search by number or words, or find bills by who they’re relevant to.")}
@@ -364,7 +364,7 @@ export default async function BillsPage({
           aria-labelledby="results-heading"
           className={
             preview && results.bills.length > 0
-              ? "col-span-full space-y-[var(--space-stack)] lg:col-span-4 3xl:col-span-6"
+              ? "col-span-full space-y-[var(--space-stack)] lg:col-span-4"
               : "col-span-full space-y-[var(--space-stack)]"
           }
         >
@@ -511,7 +511,7 @@ export default async function BillsPage({
           <section
             aria-label="Record preview"
             tabIndex={0}
-            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-8 lg:block 3xl:col-span-10 lg:pl-[var(--rail-offset)] lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto"
+            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-8 lg:block lg:pl-[var(--rail-offset)] lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto"
           >
             <RecordPreview preview={preview} headline={headlines.get(`${preview.bill.session_id}-${preview.bill.identifier}`) ?? null} />
           </section>

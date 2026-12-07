@@ -248,7 +248,7 @@ export default async function BillDetailPage({
           </p>
           {lead ? (
             <>
-              <h1 className="type-display max-w-[24ch] 3xl:max-w-[28ch]">
+              <h1 className="type-display max-w-[var(--measure-title)]">
                 {keepLastWordsTogether(lead.headline)}
                 <span className="sr-only">
                   {" "}
@@ -263,7 +263,7 @@ export default async function BillDetailPage({
                 {bill.identifier}
                 <span className="sr-only">, {bill.session_name}</span>
               </h1>
-              <p className="type-caption measure 3xl:max-w-[52rem]">{keepLastWordsTogether(citedAs ?? bill.caption ?? "")}</p>
+              <p className="type-caption measure">{keepLastWordsTogether(citedAs ?? bill.caption ?? "")}</p>
             </>
           )}
           {lead && (

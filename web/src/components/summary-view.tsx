@@ -183,7 +183,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
         {c.affected_groups.map((g, i) => (
           <li
             key={i}
-            className="grid max-w-[60rem] gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
+            className="grid max-w-[var(--measure-wide)] gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
           >
             <p className="font-semibold">
               {keepLastWordsTogether(g.group)}

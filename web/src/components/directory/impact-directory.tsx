@@ -104,7 +104,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
       <div className="grid-page">
         <section
           aria-labelledby="impact-heading"
-          className="section-head col-span-full !pt-1 lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full"
+          className="section-head col-span-full !pt-1 lg:col-span-8 3xl:in-data-[help=off]:col-span-full"
         >
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">

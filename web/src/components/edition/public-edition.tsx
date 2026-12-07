@@ -18,8 +18,8 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
   const themes = themesOf(bills.filter((b) => standingOf(b) !== "stopped")).filter((t) => t.total > 0);
   if (!lead) return null;
   return (
-    <section aria-labelledby="texas-heading" id="texas" className="grid-page gap-y-10">
-      <div className="col-span-full space-y-2">
+    <section aria-labelledby="texas-heading" id="texas" className="edition">
+      <div className="space-y-2">
         <h2 id="texas-heading" className="section-head type-pillar">
           What’s happening in Texas
         </h2>
@@ -27,25 +27,19 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
         </p>
       </div>
-      <Story bill={lead} size="lead" className="edition__lead col-span-full lg:col-span-7 3xl:col-span-9" />
-      <ul className="edition__side col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
-        {rest.slice(0, 2).map((b) => (
-          <li key={`${b.session_id}-${b.identifier}`}>
+      {/* One list on the page's column lines: the lead, then briefs (.edition__stories in globals.css). */}
+      <ul className="edition__stories">
+        <li className="edition__lead">
+          <Story bill={lead} size="lead" />
+        </li>
+        {rest.map((b) => (
+          <li key={`${b.session_id}-${b.identifier}`} className="edition__brief">
             <Story bill={b} size="brief" />
           </li>
         ))}
       </ul>
-      {rest.length > 2 && (
-        <ul className="story-columns col-span-full">
-          {rest.slice(2).map((b) => (
-            <li key={`${b.session_id}-${b.identifier}`}>
-              <Story bill={b} size="brief" />
-            </li>
-          ))}
-        </ul>
-      )}
 
-      <div className="col-span-full space-y-6">
+      <div className="space-y-6">
         <h3 className="type-section">By topic</h3>
         <ul className="themes">
           {themes.map((t) => (
@@ -114,7 +108,7 @@ export function TakingEffectSection({
   ];
   return (
     <section aria-labelledby="taking-effect-heading" id="taking-effect" className="grid-page gap-y-6">
-      <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
+      <div className="col-span-full space-y-2 lg:col-span-4">
         <h2 id="taking-effect-heading" className="section-head type-section">
           Dates ahead
         </h2>
@@ -122,7 +116,7 @@ export function TakingEffectSection({
           {keepLastWordsTogether("From the Legislature’s official record. A bill’s date counts only if it passes.")}
         </p>
       </div>
-      <div className="col-span-full space-y-6 pt-3 lg:col-span-8 3xl:col-span-11">
+      <div className="col-span-full space-y-6 pt-3 lg:col-span-8">
         {laws.length > 0 ? (
           <ul className="space-y-3">
             {laws.map((l) => (

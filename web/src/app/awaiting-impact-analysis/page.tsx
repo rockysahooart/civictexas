@@ -62,7 +62,7 @@ export default async function AwaitingPage() {
   return (
     <div className="doc-flow">
       <div className="grid-page gap-y-[var(--space-stack)]">
-        <div className="col-span-full lg:col-span-9 3xl:col-span-12">
+        <div className="col-span-full lg:col-span-8">
           <PageHeader
             title="Bills not yet analyzed"
             lead={keepLastWordsTogether(
@@ -83,7 +83,7 @@ export default async function AwaitingPage() {
             </p>
           }
         >
-          <table className="w-full max-w-[48rem] border-b border-ink text-body">
+          <table className="w-full max-w-[var(--measure-wide)] border-b border-ink text-body">
             <caption className="sr-only">Bills by whether they’ve been analyzed</caption>
             <thead>
               <tr className="border-b border-rule text-left">

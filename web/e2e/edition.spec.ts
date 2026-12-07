@@ -75,6 +75,45 @@ test.describe("first visit", () => {
 });
 
 test.describe("personalization", () => {
+  test("the count is a link to the bills: it follows the choices, never moves the page itself, and takes you there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await ready(page);
+    const cta = lede(page).getByRole("link");
+    await expect(cta).toHaveCount(0);
+    await option(page, "I rent").scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => scrollY);
+    await option(page, "I rent").check();
+    await expect(cta).toHaveText(/^View \d[\d,]* relevant bills? ↓$/);
+    const count = async () => Number((await cta.innerText()).replace(/\D/g, ""));
+    const one = await count();
+    // Ticking never scrolls the page.
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await option(page, "Medicare").check();
+    await expect.poll(count).toBeGreaterThanOrEqual(one);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    // The arrow is decoration: the link's name is the words.
+    await expect(page.getByRole("link", { name: /^View \d[\d,]* relevant bills$/ })).toBeVisible();
+    // By keyboard: Enter scrolls to the first section of results and moves focus there.
+    await cta.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#your-life-heading")).toBeInViewport();
+    await expect(page.locator("#your-life-heading")).toBeFocused();
+    expect(page.url()).not.toContain("#");
+  });
+
+  test("with reduced motion, the link jumps to the bills without animating", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await ready(page);
+    await option(page, "I rent").check();
+    const cta = lede(page).getByRole("link");
+    await expect(cta).toBeVisible();
+    await cta.click();
+    // No smooth scroll: the heading is in view straight away.
+    expect(await page.locator("#your-life-heading").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
+  });
+
   test("choosing updates the page without a reload, a form or a change of address", async ({ page }) => {
     const requests: Request[] = [];
     page.on("request", (r) => requests.push(r));
@@ -82,7 +121,7 @@ test.describe("personalization", () => {
     await ready(page);
     const url = page.url();
     await option(page, "I rent").check();
-    await expect(lede(page)).toHaveText(/^\d+\sbills?\s(is|are)\srelevant\sto\swhat\syou\schose\./);
+    await expect(lede(page).getByRole("link")).toHaveText(/^View \d[\d,]* relevant bills? ↓$/);
     await expect(page.locator("#your-life")).toBeVisible();
     // The ticked box is the record of the choice; Clear all counts them.
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
@@ -362,7 +401,7 @@ test.describe("layout", () => {
     expect(widths.size).toBe(1);
     expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await page.getByRole("link", { name: "See them" }).click();
+    await page.getByRole("link", { name: /^View \d[\d,]* relevant bills?$/ }).click();
     await expect(page.locator("#your-life-heading")).toBeInViewport();
   });
 });

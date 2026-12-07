@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { axeViolations } from "./helpers";
+import prefs from "../src/lib/impact/preferences.json";
+import taxonomy from "../src/lib/impact/taxonomy.json";
 
 // The reader's own edition on the front page. Read-only against the public record: choices live in the browser,
 // and the only data request (/api/edition) carries no parameters.
@@ -77,22 +79,31 @@ test.describe("personalization", () => {
     const labels = await page.locator("#edition-chooser > div > div").first().locator("label").allInnerTexts();
     const fields = await page.locator("#edition-chooser ul.chooser-grid > li > label").allInnerTexts();
     const names = [...labels, ...fields].map((t) => t.split("\n")[0].trim());
-    expect(names.length).toBeGreaterThan(30);
+    expect(names.length).toBeGreaterThanOrEqual(40);
     for (const name of names) {
       const box = checkbox(page, name);
       await box.check();
       const section = (await box.evaluate((el) => Boolean(el.closest("fieldset")?.querySelector("legend.sr-only")))) ? "#your-work" : "#your-life";
       const count = await page.locator("#edition-chooser label").filter({ hasText: name }).first().locator(".meta").innerText();
-      if (/No analyzed bills yet/.test(count)) {
-        await expect(page.locator(section), name).toContainText("No bill with a complete, cited analysis");
-        await expect(page.locator("#your-edition"), name).toContainText("Nothing analyzed yet for");
+      if (/Still being analyzed/.test(count)) {
+        // Never "nothing affects you": the page says the analysis isn't done, and points to the public edition.
+        await expect(page.locator(section), name).toContainText("We’re still analyzing legislation relevant to your circumstances.");
+        await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
       } else {
+        // The count beside the choice is exactly the number of stories the section can show.
         const n = Number(count.match(/\d+/)![0]);
         await expect(page.locator(`${section}-heading`), name).toContainText(String(n));
+        const more = page.locator(section).getByRole("button", { name: /^Show \d+ more$/ });
+        if (await more.count()) await more.click();
+        await expect(page.locator(`${section} article`), name).toHaveCount(n);
         const first = page.locator(`${section} article`).first();
         await expect(first.locator(".why-for-you"), name).toBeVisible();
+        await expect(first, name).toContainText("Who could be affected");
         await expect(first.locator('a[rel="external"]'), name).toHaveAttribute("href", /capitol\.texas\.gov|^https?:/);
+        if (n < 3) await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
       }
+      // The public edition stays on the page whatever is chosen.
+      await expect(page.locator("#texas article").first(), name).toBeVisible();
       await page.getByRole("button", { name: "Reset" }).click();
     }
   });
@@ -108,6 +119,37 @@ test.describe("personalization", () => {
     const edition = await page.locator("#your-life article a[rel=external]").evaluateAll((a) => a.map((x) => x.textContent));
     for (const id of shown) expect(edition.join(" ")).not.toContain(`${id} `);
   });
+});
+
+// The 23 categories of personal and professional life in the impact taxonomy. Each is reached through one or more
+// choices; chosen together, a category must show at least three bills, each with its evidence.
+type Opt = { id: string; lens: string | null };
+const categories = [
+  ...taxonomy.lenses.circumstances.map((l) => ({ kind: "life", lens: l, ids: (prefs.facets as { options: Opt[] }[]).flatMap((f) => f.options).filter((o) => o.lens === l.id).map((o) => o.id) })),
+  ...taxonomy.lenses.professions.map((l) => ({ kind: "work", lens: l, ids: (prefs.industries as Opt[]).filter((o) => o.lens === l.id).map((o) => o.id) })),
+];
+
+test("all 23 categories have a choice, and each shows at least three bills with who and how", async ({ page }) => {
+  test.setTimeout(240_000);
+  expect(categories).toHaveLength(23);
+  const KEYED = "texcivic.edition.v1";
+  for (const { kind, lens, ids } of categories) {
+    expect(ids.length, lens.label).toBeGreaterThan(0);
+    await page.goto("/");
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEYED, JSON.stringify({ choices: ids, remember: true })]);
+    await page.reload();
+    const section = kind === "life" ? "#your-life" : "#your-work";
+    await expect(page.locator(`${section} article`).first(), lens.label).toBeVisible();
+    const more = page.locator(section).getByRole("button", { name: /^Show \d+ more$/ });
+    if (await more.count()) await more.click();
+    const stories = page.locator(`${section} article`);
+    expect(await stories.count(), lens.label).toBeGreaterThanOrEqual(3);
+    for (const story of (await stories.all()).slice(0, 3)) {
+      await expect(story.locator(".why-for-you"), lens.label).toBeVisible();
+      await expect(story, lens.label).toContainText("Who could be affected");
+      await expect(story.locator('a[rel="external"]').first(), lens.label).toHaveAttribute("href", /^https?:/);
+    }
+  }
 });
 
 test.describe("returning visitor", () => {

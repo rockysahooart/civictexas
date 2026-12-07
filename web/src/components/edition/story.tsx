@@ -67,10 +67,10 @@ export function Story({
         </p>
       )}
 
-      {groups.length > 0 && size !== "brief" && (
+      {groups.length > 0 && (
         <div className="space-y-1">
           <p className="type-label text-ink-muted">Who could be affected</p>
-          <ul className="measure space-y-1.5 text-[0.9375rem] leading-[1.5]">
+          <ul className={cn("measure space-y-1.5", size === "brief" ? "text-[0.875rem] leading-[1.45]" : "text-[0.9375rem] leading-[1.5]")}>
             {groups.map((g, i) => (
               <li key={`${g.group}-${i}`}>
                 <span className="font-semibold">{g.group}.</span> {keepLastWordsTogether(g.effect)}

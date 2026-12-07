@@ -508,6 +508,31 @@
             "sellers of taxable",
             "businesses that collect"
           ]
+        },
+        {
+          "id": "food",
+          "label": "Groceries and food assistance",
+          "phrase": "buys groceries or uses food assistance",
+          "lens": "food",
+          "populations": [],
+          "named": [
+            "supplemental nutrition",
+            "\\bSNAP\\b",
+            "\\bWIC\\b",
+            "food (assistance|insecurity|programs?|benefits?)",
+            "(served by|who use|who get) food banks?",
+            "free or reduced-price (school )?(lunch|meals?)",
+            "school (meals?|lunch|breakfast)",
+            "food deserts?",
+            "grocery (shoppers|customers)"
+          ],
+          "exclude": [
+            "^food banks",
+            "stores? and",
+            "businesses",
+            "nonprofits",
+            "entities"
+          ]
         }
       ]
     },
@@ -538,6 +563,45 @@
             "commercial",
             "staff",
             "state department"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "label": "Rights and public life",
+      "options": [
+        {
+          "id": "rights",
+          "label": "Voting, privacy and equal treatment",
+          "phrase": "cares about voting access, privacy or equal treatment",
+          "lens": "rights",
+          "populations": [],
+          "named": [
+            "qualified voters",
+            "eligible voters",
+            "\\bvoters? (65|who|with|applying|expecting|living|in line|at polling)",
+            "voter registration",
+            "people (who|applying to) (vote|register to vote)",
+            "mail ballots?",
+            "ballots? by mail",
+            "polling places?",
+            "whose (personal|private|biometric|health) (data|information|records)",
+            "personal (data|information) (is|held|collected|shared|sold)",
+            "(request|requestors? of|people seeking) (public )?(information|records)",
+            "discriminat",
+            "protected from .*(bias|retaliation)"
+          ],
+          "exclude": [
+            "taxing unit",
+            "\\btax",
+            "\\bbond",
+            "\\bdebt",
+            "election (officials|judges|workers|clerks|administrators)",
+            "county election",
+            "voter registrars",
+            "state agenc",
+            "governmental bodies"
           ]
         }
       ]

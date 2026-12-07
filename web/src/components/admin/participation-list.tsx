@@ -28,7 +28,7 @@ export function ParticipationList({ guidance, idPrefix = "involved" }: { guidanc
         )
       )}
 
-      <p className="measure text-sm text-ink-muted">
+      <p className="measure text-body text-ink-muted">
         Links go to official government websites. You contact officials there; we don&apos;t collect or send anything for
         you. Links checked <span className="meta">{formatDate(PARTICIPATION_REVIEWED)}</span>.
       </p>
@@ -58,7 +58,7 @@ function ItemGroup({
             key={item.key}
             className="grid gap-x-6 gap-y-1.5 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
           >
-            <h4 className={muted ? "font-medium text-ink-muted" : "font-medium"}>{item.title}</h4>
+            <h4 className={muted ? "font-semibold text-ink-muted" : "font-semibold"}>{item.title}</h4>
             <div className="min-w-0 space-y-2">
               <p className="measure text-pretty">{item.body}</p>
               {item.links.length > 0 && (

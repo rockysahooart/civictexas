@@ -24,10 +24,10 @@ export function CommitteeVotes({ committees }: { committees: CommitteeRow[] }) {
     <ul className="divide-y divide-rule border-y border-rule">
       {committees.map((c) => (
         <li key={`${c.chamber}-${c.name}`} className="space-y-1.5 py-2.5">
-          <p className="font-medium">
+          <p className="font-semibold">
             {chamberName(c.chamber)} {c.name}
           </p>
-          {c.status && <p className="text-sm">{c.status}</p>}
+          {c.status && <p className="text-body">{c.status}</p>}
           {c.yeas !== null && (
             <>
               <p className="filing-label text-ink-muted">Committee vote</p>
@@ -36,7 +36,7 @@ export function CommitteeVotes({ committees }: { committees: CommitteeRow[] }) {
           )}
         </li>
       ))}
-      <li className="py-2 text-sm text-ink-muted">
+      <li className="py-2 text-body text-ink-muted">
         Committee membership and each member&apos;s committee vote are not included, so committee votes are shown as
         totals.
       </li>
@@ -73,29 +73,29 @@ export function RecordVoteList({
     return (
       <li key={`${v.chamber}-${v.source_reference}`} id={`vote-${id}`} className="space-y-2 py-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="meta font-medium">
+          <span className="meta font-semibold">
             {chamberName(v.chamber)} record vote {v.source_reference.replace(/^RV#/, "")}
           </span>
           <span className="meta text-ink-muted">{formatDate(v.vote_date)}</span>
           <span className="filing-label text-ink-muted">{VOTE_KIND_LABELS[kind]}</span>
         </div>
         <p>
-          <span className="font-medium">{v.motion ?? "Result not recorded"}</span>
+          <span className="font-semibold">{v.motion ?? "Result not recorded"}</span>
           {outcome !== "unknown" && (
             <span className="meta ml-2 text-ink-muted">({outcome === "succeeded" ? "question carried" : "question failed"})</span>
           )}
         </p>
-        <p className="text-sm text-ink-muted">{outcomeExplanation(v.motion)}</p>
+        <p className="text-body text-ink-muted">{outcomeExplanation(v.motion)}</p>
 
         {v.yeas !== null ? (
           <VoteTally prefix={`rv-${id}`} counts={v} threshold={threshold} />
         ) : (
-          <p className="text-sm text-ink-muted">
+          <p className="text-body text-ink-muted">
             The official history lists this record vote without totals, and no House Journal total has been matched to it.
           </p>
         )}
         {threshold && (
-          <p className="text-sm">
+          <p className="text-body">
             <span className="filing-label mr-1.5 text-ink-muted">Votes needed</span>
             {threshold.rule}{" "}
             <a href={threshold.source.url} className="link meta">
@@ -113,7 +113,7 @@ export function RecordVoteList({
         )}
 
         {v.records.length > 0 && !listOk && (
-          <p className="bg-warning px-3 py-1.5 text-sm text-warning-ink">
+          <p className="bg-warning px-3 py-1.5 text-body text-warning-ink">
             The member list doesn&apos;t match these totals, so no seat diagram is drawn. Check the journal for the
             official record.
           </p>
@@ -150,7 +150,7 @@ export function RecordVoteList({
       <ul className="divide-y divide-rule border-y border-rule">{head.map((v, i) => row(v, i))}</ul>
       {rest.length > 0 && (
         <details>
-          <summary className="min-h-11 py-2 text-sm font-medium">Show {rest.length} more record votes</summary>
+          <summary className="min-h-11 py-2 text-body font-semibold">Show {rest.length} more record votes</summary>
           <ul className="divide-y divide-rule border-b border-rule">{rest.map((v, i) => row(v, i + visible))}</ul>
         </details>
       )}

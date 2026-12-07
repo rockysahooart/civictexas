@@ -93,8 +93,8 @@ export function Legend({
 }) {
   return (
     <div>
-      <p className="text-sm text-ink-muted">{title}</p>
-      <ul className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm min-[420px]:grid-cols-2">
+      <p className="text-body text-ink-muted">{title}</p>
+      <ul className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-body min-[420px]:grid-cols-2">
         {items.map(({ category, count }) => (
           <li key={category.key} className="flex items-center gap-2">
             <svg viewBox="0 0 12 12" className="size-4 shrink-0" aria-hidden="true">

@@ -54,7 +54,7 @@ export function DataUnavailable() {
 export function CoverageNotice({ className, checked }: { className?: string; checked?: string }) {
   return (
     <div className={className}>
-      <p className="measure text-sm text-ink-muted">
+      <p className="measure text-body text-ink-muted">
         {COVERAGE.sessions} Updated {COVERAGE.frequency}.{checked ? ` ${checked}.` : ""}{" "}
         <Link href={`${TRANSPARENCY.path}#coverage`} className="link">
           What&apos;s included

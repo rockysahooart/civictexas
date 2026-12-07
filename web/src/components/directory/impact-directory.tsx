@@ -109,10 +109,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span id="impact-heading" className="font-medium">
+                <span id="impact-heading" className="font-semibold">
                   Find bills by who they’re relevant to
                   {active && (
-                    <span className="ml-2 tabular-nums text-sm font-normal">({selected.length} chosen)</span>
+                    <span className="ml-2 tabular-nums text-small font-normal">({selected.length} chosen)</span>
                   )}
                 </span>
               </span>
@@ -139,10 +139,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         className="group/cat mb-2 break-inside-avoid border-t border-ink"
                         open={count > 0 || undefined}
                       >
-                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-medium">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body font-semibold">
                           <span>
                             {c.label}
-                            {count > 0 && <span className="ml-2 tabular-nums text-sm font-normal">({count})</span>}
+                            {count > 0 && <span className="ml-2 tabular-nums text-small font-normal">({count})</span>}
                           </span>
                           <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open/cat:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
                             <path d="M3.5 5.5 7 9l3.5-3.5" />
@@ -151,7 +151,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         <ul className="space-y-0.5 pb-2">
                           {members.map((p) => (
                             <li key={p.id}>
-                              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body">
                                 <input
                                   type="checkbox"
                                   checked={selected.includes(p.id)}
@@ -178,7 +178,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                       ["all", "Show only bills for all of them"],
                     ] as const
                   ).map(([value, label]) => (
-                    <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                    <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 text-body">
                       <input
                         type="radio"
                         name="impact-mode"
@@ -197,7 +197,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                 <fieldset>
                   <legend className="filing-label mb-1">How it applies</legend>
                   {LEVELS.map((l) => (
-                    <label key={l.id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-sm">
+                    <label key={l.id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-body">
                       <input
                         type="checkbox"
                         checked={levels.includes(l.id)}
@@ -205,7 +205,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         className="mt-0.5 size-5 shrink-0 accent-[var(--color-ink)]"
                       />
                       <span>
-                        <span className="font-medium">{l.label}.</span> {l.description}
+                        <span className="font-semibold">{l.label}.</span> {l.description}
                       </span>
                     </label>
                   ))}
@@ -220,7 +220,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         <button
                           type="button"
                           onClick={() => toggle(id)}
-                          className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium hover:bg-surface"
+                          className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-body font-semibold hover:bg-surface"
                         >
                           {POPULATION_BY_ID.get(id)?.label}
                           <span aria-hidden="true" className="tabular-nums">
@@ -250,7 +250,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
             ref={resultsRef}
             tabIndex={-1}
             aria-live="polite"
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.375rem] leading-[1.18] font-semibold tracking-[-0.01em] focus:outline-none sm:text-[1.75rem]"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-heading font-semibold focus:outline-none"
           >
             {!index
               ? failed
@@ -337,10 +337,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                   <p className="measure type-official">
                     {keepLastWordsTogether(bill.caption)}
                   </p>
-                  <dl className="measure space-y-2 text-sm">
+                  <dl className="measure space-y-2 text-body">
                     {reasons.map(({ population, evidence }) => (
                       <div key={population.id}>
-                        <dt className="flex flex-wrap items-baseline gap-x-2 font-medium">
+                        <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold">
                           {population.label}
                           <span
                             className={cn(
@@ -367,7 +367,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           )}
 
           {pages > 1 && (
-            <nav aria-label="Pagination" className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-sm">
+            <nav aria-label="Pagination" className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 text-body">
               <span>
                 {page > 1 && (
                   <button type="button" onClick={() => goTo(page - 1)} className="button button-secondary">

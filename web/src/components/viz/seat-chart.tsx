@@ -188,7 +188,7 @@ export function SeatChart({
     <div className="max-w-3xl space-y-4 lg:max-w-none">
       {modes.length > 1 && (
         <div role="group" aria-label="Show seats by" data-viz-block="controls" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-sm text-ink-muted" aria-hidden="true">
+          <span className="mr-1 text-body text-ink-muted" aria-hidden="true">
             Show by
           </span>
           {modes.map((m) => (
@@ -197,7 +197,7 @@ export function SeatChart({
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className="min-h-11 border border-control px-3 text-sm font-medium aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-inverse"
+              className="min-h-11 border border-control px-3 text-body font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-inverse"
             >
               {SEAT_MODE_LABELS[m]}
             </button>
@@ -236,7 +236,7 @@ export function SeatChart({
           {renderSeats(grid.points, "grid")}
           {renderRings(grid.points, "grid")}
         </svg>
-        <p className="text-sm text-ink-muted">
+        <p className="text-body text-ink-muted">
           Conceptual arrangement grouped by party, then district. Not the chamber&apos;s seating chart.
         </p>
       </div>
@@ -252,13 +252,13 @@ export function SeatChart({
         {current ? (
           <div className="space-y-1">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-medium">{current.hasRecord ? current.name : "Seat with no member record"}</p>
-              <button type="button" onClick={() => setSelected(null)} className="button button-secondary min-h-11 px-3 text-sm">
+              <p className="font-semibold">{current.hasRecord ? current.name : "Seat with no member record"}</p>
+              <button type="button" onClick={() => setSelected(null)} className="button button-secondary min-h-11 px-3 text-body">
                 Close<span className="sr-only"> seat details</span>
               </button>
             </div>
             {current.hasRecord ? (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-body">
                 <dt className="text-ink-muted">Party</dt>
                 <dd>{current.party ? `${current.party} (Open States)` : "Not matched"}</dd>
                 <dt className="text-ink-muted">District</dt>
@@ -270,12 +270,12 @@ export function SeatChart({
                 {current.choice && (
                   <>
                     <dt className="text-ink-muted">Recorded vote</dt>
-                    <dd className="font-medium">{CHOICE_LABELS[current.choice] ?? current.choice}</dd>
+                    <dd className="font-semibold">{CHOICE_LABELS[current.choice] ?? current.choice}</dd>
                   </>
                 )}
               </dl>
             ) : (
-              <p className="text-sm">
+              <p className="text-body">
                 We have no member record for this seat. That doesn&apos;t mean the seat was vacant: a member may not have
                 been matched, or may have joined or left during the session.
               </p>
@@ -297,7 +297,7 @@ export function SeatChart({
             </p>
           </div>
         ) : (
-          <p className="text-sm text-ink-muted">Select a seat to see the member{voteSource ? " and their recorded vote" : ""}.</p>
+          <p className="text-body text-ink-muted">Select a seat to see the member{voteSource ? " and their recorded vote" : ""}.</p>
         )}
       </div>
     </div>

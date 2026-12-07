@@ -4,7 +4,7 @@ import { parseAmendmentMarkup, truncateForDisplay, withSectionAnchors } from "@/
 
 export function BillTextLegend() {
   return (
-    <p className="text-sm text-ink-muted">
+    <p className="text-body text-ink-muted">
       <ins className="bill-add">Underlined text</ins> would be added to existing law and{" "}
       <del className="bill-del">struck-through text</del> would be removed. Screen readers announce these as inserted and
       deleted text.
@@ -43,7 +43,7 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
         role="region"
         aria-label="Official bill text"
       >
-        <div className="mx-auto max-w-[72ch] font-document text-[length:var(--text-document)] leading-[1.6] break-words whitespace-pre-wrap">
+        <div className="mx-auto max-w-[72ch] font-document text-body break-words whitespace-pre-wrap">
           {segments.map((segment, i) =>
             segment.kind === "anchor" ? (
               <span key={i} id={segment.id} className="scroll-mt-4" />
@@ -62,7 +62,7 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
         </div>
       </div>
       {truncated && (
-        <p className="text-sm">
+        <p className="text-body">
           This version is long, so only the beginning is shown here.{" "}
           {officialUrl && (
             <a href={officialUrl} className="link">

@@ -151,7 +151,7 @@ function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Cho
   const empty = chosen.filter((c) => (counts.get(c.id) ?? 0) === 0);
   const lenses = [...new Map(chosen.filter((c) => c.lens).map((c) => [`${lensKind(c)}:${c.lens}`, c])).values()];
   return (
-    <div className="foryou-coverage measure space-y-1 text-[0.9375rem] leading-[1.55] text-ink-muted">
+    <div className="foryou-coverage measure space-y-1 text-body text-ink-muted">
       {empty.length > 0 && (
         <p className="text-ink">
           {keepLastWordsTogether(`We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`)}
@@ -218,7 +218,7 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
             <Link href={billHref(b)} className="link font-semibold">
               {b.identifier}
             </Link>{" "}
-            <span className="type-official text-[0.9375rem]">{b.caption}</span>
+            <span className="type-official text-body">{b.caption}</span>
           </li>
         ))}
       </ul>
@@ -263,7 +263,7 @@ function EditionSection({
         {title}
         {matches.length > 0 && " "}
         {matches.length > 0 && (
-          <span className="ml-2 align-middle text-base font-normal tracking-normal text-ink-muted tabular-nums">
+          <span className="ml-2 align-middle text-body font-normal tracking-normal text-ink-muted tabular-nums">
             {matches.length}
             <span className="sr-only"> {matches.length === 1 ? "bill" : "bills"}</span>
           </span>

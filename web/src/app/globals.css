@@ -110,25 +110,21 @@
   --font-document: var(--font-serif);
 
   /*
-   * Type scale, extracted from the Figma v1 frames (page 08). Each fluid size runs
-   * from Figma's 390px value to its 1440px value; minimums and maximums are rem so
-   * they follow the reader's text-size setting.
-   *                                                              390px   1440px
+   * Type: four sizes and nothing else (docs/design-system.md "Type"). rem, so every size follows browser zoom
+   * and the reader's default text size; no viewport-based sizes. Hierarchy beyond these four comes from
+   * composition, spacing, alignment, column proportions and two weights (400, 600).
    */
-  --text-display: clamp(2.25rem, 1.8rem + 1.9vw, 3.5rem); /* Inter 600 36 → 56 */
-  --text-identifier: clamp(2.25rem, 1.8rem + 1.9vw, 3.5rem); /* Inter 600 36 → 56, bills without a summary */
-  --text-caption: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem); /* Serif 400 18 → 22 (official caption) */
-  --text-lede: 1.25rem; /*                                         Inter 400  20 */
-  --text-section: 1.25rem; /*                                      Inter 600  20 */
-  --text-record: 1.25rem; /*                                       Inter 600  20 (bill number in lists) */
-  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*        Inter 500 tabular (Legislature figures) */
-  --text-body: 1rem; /*                                            Inter 400  16 / 1.55 */
-  --text-official: 1.0625rem; /*                                   Serif 400  17 / 1.5 (captions in lists) */
-  --text-small: 0.875rem; /*                                       Inter 400  14 / 1.5 */
-  --text-fine: 0.875rem; /* Inter 400 14: nothing on the site is set smaller */
-  --text-meta: 0.875rem; /* Inter 400 14 / 1.5, tabular */
-  --text-label: 0.875rem; /* Inter 600 14 / 1.4, sentence case */
-  --text-document: 1rem; /*                                        Serif 400  16 / 1.6 (official bill text) */
+  --font-size-display: 2.5rem; /* 40: page headlines, the lead story, bill identifiers, big figures */
+  --font-size-heading: 1.5rem; /* 24: section headings, secondary headlines, official captions */
+  --font-size-body: 1rem; /*      16: almost everything: reading text, controls, labels, story headlines in lists */
+  --font-size-small: 0.875rem; /* 14: metadata only (dates, counts, sources, status lines) and Help Mode slips */
+  --line-height-display: 1.1;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.5;
+  --line-height-small: 1.45;
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-body: 0;
 
   /* Spacing: 4 8 12 16 24 32 48 64 96. Tailwind's 1 2 3 4 6 8 12 16 24. */
   --gutter: 1rem;
@@ -189,24 +185,18 @@
 @media (min-width: 90rem) {
   :root { --page-inline: min(7.5rem, calc(4rem + (100vw - 90rem) * 0.05)); }
 }
-/* Ultrawide (1920+): a 16-column grid, 40px gutters, and the display sizes step up
-   so the scale contrast holds on a wide page. Super-ultrawide (2560+): 48px gutters. */
+/* Ultrawide (1920+): a 16-column grid and 40px gutters; type keeps its four sizes, and scale contrast comes from
+   wider columns and more space. Super-ultrawide (2560+): 48px gutters. */
 @media (min-width: 120rem) {
   :root {
     --grid-cols: 16;
     --grid-gap: 2.5rem;
-    --text-display: 4rem;
-    --text-identifier: 4rem;
-    --text-caption: 1.5rem;
-    --text-lede: 1.375rem;
     --page-top: 3.5rem;
   }
 }
 @media (min-width: 160rem) {
   :root {
     --grid-gap: 3rem;
-    --text-display: 4.5rem;
-    --text-identifier: 4.5rem;
     --page-top: 4rem;
   }
 }
@@ -254,12 +244,21 @@
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-document: var(--font-document);
-  --text-display: var(--text-display);
-  --text-section: var(--text-section);
-  --text-figure: var(--text-figure);
-  --text-body: var(--text-body);
-  --text-meta: var(--text-meta);
-  --text-document: var(--text-document);
+  /* Tailwind's own size scale is cleared: text-display, text-heading, text-body and text-small are the only
+     size utilities, each with its line height and tracking. */
+  --text-*: initial;
+  --text-display: var(--font-size-display);
+  --text-display--line-height: var(--line-height-display);
+  --text-display--letter-spacing: var(--tracking-display);
+  --text-heading: var(--font-size-heading);
+  --text-heading--line-height: var(--line-height-heading);
+  --text-heading--letter-spacing: var(--tracking-heading);
+  --text-body: var(--font-size-body);
+  --text-body--line-height: var(--line-height-body);
+  --text-body--letter-spacing: var(--tracking-body);
+  --text-small: var(--font-size-small);
+  --text-small--line-height: var(--line-height-small);
+  --text-small--letter-spacing: var(--tracking-body);
 
   --radius-sm: 2px;
   --radius: 2px;
@@ -281,8 +280,8 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-size: var(--text-body);
-    line-height: 1.55;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
   }
   *,
   ::before,
@@ -295,8 +294,8 @@
   h4 {
     font-family: var(--font-sans);
     font-weight: 600;
-    letter-spacing: -0.005em;
-    line-height: 1.3;
+    letter-spacing: 0;
+    line-height: var(--line-height-body);
     text-wrap: balance;
   }
   /* PERMANENT RULE — no unintended single-word lines. Every multiline text
@@ -383,101 +382,69 @@
   }
 
   /*
-   * Editorial type roles, one per Figma text style (page 08 v1 frames). Use these,
-   * not ad hoc sizes. Semantic heading level follows document order; the role
-   * sets its look. Scale contrast comes from the 120px identifier and 64px
-   * headline against 14-16px reading text.
+   * Type roles. Each uses one of the four sizes with its line height and tracking; weight is 400 or 600.
+   *   40 display: .type-display, .type-title, .type-identifier, .type-figure (one per page)
+   *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-headline-lead,
+   *               .type-headline, .wordmark
+   *   16 body:    everything else that is read or operated, labels included
+   *   14 small:   .meta (dates, counts, references) and Help Mode slips only
    */
-  /* Page headline: Inter Bold 44/1.06/-2% (390) → 64/0.98/-3% (1440). */
   .type-display,
-  .type-title {
-    font-family: var(--font-sans);
-    font-size: var(--text-display);
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-  /* Bill identifier: Inter Bold 56/1/-3% (390) → 120/0.92/-4.5% (1440), tabular figures. */
-  .type-identifier {
-    font-family: var(--font-sans);
-    font-size: var(--text-identifier);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-  @media (min-width: 64rem) {
-    .type-display,
-    .type-title {
-      line-height: 1.04;
-      letter-spacing: -0.025em;
-    }
-  }
-  /* The official caption under the identifier: the Legislature's words, so serif.
-     Source Serif 4 SemiBold 20/1.3 (390) → 28/1.22 (1440). */
-  .type-caption {
-    font-family: var(--font-serif);
-    font-size: var(--text-caption);
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: -0.005em;
-    text-wrap: pretty;
-  }
-  /* An official caption in a list or preview: Source Serif 4 Regular 17/1.5. */
-  .type-official {
-    font-family: var(--font-serif);
-    font-size: var(--text-official);
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: 0;
-  }
-  /* Lead paragraph: Inter Regular 20/1.45/-0.5%. */
-  .type-lede {
-    font-size: var(--text-lede);
-    font-weight: 400;
-    line-height: 1.45;
-    letter-spacing: -0.005em;
-  }
-  /* Section heading: Inter SemiBold 20/1.3/-0.5%. */
-  .type-section {
-    font-family: var(--font-sans);
-    font-size: var(--text-section);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.005em;
-  }
-  /* Sub-heading inside a section: Inter SemiBold 16/1.45 (between Figma's 20 and 14). */
-  .type-subsection {
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.45;
-    letter-spacing: 0;
-  }
-  /* A record's short answer ("Is this law yet?"): Inter Medium 16/1.5. */
-  .type-record {
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: 0;
-  }
-  /* Bill number in an index: Inter SemiBold 20/1.25/-1%, tabular figures. */
-  .type-bill-number {
-    font-family: var(--font-sans);
-    font-size: var(--text-record);
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
+  .type-title,
+  .type-identifier,
   .type-figure {
     font-family: var(--font-sans);
-    font-size: var(--text-figure);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-display);
+    font-weight: 600;
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .type-display,
+  .type-title { text-wrap: balance; }
+  .type-identifier,
+  .type-figure { font-variant-numeric: tabular-nums; }
+  .type-figure { line-height: 1; } /* a figure alone on its line */
+  /* The official caption under the identifier: the Legislature's words, so serif. */
+  .type-caption {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-heading);
+    font-weight: 400;
+    line-height: var(--line-height-heading);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  /* An official caption in a list or preview: the serif at reading size. */
+  .type-official {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-body);
+    font-weight: 400;
+    line-height: var(--line-height-body);
+    letter-spacing: 0;
+  }
+  /* Lead paragraph: reading size; set apart by its place and measure, not a fifth size. */
+  .type-lede {
+    font-size: var(--font-size-body);
+    font-weight: 400;
+    line-height: var(--line-height-body);
+    letter-spacing: 0;
+  }
+  .type-section,
+  .type-bill-number {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-heading);
+    font-weight: 600;
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  .type-bill-number { font-variant-numeric: tabular-nums; }
+  /* Sub-heading inside a section, and a record's short answer ("Is this law yet?"): reading size, semibold. */
+  .type-subsection,
+  .type-record {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-body);
+    font-weight: 600;
+    line-height: var(--line-height-body);
+    letter-spacing: 0;
   }
   /* Display sizes break long words rather than overflow at large text sizes. */
   .type-display,
@@ -488,43 +455,37 @@
     hyphens: manual;
   }
 
-  /* A02 wordmark: Inter SemiBold 20/1.3. */
+  /* A02 wordmark. */
   .wordmark {
     font-family: var(--font-sans);
-    font-size: 1.25rem;
+    font-size: var(--font-size-heading);
     font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0;
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
   }
 
-  /* Metadata (dates, counts, references): Inter Regular 13/1.5, tabular figures. Sentence case. */
+  /* Metadata (dates, counts, references): small, tabular figures. Sentence case. */
   .meta {
-    font-size: var(--text-meta);
-    line-height: 1.5;
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-small);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
-  /* Label: Inter SemiBold 14/1.4, sentence case: kickers and field labels. Small capitals were dropped in
-     the December 2026 reading pass; they were hard to read and made pages look like forms. */
+  /* Label: Inter SemiBold at reading size, sentence case: kickers and field labels. Set apart by weight and
+     colour, not a smaller size. */
   .type-label,
   .filing-label {
     font-family: var(--font-sans);
-    font-size: var(--text-label);
+    font-size: var(--font-size-body);
     font-weight: 600;
-    line-height: 1.4;
+    line-height: var(--line-height-body);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
   .filing-label {
     color: var(--ink-muted);
   }
-  /* Form labels and legends are read before acting, so they are body size. */
-  label.filing-label,
-  legend.filing-label {
-    font-size: 1rem;
-    font-weight: 600;
-  }
-  /* A definable term inside a small label keeps a 24px target (WCAG 2.5.8). */
+  /* A definable term inside a label keeps a 24px target (WCAG 2.5.8). */
   .filing-label button {
     min-height: 1.5rem;
   }
@@ -541,9 +502,9 @@
     background: var(--surface);
     color: var(--ink);
     padding: 0.5rem 0.625rem 0.5rem 0.75rem;
-    font-size: 1rem;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
   }
-  select.control { font-size: 0.875rem; }
   /* The search field: Figma's 48px field with a 2px ink rule. */
   .control-search {
     min-height: var(--control-h);
@@ -559,9 +520,9 @@
     border: 1px solid var(--ink);
     border-radius: 0;
     padding: 0.5rem 1.25rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-body);
     font-weight: 600;
-    line-height: 1.45;
+    line-height: var(--line-height-body);
     text-decoration: none;
     background: var(--ink);
     color: var(--ink-inverse);
@@ -678,8 +639,8 @@ html[data-help="on"] .help-off-only {
   background: var(--help-bg);
   color: var(--help-ink);
   padding: 0.75rem 1rem 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
   max-width: 40rem;
 }
 .help-note > * { margin: 0; }
@@ -690,9 +651,9 @@ html[data-help="on"] .help-off-only {
   outline-offset: -1px;
 }
 .help-note__kicker {
-  font-size: var(--text-label);
+  font-size: var(--font-size-small);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--line-height-small);
   color: var(--kraft);
 }
 .help-note[data-kind="status"] .help-note__kicker { color: var(--ink); }
@@ -700,9 +661,9 @@ html[data-help="on"] .help-off-only {
 .help-note[data-kind="missing"] .help-note__kicker { color: var(--ink-muted); }
 .help-note[data-kind="effective"] .help-note__kicker { color: var(--institutional-green); }
 .help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red); }
-.help-note__title { font-weight: 600; line-height: 1.45; }
+.help-note__title { font-weight: 600; line-height: var(--line-height-small); }
 .help-note__source {
-  font-size: var(--text-meta);
+  font-size: var(--font-size-small);
   color: var(--ink);
 }
 .help-note__source a { color: inherit; }
@@ -803,8 +764,8 @@ body { container: page / inline-size; }
 .help-strip {
   background: var(--help-bg);
   border-bottom: 1px solid var(--folder-edge);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
 }
 /* A ruled index inside a section (Explore the record): rows carry their own rules. */
 .doc-section__body.doc-index > * + * { margin-top: 0; }
@@ -818,13 +779,13 @@ body { container: page / inline-size; }
   border-top: 2px solid var(--ink);
   padding-top: 0.625rem;
   color: var(--ink);
-  font-size: var(--text-label);
+  font-size: var(--font-size-body);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--line-height-body);
 }
 
 /* A page section heading (Sources, About, the Legislature's chambers, the home
-   registers): Inter SemiBold 20 under a 2px ink rule. Part labels (.part-bar) are
+   registers): Inter SemiBold 24 under a 2px ink rule. Part labels (.part-bar) are
    kept for tools and supporting material, where a quieter head is wanted. */
 .section-head {
   border-top: 2px solid var(--ink);
@@ -846,19 +807,17 @@ body { container: page / inline-size; }
   .record-sheet__cell:not(:last-child) { padding-right: 1.25rem; }
 }
 
-/* The four questions of a bill page: one oversized heading style, one left edge,
-   deliberate whitespace. Inter Bold 32 (390) → 44 (1440), A02's second headline size. */
+/* The main sections of a page (a bill's four questions, the front page's sections): the heading size, opened by
+   whitespace and, on the front page, the 2px rule of .section-head. */
 .type-pillar {
   font-family: var(--font-sans);
-  font-size: clamp(1.75rem, 1.55rem + 0.85vw, 2.375rem);
+  font-size: var(--font-size-heading);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.018em;
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
-@media (min-width: 120rem) { .type-pillar { font-size: 2.75rem; } }
-@media (min-width: 160rem) { .type-pillar { font-size: 3rem; } }
 
 /* A02 catalog label (subjects): a filing-gray hairline, Inter 13, 3/8 padding. */
 .catalog-label {
@@ -866,9 +825,9 @@ body { container: page / inline-size; }
   align-items: center;
   border: 1px solid var(--rule-dashed);
   padding: 0.1875rem 0.5rem;
-  font-size: var(--text-meta);
+  font-size: var(--font-size-small);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--line-height-small);
   text-wrap: balance;
 }
 
@@ -904,38 +863,27 @@ body { container: page / inline-size; }
 
 /* ---- The front page as an edition ------------------------------------------------------------------------------
    Headlines are plain-language summaries, so they are set in the sans; the serif stays reserved for the
-   Legislature's own words (official captions). Scale and whitespace do the work rules and boxes would: a lead
-   headline, secondary headlines, briefs at reading size. No cards, no fills, no badges. */
-.type-headline-lead {
-  font-family: var(--font-sans);
-  font-size: clamp(1.875rem, 1.5rem + 1.6vw, 3rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
+   Legislature's own words (official captions). Column width, position and whitespace do the work rules and boxes
+   would: the lead and secondary headlines at heading size, briefs at reading size. No cards, no fills, no badges. */
+.type-headline-lead,
 .type-headline {
   font-family: var(--font-sans);
-  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  font-size: var(--font-size-heading);
   font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.012em;
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
+/* Briefs: reading size, semibold; set apart by weight and the space around them. */
 .type-headline-brief {
   font-family: var(--font-sans);
-  font-size: 1.1875rem;
+  font-size: var(--font-size-body);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.006em;
+  line-height: var(--line-height-body);
+  letter-spacing: 0;
   text-wrap: pretty;
   overflow-wrap: break-word;
-}
-@media (min-width: 120rem) {
-  .type-headline-lead { font-size: 3.5rem; }
-  .type-headline-brief { font-size: 1.25rem; }
 }
 .story__link {
   color: inherit;
@@ -960,8 +908,8 @@ body { container: page / inline-size; }
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--font-size-body);
+  font-weight: 400;
   list-style: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -997,7 +945,7 @@ body { container: page / inline-size; }
 .foryou-rail { display: grid; row-gap: 1.5rem; min-width: 0; }
 .foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
 /* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
-.foryou-rail__lede { min-height: 3em; max-width: 40rem; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+.foryou-rail__lede { min-height: 3em; max-width: 40rem; font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
 
 /* The interests (components/edition/preference-rail.tsx). Three sections with one structure: a title, then named
    categories of options. Every option is a native checkbox and its words: no border, no button shape. A chosen
@@ -1006,8 +954,8 @@ body { container: page / inline-size; }
 .prefs { display: grid; row-gap: 1.25rem; min-width: 0; }
 .prefs__part { display: grid; row-gap: 0.75rem; min-width: 0; }
 .prefs__part + .prefs__part { border-top: 1px solid var(--rule); padding-top: 1rem; }
-.prefs__title { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
-.prefs__name { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+.prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
+.prefs__name { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: var(--font-size-body); font-weight: 600; line-height: var(--line-height-body); }
 .prefs__category { min-width: 0; }
 .prefs__columns { display: grid; row-gap: 0.875rem; min-width: 0; }
 .prefs__option {
@@ -1017,8 +965,8 @@ body { container: page / inline-size; }
   gap: 0.625rem;
   padding: 0.4375rem 0.5rem;
   border-radius: 2px;
-  font-size: 1rem;
-  line-height: 1.375;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   cursor: pointer;
 }
 .prefs__option input {
@@ -1032,7 +980,7 @@ body { container: page / inline-size; }
 .prefs__option:hover { background: color-mix(in srgb, var(--manila) 22%, var(--paper)); }
 .prefs__option:has(input:checked) { background: color-mix(in srgb, var(--manila) 55%, var(--paper)); }
 .prefs__option input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.prefs__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding-top: 0.25rem; font-size: 0.9375rem; }
+.prefs__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding-top: 0.25rem; }
 
 /* Phones: one option a line under its category's name, like a list in a column of type. */
 @media (max-width: 47.99rem) {
@@ -1047,10 +995,6 @@ body { container: page / inline-size; }
   .prefs__columns li { break-inside: avoid; }
   .prefs__options { margin-inline: -0.5rem; }
   .prefs__option { min-height: 2rem; padding-block: 0.3125rem; }
-}
-/* Front page headline on desktop: a step below the display size, so the edition starts higher. */
-@media (min-width: 64rem) {
-  .front-title { font-size: clamp(2.25rem, 1.5rem + 1.2vw, 3rem); }
 }
 /* One line at tablet width, whatever it says. */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
@@ -1082,14 +1026,12 @@ body { container: page / inline-size; }
   /* The secondary column: one story under another, a step down in scale. */
   .foryou-main:not(:empty) + .foryou-side .grid-page { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
   .foryou-main:not(:empty) + .foryou-side .grid-page > * { grid-column: 1 / -1; }
-  .foryou-main:not(:empty) + .foryou-side .type-pillar { font-size: 1.625rem; }
-  .foryou-main:not(:empty) + .foryou-side .type-headline-lead { font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem); line-height: 1.18; }
+  /* The secondary column's lead is a heading-size headline, a step under the main column's. */
   .foryou-main:not(:empty) + .foryou-side .themes { grid-template-columns: minmax(0, 1fr); }
 }
-/* Small desktops (1024-1279): the lead story's column is narrow, so its headline steps down, and the fold control
-   takes its own line under "For you" instead of wrapping to the right edge. */
+/* Small desktops (1024-1279): the fold control takes its own line under "For you" instead of wrapping to the
+   right edge. */
 @media (min-width: 64rem) and (max-width: 79.99rem) {
-  .foryou-main .type-headline-lead { font-size: 1.875rem; line-height: 1.14; }
   .foryou-rail__fold { flex-basis: 100%; margin-left: 0; }
 }
 @media (min-width: 120rem) {

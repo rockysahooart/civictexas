@@ -17,11 +17,11 @@ export function VersionNav({ versions, selected }: { versions: Version[]; select
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 text-sm font-medium no-underline transition-colors",
+                  "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 text-body font-semibold no-underline transition-colors",
                   active ? "border-ink text-ink" : "border-transparent text-ink-muted hover:border-rule-dashed hover:text-ink",
                 )}
               >
-                <span aria-hidden="true" className="text-sm font-normal tabular-nums">
+                <span aria-hidden="true" className="text-small font-normal tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {v.description}

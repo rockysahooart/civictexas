@@ -44,14 +44,14 @@ export function WhyInYourEdition({
               <li key={e.choice.id}>
                 <span className="for-you__label">As someone who {e.choice.phrase}: </span>
                 {keepLastWordsTogether(r.text)}
-                {r.condition && <span className="block text-sm text-ink-muted">Only if: {r.condition}</span>}
-                {r.source === "named" && <span className="block text-sm text-ink-muted">The bill names “{r.label}”.</span>}
+                {r.condition && <span className="block text-body text-ink-muted">Only if: {r.condition}</span>}
+                {r.source === "named" && <span className="block text-body text-ink-muted">The bill names “{r.label}”.</span>}
               </li>
             );
           })}
         </ul>
       )}
-      <p className="text-sm text-ink-muted">
+      <p className="text-body text-ink-muted">
         Based on the interests you chose on{" "}
         <Link href="/#your-edition" className="link">
           For you

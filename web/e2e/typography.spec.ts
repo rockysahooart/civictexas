@@ -72,3 +72,35 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
   await expect(about).toHaveText(/^Rocky Sahoo\. Product design, user experience, visual identity and development of TexCivic\.$/);
   await expect(about.getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
 });
+
+// Four sizes on every page (docs/design-system.md#type): display 40, heading 24, body 16, small 14. They are rem
+// tokens, so they follow the reader's browser text size: at a 20px root the same four appear scaled by 1.25.
+// Chart marks drawn in SVG viewBox units are graphics, not text styles, and are left out.
+const TYPE_SCALE = [40, 24, 16, 14];
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about", "/awaiting-impact-analysis"]) {
+  test(`${path}: text uses only the four sizes and two weights, and scales with the browser text size`, async ({ page }) => {
+    for (const root of [16, 20]) {
+      await page.goto(path);
+      if (root !== 16) await page.evaluate((r) => (document.documentElement.style.fontSize = `${r}px`), root);
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+      const seen = await page.evaluate(() => {
+        const sizes = new Set<string>();
+        const weights = new Set<string>();
+        for (const el of document.querySelectorAll("body *")) {
+          if (el.closest("svg, nextjs-portal")) continue;
+          const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+          if (!text && !el.matches("input, select, textarea, button")) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === "none") continue;
+          sizes.add(cs.fontSize);
+          weights.add(cs.fontWeight);
+        }
+        return { sizes: [...sizes], weights: [...weights] };
+      });
+      const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
+      for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
+      for (const w of seen.weights) expect(["400", "600"], path).toContain(w);
+      expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
+    }
+  });
+}

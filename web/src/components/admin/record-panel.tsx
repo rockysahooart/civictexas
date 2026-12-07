@@ -29,10 +29,10 @@ export function RecordPanel({
         <h3 className="type-record">{title}</h3>
         <span className="flex shrink-0 items-baseline gap-3 text-ink-muted">
           {note && <span className="meta hidden sm:inline">{note}</span>}
-          <span aria-hidden="true" className="tabular-nums text-lg leading-none text-ink group-open:hidden">
+          <span aria-hidden="true" className="tabular-nums text-body text-ink group-open:hidden">
             +
           </span>
-          <span aria-hidden="true" className="hidden tabular-nums text-lg leading-none text-ink group-open:inline">
+          <span aria-hidden="true" className="hidden tabular-nums text-body text-ink group-open:inline">
             −
           </span>
         </span>

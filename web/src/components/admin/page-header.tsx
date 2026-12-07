@@ -31,7 +31,7 @@ export function PageHeader({
       {kicker && <p className="type-label text-kraft">{kicker}</p>}
       <h1 className={cn(display ? "type-display max-w-[21ch]" : "type-title max-w-[22ch]", titleClassName)}>{title}</h1>
       {lead && <div className="type-lede max-w-[45rem] text-ink">{lead}</div>}
-      {meta && <div className="text-sm text-ink-muted">{meta}</div>}
+      {meta && <div className="text-body text-ink-muted">{meta}</div>}
       {children}
     </header>
   );
@@ -41,7 +41,7 @@ export function PageHeader({
  *  12px above and below, a filing-gray hairline under each row. */
 export function MetaList({ items, className }: { items: { label: string; value: React.ReactNode }[]; className?: string }) {
   return (
-    <dl className={cn("text-sm", className)}>
+    <dl className={cn("text-body", className)}>
       {items.map((it) => (
         <div key={it.label} className="grid gap-x-6 gap-y-1 border-b border-rule py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
           <dt className="type-label pt-px text-ink-muted">{it.label}</dt>

@@ -113,7 +113,7 @@ export function Story({
         </Link>
       </H>
       {deck && (
-        <p className={cn("measure", size === "lead" ? "type-lede" : "text-[1.0625rem] leading-[1.55]")}>
+        <p className={cn("measure", size === "lead" ? "type-lede" : "text-body")}>
           <KeepTogether text={deck} />
         </p>
       )}
@@ -122,7 +122,7 @@ export function Story({
         <WhyForYou evidence={evidence} compact={size === "brief"} />
       ) : (
         groups.length > 0 && (
-          <p className="story__who measure leading-[1.55]">
+          <p className="story__who measure">
             <span className="font-semibold">Relevant to: </span>
             <KeepTogether text={`${groupNames(groups, size === "brief" ? 2 : 3)}.`} />
           </p>
@@ -139,20 +139,20 @@ export function Story({
           {groups.length > 0 && (
             <div className="space-y-2">
               <p className="font-semibold">Who it’s relevant to, and what it would mean</p>
-              <ul className="space-y-2 leading-[1.55]">
+              <ul className="space-y-2">
                 {groups.map((g, i) => (
                   <li key={`${g.group}-${i}`}>
-                    <span className="font-medium">{g.group}:</span> <KeepTogether text={g.effect} />
+                    <span className="font-semibold">{g.group}:</span> <KeepTogether text={g.effect} />
                   </li>
                 ))}
               </ul>
             </div>
           )}
           {evidence.length > 1 && size === "brief" && <WhyForYou evidence={evidence.slice(1)} more />}
-          <div className="space-y-1 text-sm text-ink-muted">
+          <div className="space-y-1 text-body text-ink-muted">
             <p>
               <span className="text-ink">Official title:</span>{" "}
-              <span className="type-official text-[0.9375rem] text-ink"><KeepTogether text={bill.caption} /></span>
+              <span className="type-official text-body text-ink"><KeepTogether text={bill.caption} /></span>
             </p>
             <p>
               <Link href={href} className="link whitespace-nowrap text-ink">
@@ -175,7 +175,7 @@ export function Story({
 export function WhyForYou({ evidence, compact = false, more = false }: { evidence: Evidence[]; compact?: boolean; more?: boolean }) {
   const shown = compact ? evidence.slice(0, 1) : evidence.slice(0, 3);
   return (
-    <div className="why-for-you measure space-y-2 leading-[1.55]">
+    <div className="why-for-you measure space-y-2">
       {more && <p className="font-semibold">Also relevant to you</p>}
       <ul className="space-y-2">
         {shown.map((e) => {
@@ -183,11 +183,11 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
           return (
             <li key={e.choice.id}>
               {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
-              {more && <span className="font-medium">As someone who {e.choice.phrase}: </span>}
+              {more && <span className="font-semibold">As someone who {e.choice.phrase}: </span>}
               <KeepTogether text={r.text} />
-              {r.condition && <span className="block text-sm text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
+              {r.condition && <span className="block text-body text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
               {r.source === "named" && (
-                <span className="block text-sm text-ink-muted">
+                <span className="block text-body text-ink-muted">
                   The bill names “{r.label}”
                   {e.choice.parent && !e.choice.own.some((p) => p.test(r.label))
                     ? `, a group in ${e.choice.groupLabel.toLowerCase()}, the field your occupation is part of.`
@@ -199,7 +199,7 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
         })}
       </ul>
       {compact && evidence.length > 1 && !more ? null : !compact && evidence.length > shown.length ? (
-        <p className="text-sm text-ink-muted">And {evidence.length - shown.length} more of your interests.</p>
+        <p className="text-body text-ink-muted">And {evidence.length - shown.length} more of your interests.</p>
       ) : null}
     </div>
   );

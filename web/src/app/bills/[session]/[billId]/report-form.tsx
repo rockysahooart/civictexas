@@ -41,7 +41,7 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
     <details className="disclosure measure">
       <summary>Report a mistake</summary>
       <form action={action} className="mt-2 space-y-3 border border-control bg-surface p-4" aria-describedby={`${id}-help`}>
-        <p id={`${id}-help`} className="text-sm text-ink-muted">
+        <p id={`${id}-help`} className="text-body text-ink-muted">
           No account needed. Reports go to a review queue; we don&apos;t store your IP address. For the official record, see{" "}
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
@@ -92,7 +92,7 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
             aria-describedby={`${id}-hint`}
             className="control"
           />
-          <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
+          <p id={`${id}-hint`} className="mt-1 text-body text-ink-muted">
             At least 10 characters. Please don&apos;t include personal information.
           </p>
         </div>

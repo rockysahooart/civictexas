@@ -54,8 +54,8 @@ export function BillRelevance({
                 <li key={f.choice.id}>
                   <span className="font-semibold">{f.choice.label}: </span>
                   {keepLastWordsTogether(r.text)}
-                  {r.condition && <span className="block text-sm text-ink-muted">Only if: {r.condition}</span>}
-                  {r.source === "named" && <span className="block text-sm text-ink-muted">The bill names “{r.label}”.</span>}
+                  {r.condition && <span className="block text-body text-ink-muted">Only if: {r.condition}</span>}
+                  {r.source === "named" && <span className="block text-body text-ink-muted">The bill names “{r.label}”.</span>}
                 </li>
               );
             })}

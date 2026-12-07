@@ -37,7 +37,7 @@ export function FolderSection({
         <Heading id={`${id}-heading`} className={cn("min-w-0", size === "section" ? "type-section flex-1" : "type-record")}>
           {title}
         </Heading>
-        {aside && <div className="text-sm">{aside}</div>}
+        {aside && <div className="text-body">{aside}</div>}
       </div>
       <div className={cn("space-y-4", size === "section" ? "pt-6" : "pt-4")}>{children}</div>
     </section>

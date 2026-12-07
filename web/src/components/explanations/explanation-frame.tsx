@@ -17,7 +17,7 @@ export function Attribution({
   id?: string;
 }) {
   return (
-    <p id={id} className="text-sm text-ink-muted">
+    <p id={id} className="text-body text-ink-muted">
       Summary of the {provenance.versionDescription} version, checked against the bill text
       {provenance.reviewedAt ? ` on ${formatTimestampDate(provenance.reviewedAt)}` : ""}. If they differ, the bill
       text is what counts.{" "}

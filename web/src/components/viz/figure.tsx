@@ -22,9 +22,9 @@ export function Figure({
 }) {
   return (
     <figure className={`min-w-0 max-w-3xl border-t border-ink lg:max-w-none ${className ?? ""}`}>
-      <p className="pt-2 pb-4 font-medium">{title}</p>
+      <p className="pt-2 pb-4 font-semibold">{title}</p>
       <div className="space-y-4">{children}</div>
-      <figcaption className="mt-4 space-y-1 border-t border-rule pt-2 text-sm">
+      <figcaption className="mt-4 space-y-1 border-t border-rule pt-2 text-body">
         {caption && <div>{caption}</div>}
         <p className="text-ink-muted">
           Source:{" "}

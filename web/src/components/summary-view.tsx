@@ -127,8 +127,8 @@ function QuotedSources({ content }: { content: SummaryContent }) {
             key={i}
             className="grid gap-x-4 sm:grid-cols-[9rem_minmax(0,1fr)]"
           >
-            <span className="tabular-nums text-sm">{c.section}</span>
-            <q className="text-sm [overflow-wrap:anywhere]">{c.quote}</q>
+            <span className="tabular-nums text-small">{c.section}</span>
+            <q className="text-body [overflow-wrap:anywhere]">{c.quote}</q>
           </li>
         ))}
       </ul>
@@ -155,7 +155,7 @@ export function SummaryView({
       <Attribution id={`summary-${summary.id}`} provenance={provenance(summary)} />
       <SummaryStaleNote staleSince={staleSince} />
       {showOverview && (
-        <p className="measure text-lg leading-relaxed">
+        <p className="measure text-body">
           {c.overview.text}
           <Cites citations={c.overview.citations} />
         </p>
@@ -188,7 +188,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
             <p className="font-semibold">
               {keepLastWordsTogether(g.group)}
               {g.basis === "inferred" && (
-                <span className="mt-0.5 block text-sm font-normal text-ink-muted">Our reading; not named in the bill</span>
+                <span className="mt-0.5 block text-body font-normal text-ink-muted">Our reading; not named in the bill</span>
               )}
             </p>
             <p>
@@ -223,7 +223,7 @@ export function PopulationImpactsView({ summary }: { summary: Summary }) {
               {i.explanation}
               <Cites citations={i.citations} />
             </p>
-            {i.condition && <p className="text-sm text-ink-muted">Only if: {i.condition}</p>}
+            {i.condition && <p className="text-body text-ink-muted">Only if: {i.condition}</p>}
           </li>
         ))}
       </ul>
@@ -252,7 +252,7 @@ export function SubjectGroupsView({ subjects }: { subjects: string[] }) {
 export function SummaryStaleNote({ staleSince }: { staleSince: Date | null }) {
   if (!staleSince) return null;
   return (
-    <p className="measure text-sm text-warning-ink">
+    <p className="measure text-body text-warning-ink">
       Our copy of this bill was last checked on <span className="meta">{formatTimestampDate(staleSince)}</span>. A newer version
       may have been published since; this summary describes only the version named above.
     </p>

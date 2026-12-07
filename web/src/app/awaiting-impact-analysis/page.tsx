@@ -83,14 +83,14 @@ export default async function AwaitingPage() {
             </p>
           }
         >
-          <table className="w-full max-w-[48rem] border-b border-ink text-sm">
+          <table className="w-full max-w-[48rem] border-b border-ink text-body">
             <caption className="sr-only">Bills by whether they’ve been analyzed</caption>
             <thead>
               <tr className="border-b border-rule text-left">
-                <th scope="col" className="py-2 pr-3 font-medium text-ink-muted">
+                <th scope="col" className="py-2 pr-3 font-semibold text-ink-muted">
                   Bills
                 </th>
-                <th scope="col" className="py-2 text-right font-medium whitespace-nowrap text-ink-muted">
+                <th scope="col" className="py-2 text-right font-semibold whitespace-nowrap text-ink-muted">
                   How many
                 </th>
               </tr>
@@ -106,7 +106,7 @@ export default async function AwaitingPage() {
                 <tr key={r.id} className="border-b border-rule align-baseline last:border-b-0">
                   <th scope="row" className="py-2.5 pr-3 text-left font-normal">
                     {r.label}
-                    <span className="block text-sm leading-[1.45] text-ink-muted">{r.text}</span>
+                    <span className="block text-body text-ink-muted">{r.text}</span>
                   </th>
                   <td className="meta py-2.5 text-right">{n(byReason.get(r.id)?.length ?? 0)}</td>
                 </tr>
@@ -170,7 +170,7 @@ export default async function AwaitingPage() {
                     {b.identifier}
                     <span className="sr-only">, {b.session_id} session</span>
                   </Link>
-                  <span className="measure type-official text-[0.9375rem]">
+                  <span className="measure type-official text-body">
                     <KeepTogether text={b.caption} />
                   </span>
                   <span className="meta space-y-1 text-ink-muted">
@@ -216,17 +216,17 @@ function ChoiceTable({ kind, index }: { kind: "life" | "work"; index: BriefingIn
           ...occupations.map((o) => ({ choice: o, group: choice.label, indent: true })),
         ]);
   return (
-    <table className="w-full border-b border-ink text-sm">
+    <table className="w-full border-b border-ink text-body">
       <caption className="pb-2 text-left font-semibold">{kind === "life" ? "Your life" : "Your work"}</caption>
       <thead>
         <tr className="border-b border-rule text-left">
-          <th scope="col" className="py-2 pr-3 font-medium text-ink-muted">
+          <th scope="col" className="py-2 pr-3 font-semibold text-ink-muted">
             Interest
           </th>
-          <th scope="col" className="py-2 pr-3 text-right font-medium text-ink-muted">
+          <th scope="col" className="py-2 pr-3 text-right font-semibold text-ink-muted">
             Analyzed
           </th>
-          <th scope="col" className="py-2 text-right font-medium text-ink-muted">
+          <th scope="col" className="py-2 text-right font-semibold text-ink-muted">
             Related, not yet&nbsp;analyzed
           </th>
         </tr>

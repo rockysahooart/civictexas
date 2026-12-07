@@ -11,19 +11,19 @@ export function PartyBreakdown({ seats, caption }: { seats: Seat[]; caption: str
   if (rows.length === 0) return null;
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[18rem] border-collapse text-sm">
+      <table className="w-full min-w-[18rem] border-collapse text-small">
         <caption className="filing-label pb-1 text-left text-ink-muted">{caption}</caption>
         <thead>
           <tr className="border-b border-ink text-left">
-            <th scope="col" className="py-1 pr-2 font-medium">
+            <th scope="col" className="py-1 pr-2 font-semibold">
               Party
             </th>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-medium">
+              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-semibold">
                 {c.label}
               </th>
             ))}
-            <th scope="col" className="w-1/4 py-1 font-medium">
+            <th scope="col" className="w-1/4 py-1 font-semibold">
               <span className="sr-only">Share voting yea</span>
             </th>
           </tr>

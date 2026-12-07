@@ -30,6 +30,13 @@ function option(page: Page, label: string) {
 
 const lede = (page: Page) => page.locator("#your-edition-lede");
 
+/** Desktop: a returning reader's options start folded to one line; this opens them. Phones always show them. */
+async function unfold(page: Page) {
+  const change = page.getByRole("button", { name: "Change your choices" });
+  if (await change.isVisible()) await change.click();
+  await expect(chooser(page)).toBeVisible();
+}
+
 async function ready(page: Page) {
   await expect(chooser(page).getByRole("checkbox").first()).toBeAttached();
 }
@@ -95,6 +102,7 @@ test.describe("personalization", () => {
     await expect(work.locator("article").first()).toBeVisible();
     await expect(work.locator(".why-for-you").first()).toContainText("What this means for you");
     // The job's box is ticked, and its name says the field.
+    await unfold(page);
     await expect(option(page, "Nurse")).toBeChecked();
     await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(1);
   });
@@ -188,6 +196,13 @@ test.describe("returning visitor", () => {
       KEY,
     );
     await page.goto("/");
+    // Desktop: the options are folded to one line that names the choices; the bills come first.
+    const change = page.getByRole("button", { name: "Change your choices" });
+    await expect(change).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#your-edition")).toContainText("You chose: A K–12 student in the family and Raising children.");
+    await expect(chooser(page)).toBeHidden();
+    await change.click();
+    await expect(page.getByRole("button", { name: "Hide the options" })).toHaveAttribute("aria-expanded", "true");
     await expect(option(page, "A K–12 student in the family")).toBeChecked();
     await expect(option(page, "Raising children")).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
@@ -199,6 +214,7 @@ test.describe("returning visitor", () => {
     await page.reload();
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
     // Unticking edits the choices in place.
+    await unfold(page);
     await option(page, "Raising children").uncheck();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
     expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!).choices).toEqual(["k12"]);
@@ -212,6 +228,7 @@ test.describe("returning visitor", () => {
       }
     }, KEY);
     await page.goto("/");
+    await unfold(page);
     await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await expect(option(page, "I rent")).toBeChecked();
@@ -226,6 +243,7 @@ test.describe("returning visitor", () => {
   test("a stale or tampered stored value can't select anything unknown", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: "x" })), KEY);
     await page.goto("/");
+    await unfold(page);
     await expect(option(page, "I rent")).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
   });
@@ -267,31 +285,36 @@ test("keyboard: Tab moves from box to box in reading order, Space ticks, and not
 
 test.describe("layout", () => {
   for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
-    test(`at ${width}×${height} the interests and the bills they choose are in view together`, async ({ page }) => {
+    test(`at ${width}×${height} the interests sit across the page above the bills, in one page scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
       await page.goto("/");
       await expect(page.locator("#your-life article").first()).toBeVisible();
-      await page.locator("#your-edition").evaluate((el) => el.scrollIntoView());
+      // Folded for a returning reader: the head is one line, and the bills start in the first screen.
       const rail = (await page.locator("#your-edition").boundingBox())!;
-      const results = (await page.locator("#your-life-heading").boundingBox())!;
-      // Side by side: the bills in the columns right of the interests, both starting in this screen.
-      expect(results.x).toBeGreaterThan(rail.x + rail.width);
-      expect(results.y + results.height).toBeLessThanOrEqual(height);
-      await expect(option(page, "I rent")).toBeInViewport();
-      // The interests stay in view while the bills scroll by; a long list scrolls inside its column.
-      await page.mouse.move(results.x + 10, results.y + 10);
-      await page.mouse.wheel(0, 1600);
-      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
-      const after = (await page.locator("#your-edition").boundingBox())!;
-      expect(after.y).toBeGreaterThanOrEqual(0);
-      expect(after.y + after.height).toBeLessThanOrEqual(height);
-      // Ticking another box changes the bills, not the interests: the box stays where it was on the screen.
+      const life = (await page.locator("#your-life-heading").boundingBox())!;
+      expect(rail.height).toBeLessThan(140);
+      expect(life.y + life.height).toBeLessThanOrEqual(height);
+      // The interests span the page; the bills for you take the wide columns and Texas a narrower one beside them.
+      const main = (await page.locator(".foryou-main").boundingBox())!;
+      const side = (await page.locator(".foryou-side").boundingBox())!;
+      expect(Math.round(main.x)).toBe(Math.round(rail.x));
+      expect(side.x).toBeGreaterThan(main.x + main.width);
+      expect(main.width).toBeGreaterThan(side.width * 1.8);
+      expect(rail.width).toBeGreaterThanOrEqual(main.width + side.width);
+      // One scroll: nothing sticks or scrolls on its own.
+      for (const sel of ["#your-edition", "#edition-chooser", ".foryou-main", ".foryou-side"]) {
+        const cs = await page.locator(sel).evaluate((el) => [getComputedStyle(el).position, getComputedStyle(el).overflowY]);
+        expect(cs, sel).toEqual(["static", "visible"]);
+      }
+      // Opened, the options change the bills as they're ticked, and the box stays where it was.
+      await unfold(page);
       const at = (await option(page, "I own a home").locator("xpath=..").boundingBox())!;
       await option(page, "I own a home").check();
       await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
       expect((await option(page, "I own a home").locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
       await expect(option(page, "I own a home")).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
 

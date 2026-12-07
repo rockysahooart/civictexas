@@ -984,12 +984,15 @@ body { container: page / inline-size; }
 }
 
 /* ---- For you: the interests and the bills they choose ------------------------------------------------------------
-   Modelled on All bills: the controls in plain sight beside their results, which change as you tick. No tabs, tray,
-   folding or submit. Desktop: the interests in a column on the left, kept in view; the bills in the columns beside.
-   Phones: one column, the interests first, then the bills. */
-.foryou-feed > * + * { margin-top: var(--space-section); }
+   Modelled on All bills: the controls in plain sight above their results, which change as you tick. Nothing to
+   submit. One page, one scroll: no sticky or separately scrolling columns.
+   - Phones: one column, the interests first, then the bills chosen for you, then what's happening in Texas.
+   - Desktop: the interests across the page (foldable to one line once chosen); under them two columns of unequal
+     weight: the bills chosen for you in the wide one, what's happening in Texas in a narrower one beside it. */
+.foryou-main > * + * { margin-top: var(--space-section); }
+.foryou-main:not(:empty) + .foryou-side { margin-top: var(--space-section); }
 .foryou-band > .foryou-feed { margin-top: 2.5rem; }
-.foryou-band > .foryou-feed:empty { display: none; }
+.foryou-rail__fold { display: none; }
 
 .foryou-rail { display: grid; row-gap: 1.5rem; min-width: 0; }
 .foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
@@ -1045,48 +1048,49 @@ body { container: page / inline-size; }
   .prefs__options { margin-inline: -0.5rem; }
   .prefs__option { min-height: 2rem; padding-block: 0.3125rem; }
 }
+/* Front page headline on desktop: a step below the display size, so the edition starts higher. */
 @media (min-width: 64rem) {
-  .foryou-band {
-    display: grid;
-    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-  .foryou-band > .foryou-rail {
-    grid-column: 1 / span 7;
-    position: sticky;
-    top: calc(var(--masthead-h) + 1rem);
-    max-height: calc(100dvh - var(--masthead-h) - 2rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    /* room for focus rings inside the scroll box */
-    margin: -0.5rem;
-    padding: 0.5rem;
-  }
-  .foryou-band > .foryou-feed { grid-column: 8 / -1; margin-top: 0; }
-  /* In the feed every story stacks, one news column. */
-  .foryou-feed .grid-page { grid-template-columns: minmax(0, 1fr); }
-  .foryou-feed .grid-page > * { grid-column: 1 / -1; }
-  .foryou-feed .type-pillar { font-size: clamp(1.625rem, 1rem + 0.9vw, 2.25rem); }
-  .foryou-feed .type-headline-lead { font-size: clamp(1.75rem, 1rem + 1.1vw, 2.5rem); }
-  .foryou-feed .themes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .front-title { font-size: clamp(2.25rem, 1.5rem + 1.2vw, 3rem); }
 }
-/* One line at these widths, whatever it says. */
-@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 90rem) {
+/* One line at tablet width, whatever it says. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
   .foryou-rail__lede { min-height: 1.5em; }
 }
-@media (min-width: 120rem) {
-  .foryou-band > .foryou-rail { grid-column: 1 / span 9; }
-  .foryou-band > .foryou-feed { grid-column: 10 / -1; }
+@media (min-width: 64rem) {
+  /* The head: "For you", what the choices find and the fold control on one line. */
+  .foryou-rail__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; }
+  .foryou-rail__lede { flex: 1 1 22rem; min-height: 1.5em; }
+  .foryou-rail__fold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; margin-left: auto; }
+  .foryou-rail__chosen { max-width: 48rem; color: var(--ink-muted); text-wrap: pretty; }
+  .foryou-rail[data-folded] > .prefs { display: none; }
+
+  /* The options across the page: life over the full width, industry and job side by side under it. */
+  .foryou-rail .prefs { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 1.25rem; }
+  .prefs__part--life, .prefs__foot { grid-column: 1 / -1; }
+  .prefs__part--industry { grid-column: 1 / span 5; }
+  .prefs__part--job { grid-column: 6 / -1; }
+
+  /* The bills: chosen for you in columns 1-8, Texas in 9-12 (1-11 and 12-16 from 1920). With nothing chosen yet,
+     Texas takes the whole width. */
+  .foryou-band > .foryou-feed { margin-top: 3rem; }
+  .foryou-feed { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
+  .foryou-main { grid-column: 1 / span 8; min-width: 0; }
+  .foryou-side { grid-column: 9 / -1; min-width: 0; }
+  .foryou-main:empty { display: none; }
+  .foryou-main:empty + .foryou-side { grid-column: 1 / -1; }
+  .foryou-main:not(:empty) + .foryou-side { margin-top: 0; }
+  /* The secondary column: one story under another, a step down in scale. */
+  .foryou-main:not(:empty) + .foryou-side .grid-page { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .foryou-main:not(:empty) + .foryou-side .grid-page > * { grid-column: 1 / -1; }
+  .foryou-main:not(:empty) + .foryou-side .type-pillar { font-size: 1.625rem; }
+  .foryou-main:not(:empty) + .foryou-side .type-headline-lead { font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem); line-height: 1.18; }
+  .foryou-main:not(:empty) + .foryou-side .themes { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 160rem) {
-  .foryou-band > .foryou-rail { grid-column: 1 / span 8; }
-  .foryou-band > .foryou-feed { grid-column: 9 / -1; }
-  /* Wide feed: the lead and the two beside it side by side again. */
-  .foryou-feed .grid-page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .foryou-feed .grid-page > .edition__lead { grid-column: 1; }
-  .foryou-feed .grid-page > .edition__side { grid-column: 2; }
+@media (min-width: 120rem) {
+  .prefs__part--industry { grid-column: 1 / span 6; }
+  .prefs__part--job { grid-column: 7 / -1; }
+  .foryou-main { grid-column: 1 / span 11; }
+  .foryou-side { grid-column: 12 / -1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .prefs__option { transition: background-color 120ms ease-out; }

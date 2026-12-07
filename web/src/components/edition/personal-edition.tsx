@@ -53,11 +53,19 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
   );
   const total = new Set([...lifeMatches, ...workMatches].map((m) => `${m.bill.session_id}-${m.bill.identifier}`)).size;
 
-  // Phones: the interests, then the bills they choose, in one column. Desktop: the interests in a column on the
-  // left, kept in view, and the bills beside them (.foryou-band in globals.css).
+  // Desktop only: the options can fold to one line so they don't crowd the bills. They're open on a first visit
+  // and while you're choosing; a returning reader starts with them folded and the choices named. Phones always
+  // show them (the button and the folding are desktop-only in globals.css).
+  const [open, setOpen] = useState<boolean | null>(null);
+  if (hydrated && open === null) setOpen(chosen.length === 0);
+  const folded = !none && open === false;
+
+  // One page, one scroll. Phones: the interests, then the bills, in one column. Desktop: the interests across the
+  // page; under them the bills chosen for you in the wide columns and what's happening in Texas in a narrower
+  // column beside them (.foryou-band in globals.css).
   return (
     <div className="foryou-band">
-      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail">
+      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail" data-folded={folded || undefined}>
         <div className="foryou-rail__head section-head">
           <h2 id="your-edition-heading" className="type-pillar">
             For you
@@ -79,6 +87,20 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
               </>
             )}
           </p>
+          {!none && (
+            <div className="foryou-rail__fold">
+              {folded && <p className="foryou-rail__chosen">{keepLastWordsTogether(`You chose: ${listOf(chosen.map(chosenLabel))}.`)}</p>}
+              <button
+                type="button"
+                className="link min-h-6 whitespace-nowrap"
+                aria-expanded={!folded}
+                aria-controls="edition-chooser"
+                onClick={() => setOpen(folded)}
+              >
+                {folded ? "Change your choices" : "Hide the options"}
+              </button>
+            </div>
+          )}
         </div>
 
         <PreferenceRail chosen={chosen} remember={prefs.remember} onToggle={toggle} onClear={reset} onRemember={setRemember} />
@@ -95,24 +117,26 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
       </section>
 
       <div id="for-you-results" className="foryou-feed">
-        {data && chosen.length > 0 && <CoverageNote data={data} chosen={chosen} counts={counts} />}
-        {data && life.length > 0 && (
-          <EditionSection
-            id="your-life"
-            title="Bills relevant to your life"
-            matches={lifeMatches}
-            empty="We’re still analyzing legislation relevant to your circumstances."
-          />
-        )}
-        {data && work.length > 0 && (
-          <EditionSection
-            id="your-work"
-            title="Bills relevant to your work"
-            matches={workMatches}
-            empty="We’re still analyzing legislation relevant to your circumstances."
-          />
-        )}
-        {children}
+        <div className="foryou-main">
+          {data && chosen.length > 0 && <CoverageNote data={data} chosen={chosen} counts={counts} />}
+          {data && life.length > 0 && (
+            <EditionSection
+              id="your-life"
+              title="Bills relevant to your life"
+              matches={lifeMatches}
+              empty="We’re still analyzing legislation relevant to your circumstances."
+            />
+          )}
+          {data && work.length > 0 && (
+            <EditionSection
+              id="your-work"
+              title="Bills relevant to your work"
+              matches={workMatches}
+              empty="We’re still analyzing legislation relevant to your circumstances."
+            />
+          )}
+        </div>
+        <div className="foryou-side">{children}</div>
       </div>
     </div>
   );
@@ -152,6 +176,9 @@ function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Cho
     </div>
   );
 }
+
+/** A choice as the folded line names it; a job says its field. */
+const chosenLabel = (c: Choice) => (c.kind === "work" && c.id.includes(".") ? `${c.label} (${c.groupLabel.toLowerCase()})` : c.label);
 
 const listOf = (items: string[]) =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;

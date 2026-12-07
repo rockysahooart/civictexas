@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // The front page as an edition: the headline, the reader's edition (choices first), "What's changing in Texas"
-// for everyone, the calendar, and the register and search one step down. Every section shares the page's left edge,
-// except that on desktop the bills chosen for the reader sit in the columns beside the interests.
+// for everyone, the calendar, and the register and search one step down. Every section shares the page's left edge.
 const SECTIONS = ["#front", "#your-edition-heading", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
 
 for (const width of [390, 768, 1280, 1920]) {
@@ -11,13 +10,7 @@ for (const width of [390, 768, 1280, 1920]) {
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
     const lefts = await Promise.all(SECTIONS.map(async (s) => Math.round((await page.locator(s).boundingBox())!.x)));
-    const desktop = width >= 1024;
-    for (const [i, x] of lefts.entries()) {
-      if (desktop && SECTIONS[i] === "#texas-heading") {
-        const rail = (await page.locator("#your-edition").boundingBox())!;
-        expect(x, SECTIONS[i]).toBeGreaterThan(rail.x + rail.width);
-      } else expect(x, SECTIONS[i]).toBe(lefts[0]);
-    }
+    for (const [i, x] of lefts.entries()) expect(x, SECTIONS[i]).toBe(lefts[0]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBe(0);
   });

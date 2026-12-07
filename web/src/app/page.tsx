@@ -8,9 +8,6 @@ import { getFreshness } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { getEdition, getLawsTakingEffect } from "@/lib/impact/server";
-import { publicStories } from "@/lib/impact/edition";
-import { billHref } from "@/components/edition/story";
-import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
 import { keepLastWordsTogether } from "@/lib/typography";
 
 export const dynamic = "force-dynamic";
@@ -44,40 +41,19 @@ export default async function Home() {
     .at(-1);
   const today = texasToday();
   const next = data?.edition.sessions.find((s) => s.start_date && s.start_date > today) ?? null;
-  const leading = data ? publicStories(data.edition.bills, 3) : [];
 
   return (
     <div className="doc-flow">
       <section aria-labelledby="front" className="grid-page gap-y-5">
-        <p className="type-label col-span-full text-kraft">
-          Front page · <span className="tabular-nums">{texasDateline()}</span>
-        </p>
-        <h1 id="front" className="type-display col-span-full lg:col-span-10 3xl:col-span-12">
-          What the Texas Legislature could change, <span className="text-kraft">and who it could affect.</span>
+        <p className="col-span-full text-sm text-ink-muted tabular-nums">{texasDateline()}</p>
+        <h1 id="front" className="type-display col-span-full lg:col-span-9 3xl:col-span-11">
+          {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
         </h1>
-        <p className="type-lede col-span-full max-w-[46rem] lg:col-span-7 3xl:col-span-9">
-          Every story here comes from a bill’s reviewed summary, which cites the bill text, and from the Legislature’s
-          own record. Proposals are marked as proposals; nothing here is law unless it says so.
+        <p className="type-lede col-span-full max-w-[44rem] lg:col-span-7 3xl:col-span-9">
+          {keepLastWordsTogether(
+            "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills that could affect your life and work.",
+          )}
         </p>
-        {leading.length > 0 && (
-          <section aria-labelledby="leading-heading" className="col-span-full space-y-3 lg:col-span-5 3xl:col-span-7">
-            <h2 id="leading-heading" className="type-label text-ink-muted">
-              Leading today
-            </h2>
-            <ol className="space-y-3">
-              {leading.map((b) => (
-                <li key={`${b.session_id}-${b.identifier}`} className="space-y-0.5">
-                  <Link href={billHref(b)} className="type-headline-brief story__link block">
-                    {keepLastWordsTogether(b.analysis.headline)}
-                  </Link>
-                  <p className="meta text-ink-muted">
-                    {b.identifier} · {STANDING_LABELS[legalStanding(b.status, b.bill_type)]}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
       </section>
 
       {!data ? (
@@ -96,45 +72,53 @@ export default async function Home() {
       )}
 
       <section aria-labelledby="utilities-heading" id="find" className="grid-page gap-y-6">
-        <h2 id="utilities-heading" className="section-head type-section col-span-full lg:col-span-4 3xl:col-span-5">
-          Every bill, and the record behind this page
-        </h2>
-        <div className="col-span-full space-y-4 lg:col-span-8 3xl:col-span-11">
+        <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
+          <h2 id="utilities-heading" className="section-head type-section">
+            Find a bill
+          </h2>
+          {data && (
+            <p className="text-ink-muted">
+              {keepLastWordsTogether(
+                `${data.edition.total.toLocaleString("en-US")} bills filed. ${data.edition.bills.length} analyzed so far.`,
+              )}
+            </p>
+          )}
+        </div>
+        <div className="col-span-full space-y-4 pt-3 lg:col-span-8 3xl:col-span-11">
           <form action="/bills" method="get" role="search" className="max-w-[40rem] space-y-2">
-            <label htmlFor="home-q" className="type-label block text-ink-muted">
-              Find a bill by number or words
+            <label htmlFor="home-q" className="block font-medium">
+              Search by bill number or words
             </label>
             <div className="flex gap-2">
-              <input id="home-q" name="q" type="search" placeholder="HB 2 or school finance" className="control control-search" />
-              <button type="submit" className="button button-secondary min-h-[var(--control-h)] shrink-0">
+              <input id="home-q" name="q" type="search" placeholder="For example, HB 2 or school finance" className="control control-search" />
+              <button type="submit" className="button min-h-[var(--control-h)] shrink-0">
                 Search
               </button>
             </div>
           </form>
-          <p className="measure text-sm">
-            {data && (
-              <>
-                {data.edition.total.toLocaleString("en-US")} bills on record; {data.edition.bills.length} have a complete,
-                cited analysis and appear on this page.{" "}
-              </>
-            )}
-            <Link href="/bills" className="link">
-              The register of every bill
-            </Link>{" "}
-            ·{" "}
-            <Link href="/awaiting-impact-analysis" className="link">
-              Bills awaiting analysis
-            </Link>{" "}
-            ·{" "}
-            <Link href="/legislature" className="link">
-              The Legislature
-            </Link>
-          </p>
-          <p className="meta text-ink-muted">
-            {COVERAGE.sessions} Checked {COVERAGE.frequency}
-            {lastChecked ? `; last on ${formatDateTime(lastChecked)}` : ""}. Not real time.{" "}
+          <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <Link href="/bills" className="link inline-flex min-h-11 items-center">
+                All bills
+              </Link>
+            </li>
+            <li>
+              <Link href="/awaiting-impact-analysis" className="link inline-flex min-h-11 items-center">
+                Bills not yet analyzed
+              </Link>
+            </li>
+            <li>
+              <Link href="/legislature" className="link inline-flex min-h-11 items-center">
+                Who’s in the Legislature
+              </Link>
+            </li>
+          </ul>
+          <p className="text-sm text-ink-muted">
+            {keepLastWordsTogether(
+              `${COVERAGE.sessions} We check for updates ${COVERAGE.frequency}${lastChecked ? `; last on ${formatDateTime(lastChecked)}` : ""}.`,
+            )}{" "}
             <Link href={`${TRANSPARENCY.path}#sync`} className="link">
-              Status of records
+              Update status
             </Link>
           </p>
         </div>

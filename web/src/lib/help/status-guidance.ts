@@ -13,13 +13,13 @@ export type LegalStanding =
   | "unknown";
 
 export const STANDING_LABELS: Record<LegalStanding, string> = {
-  proposed: "Proposed — not law",
-  passed_legislature: "Passed the Legislature — not law yet",
-  enacted: "Enacted — became law",
+  proposed: "Proposed, not law",
+  passed_legislature: "Passed the Legislature, not law yet",
+  enacted: "Became law",
   not_enacted: "Did not become law",
-  awaiting_voters: "Proposed constitutional amendment — needs voter approval",
-  resolution_adopted: "Resolution adopted — not a law",
-  unknown: "Status not determined",
+  awaiting_voters: "Needs voter approval to take effect",
+  resolution_adopted: "Resolution adopted, not a law",
+  unknown: "Status not known",
 };
 
 export function isJointResolution(billType: string): boolean {

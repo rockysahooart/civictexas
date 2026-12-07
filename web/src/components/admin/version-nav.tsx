@@ -21,7 +21,7 @@ export function VersionNav({ versions, selected }: { versions: Version[]; select
                   active ? "border-ink text-ink" : "border-transparent text-ink-muted hover:border-rule-dashed hover:text-ink",
                 )}
               >
-                <span aria-hidden="true" className="text-xs font-normal tabular-nums">
+                <span aria-hidden="true" className="text-sm font-normal tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {v.description}

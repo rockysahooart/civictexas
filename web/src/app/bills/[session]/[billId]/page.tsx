@@ -13,7 +13,6 @@ import { LegislatorList } from "@/components/admin/legislator-list";
 import { ParticipationList } from "@/components/admin/participation-list";
 import { SourceCitation } from "@/components/admin/source-citation";
 import { StageTimeline } from "@/components/admin/stage-timeline";
-import { StatusStamp } from "@/components/admin/status-stamp";
 import { StatuteUnits } from "@/components/admin/statute-units";
 import { SystemNotice } from "@/components/admin/system-notice";
 import { VersionNav } from "@/components/admin/version-nav";
@@ -22,7 +21,7 @@ import {
   RecordVoteList,
 } from "@/components/admin/vote-records";
 import { BillText, BillTextLegend } from "@/components/bill-text";
-import { BillRelevance } from "@/components/briefing/bill-relevance";
+import { BillRelevance, PersonalRelevance } from "@/components/briefing/bill-relevance";
 import { HelpNote, HelpPanel } from "@/components/help/help-note";
 import { Term } from "@/components/help/term";
 import { DataUnavailable, StaleNotice } from "@/components/notices";
@@ -52,7 +51,7 @@ import { parseBillSlug } from "@/lib/search-params";
 import { shortTitle, statuteReferences } from "@/lib/statutes";
 import { billStepIndex, statusExplanation } from "@/lib/status";
 import { keepLastWordsTogether } from "@/lib/typography";
-import { cn } from "@/lib/utils";
+import { headlineOf } from "@/lib/impact/edition";
 import { ReportForm } from "./report-form";
 
 export const dynamic = "force-dynamic";
@@ -218,20 +217,19 @@ export default async function BillDetailPage({
   });
 
   const sections = [
-    { id: "meaning", label: "What it means", part: "A" },
-    { id: "status", label: "Status", part: "B" },
-    { id: "impact", label: "Who it affects", part: "C" },
-    { id: "involved", label: "Get involved", part: "D" },
-    { id: "record", label: "The record", part: "E" },
+    { id: "meaning", label: "What it would do" },
+    { id: "impact", label: "Who it could affect" },
+    { id: "status", label: "Where it stands" },
+    { id: "involved", label: "What you can do" },
+    { id: "record", label: "Official record" },
   ];
 
-  // Row 1 of the record sheet: the record's facts, each a label over its value.
-  const recordFacts = [
-    { label: "Session", value: bill.session_name },
-    { label: "Measure", value: `${chamberName} ${isJointResolution(bill.bill_type) ? "joint resolution" : isBillLike ? "bill" : "resolution"}` },
-    ...(filedAction ? [{ label: "Filed", value: formatDate(filedAction.action_date) }] : []),
-    ...(selected ? [{ label: "Text version", value: selected.description }] : []),
-  ];
+  const measure = `${chamberName} ${isJointResolution(bill.bill_type) ? "joint resolution" : isBillLike ? "bill" : "resolution"}`;
+  // The newest summary leads the page: its overview, split into a plain-language headline and a deck.
+  const lead = summaries[0]
+    ? headlineOf((summaries[0].content as SummaryContent).overview.text, bill.bill_type)
+    : null;
+  const effectiveLine = (summaries[0]?.content as SummaryContent | undefined)?.effective_dates?.[0]?.text ?? null;
 
   return (
     <article className="doc-flow">
@@ -241,72 +239,88 @@ export default async function BillDetailPage({
         <BackToResults />
       </nav>
 
-      {/* A02 Case record sheet: the record's facts, then the identifier beside the
-          official caption. The four questions below are the page's spine; this is its
-          identity, set once. Help Mode adds the official-record slip in the margin. */}
+      {/* The page leads with what could change, in plain language, then one line of status and the
+          Legislature's own identifier and caption. Without a summary, the identifier and caption lead. */}
       <header className="doc-section !mt-4">
-        <div className="doc-section__head record-sheet">
-          <dl className="record-sheet__row record-sheet__row--facts">
-            {recordFacts.map((f) => (
-              <div key={f.label} className="record-sheet__cell">
-                <dt className="type-label text-ink-muted">{f.label}</dt>
-                <dd className="tabular-nums text-sm leading-normal">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="record-sheet__row record-sheet__row--id">
-            <div className="record-sheet__cell gap-2 py-6">
-              <p className="type-label text-ink-muted">Identifier</p>
+        <div className="doc-section__head space-y-5">
+          <p className="text-sm text-ink-muted">
+            <span className="font-semibold text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
+          </p>
+          {lead ? (
+            <>
+              <h1 className="type-display max-w-[24ch] 3xl:max-w-[28ch]">
+                {keepLastWordsTogether(lead.headline)}
+                <span className="sr-only">
+                  {" "}
+                  ({bill.identifier}, {bill.session_name})
+                </span>
+              </h1>
+              {lead.deck && <p className="type-lede measure">{keepLastWordsTogether(lead.deck)}</p>}
+            </>
+          ) : (
+            <>
               <h1 className="type-identifier whitespace-nowrap">
                 {bill.identifier}
                 <span className="sr-only">, {bill.session_name}</span>
               </h1>
-            </div>
-            <div className="record-sheet__cell gap-2.5 py-6">
-              <p className="type-label text-ink-muted">
-                {citedAs ? (
-                  "Short title · stated in the bill text"
-                ) : (
-                  <>
-                    Official <Term id="term.caption">caption</Term>
-                    {bill.caption_version ? ` · ${bill.caption_version} version` : ""}
-                  </>
-                )}
-              </p>
-              {citedAs && (
-                <p className="type-caption">
-                  {keepLastWordsTogether(citedAs)}
-                  <span className="sr-only"> (short title stated in the bill text)</span>
-                </p>
-              )}
-              <p className={citedAs ? "measure" : "type-caption measure 3xl:max-w-[60rem]"}>{keepLastWordsTogether(bill.caption ?? "")}</p>
-              <p className="meta text-ink-muted">
-                {citedAs ? "Caption as the Legislature records it. " : ""}Source:{" "}
-                <a href={bill.official_url} className="link">
-                  Texas Legislature Online
-                </a>
-                .
-              </p>
-            </div>
-          </div>
+              <p className="type-caption measure 3xl:max-w-[52rem]">{keepLastWordsTogether(citedAs ?? bill.caption ?? "")}</p>
+            </>
+          )}
+          {lead && (
+            <PersonalRelevance
+              content={(summaries[0]?.content as SummaryImpactContent | undefined) ?? null}
+              summaryCurrent={summaries[0]?.version_code === versions[versions.length - 1]?.version_code}
+              status={bill.status}
+            />
+          )}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-semibold">{STANDING_LABELS[guidance.standing]}</span>
+            {lastSignificant && (
+              <span className="text-ink-muted">
+                {/^filed$/i.test(lastSignificant.description.trim())
+                  ? `Filed ${formatDate(lastSignificant.action_date)}`
+                  : `${lastSignificant.description}, ${formatDate(lastSignificant.action_date)}`}
+              </span>
+            )}
+          </p>
+          {lead && effectiveLine && guidance.standing !== "enacted" && guidance.standing !== "not_enacted" && (
+            <p className="measure text-ink-muted">
+              {keepLastWordsTogether(effectiveLine)}
+              {guidance.standing === "proposed" || guidance.standing === "passed_legislature" ? " Only if it becomes law." : ""}
+            </p>
+          )}
+          {(lead || citedAs) && (
+            <p className="measure text-sm text-ink-muted">
+              {citedAs ? (
+                <>
+                  Short title: <span className="type-official text-[0.9375rem] text-ink">{citedAs}</span>.{" "}
+                </>
+              ) : null}
+              Official <Term id="term.caption">caption</Term>
+              {bill.caption_version ? ` (${bill.caption_version} version)` : ""}:{" "}
+              <span className="type-official text-[0.9375rem] text-ink">{keepLastWordsTogether(bill.caption ?? "")}</span>{" "}
+              <a href={bill.official_url} className="link whitespace-nowrap text-ink">
+                Texas Legislature Online
+              </a>
+            </p>
+          )}
+          {!lead && !citedAs && (
+            <p className="text-sm text-ink-muted">
+              Official caption from{" "}
+              <a href={bill.official_url} className="link text-ink">
+                Texas Legislature Online
+              </a>
+              {filedAction ? `. Filed ${formatDate(filedAction.action_date)}.` : "."}
+            </p>
+          )}
         </div>
         <div className="help-only doc-section__margin">
           <HelpNote id="term.caption" />
-          {/* The "Official record" slip: where the record lives and when we last checked it. */}
-          <dl className="space-y-[var(--space-line)] border-t border-ink pt-3 text-sm">
-            <dt className="type-label text-ink-muted">Official record</dt>
-            <dd>
-              <a href={bill.official_url} className="link">
-                Texas Legislature Online: {bill.identifier} ({bill.session_id})
-              </a>
-            </dd>
-            {checkedAt && (
-              <>
-                <dt className="type-label pt-1 text-ink-muted">Last checked</dt>
-                <dd className="meta">{formatDateTime(checkedAt)}</dd>
-              </>
-            )}
-          </dl>
+          {checkedAt && (
+            <p className="text-sm">
+              Last checked against the official record on {formatDateTime(checkedAt)}.
+            </p>
+          )}
         </div>
       </header>
 
@@ -320,11 +334,11 @@ export default async function BillDetailPage({
 
       <DossierNav items={sections} className="!mt-6" />
 
-        {/* 1. What does it mean? */}
+        {/* 1. What it would do */}
         <DocSection
           id="meaning"
           part="A"
-          title="What does it mean?"
+          title="What it would do"
           margin={
             <>
               <HelpPanel title="How to read a bill">
@@ -334,30 +348,29 @@ export default async function BillDetailPage({
                   repeals a specific part of Texas law.
                 </p>
               </HelpPanel>
-              {statutes.length > 0 && selected && <HelpNote id="term.statute-reference" />}
             </>
           }
         >
           {summaries.length > 0 ? (
-            summaries.map((s) => (
+            summaries.map((s, i) => (
               <div key={s.id} className="space-y-4">
-                <SummaryView summary={s} staleSince={freshness.stale ? checkedAt : null} />
+                <SummaryView summary={s} staleSince={freshness.stale ? checkedAt : null} showOverview={i > 0} />
                 <ReportForm targetType="ai_summary" targetId={s.id} />
               </div>
             ))
           ) : (
             <div className="measure space-y-3">
               <p>
-                We haven&apos;t published a plain-language explanation of this {isBillLike ? "bill" : "measure"}{" "}
-                yet. The caption above is the Legislature&apos;s own one-line description; it says what the{" "}
-                {isBillLike ? "bill" : "measure"} is about, not what it changes.
+                We haven&apos;t written a plain-language summary of this {isBillLike ? "bill" : "measure"} yet. The
+                caption above is the Legislature&apos;s one-line description. It says what the{" "}
+                {isBillLike ? "bill" : "measure"} is about, not what it would change.
               </p>
               <p>
-                To see exactly what it would change, read the official text under{" "}
+                To see the exact changes, read the{" "}
                 <a href="#text" className="link">
-                  Bill text and versions
+                  bill text
                 </a>
-                : wording being added is underlined and wording being removed is struck through.
+                . Added words are underlined and removed words are struck through.
               </p>
             </div>
           )}
@@ -367,45 +380,48 @@ export default async function BillDetailPage({
               Constitution. It never goes to the Governor and takes effect only if voters approve it.
             </p>
           )}
-          {statutes.length > 0 && selected && (
-            <div className="space-y-3">
-              <h3 className="font-medium">Texas law this version changes</h3>
-              <dl className="space-y-3">
-                {statutes.map((c) => (
-                  <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                    <dt className="text-sm">{c.code}</dt>
-                    <dd className="min-w-0 space-y-1 tabular-nums text-sm leading-relaxed [overflow-wrap:anywhere]">
-                      <StatuteUnits verb="Amends" units={c.amended} />
-                      <StatuteUnits verb="Repeals" units={c.repealed} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+        </DocSection>
+
+        {/* 3. How could it affect you? */}
+        <DocSection id="impact" part="B" title="Who it could affect">
+          {/* Personal and professional relevance, under the same eligibility rule as the briefings. */}
+          {impactSummary ? (
+            <>
+              <AffectedGroupsView summary={impactSummary} />
+              <PopulationImpactsView summary={impactSummary} />
               <p className="measure text-sm text-ink-muted">
-                Read from the &ldquo;is amended&rdquo; and &ldquo;is repealed&rdquo; clauses of the{" "}
-                {selected.description} text. Sections the bill adds inside these are not listed separately; the{" "}
-                <a href="#text" className="link">
-                  bill text
-                </a>{" "}
-                has every change.
+                {guidance.standing === "enacted"
+                  ? "Whether it applies to you depends on your situation and the law’s exact text. This isn’t legal advice."
+                  : "This is a proposal. It changes nothing unless it becomes law, and its text may change first. This isn’t legal advice."}
               </p>
+            </>
+          ) : (
+            <div className="measure space-y-3">
+              <p>
+                We haven&apos;t analyzed who this {isBillLike ? "bill" : "measure"} could affect yet, so we won&apos;t
+                guess.
+                {guidance.standing === "enacted"
+                  ? " It became law. If it applies to you, it starts on its effective date."
+                  : isBillLike
+                    ? " It is a proposal, so it changes nothing unless it becomes law."
+                    : " Resolutions like this one don’t change state law."}
+              </p>
+              <SubjectGroupsView subjects={bill.subjects ?? []} />
             </div>
           )}
-          {bill.subjects.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="font-medium">
-                <Term id="term.subjects">Subjects</Term>
-              </h3>
-              <SubjectList subjects={bill.subjects} />
-            </div>
-          )}
+          <BillRelevance
+            content={(summaries[0]?.content as SummaryImpactContent | undefined) ?? null}
+            summaryCurrent={Boolean(summaries[0]) && summaries[0].version_code === versions[versions.length - 1]?.version_code}
+            status={bill.status}
+            personal={false}
+          />
         </DocSection>
 
         {/* 2. What's the status? */}
         <DocSection
           id="status"
-          part="B"
-          title="What’s the status?"
+          part="C"
+          title="Where it stands"
           margin={
             <HelpNote id="guide.status">
               <p>
@@ -424,99 +440,47 @@ export default async function BillDetailPage({
             </HelpNote>
           }
         >
-          {/* A02 Case record sheet, status row: the stamp, then the date, what the status
-              means, the answer to "is it in effect?", the stage checkboxes and the latest
-              official action. Open: rules above and below, no box inside a box. */}
-          <div className="record-sheet flex flex-col gap-6 py-6 sm:flex-row sm:gap-8">
-            <div className="shrink-0 pt-1">
-              <StatusStamp status={bill.status} size="lg" />
-            </div>
-            <div className="min-w-0 space-y-3">
-              {bill.status_date && <p className="type-label text-ink-muted">As of {formatDate(bill.status_date)}</p>}
-              <p className="text-sm leading-normal">{statusExplanation(bill.status, bill.bill_type)}</p>
-              <div className="space-y-1 pt-1">
-                {isBillLike && (
-                  <p
-                    className={cn(
-                      "type-label",
-                      guidance.standing === "enacted" ? "text-green" : guidance.standing === "not_enacted" ? "text-error-ink" : "text-ink-muted",
-                    )}
-                  >
-                    In effect?
-                  </p>
-                )}
-                <p className="type-record">{STANDING_LABELS[guidance.standing]}</p>
-                {isBillLike && (
-                  <p className="text-sm leading-normal">
-                    {guidance.standing === "enacted" && effectiveText ? (
-                      <>
-                        <Term id="term.effective-date">Effective date</Term>: {effectiveText}
-                      </>
-                    ) : guidance.standing === "enacted" ? (
-                      "Enacted. The official history doesn't state an effective date we can show; check the official page."
-                    ) : isJointResolution(bill.bill_type) ? (
-                      "No. A proposed constitutional amendment takes effect only if the Legislature passes it and voters approve it."
-                    ) : (
-                      "No. A bill becomes law only if both chambers pass it and the Governor signs it or lets it become law."
-                    )}
-                  </p>
-                )}
-              </div>
-              {isBillLike && step > 0 && (
-                <StageTimeline step={step} stopped={stopped} enacted={guidance.standing === "enacted"} />
+          <div className="measure space-y-4">
+            <p className="type-section">
+              {STANDING_LABELS[guidance.standing]}
+              {bill.status_date && (
+                <span className="font-normal text-ink-muted"> · as of {formatDate(bill.status_date)}</span>
               )}
-              {lastSignificant && (
-                <p className="meta text-ink-muted">
-                  Latest official action: {lastSignificant.description}
-                  {lastSignificant.comment && <> ({lastSignificant.comment})</>} (
-                  {formatDate(lastSignificant.action_date)}
-                  {ACTOR[lastSignificant.actor] ? `, ${ACTOR[lastSignificant.actor]}` : ""})
-                </p>
-              )}
-            </div>
+            </p>
+            <p>{statusExplanation(bill.status, bill.bill_type)}</p>
+            {isBillLike && (
+              <p>
+                {guidance.standing === "enacted" && effectiveText ? (
+                  <>
+                    <Term id="term.effective-date">When it takes effect</Term>: {effectiveText}
+                  </>
+                ) : guidance.standing === "enacted" ? (
+                  "The official history doesn’t give an effective date we can show. Check the official page."
+                ) : isJointResolution(bill.bill_type) ? (
+                  "A proposed constitutional amendment takes effect only if the Legislature passes it and voters approve it."
+                ) : guidance.standing === "not_enacted" ? null : (
+                  "A bill becomes law only if both chambers pass it and the Governor signs it or lets it become law."
+                )}
+              </p>
+            )}
+            {isBillLike && step > 0 && (
+              <StageTimeline step={step} stopped={stopped} enacted={guidance.standing === "enacted"} />
+            )}
+            {lastSignificant && (
+              <p className="text-sm text-ink-muted">
+                Latest official action: {lastSignificant.description}
+                {lastSignificant.comment && <> ({lastSignificant.comment})</>}, {formatDate(lastSignificant.action_date)}
+                {ACTOR[lastSignificant.actor] ? `, ${ACTOR[lastSignificant.actor]}` : ""}.{" "}
+                <a href="#history" className="link">
+                  Full history
+                </a>
+              </p>
+            )}
           </div>
         </DocSection>
 
-        {/* 3. How could it affect you? */}
-        <DocSection id="impact" part="C" title="How could it affect you?">
-          {/* Personal and professional relevance, under the same eligibility rule as the briefings. */}
-          {impactSummary ? (
-            <>
-              <PopulationImpactsView summary={impactSummary} />
-              <AffectedGroupsView summary={impactSummary} />
-              <p className="measure text-sm text-ink-muted">
-                {guidance.standing === "enacted"
-                  ? "It has been enacted: if it applies to you, the effective date is when it starts to."
-                  : "It is a proposal: it changes nothing unless it becomes law, and its text may change before then."}
-              </p>
-            </>
-          ) : (
-            <div className="measure space-y-3">
-              <p>
-                We don&apos;t yet have a checked explanation of who this {isBillLike ? "bill" : "measure"} could
-                affect, so we won&apos;t guess.
-                {guidance.standing === "enacted"
-                  ? " It has been enacted: if it applies to you, the effective date above is when it starts to."
-                  : isBillLike
-                    ? " It is a proposal: it changes nothing unless it becomes law."
-                    : " Resolutions like this one don’t amend state statutes."}
-              </p>
-              <SubjectGroupsView subjects={bill.subjects ?? []} />
-              <p className="text-sm text-ink-muted">
-                The subjects above show which areas of law it touches. Whether it applies to you depends on its exact
-                text and your circumstances. Nothing here is legal advice.
-              </p>
-            </div>
-          )}
-          <BillRelevance
-            content={(summaries[0]?.content as SummaryImpactContent | undefined) ?? null}
-            summaryCurrent={Boolean(summaries[0]) && summaries[0].version_code === versions[versions.length - 1]?.version_code}
-            status={bill.status}
-          />
-        </DocSection>
-
         {/* 4. How can you get involved? */}
-        <DocSection id="involved" part="D" title="How can you get involved?" margin={<HelpNote id="guide.involved" />}>
+        <DocSection id="involved" part="D" title="What you can do" margin={<HelpNote id="guide.involved" />}>
           <ParticipationList guidance={participation} />
         </DocSection>
 
@@ -527,21 +491,21 @@ export default async function BillDetailPage({
           A part rule and label head it; each part below opens on its own. */}
       <section id="record" aria-labelledby="record-heading" className="doc-section doc-section--record">
         <div className="doc-section__head">
-          <h2 id="record-heading" className="part-bar">
-            <span aria-hidden="true">Part E&nbsp;·&nbsp;</span>Explore the record
+          <h2 id="record-heading" className="section-head type-section">
+            Official record
           </h2>
         </div>
         <div className="doc-section__body doc-index min-w-0">
-          <p className="mb-2 text-sm text-ink-muted">
-            History, legislators, votes, documents and sources behind the answers above.
+          <p className="mb-2 text-ink-muted">
+            The history, sponsors, votes, text and sources behind this page.
           </p>
 
         <RecordPanel
           id="history"
-          title="Legislative history"
+          title="History"
           note={`${actions.length} official actions`}
         >
-          <p className="meta text-ink-muted">Newest first</p>
+          <p className="text-sm text-ink-muted">Newest first</p>
           <HelpNote id="guide.history" />
           <ActivityTimeline actions={newestFirst.slice(0, VISIBLE_ACTIONS)} total={actions.length} />
           {actions.length > VISIBLE_ACTIONS && (
@@ -762,6 +726,41 @@ export default async function BillDetailPage({
           )}
         </RecordPanel>
 
+        {statutes.length > 0 && selected && (
+          <RecordPanel id="laws" title="Texas laws it changes" note={`${statutes.length} ${statutes.length === 1 ? "code" : "codes"}`}>
+            <dl className="space-y-3">
+              {statutes.map((c) => (
+                <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                  <dt className="font-medium">{c.code}</dt>
+                  <dd className="min-w-0 space-y-1 tabular-nums text-sm leading-relaxed [overflow-wrap:anywhere]">
+                    <StatuteUnits verb="Amends" units={c.amended} />
+                    <StatuteUnits verb="Repeals" units={c.repealed} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="measure text-sm text-ink-muted">
+              Taken from the {selected.description} text. Sections it adds inside these codes aren&apos;t listed
+              separately; the{" "}
+              <a href="#text" className="link">
+                bill text
+              </a>{" "}
+              has every change.
+            </p>
+            <HelpNote id="term.statute-reference" />
+          </RecordPanel>
+        )}
+
+        {bill.subjects.length > 0 && (
+          <RecordPanel id="subjects" title="Subjects" note={`${bill.subjects.length} listed`}>
+            <p className="text-sm text-ink-muted">
+              <Term id="term.subjects">Topics the Legislature filed it under</Term>. Each one lists other bills on
+              the same topic.
+            </p>
+            <SubjectList subjects={bill.subjects} />
+          </RecordPanel>
+        )}
+
         <RecordPanel
           id="fiscal"
           title="Fiscal notes"
@@ -817,7 +816,7 @@ export default async function BillDetailPage({
 
         <RecordPanel
           id="sources"
-          title="Sources and provenance"
+          title="Sources"
           note={
             <span className="meta">
               Checked {formatTimestampDate(checkedAt)}
@@ -871,7 +870,7 @@ export default async function BillDetailPage({
               ...(bill.source_license_notes
                 ? [
                     {
-                      label: "Source disclaimer",
+                      label: "Source notes",
                       value: (
                         <span className="text-ink-muted">
                           {bill.source_license_notes}

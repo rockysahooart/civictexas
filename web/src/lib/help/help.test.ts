@@ -118,7 +118,7 @@ describe("status guidance", () => {
 
   it("explains the stage without predicting outcomes", () => {
     const g = statusGuidance({ ...base, status: "sent_to_governor", billType: "HB" });
-    expect(g.standingLabel).toBe("Passed the Legislature — not law yet");
+    expect(g.standingLabel).toBe("Passed the Legislature, not law yet");
     expect(g.stageExplanation).toMatch(/becomes law only after the Governor/);
     expect(g.missing).toEqual([]);
   });

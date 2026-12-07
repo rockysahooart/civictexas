@@ -20,10 +20,13 @@ import { cn } from "@/lib/utils";
  */
 export function DirectoryEntry({
   bill,
+  headline = null,
   previewHref,
   selected,
 }: {
   bill: BillListItem;
+  /** The plain-language headline, for a bill with a complete analysis. */
+  headline?: string | null;
   previewHref: string;
   selected: boolean;
 }) {
@@ -67,26 +70,25 @@ export function DirectoryEntry({
             {bill.session_id}
           </span>
         </h3>
-        <p className="self-center">
-          <StatusStamp status={bill.status} />
-        </p>
         {selected && (
-          <p
-            aria-hidden="true"
-            className="type-label ml-auto hidden self-center text-ink lg:block"
-          >
+          <span aria-hidden="true" className="ml-auto hidden self-center text-sm font-medium text-ink lg:block">
             In preview →
-          </p>
+          </span>
         )}
       </div>
-      <p className="type-official lg:line-clamp-3">
+      {headline && <p className="text-[1.0625rem] leading-[1.4] font-medium">{keepLastWordsTogether(headline)}</p>}
+      <p className={cn("type-official lg:line-clamp-3", headline && "text-[0.9375rem] text-ink-muted lg:line-clamp-2")}>
         {keepLastWordsTogether(bill.caption ?? "")}
       </p>
-      {bill.filed_date && (
-        <p className="meta text-ink-muted">
-          Filed {formatDate(bill.filed_date)}
-        </p>
-      )}
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
+        {bill.status !== "filed" && (
+          <>
+            <StatusStamp status={bill.status} />
+            {bill.filed_date && <span aria-hidden="true">·</span>}
+          </>
+        )}
+        {bill.filed_date && <span>Filed {formatDate(bill.filed_date)}</span>}
+      </p>
     </li>
   );
 }

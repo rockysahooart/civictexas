@@ -59,40 +59,40 @@ test.describe("approved summary on a disposable database", () => {
     await page.goto(`${WRITE}${href}`);
     const meaning = page.locator("#meaning");
     await expect(meaning.getByText("SYNTHETIC overview sentence")).toBeVisible();
-    await expect(meaning.getByText(/Summary of the .+ version, checked against the official text/)).toBeVisible();
+    await expect(meaning.getByText(/Summary of the .+ version, checked against the bill text/)).toBeVisible();
     // AI is described only on Sources & Transparency, never in the summary interface.
     await expect(page.locator("main")).not.toContainText(/\bAI\b|artificial intelligence|Claude|Anthropic|language model|generated/i);
-    await expect(meaning.getByRole("heading", { level: 3, name: "Exceptions and conditions" })).toBeVisible();
+    await expect(meaning.locator("summary", { hasText: "Exceptions and conditions" })).toBeVisible();
     await meaning.getByText(/What this summary can't tell you \(1\)/).click();
     await expect(meaning.getByText("SYNTHETIC uncertainty.")).toBeVisible();
     await expect(meaning.getByRole("heading", { name: "When it would take effect" })).toBeVisible();
     await expect(meaning.getByText("We haven't published")).toHaveCount(0);
-    await meaning.getByText(/Quoted from the official text \(3\)/).click();
+    await meaning.getByText(/Quotes from the bill text \(3\)/).click();
     await expect(meaning.getByText("synthetic quote two")).toBeVisible();
     await expect(meaning.getByRole("link", { name: "How summaries are made" })).toHaveAttribute("href", "/transparency#summaries");
 
     const impact = page.locator("#impact");
     await expect(impact.getByText("SYNTHETIC group A")).toBeVisible();
-    await expect(impact.getByText("Stated in the bill", { exact: true })).toBeVisible();
-    await expect(impact.getByText("Inferred", { exact: true })).toBeVisible();
-    await expect(impact.getByText(/This is not legal advice/)).toBeVisible();
+    // Only an inferred group is marked; a group the bill names needs no label.
+    await expect(impact.getByText("Our reading; not named in the bill", { exact: true })).toHaveCount(1);
+    await expect(impact.getByText(/This isn’t legal advice/)).toBeVisible();
     await expect(impact.getByText("so we won't guess")).toHaveCount(0);
     // Groups from the impact taxonomy, strongest first, with level and condition.
-    await expect(impact.getByRole("heading", { name: "Groups it could apply to" })).toBeVisible();
-    const groups = impact.locator("section[aria-labelledby=impact-groups] li");
+    await impact.locator("summary", { hasText: "How the summary classifies its reach (2 groups)" }).click();
+    const groups = impact.locator("details.disclosure li");
     await expect(groups.nth(0)).toContainText("Veterans and military families");
-    await expect(groups.nth(0)).toContainText("Direct");
+    await expect(groups.nth(0)).toContainText("direct");
     await expect(groups.nth(1)).toContainText("Renters");
-    await expect(groups.nth(1)).toContainText("Condition: SYNTHETIC condition");
+    await expect(groups.nth(1)).toContainText("Only if: SYNTHETIC condition");
   });
 
   test("the directory filter shows reviewed classifications ahead of unchecked ones", async ({ page }) => {
     await page.goto(`${WRITE}/bills`, { waitUntil: "networkidle" });
-    await page.getByText("Find bills by who they could apply to").click();
+    await page.getByText("Find bills by who they could affect", { exact: true }).click();
     await page.locator("details", { has: page.locator("summary", { hasText: "Military and veterans" }) }).last().locator("summary").click();
     await page.getByRole("checkbox", { name: "Veterans and military families", exact: true }).check();
     const first = page.locator("#impact-results-heading ~ ol > li").first();
     await expect(first).toContainText("Applies directly. SYNTHETIC veterans would be named.");
-    await expect(page.getByText(/^1 checked against the bill text/)).toBeVisible();
+    await expect(page.getByText(/^1 analyzed/)).toBeVisible();
   });
 });

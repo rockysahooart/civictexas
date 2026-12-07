@@ -43,31 +43,31 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
     }
     document.cookie = serializeHelpCookie(next, window.location.protocol === "https:");
     setPref(next);
-    setAnnouncement(next === "on" ? "Help Mode on. Explanations are shown next to records." : "Help Mode off.");
+    setAnnouncement(next === "on" ? "Help Mode on. Short explanations are shown next to terms and records." : "Help Mode off.");
   }
 
   return (
     <>
-      {/* Figma 09.2: role=switch with aria-checked; On and Off are written, not shown by color. */}
+      {/* A switch (role=switch, aria-checked). The track, the knob's side and the words On/Off all change, so the
+          state never rests on color. */}
       <button
         type="button"
         role="switch"
         aria-checked={on}
         onClick={toggle}
         data-cookie={HELP_COOKIE}
-        className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 border border-ink bg-paper pr-1.5 pl-3 text-sm font-semibold whitespace-nowrap hover:bg-surface aria-checked:bg-ink aria-checked:text-ink-inverse"
+        className="group inline-flex min-h-11 shrink-0 items-center gap-2 px-1 min-[25rem]:gap-2.5 text-sm font-semibold whitespace-nowrap hover:underline"
       >
-        <span
-          aria-hidden="true"
-          className="hidden size-5 items-center justify-center border-[1.5px] border-current tabular-nums text-sm leading-none font-medium min-[23rem]:inline-flex"
-        >
-          ?
-        </span>
         Help Mode
         <span
           aria-hidden="true"
-          className="type-label inline-flex items-center border border-current px-2 py-1 text-current group-aria-checked:border-folder group-aria-checked:bg-folder group-aria-checked:text-ink"
+          className="relative inline-flex h-6 w-10 shrink-0 items-center border-[1.5px] border-ink bg-paper group-aria-checked:bg-ink"
         >
+          <span className="absolute left-[3px] size-3.5 bg-ink transition-[left] group-aria-checked:left-[19px] group-aria-checked:bg-paper motion-reduce:transition-none" />
+        </span>
+        {/* On the narrowest phones the word gives way so the switch stays on the wordmark's line; the knob's
+            side still shows the state. */}
+        <span aria-hidden="true" className="hidden w-6 font-medium text-ink-muted min-[25rem]:inline">
           {on ? "On" : "Off"}
         </span>
       </button>

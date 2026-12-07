@@ -10,21 +10,22 @@ const KEY = "texcivic.edition.v1";
 const checkbox = (page: Page, label: string) =>
   page.locator("#edition-chooser label").filter({ hasText: label }).first().locator('input[type="checkbox"]');
 
+const lede = (page: Page) => page.locator("#your-edition-lede");
+
 async function ready(page: Page) {
-  // Counts appear beside each choice once the bills have loaded.
-  await expect(page.locator("#edition-chooser label .meta").first()).toBeVisible();
+  await expect(page.locator("#edition-chooser label.choice").first()).toBeVisible();
 }
 
 test.describe("first visit", () => {
   test("shows the public edition at once and the choices open, with nothing chosen", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("What the Texas Legislature could change");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("What bills in the Texas Legislature could mean for you");
     await expect(page.locator("#texas article").first()).toBeVisible();
-    await expect(page.locator("#your-edition-heading")).toHaveText("Tell TexCivic about your life and work");
+    await expect(page.locator("#your-edition-heading")).toHaveText("Choose what applies to you");
     await expect(page.locator("#edition-chooser")).toBeVisible();
     await expect(page.locator("#your-life, #your-work, #new-proposals, #since-last-visit")).toHaveCount(0);
     // Laws taking effect: dates from the official record only; proposals' dates are marked "if passed".
-    await expect(page.locator("#taking-effect")).toContainText(/If passed|No law on this site/);
+    await expect(page.locator("#taking-effect")).toContainText(/If passed|No new laws are set to take effect soon/);
   });
 });
 
@@ -36,10 +37,11 @@ test.describe("personalization", () => {
     await ready(page);
     const url = page.url();
     await checkbox(page, "I rent").check();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who rents");
+    await expect(page.locator("#your-edition-heading")).toHaveText("For you");
+    await expect(lede(page)).toContainText("someone who rents");
     await expect(page.locator("#your-life")).toBeVisible();
     await checkbox(page, "Raising children").check();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who rents and is raising children");
+    await expect(lede(page)).toContainText("someone who rents and is raising children");
     expect(page.url()).toBe(url);
     const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
     expect(stored.choices).toEqual(["renter", "parent"]);
@@ -66,9 +68,10 @@ test.describe("personalization", () => {
     await page.goto("/");
     const work = page.locator("#your-work");
     await expect(work.locator("article").first()).toBeVisible();
-    await expect(work.locator(".why-for-you").first()).toContainText("For someone who is a nurse");
+    await expect(work.locator(".why-for-you").first()).toContainText("For you");
+    await expect(lede(page)).toContainText("someone who is a nurse");
     // The chooser opens the occupations once their field is chosen.
-    await page.getByRole("button", { name: "Change what applies to you" }).click();
+    await page.getByRole("button", { name: "Change your interests" }).click();
     await expect(checkbox(page, "Nurse")).toBeChecked();
   });
 
@@ -76,23 +79,22 @@ test.describe("personalization", () => {
     test.setTimeout(180_000);
     await page.goto("/");
     await ready(page);
-    const labels = await page.locator("#edition-chooser > div > div").first().locator("label").allInnerTexts();
-    const fields = await page.locator("#edition-chooser ul.chooser-grid > li > label").allInnerTexts();
-    const names = [...labels, ...fields].map((t) => t.split("\n")[0].trim());
-    expect(names.length).toBeGreaterThanOrEqual(40);
-    for (const name of names) {
-      const box = checkbox(page, name);
-      await box.check();
-      const section = (await box.evaluate((el) => Boolean(el.closest("fieldset")?.querySelector("legend.sr-only")))) ? "#your-work" : "#your-life";
-      const count = await page.locator("#edition-chooser label").filter({ hasText: name }).first().locator(".meta").innerText();
-      if (/Still being analyzed/.test(count)) {
+    const life = (await page.locator("#edition-chooser .choice-facets label.choice").allInnerTexts()).map((t) => ({ name: t.trim(), section: "#your-life" }));
+    const fields = (
+      await page.locator("#edition-chooser fieldset").filter({ hasText: "Your field" }).locator("label.choice").allInnerTexts()
+    ).map((t) => ({ name: t.trim(), section: "#your-work" }));
+    expect(life.length + fields.length).toBeGreaterThanOrEqual(40);
+    for (const { name, section } of [...life, ...fields]) {
+      await checkbox(page, name).check();
+      await expect(page.locator(section), name).toBeVisible();
+      const heading = await page.locator(`${section}-heading`).innerText();
+      const n = Number(heading.match(/(\d+)\s*bills?$/)?.[1] ?? 0);
+      if (n === 0) {
         // Never "nothing affects you": the page says the analysis isn't done, and points to the public edition.
         await expect(page.locator(section), name).toContainText("We’re still analyzing legislation relevant to your circumstances.");
         await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
       } else {
-        // The count beside the choice is exactly the number of stories the section can show.
-        const n = Number(count.match(/\d+/)![0]);
-        await expect(page.locator(`${section}-heading`), name).toContainText(String(n));
+        // The count in the heading is exactly the number of stories the section can show.
         const more = page.locator(section).getByRole("button", { name: /^Show \d+ more$/ });
         if (await more.count()) await more.click();
         await expect(page.locator(`${section} article`), name).toHaveCount(n);
@@ -104,20 +106,20 @@ test.describe("personalization", () => {
       }
       // The public edition stays on the page whatever is chosen.
       await expect(page.locator("#texas article").first(), name).toBeVisible();
-      await page.getByRole("button", { name: "Reset" }).click();
+      await page.getByRole("button", { name: "Clear all" }).click();
     }
   });
 
   test("possibly related bills are listed apart from the edition and never described as affecting anyone", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["driver"], remember: true })), KEY);
     await page.goto("/");
-    await page.getByRole("button", { name: "Possibly related bills, not yet analyzed" }).click();
+    await page.getByRole("button", { name: "Related bills not yet analyzed" }).click();
     const related = page.getByRole("region", { name: /Possibly related/ });
-    await expect(related).toContainText("No reviewed analysis says who they affect or how");
+    await expect(related).toContainText("we can’t say whether or how they affect you");
     await expect(related.locator("article")).toHaveCount(0);
     const shown = await related.locator("li a").allInnerTexts();
-    const edition = await page.locator("#your-life article a[rel=external]").evaluateAll((a) => a.map((x) => x.textContent));
-    for (const id of shown) expect(edition.join(" ")).not.toContain(`${id} `);
+    const edition = new Set(await page.locator("#your-life article .story__status a").allInnerTexts());
+    for (const id of shown) expect(edition.has(id)).toBe(false);
   });
 });
 
@@ -145,7 +147,7 @@ test("all 23 categories have a choice, and each shows at least three bills with 
     const stories = page.locator(`${section} article`);
     expect(await stories.count(), lens.label).toBeGreaterThanOrEqual(3);
     for (const story of (await stories.all()).slice(0, 3)) {
-      await expect(story.locator(".why-for-you"), lens.label).toBeVisible();
+      await expect(story.locator(".why-for-you").first(), lens.label).toBeVisible();
       await expect(story, lens.label).toContainText("Who could be affected");
       await expect(story.locator('a[rel="external"]').first(), lens.label).toHaveAttribute("href", /^https?:/);
     }
@@ -164,7 +166,7 @@ test.describe("returning visitor", () => {
       KEY,
     );
     await page.goto("/");
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who has a child in school and is raising children");
+    await expect(lede(page)).toContainText("someone who has a child in school and is raising children");
     await expect(page.locator("#edition-chooser")).toBeHidden();
     await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveCount(2);
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
@@ -175,10 +177,11 @@ test.describe("returning visitor", () => {
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
     // Removing a chip edits the choices in place.
     await page.getByRole("button", { name: /Raising children/ }).click();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who has a child in school");
+    await expect(lede(page)).not.toContainText("raising children");
+    await expect(lede(page)).toContainText("someone who has a child in school");
   });
 
-  test("Reset clears everything; unticking Remember keeps choices only in this tab", async ({ page }) => {
+  test("Clear all clears everything; unticking Remember keeps choices only in this tab", async ({ page }) => {
     await page.addInitScript((k) => {
       if (!sessionStorage.getItem("seeded")) {
         localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true }));
@@ -186,19 +189,20 @@ test.describe("returning visitor", () => {
       }
     }, KEY);
     await page.goto("/");
-    await page.getByRole("button", { name: "Change what applies to you" }).click();
-    await page.getByLabel("Remember my choices on this device").uncheck();
+    await page.getByRole("button", { name: "Change your interests" }).click();
+    await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who rents");
-    await page.getByRole("button", { name: "Reset" }).click();
-    await expect(page.locator("#your-edition-heading")).toHaveText("Tell TexCivic about your life and work");
+    await expect(lede(page)).toContainText("someone who rents");
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(page.locator("#your-edition-heading")).toHaveText("Choose what applies to you");
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 
   test("a stale or tampered stored value can't select anything unknown", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: "x" })), KEY);
     await page.goto("/");
-    await expect(page.locator("#your-edition-heading")).toHaveText("For someone who rents");
+    await expect(lede(page)).toContainText("someone who rents");
+    await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveCount(1);
   });
 });
 
@@ -222,7 +226,7 @@ test("keyboard: choices are checkboxes reachable with Tab and set with Space", a
   await box.focus();
   await page.keyboard.press("Space");
   await expect(box).toBeChecked();
-  await expect(page.locator("#your-edition-heading")).toHaveText("For someone who rents");
+  await expect(lede(page)).toContainText("someone who rents");
   await page.keyboard.press("Tab");
   await expect(checkbox(page, "I own a home")).toBeFocused();
 });

@@ -18,14 +18,11 @@ export function Attribution({
 }) {
   return (
     <p id={id} className="text-sm text-ink-muted">
-      Summary of the {provenance.versionDescription} version, checked
-      against the official text
-      {provenance.reviewedAt
-        ? ` before publication on ${formatTimestampDate(provenance.reviewedAt)}`
-        : ""}
-      . The official text governs.{" "}
+      Summary of the {provenance.versionDescription} version, checked against the bill text
+      {provenance.reviewedAt ? ` on ${formatTimestampDate(provenance.reviewedAt)}` : ""}. If they differ, the bill
+      text is what counts.{" "}
       <Link href={SUMMARY_METHOD_HREF} className="link">
-        How summaries are made
+        How we write summaries
       </Link>
     </p>
   );
@@ -35,11 +32,9 @@ export function Attribution({
 export function Uncertainties({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <details>
-      <summary className="min-h-11 py-2 font-medium">
-        What this summary can&apos;t tell you ({items.length})
-      </summary>
-      <ul className="ml-5 list-disc space-y-1">
+    <details className="disclosure measure">
+      <summary>What this summary can&apos;t tell you ({items.length})</summary>
+      <ul className="ml-5 list-disc space-y-1.5 pt-2 pb-2">
         {items.map((u, i) => (
           <li key={i}>{u}</li>
         ))}

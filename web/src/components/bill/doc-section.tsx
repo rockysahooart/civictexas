@@ -5,10 +5,8 @@ import { cn } from "@/lib/utils";
  * status, summary or length (see .doc-section in globals.css and
  * docs/design-system.md "Bill page template").
  *
- * - `part` makes it one of the four questions: a part letter over an
- *   oversized Inter Bold heading (.type-pillar), all four on one left edge with
- *   the same generous space above (.doc-section--pillar). Nothing else on the
- *   page is set this large, so the questions read as the page's spine.
+ * - `part` makes it one of the page's main sections: a large heading (.type-pillar), all on one left edge with
+ *   the same generous space above (.doc-section--pillar). No letters or numbers: the headings say what follows.
  * - No box, rule or accent bar: type scale and whitespace do the work.
  * - Reading content sits in columns 1-8 on desktop.
  * - `margin` holds Help Mode slips: columns 9-12 on desktop, under the heading
@@ -34,11 +32,6 @@ export function DocSection({
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={cn("doc-section", part && "doc-section--pillar", className)}>
       <div className="doc-section__head">
-        {part && (
-          <p aria-hidden="true" className="type-label mb-3 text-kraft">
-            Part {part}
-          </p>
-        )}
         <h2 id={`${id}-heading`} className={part ? "type-pillar" : "type-section"}>
           {title}
         </h2>

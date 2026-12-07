@@ -38,9 +38,9 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
   const [state, action, pending] = useActionState<FormState, FormData>(submitWithNetworkGuard, null);
   const id = `report-${targetType}`;
   return (
-    <details className="border border-control bg-surface">
-      <summary className="flex min-h-11 items-center px-3 font-medium">Report a problem with this information</summary>
-      <form action={action} className="space-y-3 border-t border-rule p-3" aria-describedby={`${id}-help`}>
+    <details className="disclosure measure">
+      <summary>Report a mistake</summary>
+      <form action={action} className="mt-2 space-y-3 border border-control bg-surface p-4" aria-describedby={`${id}-help`}>
         <p id={`${id}-help`} className="text-sm text-ink-muted">
           No account needed. Reports go to a review queue; we don&apos;t store your IP address. For the official record, see{" "}
           <a href={OFFICIAL_SITE.url} className="link">
@@ -92,7 +92,7 @@ export function ReportForm({ targetType, targetId }: { targetType: "ai_summary" 
             aria-describedby={`${id}-hint`}
             className="control"
           />
-          <p id={`${id}-hint`} className="mt-1 text-xs text-ink-muted">
+          <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
             At least 10 characters. Please don&apos;t include personal information.
           </p>
         </div>

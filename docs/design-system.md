@@ -6,14 +6,14 @@
 
 - **Palette:** paper `#f6f2e9`, card `#fcfaf5`, ink `#1b1a17`, ink-soft `#4e4840`, manila `#e4ce98`, folder band and footer `#eee6d3`, tab edge `#b8975a`, rule `#c9bfa9`, dashed rule `#8c8270`, kraft `#5e4a2e`, green `#2f5c40`, red `#9a2f22`, help `#f0e3bf`. Links are ink, underlined.
 - **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. A 12px red square, the wordmark (Inter SemiBold 20) and an "Independent · Nonpartisan" capital label; on wide screens the freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
-- **Folders (primary navigation, `config/folders.ts`):** lettered folder tabs on the `#eee6d3` band from 768px: A Index, B Legislation, C Legislature, D Sources, E About. Closed tabs are manila with a tab-edge border; the open tab is paper, outlined in ink on three sides, its label semibold. Below 768px a manila folder bar ("Folder B · Legislation" + "Change folder") opens the same list. Tabs are 44px tall.
-- **Page title (`PageHeader`):** a kraft capital kicker ("Folder B · Register of bills"), the Inter Bold 44→64 headline, a 20px lede up to 45rem, 12px apart.
+- **Folders (primary navigation, `config/folders.ts`):** folder tabs on the `#eee6d3` band from 768px: For you, All bills, Legislature (no letters). Closed tabs are manila with a tab-edge border; the open tab is paper, outlined in ink on three sides, its label semibold. Below 768px a manila folder bar (the current page's name + "Menu") opens the same list, with Sources and transparency and About. Tabs are 44px tall.
+- **Page title (`PageHeader`):** the headline and a 20px lede up to 45rem, 12px apart. No kicker by default: the folder tab already says where you are, so a kicker only repeated the title.
 - **Section heading (`.section-head` + `.type-section`):** Inter SemiBold 20 under a 2px ink rule. Heads page sections: home registers, Legislature chambers, About and Sources sections.
 - **Part label (`.part-bar`):** an 11px capital label under a 2px ink rule, no fill (it was a black bar). Heads tools and supporting material: "Search request", "Part E · Explore the record".
 - **Case record sheet (`.record-sheet`), open:** no box or card fill. A 2px ink rule opens it and a 1px ink rule closes it; rows and cells are divided by filing-gray hairlines; text sits on the column edge; each cell a capital label over its value. Used for a bill's identity, its status row and the directory preview. Never a box inside it.
 - **Ledger register (`LaneList`/`LaneRow`, `[data-register]`):** the same shape as a directory entry. Under its section heading, each entry closes on a hairline: underlined bill number (Inter SemiBold 20) and session in 200px; the official caption in Source Serif 4 17/1.5; stamp and last action in 260px. Columns are aligned by whitespace, not divided by rules. Phones stack the columns.
 - **Directory entry (`DirectoryEntry`):** identifier, session and stamp on one line; the caption in the serif; the filing date. Hairlines between entries. **The selected entry** (the one in the preview, desktop only) is marked by structure, never by a fill: the hairlines above and below it turn ink, its identifier drops the underline, and an "In preview →" label points across to the preview. `data-selected` and `aria-current` mark it.
-- **Notice (`SystemNotice`):** card stock outlined 1px in its tone (kraft, red, green; warning on help yellow), a capital kicker in the tone, an Inter Medium 16 title, 14px body. Full outline only, never a side strip.
+- **Notice (`SystemNotice`):** a semibold 16px title that says what happened, then 16px body. Information notices are plain text; warnings, errors and confirmations are outlined 1px in their tone (warning on help yellow). The title carries the meaning, so tone is never the only signal. Never a side strip.
 - **Definition rows (`MetaList`):** an 11px capital label in a 160px column, Inter 14 value, 12px padding, filing-gray hairline under each row.
 - **History table (`ActivityTimeline`):** ink rule on top, a capital header row, No. / Date / Where / Action.
 - **Tab rows (`VersionNav`, the bill section index):** links on a filing-gray hairline; the current one is ink on a 2px ink underline, the rest muted. No boxes, no fills.
@@ -74,7 +74,7 @@ Official PDFs keep their own typography (they are shown in the browser's PDF vie
 | `.type-subsection` | Inter SemiBold 16/1.45 (between Figma's 20 and 14) | Headings inside a section |
 | `.type-record` | Inter Medium 16/1.5 | A record's short answer ("Enacted — became law") |
 | `.type-bill-number` | Inter SemiBold 20/1.25/−1%, tabular | Bill numbers in lists |
-| `.type-label`, `.filing-label` | Inter SemiBold 11/1.4/+7%, capitals | The one label style: kickers, field labels, part labels |
+| `.type-label`, `.filing-label` | Inter SemiBold 14/1.4, sentence case (form labels and legends 16) | The one label style: short notes and field labels. No capitals or tracking. |
 | `.meta` | Inter Regular 13/1.5, tabular | Dates, references, counts, trails |
 | `.wordmark` | Inter SemiBold 20/1.3 | The wordmark |
 | body · small · fine | Inter Regular 16/1.55 · 14/1.5 · 12/1.45 | Reading text · notes and rows · source lines |
@@ -257,8 +257,8 @@ Every bill page uses one composition, whatever its status, summary or length (`c
 
 - **Identity (A02 case record sheet):** the breadcrumb ("← All bills" or "Back to your results"), then one sheet: a facts row (Session · Measure · Filed · Text version), then the identifier (`.type-identifier`, 120px desktop) beside the official caption (Inter SemiBold 28, with a stated short title first when the text has one) and the source line. The identifier and caption sit side by side from 1440px and stack below. With Help Mode on, the caption slip and the "Official record" slip sit in the margin.
 - **Section index (`DossierNav`):** A02 segmented tabs, A–E, sticky under the header, anchored to the four questions and the record. It scrolls sideways on phones.
-- **The four questions, in order:** Part A What does it mean? · Part B What's the status? · Part C How could it affect you? · Part D How can you get involved?
-  - Each has a kraft "Part A" kicker and an Inter Bold heading (`.type-pillar`, 32px on phones → 44px on desktop). Nothing else on a bill page is set this large except the identifier.
+- **The main sections, in order:** What it would do · Who it could affect · Where it stands · What you can do · Official record.
+  - Each has a plain heading (`.type-pillar`, 28px on phones → 38px on desktop) and no letter or number. The header leads with the summary's plain-language headline when there is one, with the identifier, measure and session in one line above it.
   - All four share one left edge (column 1) and the same space above (72 → 88 → 112px) and below the heading (24 → 32px), so the rhythm is identical on every bill.
   - No cards, accent bars, dividers, icons or containers distinguish them: scale, whitespace and alignment do.
 - **Part B status row:** a record sheet with the large stamp, upright, then the "As of" date, the explanation, the "In effect?" answer (its label green once enacted, red when it did not become law; no box), the stage checkboxes (`StageTimeline`: a 14px ink box crossed once reached, Inter 14; the current stage is bold and says so) and the latest official action in 13px.

@@ -6,14 +6,14 @@ import { TRANSPARENCY } from "@/config/brand";
  * Sources and About sit in the footer and in the mobile folder list.
  */
 export const FOLDERS = [
-  { ref: "A", href: "/", label: "Front page", title: "Front page" },
-  { ref: "B", href: "/bills", label: "Bills", title: "Register of bills" },
+  { ref: "A", href: "/", label: "For you", title: "For you" },
+  { ref: "B", href: "/bills", label: "All bills", title: "All bills" },
   { ref: "C", href: "/legislature", label: "Legislature", title: "The Legislature" },
 ] as const;
 
 /** Supporting pages listed after the folders in the mobile folder list. */
 export const SUPPORTING = [
-  { href: TRANSPARENCY.path, label: "Sources and transparency" },
+  { href: TRANSPARENCY.path, label: TRANSPARENCY.label },
   { href: "/about", label: "About" },
 ] as const;
 
@@ -24,16 +24,16 @@ export function folderFor(pathname: string): Folder | undefined {
   return FOLDERS.slice(1).find((f) => pathname === f.href || pathname.startsWith(`${f.href}/`));
 }
 
-/** "Folder D · Register of bills": the kicker above a page title. */
+/** The section a page belongs to, as a short kicker above its title ("All bills"). */
 export function folderKicker(href: string): string {
   const f = FOLDERS.find((x) => x.href === href);
   if (!f)
     return href === TRANSPARENCY.path
-      ? "Sources and transparency"
+      ? TRANSPARENCY.label
       : href === "/about"
         ? "About"
         : href === "/awaiting-impact-analysis"
-          ? "Coverage"
+          ? "All bills"
           : "";
-  return `Folder ${f.ref} · ${f.title}`;
+  return f.title;
 }

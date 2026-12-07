@@ -8,14 +8,15 @@ export default function NotFound() {
   return (
     <div className="space-y-4">
       <h1 className="type-title">Page not found</h1>
-      <SystemNotice title="That page doesn't exist">
+      <SystemNotice title="We couldn't find that page">
         <p>
+          The address may be mistyped, or the page may have moved.{" "}
           <Link href="/bills" className="link">
-            Search the bill index
+            Search all bills
           </Link>{" "}
-          or go to the{" "}
+          or go to{" "}
           <Link href="/" className="link">
-            home page
+            For you
           </Link>
           .
         </p>

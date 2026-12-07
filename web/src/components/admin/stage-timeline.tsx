@@ -43,7 +43,7 @@ export function StageTimeline({
               </svg>
               <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-bold")}>{s.label}</span>
               {isCurrent ? (
-                <span className={cn("text-xs", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
+                <span className={cn("text-sm", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
               ) : (
                 <span className="sr-only">({state})</span>
               )}
@@ -51,7 +51,7 @@ export function StageTimeline({
           );
         })}
       </ol>
-      <figcaption className="text-xs leading-[1.45] text-ink-muted">
+      <figcaption className="text-sm leading-[1.45] text-ink-muted">
         Bills can stall, be sent back or die at any stage; most never reach the end.
       </figcaption>
     </figure>

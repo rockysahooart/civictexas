@@ -76,8 +76,8 @@ export type AwaitingReason = "no_summary" | "outdated" | "incomplete";
 export const AWAITING_REASONS: { id: AwaitingReason; label: string; text: string }[] = [
   {
     id: "no_summary",
-    label: "No reviewed summary yet",
-    text: "The bill has its official record and text, but no plain-language summary has been written and approved.",
+    label: "No summary yet",
+    text: "The bill has its official record and text, but we haven’t written and approved a plain-language summary.",
   },
   {
     id: "outdated",
@@ -86,7 +86,7 @@ export const AWAITING_REASONS: { id: AwaitingReason; label: string; text: string
   },
   {
     id: "incomplete",
-    label: "Impact analysis incomplete",
+    label: "Analysis not finished",
     text: "The summary doesn’t yet name a specific group with a cited explanation of how the bill would affect it.",
   },
 ];

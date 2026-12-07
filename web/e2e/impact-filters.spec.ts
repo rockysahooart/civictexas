@@ -3,7 +3,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 // "Who it affects" filters in the directory. Selections are transient and client-side: the address never changes,
 // and no request carries a chosen group (the only request is the public, parameter-free index).
 async function openPanel(page: Page) {
-  await page.getByText("Find bills by who they could apply to").click();
+  await page.getByText("Find bills by who they could affect", { exact: true }).click();
   await expect(page.getByRole("group", { name: "Groups" })).toBeVisible();
 }
 async function choose(page: Page, category: string, group: string) {
@@ -24,7 +24,7 @@ test("filters by group, explains matches and keeps choices off the network", asy
   await expect(heading).toContainText(/could apply/);
   const count = Number((await heading.innerText()).match(/([\d,]+) bills? could apply/)![1].replace(",", ""));
   expect(count).toBeGreaterThan(0);
-  await expect(page.getByText(/checked against the bill text · .* related by official subject, not yet checked/)).toBeVisible();
+  await expect(page.getByText(/analyzed · .* related by topic, not yet analyzed/)).toBeVisible();
   // Every result says why it matches.
   const first = page.locator("#impact-results-heading ~ ol > li").first();
   await expect(first.locator("dt")).toContainText("Older adults");
@@ -62,7 +62,7 @@ test("an empty match says coverage is incomplete, not that nothing applies", asy
   await openPanel(page);
   await choose(page, "Where you live", "Gulf Coast");
   await expect(page.locator("#impact-results-heading")).toHaveText(/No bills found for these groups/);
-  await expect(page.getByText(/most bills haven.t been checked yet/)).toBeVisible();
+  await expect(page.getByText(/Most bills haven.t been analyzed yet/)).toBeVisible();
 });
 
 test("phones get the same panel without overflow", async ({ page }) => {

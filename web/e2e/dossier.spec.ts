@@ -4,7 +4,7 @@ test.describe("Bill dossier", () => {
   test("shows identity, status, legislators and votes from the record", async ({ page }) => {
     await page.goto("/bills/89R/HB2#people");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^HB 2, 89th Legislature/);
-    await expect(page.locator("#status").getByText("Enacted — became law")).toBeVisible();
+    await expect(page.locator("#status").getByText(/^Became law/)).toBeVisible();
     await expect(page.getByText("Buckley (R, District 54), Bernal (D, District 123), Guillen (R, District 31)")).toBeVisible();
     await expect(page.getByText("Creighton (R, District 4)")).toBeVisible();
     await expect(page.locator("#vote-houseRV303")).toBeAttached();
@@ -74,7 +74,7 @@ test.describe("Bill dossier", () => {
     await toggle.focus();
     await page.keyboard.press("Space");
     await expect(toggle).toHaveAttribute("aria-checked", "true");
-    const recordLink = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "The record" });
+    const recordLink = page.getByRole("navigation", { name: "Sections of this record" }).getByRole("link", { name: "Official record" });
     await recordLink.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#record$/);
@@ -87,13 +87,13 @@ test.describe("Bill dossier", () => {
 
   test("a missing bill explains coverage", async ({ page }) => {
     await page.goto("/bills/89R/HB9999");
-    await expect(page.getByRole("heading", { name: "Bill not in our index" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "We don’t have this bill" })).toBeVisible();
   });
 
   test("report form: invalid details are explained and the text is kept", async ({ page }) => {
     // Never submits a valid report here: this server may be connected to production.
     await page.goto("/bills/89R/HB2#sources");
-    const form = page.locator("details").filter({ hasText: "Report a problem with this information" }).last();
+    const form = page.locator("details").filter({ hasText: "Report a mistake" }).last();
     await form.locator("summary").click();
     await form.getByLabel("What kind of problem?").selectOption("other");
     const details = form.getByLabel("Details");

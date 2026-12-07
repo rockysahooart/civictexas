@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { StatusStamp } from "@/components/admin/status-stamp";
+import { KeepTogether } from "@/components/keep-together";
 import { formatDate } from "@/lib/format";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
 import { reasonText, type Evidence } from "@/lib/impact/choices";
 import { keyDate, standingOf } from "@/lib/impact/edition";
 import { billSourceUrl, type EligibleBill } from "@/lib/impact/lenses";
 import { billSlug } from "@/lib/search-params";
-import { keepLastWordsTogether } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 /** Strip the date and chamber TLO puts in front of an action ("12/03/2026 H Filed" → "Filed"). */
@@ -23,11 +22,63 @@ const HEADLINE: Record<StorySize, string> = {
   brief: "type-headline-brief",
 };
 
+
+/** "Adults 21 and older; People under 21; and Residential tenants": the groups a summary names, as it names them. */
+function groupNames(groups: { group: string }[], max: number): string {
+  const names = groups.slice(0, max).map((g) => g.group.replace(/\.$/, ""));
+  const more = groups.length - names.length;
+  if (more > 0) return `${names.join("; ")}; and ${more} more`;
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join("; ")}; and ${names.at(-1)}`;
+}
+
+/** One line: identifier, standing, the latest official action and, for a proposal, when it would take effect. */
+export function StoryStatus({ bill }: { bill: EligibleBill }) {
+  const standing = legalStanding(bill.status, bill.bill_type);
+  const proposal = standingOf(bill) === "proposal";
+  const when = keyDate(bill.analysis.effective);
+  const action = bill.last_action_text && bill.last_action_date ? actionWords(bill.last_action_text) : null;
+  const parts: React.ReactNode[] = [
+    <span key="s" className="text-ink">{STANDING_LABELS[standing]}</span>,
+    action ? (
+      <span key="a">
+        {/^filed$/i.test(action) ? "Filed" : action}
+        {/^filed$/i.test(action) ? " " : ", "}
+        {formatDate(bill.last_action_date)}
+      </span>
+    ) : bill.filed_date ? (
+      <span key="a">Filed {formatDate(bill.filed_date)}</span>
+    ) : null,
+    when && proposal ? (
+      <span key="w">
+        {when.kind === "election"
+          ? `Would go to voters ${when.date}, if the Legislature passes it`
+          : `Would take effect ${when.date}, if passed`}
+      </span>
+    ) : null,
+  ].filter(Boolean);
+  return (
+    <p className="story__status meta text-ink-muted">
+      <Link href={billHref(bill)} className="link font-semibold whitespace-nowrap text-ink">
+        {bill.identifier}
+      </Link>
+      {parts.map((p, i) => (
+        <span key={i}>
+          <span aria-hidden="true"> · </span>
+          <span className="sr-only">. </span>
+          {p}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 /**
- * One bill as a story, in the order a reader needs it: what could change (the headline), who could be affected,
- * why it matters to the reader (only when they chose something), where it stands, then the official identifier
- * and the evidence. Every sentence is the reviewed summary's own text; the official caption is the
- * Legislature's, in the serif.
+ * One bill as a story, in the order a reader needs it: what could change (the headline and one explanation), why
+ * it is in the reader's edition (only when they chose something), or else who it could affect, then one line of
+ * status. Everything else (every affected group and its effect, the official caption, the source) is one click away
+ * in "Details". Every sentence is the reviewed summary's own text; the official caption is the Legislature's, in
+ * the serif.
  */
 export function Story({
   bill,
@@ -49,101 +100,109 @@ export function Story({
   const { analysis } = bill;
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const href = billHref(bill);
-  const standing = legalStanding(bill.status, bill.bill_type);
-  const proposal = standingOf(bill) === "proposal";
-  const groups = analysis.affected.slice(0, size === "lead" ? 4 : size === "major" ? 3 : 2);
-  const when = keyDate(analysis.effective);
+  const id = `story-${bill.session_id}-${bill.identifier.replace(/\s/g, "")}`;
+  // A brief is a headline and one explanation; the deck is for the lead and secondary stories.
+  const deck = size !== "brief" && analysis.deck ? analysis.deck : null;
+  const groups = analysis.affected;
   return (
-    <article className={cn("story space-y-3", className)} aria-labelledby={`story-${bill.session_id}-${bill.identifier.replace(/\s/g, "")}`}>
+    <article className={cn("story space-y-3", className)} aria-labelledby={id}>
       {note && <p className="type-label text-kraft">{note}</p>}
-      <H id={`story-${bill.session_id}-${bill.identifier.replace(/\s/g, "")}`} className={HEADLINE[size]}>
+      <H id={id} className={HEADLINE[size]}>
         <Link href={href} className="story__link">
-          {keepLastWordsTogether(analysis.headline)}
+          <KeepTogether text={analysis.headline} />
         </Link>
       </H>
-      {size !== "brief" && analysis.deck && (
-        <p className={cn("measure", size === "lead" ? "type-lede" : "text-[1.0625rem] leading-[1.5]")}>
-          {keepLastWordsTogether(analysis.deck)}
+      {deck && (
+        <p className={cn("measure", size === "lead" ? "type-lede" : "text-[1.0625rem] leading-[1.55]")}>
+          <KeepTogether text={deck} />
         </p>
       )}
 
-      {groups.length > 0 && (
-        <div className="space-y-1">
-          <p className="type-label text-ink-muted">Who could be affected</p>
-          <ul className={cn("measure space-y-1.5", size === "brief" ? "text-[0.875rem] leading-[1.45]" : "text-[0.9375rem] leading-[1.5]")}>
-            {groups.map((g, i) => (
-              <li key={`${g.group}-${i}`}>
-                <span className="font-semibold">{g.group}.</span> {keepLastWordsTogether(g.effect)}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {evidence.length > 0 ? (
+        <WhyForYou evidence={evidence} compact={size === "brief"} />
+      ) : (
+        groups.length > 0 && (
+          <p className="story__who measure leading-[1.55]">
+            <span className="font-semibold">Could affect: </span>
+            <KeepTogether text={`${groupNames(groups, size === "brief" ? 2 : 3)}.`} />
+          </p>
+        )
       )}
 
-      {evidence.length > 0 && <WhyForYou evidence={evidence} compact={size === "brief"} />}
+      <StoryStatus bill={bill} />
 
-      <p className="story__status meta flex flex-wrap items-center gap-x-3 gap-y-1">
-        <StatusStamp status={bill.status} />
-        <span>{STANDING_LABELS[standing]}</span>
-        {bill.last_action_text && bill.last_action_date ? (
-          <span className="text-ink-muted">
-            {actionWords(bill.last_action_text)}, {formatDate(bill.last_action_date)}
-          </span>
-        ) : bill.filed_date ? (
-          <span className="text-ink-muted">Filed {formatDate(bill.filed_date)}</span>
-        ) : null}
-        {when && proposal && (
-          <span className="text-ink-muted">
-            {when.kind === "election"
-              ? `Would go to voters ${when.date}, if the Legislature passes it`
-              : `Would take effect ${when.date}, if passed`}
-          </span>
-        )}
-      </p>
-
-      <p className="meta text-ink-muted">
-        <Link href={href} className="link font-semibold text-ink">
-          {bill.identifier}
-        </Link>
-        <span className="sr-only">,</span> {bill.session_id} session ·{" "}
-        <span className="type-official text-[0.875rem] italic">{keepLastWordsTogether(bill.caption)}</span>{" "}
-        <span className="whitespace-nowrap">·</span>{" "}
-        <a href={billSourceUrl(bill)} className="link whitespace-nowrap" rel="external">
-          Official record
-          <span className="sr-only"> for {bill.identifier} (Texas Legislature Online)</span>
-        </a>
-      </p>
+      <details className="disclosure measure">
+        <summary>
+          Details<span className="sr-only"> for {bill.identifier}</span>
+        </summary>
+        <div className="space-y-4 pt-1 pb-2">
+          {groups.length > 0 && (
+            <div className="space-y-2">
+              <p className="font-semibold">Who could be affected, and how</p>
+              <ul className="space-y-2 leading-[1.55]">
+                {groups.map((g, i) => (
+                  <li key={`${g.group}-${i}`}>
+                    <span className="font-medium">{g.group}:</span> <KeepTogether text={g.effect} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {evidence.length > 1 && size === "brief" && <WhyForYou evidence={evidence.slice(1)} more />}
+          <div className="space-y-1 text-sm text-ink-muted">
+            <p>
+              <span className="text-ink">Official title:</span>{" "}
+              <span className="type-official text-[0.9375rem] text-ink"><KeepTogether text={bill.caption} /></span>
+            </p>
+            <p>
+              <Link href={href} className="link whitespace-nowrap text-ink">
+                Full summary and record
+              </Link>{" "}
+              ·{" "}
+              <a href={billSourceUrl(bill)} className="link whitespace-nowrap text-ink" rel="external">
+                Texas Legislature Online
+                <span className="sr-only"> page for {bill.identifier}</span>
+              </a>
+            </p>
+          </div>
+        </div>
+      </details>
     </article>
   );
 }
 
-/** "For you: Renters. <the summary's sentence>" with the level and any condition. */
-export function WhyForYou({ evidence, compact = false }: { evidence: Evidence[]; compact?: boolean }) {
+/** "For you: <the summary's sentence>", for the strongest of the reader's choices, with any condition. */
+export function WhyForYou({ evidence, compact = false, more = false }: { evidence: Evidence[]; compact?: boolean; more?: boolean }) {
   const shown = compact ? evidence.slice(0, 1) : evidence.slice(0, 3);
   return (
-    <div className="why-for-you measure space-y-1.5">
-      <p className="type-label text-kraft">Why it’s in your edition</p>
-      <ul className="space-y-1.5 text-[0.9375rem] leading-[1.5]">
+    <div className="why-for-you measure space-y-2 leading-[1.55]">
+      {more && <p className="font-semibold">Also for you</p>}
+      <ul className="space-y-2">
         {shown.map((e) => {
           const r = reasonText(e);
           return (
             <li key={e.choice.id}>
-              <span className="font-semibold">For someone who {e.choice.phrase}:</span>{" "}
-              {r.source === "named" && <span className="text-ink-muted">The bill names “{r.label}”: </span>}
-              {keepLastWordsTogether(r.text)}
-              {r.condition && <span className="block text-ink-muted">Only if: {r.condition}</span>}
-              {e.choice.parent && r.source === "named" && !e.choice.own.some((p) => p.test(r.label)) && (
-                <span className="block text-xs text-ink-muted">
-                  It names a group in {e.choice.groupLabel.toLowerCase()}, the field your occupation is part of, not your occupation itself.
+              {!more && <span className="for-you__label">For you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
+              {more && <span className="font-medium">As someone who {e.choice.phrase}: </span>}
+              <KeepTogether text={r.text} />
+              {r.condition && <span className="block text-sm text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
+              {r.source === "named" && (
+                <span className="block text-sm text-ink-muted">
+                  The bill names “{r.label}”
+                  {e.choice.parent && !e.choice.own.some((p) => p.test(r.label))
+                    ? `, a group in ${e.choice.groupLabel.toLowerCase()}, the field your occupation is part of.`
+                    : "."}
                 </span>
               )}
             </li>
           );
         })}
       </ul>
-      {evidence.length > shown.length && (
-        <p className="text-xs text-ink-muted">And {evidence.length - shown.length} more of your choices.</p>
-      )}
+      {compact && evidence.length > 1 && !more ? null : !compact && evidence.length > shown.length ? (
+        <p className="text-sm text-ink-muted">And {evidence.length - shown.length} more of your interests.</p>
+      ) : null}
     </div>
   );
 }
+
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);

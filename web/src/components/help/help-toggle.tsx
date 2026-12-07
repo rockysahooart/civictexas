@@ -59,7 +59,7 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
       >
         <span
           aria-hidden="true"
-          className="hidden size-5 items-center justify-center border-[1.5px] border-current font-meta text-sm leading-none font-medium min-[23rem]:inline-flex"
+          className="hidden size-5 items-center justify-center border-[1.5px] border-current tabular-nums text-sm leading-none font-medium min-[23rem]:inline-flex"
         >
           ?
         </span>

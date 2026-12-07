@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * Where a bill stands in the legislative process, set as A02's stage checkboxes
  * (Case record sheet): a 14px box outlined in ink, crossed once the stage is
- * reached, the stage in Courier Prime 14, 16px between stages. Not interactive.
+ * reached, the stage in Inter 14, 16px between stages. Not interactive.
  * The state is also written beside the current stage ("current stage", "stopped
  * here") and in full for screen readers; the mark, not color, carries it.
  *
@@ -36,7 +36,7 @@ export function StageTimeline({
           const isCurrent = pos === step && !enacted;
           const state = isCurrent ? (stopped ? "stopped here" : "current stage") : reached ? "reached" : "not reached";
           return (
-            <li key={s.key} className="inline-flex items-center gap-1.5 font-typewriter text-sm leading-[1.55]">
+            <li key={s.key} className="inline-flex items-center gap-1.5 text-sm leading-[1.55]">
               <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0" fill="none" stroke="currentColor">
                 <rect x="0.5" y="0.5" width="13" height="13" />
                 {reached && <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" strokeWidth="1.5" />}

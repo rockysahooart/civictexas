@@ -4,7 +4,7 @@ import { recordFreshness } from "@/lib/freshness";
 
 /**
  * A02 header "Freshness" chip (27:3110): when each session was last checked
- * against the official source, in mono capitals inside a 1px ink box, with a
+ * against the official source, in small capitals inside a 1px ink box, with a
  * green square (red when a check is overdue). Streams in; never blocks a page.
  */
 export async function FreshnessChip() {

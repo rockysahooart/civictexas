@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A Help Mode slip (Figma: Help Mode v1, 09.3 Components): a manila note with a
- * colored rule, a small mono label naming its kind, the term, one plain sentence,
+ * colored rule, a small label naming its kind, the term, one plain sentence,
  * an optional "Learn more" disclosure and the outside source it was written from.
  * Server-rendered and hidden by CSS when Help Mode is off.
  */

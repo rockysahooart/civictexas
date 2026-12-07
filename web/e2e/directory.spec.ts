@@ -120,7 +120,8 @@ test.describe("whole-entry links", () => {
     await page.mouse.click(caption.x + 8, caption.y + caption.height / 2);
     await expect(page).toHaveURL(/\/bills\?preview=/);
     await expect(preview.getByRole("heading", { level: 2 })).toHaveText(label);
-    await expect(second).toHaveClass(/lg:bg-folder/);
+    await expect(second).toHaveAttribute("data-selected", "true");
+    await expect(second.locator("a.entry-link")).toHaveAttribute("aria-current", "true");
     await expect(page.getByRole("status").filter({ hasText: `Showing ${label} in the preview` })).toBeAttached();
     // Index position is kept.
     expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(50);

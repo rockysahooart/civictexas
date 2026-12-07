@@ -35,7 +35,7 @@ function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
     <section className="scroll-mt-24 space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby={id}>
-      <h2 id={id} className="part-bar scroll-mt-24">
+      <h2 id={id} className="section-head type-section scroll-mt-24">
         {label}
       </h2>
       {children}

@@ -29,9 +29,10 @@ export function StatusStamp({ status, size = "sm", className }: { status: string
   return (
     <span
       className={cn(
-        // Figma Stamp: 1.5px rule in the tone; Courier Prime Bold 12/1.3 (15 when large), +10%, capitals.
-        "inline-flex max-w-full items-center gap-2 border-[1.5px] font-typewriter leading-[1.3] font-bold tracking-[0.1em] uppercase [overflow-wrap:anywhere]",
-        size === "lg" ? "border-2 px-3 py-[0.4375rem] text-[0.9375rem]" : "gap-1.5 py-0.5 px-[7px] text-xs",
+        // Figma Stamp, set in the system face: a 1px rule in the tone; Inter SemiBold
+        // 11/1.3 (12 when large), +7%, capitals. Upright: the status is a fact, not a prop.
+        "inline-flex max-w-full items-center gap-1.5 border font-semibold leading-[1.3] tracking-[0.07em] uppercase [overflow-wrap:anywhere]",
+        size === "lg" ? "px-2.5 py-1 text-xs" : "px-1.5 py-[0.1875rem] text-[0.6875rem]",
         TONES[statusTone(status)],
         className,
       )}

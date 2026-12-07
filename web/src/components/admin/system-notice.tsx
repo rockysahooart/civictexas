@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 type Tone = "info" | "warning" | "error" | "success";
 
 // A02 Notice (Public Records Office): a card-stock slip outlined 1px in its tone,
-// a mono kicker in the tone, an optional Inter Medium 16 title, 14px body.
+// a kicker in the tone, an optional Inter Medium 16 title, 14px body.
 // Full outline only: no rules, bars or strips (design rule: no accents).
 const TONES: Record<Tone, { box: string; kicker: string; label: string }> = {
   info: { box: "border-kraft bg-surface", kicker: "text-kraft", label: "Notice" },
@@ -23,7 +23,7 @@ export function SystemNotice({
 }: {
   tone?: Tone;
   title: string;
-  /** The mono label above the title; defaults to the tone's name. */
+  /** The label above the title; defaults to the tone's name. */
   kicker?: string;
   children?: React.ReactNode;
   role?: "alert" | "status" | "note";

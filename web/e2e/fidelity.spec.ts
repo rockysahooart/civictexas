@@ -9,6 +9,8 @@ const box = async (page: import("@playwright/test").Page, sel: string) => (await
 test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills?q=school+finance");
+  // The results stream in after the masthead: measure once the page's content has arrived.
+  await expect(page.locator("#results-heading")).toBeVisible();
   const h1 = await box(page, "h1");
   expect(h1.x).toBe(64);
   const sheet = await box(page, 'form[role="search"]');
@@ -26,6 +28,7 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: "ct_help", value: "on", url: baseURL! }]);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-help", "on");
+  await expect(page.locator("#results-heading")).toBeVisible();
   const strip = await box(page, ".help-strip");
   const on = await box(page, "#results-heading");
   expect(on.x).toBe(off.x);

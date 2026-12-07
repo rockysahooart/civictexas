@@ -26,7 +26,7 @@ export default function AboutPage() {
         }
       />
 
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-x-[var(--grid-gap)]">
+      <div className="measure-grid">
       <section className="space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby="purpose">
         <h2 id="purpose" className="section-head type-section">
           Why it exists

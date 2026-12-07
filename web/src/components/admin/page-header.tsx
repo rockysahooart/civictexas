@@ -29,8 +29,8 @@ export function PageHeader({
   return (
     <header className={cn("space-y-3", className)}>
       {kicker && <p className="type-label text-kraft">{kicker}</p>}
-      <h1 className={cn(display ? "type-display max-w-[21ch]" : "type-title max-w-[22ch]", titleClassName)}>{title}</h1>
-      {lead && <div className="type-lede max-w-[45rem] text-ink">{lead}</div>}
+      <h1 className={cn(display ? "type-display max-w-[var(--measure-title)]" : "type-title max-w-[var(--measure-title)]", titleClassName)}>{title}</h1>
+      {lead && <div className="type-lede max-w-[var(--measure)] text-ink">{lead}</div>}
       {meta && <div className="text-body text-ink-muted">{meta}</div>}
       {children}
     </header>

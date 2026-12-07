@@ -37,18 +37,18 @@ export default async function Home() {
     <div className="doc-flow">
       <section aria-labelledby="front" className="grid-page gap-y-5">
         <p className="col-span-full text-small text-ink-muted tabular-nums">{texasDateline()}</p>
-        <h1 id="front" className="type-display col-span-full lg:col-span-8 3xl:col-span-10">
+        <h1 id="front" className="type-display col-span-full lg:col-span-8">
           {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
         </h1>
         {/* Phones and tablets: the standfirst under the headline, as before. */}
-        <p className="type-lede col-span-full max-w-[44rem] lg:hidden">
+        <p className="type-lede col-span-full max-w-[var(--measure)] lg:hidden">
           {keepLastWordsTogether(
             "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills relevant to your life and work.",
           )}
         </p>
         {/* Desktop: a shorter standfirst beside the headline, level with its last line, as in a broadsheet; what you
             choose is explained where you choose it. */}
-        <p className="type-lede hidden lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:block lg:self-end 3xl:col-span-6 3xl:col-start-11">
+        <p className="type-lede hidden lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:block lg:self-end">
           {keepLastWordsTogether("Plain-language summaries of Texas bills, checked against each bill’s text.")}
         </p>
       </section>
@@ -71,13 +71,13 @@ export default async function Home() {
       )}
 
       <section aria-labelledby="utilities-heading" id="find" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
+        <div className="col-span-full space-y-2 lg:col-span-4">
           <h2 id="utilities-heading" className="section-head type-section">
             Find a bill
           </h2>
         </div>
-        <div className="col-span-full space-y-4 pt-3 lg:col-span-8 3xl:col-span-11">
-          <form action="/bills" method="get" role="search" className="max-w-[40rem] space-y-2">
+        <div className="col-span-full space-y-4 pt-3 lg:col-span-8">
+          <form action="/bills" method="get" role="search" className="max-w-[var(--measure)] space-y-2">
             <label htmlFor="home-q" className="block font-semibold">
               Search by bill number or words
             </label>

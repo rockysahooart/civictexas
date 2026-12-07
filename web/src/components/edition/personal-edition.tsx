@@ -17,9 +17,8 @@ import { PreferenceRail } from "./preference-rail";
 import { Story, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
-/** Stories shown in a section before "Show more": a lead, two beside it, four below. */
+/** Stories shown in a section before "Show more": a lead and six briefs. */
 const FIRST = 7;
-const SIDE = 2;
 /** Longest headline set at the lead size. */
 export const LEAD_MAX = 110;
 
@@ -80,13 +79,7 @@ export function PersonalEdition({
             ) : total === 0 ? (
               keepLastWordsTogether("We’re still analyzing legislation relevant to what you chose.")
             ) : (
-              <>
-                {keepLastWordsTogether(`${total} ${total === 1 ? "bill is" : "bills are"} relevant to what you chose.`)}{" "}
-                {/* Phones: the bills are below the interests; one tap takes you there. */}
-                <a href="#for-you-results" className="link whitespace-nowrap lg:hidden">
-                  See them
-                </a>
-              </>
+              <ResultsLink total={total} />
             )}
           </p>
         </div>
@@ -133,6 +126,28 @@ export function PersonalEdition({
         <div className="foryou-side">{children}</div>
       </div>
     </div>
+  );
+}
+
+/**
+ * "View 214 relevant bills ↓": the count of what the choices find, as the way to it. It follows the choices as they
+ * change, but the page never moves on its own: only following the link scrolls, smoothly unless the reader asks for
+ * reduced motion, and focus goes to the first section of results so keyboard and screen-reader users land there too.
+ */
+function ResultsLink({ total }: { total: number }) {
+  const go = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.querySelector<HTMLElement>("#for-you-results h2");
+    if (!target) return; // the plain anchor still works
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  };
+  return (
+    <a href="#for-you-results" className="results-link" onClick={go}>
+      View {total.toLocaleString("en-US")} relevant {total === 1 ? "bill" : "bills"}
+      <span aria-hidden="true"> ↓</span>
+    </a>
   );
 }
 
@@ -258,12 +273,12 @@ function EditionSection({
   const leadAt = Math.max(0, matches.slice(0, 4).findIndex((m) => m.bill.analysis.headline.length <= LEAD_MAX));
   const lead = matches[leadAt];
   const rest = matches.filter((_, i) => i !== leadAt);
-  const side = rest.slice(0, SIDE);
-  const below = rest.slice(SIDE, FIRST - 1);
+  const briefs = rest.slice(0, FIRST - 1);
   const more = rest.slice(FIRST - 1);
   return (
-    <section aria-labelledby={`${id}-heading`} id={id} className="grid-page gap-y-10">
-      <h2 id={`${id}-heading`} className="section-head type-pillar col-span-full">
+    <section aria-labelledby={`${id}-heading`} id={id} className="edition">
+      {/* Focusable, so "View N relevant bills" can take keyboard and screen-reader users here. */}
+      <h2 id={`${id}-heading`} tabIndex={-1} className="section-head type-pillar">
         {title}
         {matches.length > 0 && " "}
         {matches.length > 0 && (
@@ -274,7 +289,7 @@ function EditionSection({
         )}
       </h2>
       {matches.length < LIMITED && (
-        <p className="col-span-full measure -mt-4">
+        <p className="edition__note measure">
           {matches.length === 0 ? empty : "We’ve analyzed only a few bills on this so far."} Bills that reach the most
           people are in{" "}
           <a href="#texas" className="link whitespace-nowrap">
@@ -283,39 +298,30 @@ function EditionSection({
           .
         </p>
       )}
-      {!lead ? null : (
+      {lead && (
         <>
-          <Story
-            bill={lead.bill}
-            evidence={lead.evidence}
-            size={lead.bill.analysis.headline.length <= LEAD_MAX ? "lead" : "major"}
-            note={note?.(lead)}
-            className="edition__lead col-span-full lg:col-span-7 3xl:col-span-9"
-          />
-          {side.length > 0 && (
-            <ul className="edition__side col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
-              {side.map((m) => (
-                <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
-                  <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {(below.length > 0 || more.length > 0) && (
-            <div className="col-span-full space-y-10">
-              <ul className="story-columns">
-                {[...below, ...(all ? more : [])].map((m) => (
-                  <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
-                    <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
-                  </li>
-                ))}
-              </ul>
-              {more.length > 0 && (
-                <button type="button" className="button button-secondary" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-                  {all ? "Show fewer" : `Show ${more.length} more`}
-                </button>
-              )}
-            </div>
+          {/* One list on the page's column lines: the lead, then briefs (.edition__stories in globals.css). */}
+          <ul className="edition__stories">
+            <li className="edition__lead">
+              <Story
+                bill={lead.bill}
+                evidence={lead.evidence}
+                size={lead.bill.analysis.headline.length <= LEAD_MAX ? "lead" : "major"}
+                note={note?.(lead)}
+              />
+            </li>
+            {[...briefs, ...(all ? more : [])].map((m) => (
+              <li key={`${m.bill.session_id}-${m.bill.identifier}`} className="edition__brief">
+                <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
+              </li>
+            ))}
+          </ul>
+          {more.length > 0 && (
+            <p>
+              <button type="button" className="button button-secondary" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+                {all ? "Show fewer" : `Show ${more.length} more`}
+              </button>
+            </p>
           )}
         </>
       )}
@@ -338,13 +344,13 @@ export function PersonalLater() {
   return (
     <>
       <section aria-labelledby="new-proposals-heading" id="new-proposals" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
+        <div className="col-span-full space-y-2 lg:col-span-4">
           <h2 id="new-proposals-heading" className="section-head type-section">
             New bills for you
           </h2>
           <p className="text-ink-muted">Filed in the last 14 days.</p>
         </div>
-        <div className="col-span-full lg:col-span-8 3xl:col-span-11">
+        <div className="col-span-full lg:col-span-8">
           {fresh.length === 0 ? (
             <p className="measure">None of the bills filed in the last 14 days that we’ve analyzed are about what you chose.</p>
           ) : (
@@ -361,13 +367,13 @@ export function PersonalLater() {
 
       {since && (
         <section aria-labelledby="since-heading" id="since-last-visit" className="grid-page gap-y-6">
-          <div className="col-span-full space-y-2 lg:col-span-4 3xl:col-span-5">
+          <div className="col-span-full space-y-2 lg:col-span-4">
             <h2 id="since-heading" className="section-head type-section">
               What’s new since your last visit
             </h2>
             <p className="text-ink-muted">{keepLastWordsTogether(`New filings and official actions since ${formatDate(since)}.`)}</p>
           </div>
-          <div className="col-span-full lg:col-span-8 3xl:col-span-11">
+          <div className="col-span-full lg:col-span-8">
             {developments.length === 0 ? (
               <p className="measure">Nothing new on these bills since then.</p>
             ) : (

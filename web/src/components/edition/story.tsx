@@ -113,60 +113,63 @@ export function Story({
         </Link>
       </H>
       {deck && (
-        <p className={cn("measure", size === "lead" ? "type-lede" : "text-body")}>
+        <p className={cn("story__deck measure", size === "lead" ? "type-lede" : "text-body")}>
           <KeepTogether text={deck} />
         </p>
       )}
 
-      {evidence.length > 0 ? (
-        <WhyForYou evidence={evidence} compact={size === "brief"} />
-      ) : (
-        groups.length > 0 && (
-          <p className="story__who measure">
-            <span className="font-semibold">Relevant to: </span>
-            <KeepTogether text={`${groupNames(groups, size === "brief" ? 2 : 3)}.`} />
-          </p>
-        )
-      )}
+      {/* Why it is here, its status and the details: one block, so a lead can set it in a column beside its deck. */}
+      <div className="story__body space-y-3">
+        {evidence.length > 0 ? (
+          <WhyForYou evidence={evidence} compact={size === "brief"} />
+        ) : (
+          groups.length > 0 && (
+            <p className="story__who measure">
+              <span className="font-semibold">Relevant to: </span>
+              <KeepTogether text={`${groupNames(groups, size === "brief" ? 2 : 3)}.`} />
+            </p>
+          )
+        )}
 
-      <StoryStatus bill={bill} />
+        <StoryStatus bill={bill} />
 
-      <details className="disclosure measure">
-        <summary>
-          Details<span className="sr-only"> for {bill.identifier}</span>
-        </summary>
-        <div className="space-y-4 pt-1 pb-2">
-          {groups.length > 0 && (
-            <div className="space-y-2">
-              <p className="font-semibold">Who it’s relevant to, and what it would mean</p>
-              <ul className="space-y-2">
-                {groups.map((g, i) => (
-                  <li key={`${g.group}-${i}`}>
-                    <span className="font-semibold">{g.group}:</span> <KeepTogether text={g.effect} />
-                  </li>
-                ))}
-              </ul>
+        <details className="disclosure measure">
+          <summary>
+            Details<span className="sr-only"> for {bill.identifier}</span>
+          </summary>
+          <div className="space-y-4 pt-1 pb-2">
+            {groups.length > 0 && (
+              <div className="space-y-2">
+                <p className="font-semibold">Who it’s relevant to, and what it would mean</p>
+                <ul className="space-y-2">
+                  {groups.map((g, i) => (
+                    <li key={`${g.group}-${i}`}>
+                      <span className="font-semibold">{g.group}:</span> <KeepTogether text={g.effect} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {evidence.length > 1 && size === "brief" && <WhyForYou evidence={evidence.slice(1)} more />}
+            <div className="space-y-1 text-body text-ink-muted">
+              <p>
+                <span className="text-ink">Official title:</span>{" "}
+                <span className="type-official text-body text-ink"><KeepTogether text={bill.caption} /></span>
+              </p>
+              <p>
+                <Link href={href} className="link whitespace-nowrap text-ink">
+                  Full summary and record
+                </Link>{" "}
+                ·{" "}
+                <a href={billSourceUrl(bill)} className="link whitespace-nowrap text-ink" rel="external">
+                  Texas Legislature Online
+                  <span className="sr-only"> page for {bill.identifier}</span>
+                </a>
+              </p>
             </div>
-          )}
-          {evidence.length > 1 && size === "brief" && <WhyForYou evidence={evidence.slice(1)} more />}
-          <div className="space-y-1 text-body text-ink-muted">
-            <p>
-              <span className="text-ink">Official title:</span>{" "}
-              <span className="type-official text-body text-ink"><KeepTogether text={bill.caption} /></span>
-            </p>
-            <p>
-              <Link href={href} className="link whitespace-nowrap text-ink">
-                Full summary and record
-              </Link>{" "}
-              ·{" "}
-              <a href={billSourceUrl(bill)} className="link whitespace-nowrap text-ink" rel="external">
-                Texas Legislature Online
-                <span className="sr-only"> page for {bill.identifier}</span>
-              </a>
-            </p>
           </div>
-        </div>
-      </details>
+        </details>
+      </div>
     </article>
   );
 }

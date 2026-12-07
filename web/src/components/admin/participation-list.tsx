@@ -54,9 +54,11 @@ function ItemGroup({
       </h3>
       <ol className="space-y-6">
         {items.map((item) => (
+          // The action in whole columns of the page grid (3, or 2 from 1920 where the answer column is 5 wide), so
+          // its explanation starts on a column line.
           <li
             key={item.key}
-            className="grid gap-x-6 gap-y-1.5 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
+            className="grid gap-x-6 gap-y-1.5 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:grid-cols-[var(--span-3)_minmax(0,1fr)] lg:gap-x-[var(--grid-gap)] 3xl:grid-cols-[var(--span-2)_minmax(0,1fr)]"
           >
             <h4 className={muted ? "font-semibold text-ink-muted" : "font-semibold"}>{item.title}</h4>
             <div className="min-w-0 space-y-2">

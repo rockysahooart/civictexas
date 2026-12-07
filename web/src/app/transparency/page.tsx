@@ -115,7 +115,7 @@ export default async function TransparencyPage() {
       />
 
       <div className="grid-page gap-y-12">
-      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 3xl:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
+      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
         <h2 id="contents" className="text-body text-ink-muted">
           On this page
         </h2>
@@ -130,7 +130,9 @@ export default async function TransparencyPage() {
         </ol>
       </nav>
 
-      <div className="col-span-full flex flex-col gap-12 lg:col-span-8 lg:col-start-5 3xl:col-span-12 3xl:col-start-5 3xl:block 3xl:columns-2 3xl:gap-x-[var(--grid-gap)] 3xl:[&>*]:mb-12 3xl:[&>*]:break-inside-avoid">
+      {/* From 1920 the sections are set in newspaper columns, each exactly one reading width of the 12-column grid
+          (2 columns of 4, then 3 of 3, then 4 of 2), so a section's rule and its text share both edges. */}
+      <div className="col-span-full flex flex-col gap-12 lg:col-span-8 lg:col-start-5 3xl:block 3xl:columns-2 3xl:gap-x-[var(--grid-gap)] 3xl:[&>*]:mb-12 3xl:[&>*]:break-inside-avoid min-[130rem]:col-span-9 min-[130rem]:col-start-4 min-[130rem]:columns-3 min-[175rem]:col-span-8 min-[175rem]:col-start-5 min-[175rem]:columns-4">
       <Section id="independence">
         <p>
           {BRAND.name} is an independent, nonpartisan project. It isn&apos;t affiliated with the State of

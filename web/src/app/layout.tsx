@@ -121,7 +121,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-6 px-[var(--page-inline)] pt-8 pb-10 md:grid-cols-2 lg:pt-10 lg:pb-12">
             <div className="space-y-2">
               <p className="font-semibold text-ink">{BRAND.name} is independent and nonpartisan.</p>
-              <p className="max-w-[36rem]">
+              <p className="max-w-[var(--measure)]">
                 It isn’t part of the State of Texas, the Legislature, any government agency or any political party.
                 Nothing here is legal advice.
               </p>

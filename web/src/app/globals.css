@@ -145,7 +145,28 @@
   --page-max: 200rem; /* 3200px, margins included */
   --grid-cols: 4;
   --grid-gap: 1rem;
-  --measure: 42rem; /* comfortable reading width */
+  /*
+   * Widths come from the grid (docs/design-system.md "Grid and widths"). From desktop up there is one 12-column grid;
+   * --col is the width of one of its columns, measured from the page's own width (body is the "page" size container,
+   * so 100cqw excludes any scrollbar), and --span-N is N columns with the gutters between them. A width given as a
+   * span starts and ends on the grid's column lines, so headlines, paragraphs and controls share their edges.
+   *   --measure        reading text: the span that keeps a line at about 45-75 characters (Inter 16 averages 7.6px)
+   *   --measure-title  a 40px display title: one column wider than the reading text
+   *   --measure-wide   tables and label/value lists: two columns wider
+   * Phones and tablets keep their fixed reading width.
+   */
+  --content: calc(min(100cqw, var(--page-max)) - 2 * var(--page-inline));
+  --col: calc((var(--content) - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
+  --span-2: calc(2 * var(--col) + var(--grid-gap));
+  --span-3: calc(3 * var(--col) + 2 * var(--grid-gap));
+  --span-4: calc(4 * var(--col) + 3 * var(--grid-gap));
+  --span-5: calc(5 * var(--col) + 4 * var(--grid-gap));
+  --span-6: calc(6 * var(--col) + 5 * var(--grid-gap));
+  --span-7: calc(7 * var(--col) + 6 * var(--grid-gap));
+  --span-8: calc(8 * var(--col) + 7 * var(--grid-gap));
+  --measure: 42rem;
+  --measure-title: 37rem;
+  --measure-wide: 48rem;
 
   /*
    * Page frame and rhythm, from the Figma desktop (1440) and mobile (390) frames:
@@ -181,6 +202,10 @@
     --grid-gap: 2rem;
     --masthead-h: 4.375rem;
     --space-section: 2.75rem;
+    /* 1024-1279: six columns, 464-591px. */
+    --measure: var(--span-6);
+    --measure-title: var(--span-7);
+    --measure-wide: var(--span-8);
   }
 }
 @media (min-width: 80rem) {
@@ -189,18 +214,33 @@
     --page-inline: 4rem;
     --page-top: 3rem;
     --page-bottom: 5.5rem;
+    /* 1280-1599: five columns, 461-588px. */
+    --measure: var(--span-5);
+    --measure-title: var(--span-6);
+    --measure-wide: var(--span-7);
   }
+}
+@media (min-width: 100rem) {
+  /* 1600-2079: four columns, 464-602px. */
+  :root { --measure: var(--span-4); --measure-title: var(--span-5); --measure-wide: var(--span-6); }
+}
+@media (min-width: 130rem) {
+  /* 2080-2799: three columns, 442-604px. */
+  :root { --measure: var(--span-3); --measure-title: var(--span-4); --measure-wide: var(--span-5); }
+}
+@media (min-width: 175rem) {
+  /* 2800 and wider: two columns, 387-493px. */
+  :root { --measure: var(--span-2); --measure-title: var(--span-3); --measure-wide: var(--span-4); }
 }
 /* Beyond A02's 1440 frame the outer margin grows with the screen (64px at 1440,
    88 at 1920, 120 from 2560) instead of the content being boxed in the middle. */
 @media (min-width: 90rem) {
   :root { --page-inline: min(7.5rem, calc(4rem + (100vw - 90rem) * 0.05)); }
 }
-/* Ultrawide (1920+): a 16-column grid and 40px gutters; type keeps its four sizes, and scale contrast comes from
-   wider columns and more space. Super-ultrawide (2560+): 48px gutters. */
+/* Ultrawide (1920+): the same 12 columns with 40px gutters; 48px from 2560. Type keeps its four sizes; the columns
+   widen and reading text takes fewer of them. */
 @media (min-width: 120rem) {
   :root {
-    --grid-cols: 16;
     --grid-gap: 2.5rem;
     --page-top: 3.5rem;
   }
@@ -656,7 +696,7 @@ html[data-help="on"] .help-off-only {
   padding: 0.75rem 1rem 0.875rem;
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
-  max-width: 40rem;
+  max-width: var(--measure);
 }
 .help-note > * { margin: 0; }
 /* Missing data sits on paper with no fill: nothing is there. */
@@ -730,23 +770,19 @@ body { container: page / inline-size; }
   }
 }
 
-/* Ultrawide (1920+): sections widen to columns 1-12 with the help margin in 13-16.
-   The four questions turn asymmetric: the oversized heading holds columns 1-5 and
-   stays in view while its answer, at reading width, runs in columns 6-12. */
+/* Ultrawide (1920+): the same 12 columns. The four questions turn asymmetric: the heading holds columns 1-3 and stays
+   in view while its answer runs in columns 4-8, its text at reading width, with the help margin in 9-12 as on
+   desktop. */
 @media (min-width: 120rem) {
-  .doc-section__head,
-  .doc-section__body { grid-column: 1 / span 12; }
-  .doc-section__margin { grid-column: 13 / span 4; }
   .doc-section--pillar .doc-section__head {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 3;
     grid-row: 1 / span 2;
     position: sticky;
     top: calc(var(--masthead-h) + 4.5rem);
     align-self: start;
-    padding-right: var(--grid-gap);
   }
   /* Starts at the top and never stretches to a taller help slip beside it, so Help Mode never changes its size. */
-  .doc-section--pillar .doc-section__body { grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: start; }
+  .doc-section--pillar .doc-section__body { grid-column: 4 / span 5; grid-row: 1 / span 2; align-self: start; }
 }
 
 /* Parallel registers and chambers: on ultrawide screens two related lists or
@@ -900,6 +936,8 @@ body { container: page / inline-size; }
   text-wrap: pretty;
   overflow-wrap: break-word;
 }
+/* A story's status line keeps to reading width, like the text above it. */
+.story__status { max-width: var(--measure); }
 .story__link {
   color: inherit;
   text-decoration: none;
@@ -1019,7 +1057,34 @@ body { container: page / inline-size; }
 .foryou-rail { display: grid; row-gap: 1.5rem; min-width: 0; }
 .foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
 /* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
-.foryou-rail__lede { min-height: 3em; max-width: 40rem; font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
+.foryou-rail__lede { min-height: 3em; max-width: var(--measure); font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
+
+/* "View 214 relevant bills ↓": the count of what the choices find, as a link to it (personal-edition.tsx). A cobalt
+   link in the body size, semibold, underlined; a 24px-tall target. The arrow says the bills are further down. */
+/* Sections set side by side, as many across as a reading width (span-6, 5, 4, 3 or 2 as the page widens) allows,
+   sharing the whole grid between them. With four sections that is 2, 3 or 4 across, each a whole number of columns
+   (6, 4 or 3), so every section starts and ends on a column line and the rules reach the grid's right edge. One
+   column on phones. */
+.measure-grid { display: grid; row-gap: 3rem; }
+@media (min-width: 64rem) {
+  .measure-grid { grid-template-columns: repeat(auto-fit, minmax(var(--measure), 1fr)); column-gap: var(--grid-gap); }
+}
+
+.results-link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.results-link:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+.results-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* A results heading reached from the link takes focus without a ring: the page has moved to it. Keyboard focus that
+   lands there by tabbing is not possible (tabindex -1). */
+.edition > .section-head:focus { outline: none; }
 
 /* The interests (components/edition/preference-rail.tsx, lib/impact/areas.ts). Four areas with one structure: a
    title, then named groups of options; a field's jobs are listed under it. Every option is a native checkbox and its
@@ -1093,28 +1158,23 @@ body { container: page / inline-size; }
   .foryou-rail__lede { min-height: 1.5em; }
 }
 @media (min-width: 64rem) {
-  /* The head: "For you" and what the choices find, on one line. */
+  /* The head: "For you" and the link to what the choices find, on one line. */
   .foryou-rail__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; }
-  .foryou-rail__lede { flex: 1 1 22rem; min-height: 1.5em; }
+  /* One sentence, so it may take the wide reading width: the instruction and the link that replaces it both fit on
+     one line, and ticking the first box never moves the boxes below. */
+  .foryou-rail__lede { flex: 1 1 22rem; min-height: 1.5em; max-width: var(--measure-wide); }
 
-  /* The bills: chosen for you in columns 1-8, Texas in 9-12 (1-11 and 12-16 from 1920). With nothing chosen yet,
-     Texas takes the whole width. */
+  /* The bills: chosen for you in the wide column, what's happening in Texas in the narrow one, on the page's own
+     column lines (columns 1-8 and 9-12; 1-9 and 10-12 from 2080, where reading text is three columns). With nothing
+     chosen yet, Texas takes the whole width. */
   .foryou-band > .foryou-feed { margin-top: 3rem; }
-  .foryou-feed { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
-  .foryou-main { grid-column: 1 / span 8; min-width: 0; }
-  .foryou-side { grid-column: 9 / -1; min-width: 0; }
+  .foryou-feed { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
+  .foryou-main { grid-column: 1 / span var(--main-span); min-width: 0; }
+  .foryou-side { grid-column: var(--side-start) / -1; min-width: 0; }
   .foryou-main:empty { display: none; }
   .foryou-main:empty + .foryou-side { grid-column: 1 / -1; }
   .foryou-main:not(:empty) + .foryou-side { margin-top: 0; }
-  /* The secondary column: one story under another, a step down in scale. */
-  .foryou-main:not(:empty) + .foryou-side .grid-page { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
-  .foryou-main:not(:empty) + .foryou-side .grid-page > * { grid-column: 1 / -1; }
-  /* The secondary column's lead is a heading-size headline, a step under the main column's. */
   .foryou-main:not(:empty) + .foryou-side .themes { grid-template-columns: minmax(0, 1fr); }
-}
-@media (min-width: 120rem) {
-  .foryou-main { grid-column: 1 / span 11; }
-  .foryou-side { grid-column: 12 / -1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .prefs__option { transition: background-color 120ms ease-out; }
@@ -1123,16 +1183,116 @@ body { container: page / inline-size; }
   .prefs__option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
-/* Briefs flow in as many columns as fit at a readable width. */
-.story-columns {
+/* ---- Stories on the grid ----------------------------------------------------------------------------------------
+   A section's stories (components/edition/*.tsx) are one list on the page's column lines: the lead first, at display
+   size, then briefs, each a whole number of columns. The lead is wider than reading text, so from 1280 its text is
+   set in columns of reading width under the headline: the explanation in the first, why it is relevant and its status
+   in the next. A brief is as wide as reading text, so its words fill its column. How many columns each takes depends
+   on where the list sits (the whole width, the wide column of For you, or the narrow one) and on the screen:
+     where       1024-2079 (reading: 6-4 cols)   2080-2799 (3 cols)        2800+ (2 cols)
+     whole       lead 8, briefs 4                lead 6, briefs 3          lead 6, briefs 2
+     wide        8 of 8; briefs 4                9: lead 6, briefs 3       8: lead 4, briefs 2
+     narrow      4 of 4; one under another       3 of 3                    4: lead 4, briefs 2
+   Phones list the stories one under another; tablets set briefs two by two. */
+.edition { display: grid; row-gap: 2.5rem; }
+.edition__note { margin-top: -1rem; }
+.edition__stories {
+  --e-cols: 1;
+  --e-lead: 1;
+  --e-brief: 1;
   display: grid;
+  grid-template-columns: repeat(var(--e-cols), minmax(0, 1fr));
   column-gap: var(--grid-gap);
   row-gap: 2.5rem;
-  /* auto-fit: a short row (four briefs on a 3440px screen) spreads across the page instead of leaving empty
-     tracks on the right. Each story keeps its own reading measure. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
 }
+.edition__lead { grid-column: span var(--e-lead); min-width: 0; }
+.edition__brief { grid-column: span var(--e-brief); min-width: 0; }
+@media (min-width: 48rem) {
+  .edition__stories { --e-cols: 2; --e-lead: 2; --e-brief: 1; }
+}
+@media (min-width: 64rem) {
+  :root { --main-span: 8; --side-start: 9; }
+  .edition__stories { --e-cols: 12; --e-lead: 8; --e-brief: 4; }
+  .foryou-main .edition__stories { --e-cols: 8; --e-lead: 8; --e-brief: 4; }
+  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 4; --e-lead: 4; --e-brief: 4; }
+}
+@media (min-width: 120rem) { .edition__stories { row-gap: 3rem; } }
+@media (min-width: 130rem) {
+  :root { --main-span: 9; --side-start: 10; }
+  .edition__stories { --e-lead: 6; --e-brief: 3; }
+  .foryou-main .edition__stories { --e-cols: 9; --e-lead: 6; --e-brief: 3; }
+  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 3; --e-lead: 3; --e-brief: 3; }
+}
+@media (min-width: 175rem) {
+  :root { --main-span: 8; --side-start: 9; }
+  .edition__stories { --e-lead: 6; --e-brief: 2; }
+  .foryou-main .edition__stories { --e-cols: 8; --e-lead: 4; --e-brief: 2; }
+  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 4; --e-lead: 4; --e-brief: 2; }
+}
+
+/* The lead: a 40px headline in regular weight (scale, not weight, makes it the lead) across its columns, then its
+   text in columns of reading width. In the narrow column the lead is a step down, a 24px headline over one column. */
+@media (min-width: 64rem) {
+  .edition__lead .type-headline-lead {
+    font-size: var(--font-size-display);
+    font-weight: 400;
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .foryou-main:not(:empty) + .foryou-side .edition__lead .type-headline-lead {
+    font-size: var(--font-size-heading);
+    font-weight: 600;
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  /* Briefs: a 24px headline in regular weight, a clear step over the 16px text and under the lead; section titles
+     keep the semibold. */
+  .edition__brief .type-headline-brief,
+  .story-columns .type-headline-brief {
+    font-size: var(--font-size-heading);
+    font-weight: 400;
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+}
+/* The lead's text in columns, in the wide column and across the whole width (not in the narrow column): two from
+   1280; three across the whole width from 2800, where the lead is six columns and reading text two. Only a lead with
+   an explanation (deck) is set this way. */
+@media (min-width: 80rem) {
+  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: 0.75rem;
+    align-items: start;
+  }
+  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
+  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > .story__deck { grid-column: 1; max-width: none; }
+  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > .story__body { grid-column: 2; }
+}
+@media (min-width: 175rem) {
+  .foryou-main:empty + .foryou-side .edition__lead > .story:has(> .story__deck) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foryou-main:empty + .foryou-side .edition__lead > .story:has(> .story__deck) > .story__body {
+    grid-column: 2 / span 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: 0.75rem;
+    align-items: start;
+  }
+  .foryou-main:empty + .foryou-side .edition__lead .story__body > * { margin-block: 0; }
+  .foryou-main:empty + .foryou-side .edition__lead .story__body > :first-child { grid-row: 1 / span 3; }
+  .foryou-main:empty + .foryou-side .edition__lead .story__body > :not(:first-child) { grid-column: 2; }
+}
+
+/* Briefs elsewhere on the front page (new bills for you, since your last visit): in the eight-column right part of
+   the page, two to a row, four from 2800, each a whole number of columns. */
+.story-columns { display: grid; column-gap: var(--grid-gap); row-gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .story-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 120rem) { .story-columns { row-gap: 3rem; } }
+@media (min-width: 175rem) { .story-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .themes {
   display: grid;
@@ -1146,10 +1306,12 @@ body { container: page / inline-size; }
 .dates { display: grid; row-gap: 1.25rem; }
 .dates > div { display: grid; gap: 0.125rem 1.5rem; }
 @media (min-width: 40rem) { .dates > div { grid-template-columns: 11rem minmax(0, 1fr); } }
+/* On desktop the date takes two columns of the page grid and its explanation starts on the next column line. */
+@media (min-width: 64rem) { .dates > div { grid-template-columns: var(--span-2) minmax(0, 1fr); column-gap: var(--grid-gap); } }
 
 /* Newspaper column grid for a bill page header (desktop and wider only; phones are unchanged): the headline and
-   its explanation in columns 1-8 (1-11 from 1920px), the facts of the record (status, effective date, official
-   caption and source) in a column of their own at 9-12 (12-16) under a 1px ink rule like a fact box, with the header's
+   its explanation in columns 1-8, the facts of the record (status, effective date, official caption and source) in a
+   column of their own at 9-12 under a 1px ink rule like a fact box, with the header's
    Help Mode notes after them in the same column. The four questions below keep the shared template. */
 @media (min-width: 64rem) {
   .bill-header > .doc-section__head { grid-column: 1 / span 8; grid-row: 1 / span 2; }
@@ -1163,15 +1325,12 @@ body { container: page / inline-size; }
   .bill-header > .bill-facts > * + * { margin-top: 0.75rem; }
   .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 2; position: static; padding-left: 0; }
 }
-@media (min-width: 120rem) {
-  .bill-header > .doc-section__head { grid-column: 1 / span 11; }
-  .bill-header > .bill-facts, .bill-header > .doc-section__margin { grid-column: 12 / span 5; }
-}
 
-/* Front page "By topic": whole rows only on desktop: four themes a row, all of them in one row from 2560px. */
+/* Front page "By topic": on the column lines on desktop: four themes a row (three columns each), six from 2800 (two
+   each, reading width). */
 @media (min-width: 64rem) {
   .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (min-width: 160rem) {
-  .themes { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+@media (min-width: 175rem) {
+  .themes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }

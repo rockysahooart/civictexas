@@ -59,8 +59,8 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
           <h2 id="preview-heading" className="type-identifier tabular-nums">
             {bill.identifier}
           </h2>
-          {headline && <p className="type-headline max-w-[34ch]">{keepLastWordsTogether(headline)}</p>}
-          <p className={headline ? "type-official max-w-[60ch] text-ink-muted" : "type-caption max-w-[44ch]"}>
+          {headline && <p className="type-headline max-w-[var(--measure)]">{keepLastWordsTogether(headline)}</p>}
+          <p className={headline ? "type-official max-w-[var(--measure)] text-ink-muted" : "type-caption max-w-[var(--measure)]"}>
             {keepLastWordsTogether(bill.caption ?? "")}
           </p>
           <p className="pt-2">

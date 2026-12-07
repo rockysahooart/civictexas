@@ -58,8 +58,8 @@ test("ultrawide compositions: lead story beside its briefs, parallel chambers, a
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
-  const lead = (await page.locator("#texas > article").first().boundingBox())!;
-  const briefs = (await page.locator("#texas > ul").first().boundingBox())!;
+  const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
+  const briefs = (await page.locator("#texas .edition__brief").first().boundingBox())!;
   expect(Math.abs(lead.y - briefs.y)).toBeLessThanOrEqual(1);
   expect(briefs.x).toBeGreaterThan(lead.x + lead.width);
 
@@ -90,3 +90,56 @@ test("phones keep the A02 mobile frame", async ({ page }) => {
   expect(Math.round(body.x)).toBe(20);
   expect(body.y).toBeGreaterThan(heading.y);
 });
+
+// One 12-column grid on desktop and wider (docs/design-system.md "Grid and widths"): the interests, the columns of
+// bills, each story and every width-limited text block start and end on the grid's column lines, and reading text
+// keeps about 45-75 characters a line.
+for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
+  test(`one 12-column grid at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter", "teacher"], remember: true })));
+    for (const path of ["/", "/bills/89R/HB2", "/transparency", "/about"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      if (path === "/") await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+      const r = await page.evaluate(() => {
+        const main = document.querySelector("main")!;
+        const cs = getComputedStyle(main);
+        const box = main.getBoundingClientRect();
+        const left = box.left + parseFloat(cs.paddingLeft);
+        const w = box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const probe = document.createElement("div");
+        probe.style.width = "var(--grid-gap)";
+        main.append(probe);
+        const gap = probe.getBoundingClientRect().width;
+        probe.remove();
+        const col = (w - 11 * gap) / 12;
+        const lines = [...Array(13).keys()].flatMap((i) => [left + i * (col + gap), left + i * col + (i - 1) * gap]);
+        const on = (x: number) => lines.some((l) => Math.abs(l - x) <= 1.5);
+        const off: string[] = [];
+        const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
+        const shown = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== "hidden";
+        for (const el of document.querySelectorAll(".prefs__area, .foryou-main, .foryou-side, .edition__lead, .edition__brief")) {
+          if (!shown(el)) continue;
+          const b = el.getBoundingClientRect();
+          if (!on(b.left) || !on(b.right)) off.push(`${name(el)} ${Math.round(b.left)}-${Math.round(b.right)}`);
+        }
+        // Text held to a reading or title width ends on a column line.
+        const chars: number[] = [];
+        for (const el of main.querySelectorAll(".measure, .type-lede, h1")) {
+          if (!shown(el)) continue;
+          const max = parseFloat(getComputedStyle(el).maxWidth);
+          const b = el.getBoundingClientRect();
+          if (!max || Math.abs(b.width - max) > 1) continue;
+          if (!on(b.left) || !on(b.right)) off.push(`${name(el)} ${Math.round(b.left)}-${Math.round(b.right)}`);
+          if (el.matches(".measure") && getComputedStyle(el).fontSize === "16px") chars.push(b.width / 7.6);
+        }
+        return { off, chars };
+      });
+      expect(r.off, `${path}: off the column lines`).toEqual([]);
+      for (const c of r.chars) {
+        expect(c, `${path}: characters a line`).toBeGreaterThanOrEqual(45);
+        expect(c, `${path}: characters a line`).toBeLessThanOrEqual(78);
+      }
+    }
+  });
+}

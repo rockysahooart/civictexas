@@ -68,3 +68,18 @@ The accessibility scan at 1440px failed once under load with an aborted navigati
 - **Real assistive technology.** axe and keyboard tests are not a screen-reader session.
 - **Database unavailable for the new pages.** This was checked by code path, not by running against an unreachable database.
 - **Performance on slow networks.** The index is about 300 KB compressed and loads once per page. It hasn't been measured on a throttled connection.
+
+## Front page edition (`feat/personalized-publication`, 2026-12-07)
+
+Tested against a production build reading production data as the public (`anon`) role. No test writes to the database.
+
+| Suite | Result |
+| --- | --- |
+| TypeScript, ESLint | pass |
+| Unit tests (`vitest`) | 150 passed; `briefing.test.ts` rewritten for eligibility, matching, overlap, occupation inheritance, exclusions, the public edition, standing, dates and headlines |
+| Browser tests (Playwright) | 238 tests: **228 passed, 10 skipped by design, 0 failed**; the new `e2e/edition.spec.ts` has 16 |
+| Summarizer (`pytest`) | 30 passed, 8 skipped (need a local database) |
+
+`edition.spec.ts` covers: first visit (public edition at once, chooser open, nothing chosen); choosing without a reload, form or change of address, with no request carrying a choice; overlapping choices listing each bill once; a nurse inheriting healthcare with the field note; **every one of the 38 choices** either showing cited stories or saying plainly that nothing is analyzed yet; possibly related bills kept apart; a returning visitor's chips and "since your last visit", stable across a reload; Reset and Remember; tampered stored values; network failure with Try again; keyboard choosing; status accuracy (no proposal presented as law, dates marked "if passed"); and layout and axe at 390, 1440, 2560 and 3440px.
+
+Defects found in review and fixed: the chooser collapsed after the first choice; "renter" matched "people who rent vehicles"; long and structural headlines ("would add a new Chapter 83") led the page; joint resolutions' election dates read as effective dates; briefs stretched across 3440px; single-word last lines in meta lines and the awaiting table; and on a first visit at 1920px the first bill was below the fold, now answered by "Leading today" in the hero.

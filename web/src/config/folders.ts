@@ -1,16 +1,14 @@
 import { TRANSPARENCY } from "@/config/brand";
 
 /**
- * The site's folders (A02 · Public Records Office): the primary navigation as lettered folder tabs. The first
- * three are the primary experiences (an overview and two briefings); the bill register and the Legislature are
- * supporting folders. Sources and About sit in the footer and in the mobile folder list.
+ * The site's folders (A02 · Public Records Office): the primary navigation as lettered folder tabs. The front page
+ * is the primary experience (the reader's edition); the bill register and the Legislature are supporting folders.
+ * Sources and About sit in the footer and in the mobile folder list.
  */
 export const FOLDERS = [
-  { ref: "A", href: "/", label: "Overview", title: "Overview" },
-  { ref: "B", href: "/my-life", label: "My life", title: "My life" },
-  { ref: "C", href: "/my-profession", label: "My profession", title: "My profession" },
-  { ref: "D", href: "/bills", label: "Bills", title: "Register of bills" },
-  { ref: "E", href: "/legislature", label: "Legislature", title: "The Legislature" },
+  { ref: "A", href: "/", label: "Front page", title: "Front page" },
+  { ref: "B", href: "/bills", label: "Bills", title: "Register of bills" },
+  { ref: "C", href: "/legislature", label: "Legislature", title: "The Legislature" },
 ] as const;
 
 /** Supporting pages listed after the folders in the mobile folder list. */

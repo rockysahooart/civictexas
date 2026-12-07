@@ -13,6 +13,9 @@ from typing import Dict, Iterable, List, Set
 
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "web" / "src" / "lib" / "impact" / "taxonomy.json"
 LEVELS = ("direct", "conditional", "indirect", "general")
+# How an impact reaches a group (taxonomy.json "pathways"). "economic_downstream" is a possibility the text supports,
+# never a stated outcome, so it may not be classified as direct.
+PATHWAYS = ("rights_duties", "household_costs", "professional_operational", "economic_downstream", "community")
 _CODE = re.compile(r"\(([A-Z0-9]{5})\)\s*$")
 
 # Words an income-based condition must use. A population marked incomeBased may only be classified from a quote

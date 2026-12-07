@@ -398,11 +398,11 @@ const ENTRIES: HelpEntry[] = [
   },
   {
     id: "guide.briefing",
-    term: "Your briefing",
+    term: "Your edition",
     short:
-      "A briefing lists only bills whose reviewed summary says, citing the bill text, which group they affect and how. Bills still waiting for that analysis are counted, not listed.",
+      "Your edition lists only bills whose reviewed summary says, citing the bill text, which group they affect and how. Bills still waiting for that analysis are listed apart, as possibly related.",
     long:
-      "Each impact is marked direct, conditional or indirect. Whether a bill applies to you depends on its exact text and your situation. Bills are ordered by how direct the impact is and by the date of the latest official action, never by popularity. Your choices stay in this browser.",
+      "A bill is in your edition when its reviewed summary classifies an impact on a group you chose, or names that group with a cited effect. Impacts are marked direct, conditional or indirect. Whether a bill applies to you depends on its exact text and your situation. Bills are ordered by how direct the evidence is and by the date of the latest official action, never by popularity. Your choices stay in this browser.",
     source: METHODOLOGY,
     contexts: ["system", "directory"],
     reviewed: "2026-12-07",

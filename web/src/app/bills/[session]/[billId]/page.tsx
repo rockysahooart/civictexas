@@ -241,7 +241,7 @@ export default async function BillDetailPage({
 
       {/* The page leads with what could change, in plain language, then one line of status and the
           Legislature's own identifier and caption. Without a summary, the identifier and caption lead. */}
-      <header className="doc-section !mt-4">
+      <header className="doc-section bill-header !mt-4">
         <div className="doc-section__head space-y-5">
           <p className="text-sm text-ink-muted">
             <span className="font-semibold text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
@@ -273,6 +273,9 @@ export default async function BillDetailPage({
               status={bill.status}
             />
           )}
+        </div>
+        {/* Desktop: the facts of the record in a column beside the headline. Phones: straight after it, as before. */}
+        <div className="bill-facts space-y-5 max-lg:mt-2">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-semibold">{STANDING_LABELS[guidance.standing]}</span>
             {lastSignificant && (

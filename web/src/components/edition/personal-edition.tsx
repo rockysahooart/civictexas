@@ -4,7 +4,7 @@
 // life or work is ever sent.
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CHOICES, describeChoices, type Choice } from "@/lib/impact/choices";
+import { CHOICES, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
 import { possiblyRelated } from "@/lib/impact/lenses";
 import { useBriefingIndex } from "@/lib/impact/use-index";
@@ -13,7 +13,7 @@ import type { EditionData } from "@/lib/impact/server";
 import { useEditionPrefs, useLastVisit } from "@/lib/edition-preferences";
 import { formatDate } from "@/lib/format";
 import { keepLastWordsTogether } from "@/lib/typography";
-import { PreferencePanel } from "./preference-panel";
+import { PreferenceRail } from "./preference-rail";
 import { Story, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
@@ -27,15 +27,13 @@ const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "li
 
 /* ---- The chooser and the two personal sections -------------------------------------------------------------- */
 
-export function PersonalEdition() {
+export function PersonalEdition({ children }: { children?: React.ReactNode }) {
   const { prefs, hydrated, toggle, setRemember, reset } = useEditionPrefs();
   const { state, retry } = useEdition();
   const data = state.status === "ready" ? state.data : null;
   const chosen = prefs.choices.map((id) => CHOICES.get(id)).filter((c): c is Choice => Boolean(c));
   const life = chosen.filter((c) => c.kind === "life");
   const work = chosen.filter((c) => c.kind === "work");
-  // Narrow screens only: a returning visitor's categories stay folded until asked for. Desktop always shows them.
-  const [editing, setEditing] = useState(false);
   const none = !hydrated || chosen.length === 0;
 
   // How many analyzed bills each choice has, for the coverage note.
@@ -54,54 +52,39 @@ export function PersonalEdition() {
     [data, prefs.choices],
   );
   const total = new Set([...lifeMatches, ...workMatches].map((m) => `${m.bill.session_id}-${m.bill.identifier}`)).size;
-  const who = describeChoices(prefs.choices);
 
+  // Phones: the interests, then the bills they choose, in one column. Desktop: the interests in a column on the
+  // left, kept in view, and the bills beside them (.foryou-band in globals.css).
   return (
-    <>
-      <section aria-labelledby="your-edition-heading" id="your-edition" className="grid-page gap-y-6">
-        <div className="prefs__head section-head col-span-full grid gap-y-3">
+    <div className="foryou-band">
+      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail">
+        <div className="foryou-rail__head section-head">
           <h2 id="your-edition-heading" className="type-pillar">
-            {none ? "Choose what applies to you" : "For you"}
+            For you
           </h2>
-          <p id="your-edition-lede" className="measure text-[1.0625rem] leading-[1.5]" aria-live="polite">
+          <p id="your-edition-lede" className="foryou-rail__lede" aria-live="polite">
             {none ? (
-              keepLastWordsTogether("Pick a topic, then tick what fits you. Bills relevant to you appear below.")
+              keepLastWordsTogether("Tick anything that fits. The bills relevant to you appear as you go.")
             ) : !data ? (
               "Finding the bills relevant to you…"
             ) : total === 0 ? (
-              keepLastWordsTogether(`We’re still analyzing legislation relevant to your circumstances. You chose: someone who ${who}.`)
+              keepLastWordsTogether("We’re still analyzing legislation relevant to what you chose.")
             ) : (
-              keepLastWordsTogether(`${total} ${total === 1 ? "bill is" : "bills are"} relevant to someone who ${who}.`)
+              <>
+                {keepLastWordsTogether(`${total} ${total === 1 ? "bill is" : "bills are"} relevant to what you chose.`)}{" "}
+                {/* Phones: the bills are below the interests; one tap takes you there. Desktop shows them alongside. */}
+                <a href="#for-you-results" className="link whitespace-nowrap lg:hidden">
+                  See them
+                </a>
+              </>
             )}
           </p>
         </div>
 
-        <PreferencePanel
-          chosen={chosen}
-          remember={prefs.remember}
-          onToggle={toggle}
-          onClear={() => {
-            reset();
-            setEditing(false);
-          }}
-          onRemember={setRemember}
-          onEdit={() => setEditing(true)}
-          folded={!none && !editing}
-        />
-        {!none && (
-          <button
-            type="button"
-            className="button button-secondary col-span-full justify-self-start lg:hidden"
-            aria-expanded={editing}
-            aria-controls="edition-chooser"
-            onClick={() => setEditing((v) => !v)}
-          >
-            {editing ? "Hide the categories" : "Change your interests"}
-          </button>
-        )}
+        <PreferenceRail chosen={chosen} remember={prefs.remember} onToggle={toggle} onClear={reset} onRemember={setRemember} />
 
         {state.status === "error" && (
-          <div role="alert" className="col-span-full measure space-y-2">
+          <div role="alert" className="measure space-y-2">
             <p>The bills couldn’t be loaded. Your choices are still saved in this browser.</p>
             <button type="button" className="button button-secondary" onClick={retry}>
               Try again
@@ -109,26 +92,29 @@ export function PersonalEdition() {
           </div>
         )}
 
-        {data && chosen.length > 0 && <CoverageNote data={data} chosen={chosen} counts={counts} />}
       </section>
 
-      {data && life.length > 0 && (
-        <EditionSection
-          id="your-life"
-          title="Bills relevant to your life"
-          matches={lifeMatches}
-          empty="We’re still analyzing legislation relevant to your circumstances."
-        />
-      )}
-      {data && work.length > 0 && (
-        <EditionSection
-          id="your-work"
-          title="Bills relevant to your work"
-          matches={workMatches}
-          empty="We’re still analyzing legislation relevant to your circumstances."
-        />
-      )}
-    </>
+      <div id="for-you-results" className="foryou-feed">
+        {data && chosen.length > 0 && <CoverageNote data={data} chosen={chosen} counts={counts} />}
+        {data && life.length > 0 && (
+          <EditionSection
+            id="your-life"
+            title="Bills relevant to your life"
+            matches={lifeMatches}
+            empty="We’re still analyzing legislation relevant to your circumstances."
+          />
+        )}
+        {data && work.length > 0 && (
+          <EditionSection
+            id="your-work"
+            title="Bills relevant to your work"
+            matches={workMatches}
+            empty="We’re still analyzing legislation relevant to your circumstances."
+          />
+        )}
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -141,7 +127,7 @@ function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Cho
   const empty = chosen.filter((c) => (counts.get(c.id) ?? 0) === 0);
   const lenses = [...new Map(chosen.filter((c) => c.lens).map((c) => [`${lensKind(c)}:${c.lens}`, c])).values()];
   return (
-    <div className="col-span-full measure space-y-1 text-[0.9375rem] leading-[1.55] text-ink-muted">
+    <div className="foryou-coverage measure space-y-1 text-[0.9375rem] leading-[1.55] text-ink-muted">
       {empty.length > 0 && (
         <p className="text-ink">
           {keepLastWordsTogether(`We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`)}
@@ -273,10 +259,10 @@ function EditionSection({
             evidence={lead.evidence}
             size={lead.bill.analysis.headline.length <= LEAD_MAX ? "lead" : "major"}
             note={note?.(lead)}
-            className="col-span-full lg:col-span-7 3xl:col-span-9"
+            className="edition__lead col-span-full lg:col-span-7 3xl:col-span-9"
           />
           {side.length > 0 && (
-            <ul className="col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
+            <ul className="edition__side col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
               {side.map((m) => (
                 <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
                   <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />

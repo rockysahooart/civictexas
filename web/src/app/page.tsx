@@ -46,10 +46,11 @@ export default async function Home() {
     <div className="doc-flow">
       <section aria-labelledby="front" className="grid-page gap-y-5">
         <p className="col-span-full text-sm text-ink-muted tabular-nums">{texasDateline()}</p>
-        <h1 id="front" className="type-display col-span-full lg:col-span-9 3xl:col-span-11">
+        <h1 id="front" className="type-display col-span-full lg:col-span-9 3xl:col-span-10">
           {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
         </h1>
-        <p className="type-lede col-span-full max-w-[44rem] lg:col-span-7 3xl:col-span-9">
+        {/* 1920+: the standfirst sits beside the headline, level with its last line, as in a broadsheet. */}
+        <p className="type-lede col-span-full max-w-[44rem] lg:col-span-7 3xl:col-span-6 3xl:col-start-11 3xl:row-start-2 3xl:self-end">
           {keepLastWordsTogether(
             "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills relevant to your life and work.",
           )}
@@ -60,8 +61,10 @@ export default async function Home() {
         <DataUnavailable />
       ) : (
         <>
-          <PersonalEdition />
-          <PublicEdition bills={data.edition.bills} />
+          {/* The interests and the bills they choose; the shared edition follows the personal results. */}
+          <PersonalEdition>
+            <PublicEdition bills={data.edition.bills} />
+          </PersonalEdition>
           <PersonalLater />
           <TakingEffectSection
             laws={data.laws}

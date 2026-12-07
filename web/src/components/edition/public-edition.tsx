@@ -27,8 +27,8 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
         </p>
       </div>
-      <Story bill={lead} size="lead" className="col-span-full lg:col-span-7 3xl:col-span-9" />
-      <ul className="col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
+      <Story bill={lead} size="lead" className="edition__lead col-span-full lg:col-span-7 3xl:col-span-9" />
+      <ul className="edition__side col-span-full space-y-10 lg:col-span-5 3xl:col-span-7">
         {rest.slice(0, 2).map((b) => (
           <li key={`${b.session_id}-${b.identifier}`}>
             <Story bill={b} size="brief" />

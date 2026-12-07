@@ -55,13 +55,16 @@ for (const [width, left] of FRAMES) {
 }
 
 test("ultrawide compositions: lead story beside its briefs, parallel chambers, asymmetric questions", async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1000 });
+  // Home: the shared edition sits beside the reader's interests, so its lead and briefs pair up once that column is
+  // wide enough (2560).
+  await page.setViewportSize({ width: 2560, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
   const lead = (await page.locator("#texas > article").first().boundingBox())!;
   const briefs = (await page.locator("#texas > ul").first().boundingBox())!;
   expect(Math.abs(lead.y - briefs.y)).toBeLessThanOrEqual(1);
   expect(briefs.x).toBeGreaterThan(lead.x + lead.width);
+  await page.setViewportSize({ width: 1920, height: 1000 });
 
   await page.goto("/legislature");
   await expect(page.locator("#senate")).toBeVisible();

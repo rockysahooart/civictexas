@@ -150,9 +150,9 @@ Rejected, and not shown: misattributed quotes (HB 113, HB 1089, HB 1299, SB 49, 
 | Work | Licensed professions and trades | 12 | 38 | 21–50 |
 | Work | Farming and ranching | 2 | 27 | 21–50 |
 
-**Every choice has at least three bills except Medicare.** Four choices stay under 10 because the record doesn't have more that a reviewed analysis could honestly place there, not because of budget:
+**Every choice has at least three bills.** Medicare reached three with SB 332 on Dec. 7. Four choices stay under 10 because the record doesn't have more that a reviewed analysis could honestly place there, not because of budget:
 
-- **Medicare** (2): Medicare is federal. No unsummarized 90R bill concerns it.
+- **Medicare** (3): Medicare is federal. SB 332 counts because it names Medicare as a payer; no other unsummarized 90R bill concerns it.
 - **No health insurance** (4), **Living on the Gulf Coast** (4): every candidate bill found by official subject and caption was summarized. Most don't name these groups.
 - **Caring for an older or disabled relative** (4): the bills filed under disability and aging subjects name the people served, not family caregivers. Review also removed three false matches: agency staff and foster or adoptive families, who aren't "caring for a relative".
 
@@ -162,31 +162,31 @@ Bills weren't added to a choice to reach a number. A bill counts only when its o
 
 Production before is what `/awaiting-impact-analysis` rendered on the live site, from PR #52, where 11 categories had no group in the impact analysis and so could show nothing. The other columns use this branch's matching on the same database.
 
-| | Category | In production before | Published now | With 14 pending |
+| | Category | In production before | Published before the last 35 | Published now |
 | --- | --- | ---: | ---: | ---: |
 | My life | Cost of living | 0 | 79 | 82 |
-| My life | Income and taxation | 0 | 33 | 34 |
+| My life | Income and taxation | 0 | 33 | 35 |
 | My life | Housing and property ownership | 122 | 126 | 128 |
 | My life | Electricity and utilities | 0 | 27 | 27 |
 | My life | Groceries and food assistance | 0 | 10 | 11 |
-| My life | Transportation | 0 | 47 | 47 |
+| My life | Transportation | 0 | 47 | 49 |
 | My life | Healthcare and insurance | 112 | 96 | 98 |
-| My life | Education | 87 | 91 | 92 |
-| My life | Family and caregiving | 101 | 112 | 113 |
+| My life | Education | 87 | 91 | 94 |
+| My life | Family and caregiving | 101 | 112 | 114 |
 | My life | Retirement | 32 | 36 | 36 |
-| My life | Disability and accessibility | 75 | 79 | 80 |
-| My life | Employment | 49 | 54 | 56 |
-| My life | Individual rights | 0 | 8 | 11 |
+| My life | Disability and accessibility | 75 | 79 | 81 |
+| My life | Employment | 49 | 54 | 57 |
+| My life | Individual rights | 0 | 8 | 27 |
 | My profession | Healthcare | 0 | 90 | 92 |
-| My profession | Technology | 23 | 29 | 29 |
-| My profession | Education | 31 | 41 | 41 |
+| My profession | Technology | 23 | 29 | 30 |
+| My profession | Education | 31 | 41 | 43 |
 | My profession | Finance and banking | 0 | 51 | 52 |
 | My profession | Retail and hospitality | 0 | 38 | 41 |
 | My profession | Manufacturing and logistics | 0 | 56 | 56 |
-| My profession | Construction and real estate | 0 | 67 | 69 |
-| My profession | Government and public services | 83 | 102 | 109 |
+| My profession | Construction and real estate | 0 | 67 | 71 |
+| My profession | Government and public services | 83 | 102 | 124 |
 | My profession | Small businesses | 78 | 96 | 100 |
-| My profession | Independent professionals | 30 | 38 | 40 |
+| My profession | Independent professionals | 30 | 38 | 42 |
 
 Why 11 were empty: their categories in `taxonomy.json` had no populations (`"populations": []`), and the briefings placed bills only through classified populations. So no published summary could reach them, however many were approved. Fixes:
 
@@ -194,9 +194,9 @@ Why 11 were empty: their categories in `taxonomy.json` had no populations (`"pop
 - Choices also match the groups a reviewed summary names and cites.
 - Two categories, food and rights, got choices of their own.
 
-Each new choice's matches were reviewed one by one, and false matches were excluded and tested: food banks and stores as institutions; constitutional amendment and tax elections (being asked a question isn't a change in voting rights); vehicle registration.
+Each new choice's matches were reviewed one by one, and false matches were excluded and tested: food banks and stores as institutions; constitutional amendment and tax elections (being asked a question isn't a change in voting rights); vehicle registration. A second review of the 35 summaries pending after the continued run removed officials and institutions from Individual rights (election officers, presiding judges, counties, commissioners courts, registration offices, organizations) and added person groups the first patterns missed ("Voters", "People eligible to vote", "People who apply for a ballot", "People treated differently because of …").
 
-**Medicare**, a choice within Healthcare and insurance, has 2 published bills. Medicare is federal; no unsummarized Texas bill names its enrollees except SB 332 (billing deadlines for Medicare and other payers, pending review), which would make 3. SB 313 (one plan for people eligible for both Medicaid and Medicare) failed validation for misattributed quotes.
+**Medicare**, a choice within Healthcare and insurance, had 2 published bills. Medicare is federal; no unsummarized Texas bill names its enrollees except SB 332 (billing deadlines for Medicare and other payers), published on Dec. 7, which makes 3. It is an indirect impact: the bill names Medicare as a payer that providers bill. SB 313 (one plan for people eligible for both Medicaid and Medicare) failed validation for misattributed quotes.
 
 ## Automated validation is not human review
 

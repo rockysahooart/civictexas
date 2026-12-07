@@ -173,6 +173,16 @@ describe("matching a reader's choices", () => {
     expect(names("rights", "Texas voters")).toBe(false);
     expect(names("rights", "Voters in a taxing unit")).toBe(false);
     expect(names("rights", "People applying to register a vehicle")).toBe(false);
+    expect(names("rights", "People eligible to vote who are not registered")).toBe(true);
+    expect(names("rights", "People who apply for a ballot to be voted by mail")).toBe(true);
+    expect(names("rights", "People treated differently because of their actual or perceived race")).toBe(true);
+    // The officials, offices and courts that run elections or answer records requests are not the people whose rights change.
+    expect(names("rights", "Election officers serving at polling places")).toBe(false);
+    expect(names("rights", "Presiding judges of polling places")).toBe(false);
+    expect(names("rights", "Counties that hold elections with polling places")).toBe(false);
+    expect(names("rights", "Voter registration offices")).toBe(false);
+    expect(names("rights", "Commissioners courts that approve countywide polling places")).toBe(false);
+    expect(names("rights", "Voters who say they served in the armed forces")).toBe(false);
   });
 
   it("keeps agency staff and foster families out of caring for a relative", () => {

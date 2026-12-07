@@ -590,7 +590,15 @@
             "personal (data|information) (is|held|collected|shared|sold)",
             "(request|requestors? of|people seeking) (public )?(information|records)",
             "discriminat",
-            "protected from .*(bias|retaliation)"
+            "protected from .*(bias|retaliation)",
+            "^voters$",
+            "^voters and ",
+            "voters in (primary|runoff|general|early)",
+            "\\bwho vote\\b",
+            "eligible to vote",
+            "register to vote",
+            "apply for a ballot",
+            "treated differently"
           ],
           "exclude": [
             "taxing unit",
@@ -601,7 +609,17 @@
             "county election",
             "voter registrars",
             "state agenc",
-            "governmental bodies"
+            "governmental bod",
+            "\\bofficers?\\b",
+            "presiding judges?",
+            "commissioners",
+            "offices?\\b",
+            "courts?\\b",
+            "political subdivisions",
+            "^count(y|ies)\\b",
+            "say they served",
+            "organizations",
+            "campaigns"
           ]
         }
       ]

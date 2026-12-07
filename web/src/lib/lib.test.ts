@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseAmendmentMarkup, truncateForDisplay } from "./bill-text";
 import { isUnavailable } from "./db-errors";
-import { isStale } from "./format";
+import { formatDate, formatTimestampDate, isStale } from "./format";
 import { billsHref, parseBillFilters, parseBillNumber, parseBillSlug } from "./search-params";
 import { STATUS_LABELS, billStepIndex, statusExplanation } from "./status";
 
@@ -105,6 +105,22 @@ describe("freshness", () => {
     expect(isStale(new Date("2026-11-26T00:00:00Z"), now, 48)).toBe(false);
     expect(isStale(new Date("2026-11-20T00:00:00Z"), now, 48)).toBe(true);
     expect(isStale(null, now, 48)).toBe(true);
+  });
+});
+
+describe("dates", () => {
+  it("keeps calendar days from date columns on the same day", () => {
+    // The driver returns a `date` column as midnight UTC.
+    expect(formatDate(new Date("2026-11-09T00:00:00Z"))).toBe("Nov 9, 2026");
+    expect(formatDate("2026-12-04")).toBe("Dec 4, 2026");
+  });
+
+  it("shows moments in time on their Texas day", () => {
+    // 9:30 p.m. on Dec 6 in Texas is already Dec 7 in UTC.
+    expect(formatTimestampDate(new Date("2026-12-07T03:30:00Z"))).toBe("Dec 6, 2026");
+    expect(formatTimestampDate("2026-12-07T03:30:00Z")).toBe("Dec 6, 2026");
+    expect(formatTimestampDate(new Date("2026-12-07T15:00:00Z"))).toBe("Dec 7, 2026");
+    expect(formatTimestampDate(null)).toBe("Unknown");
   });
 });
 

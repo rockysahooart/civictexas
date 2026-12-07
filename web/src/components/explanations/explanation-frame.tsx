@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SUMMARY_METHOD_HREF, type Provenance } from "@/lib/explanations";
-import { formatDate } from "@/lib/format";
+import { formatTimestampDate } from "@/lib/format";
 
 /**
  * One concise attribution line for a summary: the version it describes, that it
@@ -21,7 +21,7 @@ export function Attribution({
       Summary of the {provenance.versionDescription} version, checked
       against the official text
       {provenance.reviewedAt
-        ? ` before publication on ${formatDate(provenance.reviewedAt)}`
+        ? ` before publication on ${formatTimestampDate(provenance.reviewedAt)}`
         : ""}
       . The official text governs.{" "}
       <Link href={SUMMARY_METHOD_HREF} className="link">

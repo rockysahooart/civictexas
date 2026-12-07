@@ -2,10 +2,27 @@ import { COVERAGE } from "@/config/coverage";
 // Dates are shown in Texas (Central) time, where the Legislature records them.
 const TZ = "America/Chicago";
 
+/**
+ * A calendar day from a `date` column or a "YYYY-MM-DD" string, such as a filing
+ * or action date. The database driver turns those into midnight UTC, so they are
+ * read in UTC; converting them to Texas time would show the day before.
+ * For a moment in time (a `timestamptz`), use formatTimestampDate.
+ */
 export function formatDate(value: Date | string | null | undefined): string {
   if (!value) return "Unknown";
   const date = typeof value === "string" ? new Date(`${value}T12:00:00Z`) : value;
   return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(date);
+}
+
+/**
+ * The Texas calendar day of a moment in time, such as when a summary was
+ * published or a record was checked. Read in UTC, an evening in Texas would show
+ * as the next day.
+ */
+export function formatTimestampDate(value: Date | string | null | undefined): string {
+  if (!value) return "Unknown";
+  const date = typeof value === "string" ? new Date(value) : value;
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: TZ }).format(date);
 }
 
 export function formatDateTime(value: Date | string | null | undefined): string {

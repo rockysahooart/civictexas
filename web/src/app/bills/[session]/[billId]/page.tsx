@@ -35,7 +35,7 @@ import {
 } from "@/components/summary-view";
 import { getBill, getDocumentText, type BillPage } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatTimestampDate } from "@/lib/format";
 import { recordFreshness } from "@/lib/freshness";
 import { versionHelpId } from "@/lib/help/registry";
 import {
@@ -812,7 +812,7 @@ export default async function BillDetailPage({
           title="Sources and provenance"
           note={
             <span className="meta">
-              Checked {formatDate(checkedAt)}
+              Checked {formatTimestampDate(checkedAt)}
             </span>
           }
         >

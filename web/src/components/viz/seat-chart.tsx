@@ -197,7 +197,7 @@ export function SeatChart({
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className="min-h-11 border border-control px-3 text-body font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ink-inverse"
+              className="min-h-11 border border-control px-3 text-body font-semibold aria-pressed:border-select aria-pressed:bg-select aria-pressed:text-ink-inverse"
             >
               {SEAT_MODE_LABELS[m]}
             </button>

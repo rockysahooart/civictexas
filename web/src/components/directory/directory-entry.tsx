@@ -37,10 +37,10 @@ export function DirectoryEntry({
       className={cn(
         // Figma index row: 14px padding, 6px between lines, a hairline under each row.
         "group relative flex flex-col gap-[var(--space-line)] py-[var(--space-row)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-rule",
-        // Selected: the hairlines above and below turn ink (the rule above covers the
+        // Selected: the hairlines above and below turn cobalt (the rule above covers the
         // previous entry's hairline), so the entry reads as held, not highlighted.
         selected &&
-          "lg:before:absolute lg:before:inset-x-0 lg:before:-top-px lg:before:h-px lg:before:bg-ink lg:after:bg-ink",
+          "lg:before:absolute lg:before:inset-x-0 lg:before:-top-px lg:before:h-px lg:before:bg-select lg:after:bg-select",
       )}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">

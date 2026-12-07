@@ -120,7 +120,7 @@ export default async function LegislaturePage({
                   key={c.legislature}
                   href={`/legislature?legislature=${c.legislature}`}
                   aria-current={c.legislature === current.legislature ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center border border-control px-3 text-body font-semibold no-underline aria-[current=page]:bg-ink aria-[current=page]:text-ink-inverse"
+                  className="inline-flex min-h-11 items-center border border-control px-3 text-body font-semibold no-underline aria-[current=page]:border-select aria-[current=page]:bg-select aria-[current=page]:text-ink-inverse"
                 >
                   {c.name}
                 </Link>

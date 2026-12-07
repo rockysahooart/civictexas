@@ -1,13 +1,14 @@
-// Rule (docs/design-system.md#type): TexCivic uses two typefaces, Inter (the
-// system face) and Source Serif 4 (the Legislature's own words), self-hosted
-// from src/fonts. No monospace face may be declared or used.
+// Rule (docs/design-system.md#type): TexCivic uses Inter (the system face) and
+// Source Serif 4 (the Legislature's own words), self-hosted from src/fonts.
+// IBM Plex Mono is used for one thing only: the three core navigation tabs
+// (.folder-tab, and the phone folder bar's .folder-bar__* names).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "..");
-const ALLOWED_FAMILIES = ["Inter", "Source Serif 4"];
-const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|Georgia|"Times New Roman"|serif)$/;
+const ALLOWED_FAMILIES = ["Inter", "Source Serif 4", "IBM Plex Mono"];
+const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|Georgia|"Times New Roman"|serif|Menlo|Consolas|monospace)$/;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -25,13 +26,13 @@ describe("typography", () => {
     }
     const fontFiles = readdirSync(join(SRC, "fonts")).filter((f) => /\.woff2?$/.test(f));
     expect(fontFiles.length).toBeGreaterThan(0);
-    for (const f of fontFiles) expect(f).toMatch(/^(inter|source-serif-4)-latin-/);
+    for (const f of fontFiles) expect(f).toMatch(/^(inter|source-serif-4|ibm-plex-mono)-latin-/);
   });
 
   it("names no typeface other than Inter and Source Serif 4", () => {
     for (const { path, text } of sources) {
       // CSS declarations and custom properties that hold a font stack.
-      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|serif|document)):\s*([^;]+);/g)) {
+      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|serif|document|nav)):\s*([^;]+);/g)) {
         for (const part of m[1].split(/,(?![^(]*\))/).map((p) => p.trim())) {
           const named = part.replace(/^var\(--font-[\w-]+,\s*"([^"]+)"\)$/, "$1").replace(/^"|"$/g, "");
           if (ALLOWED_FAMILIES.includes(named)) continue;
@@ -47,9 +48,17 @@ describe("typography", () => {
     }
   });
 
-  it("uses no monospace face or mono utility anywhere", () => {
+  it("uses the monospace face for the core navigation tabs only", () => {
+    const css = readFileSync(join(SRC, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    // Declared once, as --font-nav, and used only by the tab rules.
+    expect(css.match(/--font-nav:/g)).toHaveLength(1);
+    for (const m of css.matchAll(/([^{}]+)\{[^}]*var\(--font-nav\)[^}]*\}/g)) {
+      for (const sel of m[1].split(",").map((x) => x.trim()).filter(Boolean))
+        expect(sel, sel).toMatch(/^\.folder-(tab|bar__(current|tab))\b/);
+    }
     for (const { path, text } of sources) {
-      expect(text, path).not.toMatch(/\bfont-(mono|meta|typewriter)\b|--font-(mono|meta|typewriter)|monospace|ui-monospace/);
+      expect(text, path).not.toMatch(/\bfont-(mono|meta|typewriter)\b(?!-face)|--font-(mono|meta|typewriter):|ui-monospace/);
+      if (!["app/globals.css", "app/layout.tsx", "lib/typography.test.ts"].includes(path)) expect(text, path).not.toMatch(/monospace|Plex Mono|--font-nav/);
     }
   });
 

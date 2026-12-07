@@ -8,43 +8,50 @@
  * See docs/design-system.md.
  */
 :root {
-  /* Foundation */
-  --archive-paper: #f6f2e9; /* Figma admin/paper */
-  --manila: #e4ce98; /* Figma admin/manila */
-  --printing-ink: #1b1a17; /* Figma admin/ink, 16:1 */
-  --admin-red: #9a2f22; /* Figma admin/red, 7.1:1 */
-  --admin-red-deep: #7e3229; /* 7.8:1; 5.4:1 on manila */
-  --institutional-green: #2f5c40; /* Figma admin/green, 7.0:1 */
-  --filing-gray: #c9bfa9; /* Figma admin/rule: hairlines between rows; controls are outlined in ink */
-  --rule-dashed: #8c8270; /* Figma admin/rule-strong: dashed outlines (missing data) */
-  --kraft: #5e4a2e; /* Figma admin/kraft */
-  --folder-band: #eee6d3; /* A02: the folder-tab band and the footer */
-  --tab-edge: #b8975a; /* A02: edge of a closed folder tab */
+  /* Foundation: Editorial Cobalt (December 2026). Cool paper, one light blue and one cobalt, slate inks. Cobalt
+     is kept for navigation, interaction and selection: links, the open tab, focus, chosen options, pressed
+     controls and primary buttons. Sections are not tinted. */
+  --cobalt-paper: #fafaf8;
+  --light-blue: #e6edf9; /* the tab band, the footer and a chosen option */
+  --cobalt: #254fa0; /* 7.4:1 on paper, 6.6:1 on light blue */
+  --cobalt-deep: #1b3b7a; /* 10.3:1: link hover */
+  --slate-ink: #242e3b; /* primary text, 13.1:1 */
+  --slate: #505d70; /* secondary text, 6.4:1; 5.7:1 on light blue */
+  --admin-red: #9a2f22; /* stopped stamps and Help Mode kickers, 7.0:1 */
+  --admin-red-deep: #7e3229; /* errors, 8.1:1 */
+  --institutional-green: #2f5c40; /* enacted, 7.4:1 */
+  --cool-rule: #d5dbe3; /* hairlines between rows; controls are outlined in ink */
+  --rule-dashed: #737d8c; /* dashed outlines (missing data), 4.0:1 */
+  --folder-band: var(--light-blue); /* the tab band and the footer */
+  --tab-edge: #c3d1ea; /* the edge of the phone folder bar */
 
   /* Surfaces */
-  --paper: var(--archive-paper);
-  --surface: #fcfaf5; /* Figma admin/card */
-  --surface-sunken: #ebe6d9;
-  --folder: var(--manila);
-  --folder-edge: #c4ad7d;
+  --paper: var(--cobalt-paper);
+  --surface: #ffffff;
+  --surface-sunken: #eef1f5;
+  --folder: var(--light-blue);
+  --folder-edge: #c3d1ea;
 
   /* Text */
-  --ink: var(--printing-ink);
-  --ink-muted: #4e4840; /* Figma admin/ink-soft, 8.6:1 on paper */
-  --ink-inverse: var(--archive-paper);
+  --ink: var(--slate-ink);
+  --ink-muted: var(--slate);
+  --ink-inverse: var(--cobalt-paper);
+  --kraft: var(--slate); /* kept as a name for labels that were brown; now secondary text */
 
   /* Lines */
-  --rule: var(--filing-gray);
-  --rule-strong: var(--printing-ink);
-  --control-border: var(--printing-ink); /* Figma: controls are outlined in ink */
+  --rule: var(--cool-rule);
+  --rule-strong: var(--slate-ink);
+  --control-border: var(--slate-ink);
 
-  /* Interaction */
-  --link: var(--printing-ink); /* A02: links are ink, underlined */
-  --link-hover: var(--admin-red-deep);
-  --focus: var(--printing-ink);
+  /* Interaction: cobalt */
+  --link: var(--cobalt);
+  --link-hover: var(--cobalt-deep);
+  --focus: var(--cobalt);
+  --select: var(--cobalt); /* pressed toggles, primary buttons, checkbox ticks */
+  --select-soft: var(--light-blue); /* a chosen option's fill */
 
   /* Feedback */
-  --notice-bg: #efe6d2;
+  --notice-bg: #eef1f5;
   --notice-border: var(--folder-edge);
   --warning-bg: #f2e3c4;
   --warning-ink: #5b3d0a; /* 8.4:1 on warning-bg */
@@ -60,8 +67,8 @@
   --stamp-neutral: var(--ink-muted);
 
   /* Help Mode marginalia (Figma: Help Mode v1, 09.3 Components).
-     A manila slip; the kicker and its color name the kind (no side rule). */
-  --help-bg: #f0e3bf; /* Figma admin/manila-soft */
+     A pale slip; the kicker and its color name the kind (no side rule). */
+  --help-bg: #eef3fb; /* a pale blue slip, lighter than a chosen option */
   --help-border: var(--admin-red);
   --help-ink: var(--printing-ink);
   --help-margin-w: 22rem;
@@ -80,12 +87,14 @@
 
   /*
    * Legislative figures. Party and vote are separate systems: party uses the
-   * conventional blue and red, both solid; votes never use red or blue. Vote
+   * conventional blue and red, both solid; votes never use red or blue. The
+   * Democratic blue is a lighter sky blue, kept apart from the interface's
+   * cobalt (which marks navigation and selection, never a party). Vote
    * categories also have their own fill patterns. Party is never shown by color
    * alone: legends, seat labels, the details panel and member tables name it.
    * All are 3:1 or better against paper (non-text contrast).
    */
-  --party-dem: #2b5b8f; /* 6.2:1 */
+  --party-dem: #2e86c1; /* 3.8:1 (fills only); an azure, lighter and greener than cobalt (hue 204 vs 220) so party never reads as interface */
   --party-rep: #b43a35; /* 5.1:1; solid, same weight as Democratic */
   --party-other: #6a4f7a; /* 6.1:1 */
   --vote-yea: var(--institutional-green); /* 6.8:1 */
@@ -108,6 +117,8 @@
   --font-sans: var(--font-sans-face, "Inter"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-serif: var(--font-serif-face, "Source Serif 4"), Georgia, "Times New Roman", serif;
   --font-document: var(--font-serif);
+  /* IBM Plex Mono: the three core navigation tabs only (.folder-tab). Nothing else uses it. */
+  --font-nav: var(--font-mono-face, "IBM Plex Mono"), Menlo, Consolas, monospace;
 
   /*
    * Type: four sizes and nothing else (docs/design-system.md "Type"). rem, so every size follows browser zoom
@@ -223,6 +234,9 @@
   --color-rule-strong: var(--rule-strong);
   --color-control: var(--control-border);
   --color-link: var(--link);
+  --color-cobalt: var(--cobalt);
+  --color-select: var(--select);
+  --color-select-soft: var(--select-soft);
   --color-accent: var(--admin-red);
   --color-accent-deep: var(--admin-red-deep);
   --color-green: var(--institutional-green);
@@ -364,7 +378,7 @@
     cursor: pointer;
   }
   ::selection {
-    background: var(--manila);
+    background: var(--light-blue);
     color: var(--ink);
   }
 }
@@ -517,25 +531,26 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--select);
     border-radius: 0;
     padding: 0.5rem 1.25rem;
     font-size: var(--font-size-body);
     font-weight: 600;
     line-height: var(--line-height-body);
     text-decoration: none;
-    background: var(--ink);
+    background: var(--select);
     color: var(--ink-inverse);
   }
   .button:hover {
-    background: var(--admin-red-deep);
-    border-color: var(--admin-red-deep);
+    background: var(--cobalt-deep);
+    border-color: var(--cobalt-deep);
   }
   .button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
   .button-secondary {
+    border-color: var(--ink);
     background: var(--paper);
     color: var(--ink);
   }
@@ -629,7 +644,7 @@ html[data-help="on"] .help-off-only {
 
 
 /* ---- Help Mode slips (Figma 09.3) ------------------------------------- */
-/* Help note (Figma 68:2350, without its side rule): a manila-soft slip, 12/16/14
+/* Help note (Figma 68:2350, without its side rule): a pale blue slip, 12/16/14
    padding, 6px between lines; the kind is stated by the kicker and its color.
    Design rule: no accent bars, thick side borders or colored strips anywhere. */
 .help-note {
@@ -895,8 +910,8 @@ body { container: page / inline-size; }
   text-decoration-thickness: 2px;
   text-underline-offset: 0.12em;
 }
-/* "For you": the one line that says why a story is in the reader's edition. A manila underline marks it,
-   with the words "For you" as the label, so it never depends on color. */
+/* "For you": the one line that says why a story is in the reader's edition, labelled in words in secondary ink,
+   so it never depends on color. */
 .for-you__label {
   font-weight: 600;
   color: var(--kraft);
@@ -931,6 +946,65 @@ body { container: page / inline-size; }
   .disclosure > summary::before { transition: transform 120ms ease-out; }
 }
 
+/* ---- Core navigation: folder tabs (components/a02/folder-tabs.tsx) ---------------------------------------------
+   For you, All bills and Legislature as folder tabs on a light-blue band, with Chrome-like curves: rounded upper
+   corners, and the open tab flows into the page through concave curves at its feet. Closed tabs are a shade deeper
+   than the band; the open tab is the page's own paper, its label cobalt and semibold, so the open tab is marked by
+   shape, weight and colour, never colour alone. Set in IBM Plex Mono, the only place it is used. Flat: no shadow,
+   gradient or icon (the feet are shaped with a mask). */
+.folder-tabs { background: var(--folder-band); border-bottom: 1px solid var(--folder-edge); }
+/* The gap is wider than a foot (0.625rem), so the open tab's curves never overlap its neighbours. */
+.folder-tabs__list { display: flex; align-items: flex-end; gap: 1rem; }
+.folder-tab {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.625rem 0.625rem 0 0;
+  background: color-mix(in srgb, var(--cobalt) 7%, var(--light-blue));
+  color: var(--ink-muted);
+  font-family: var(--font-nav);
+  font-size: var(--font-size-body);
+  font-weight: 400;
+  line-height: var(--line-height-body);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.folder-tab:hover { background: color-mix(in srgb, var(--paper) 60%, var(--light-blue)); color: var(--ink); }
+.folder-tab[aria-current="page"] {
+  margin-bottom: -1px; /* covers the band's edge, so the tab and the page are one sheet */
+  padding-bottom: calc(0.5rem + 1px);
+  background: var(--paper);
+  color: var(--cobalt);
+  font-weight: 600;
+}
+.folder-tab[aria-current="page"]::before,
+.folder-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--paper);
+}
+.folder-tab[aria-current="page"]::before {
+  left: -0.625rem;
+  mask: radial-gradient(circle at 0 0, transparent 0.625rem, #000 calc(0.625rem + 0.5px));
+}
+.folder-tab[aria-current="page"]::after {
+  right: -0.625rem;
+  mask: radial-gradient(circle at 100% 0, transparent 0.625rem, #000 calc(0.625rem + 0.5px));
+}
+/* Phones: the folder bar names the open tab, and its menu lists the three, in the same face. */
+.folder-bar__current,
+.folder-bar__tab { font-family: var(--font-nav); }
+@media (forced-colors: active) {
+  .folder-tab { border: 1px solid CanvasText; border-bottom: 0; }
+  .folder-tab[aria-current="page"]::before,
+  .folder-tab[aria-current="page"]::after { display: none; }
+}
+
 /* ---- For you: the interests and the bills they choose ------------------------------------------------------------
    Modelled on All bills: the controls in plain sight above their results, which change as you tick. Nothing to
    submit. One page, one scroll: no sticky or separately scrolling columns.
@@ -950,7 +1024,7 @@ body { container: page / inline-size; }
 /* The interests (components/edition/preference-rail.tsx, lib/impact/areas.ts). Four areas with one structure: a
    title, then named groups of options; a field's jobs are listed under it. Every option is a native checkbox and its
    words: no border, no button shape, no rules between areas. A chosen option is marked twice: the ticked box and a
-   quiet manila fill (the box alone in forced colors, with an outline). Phones list the areas one after another;
+   quiet light-blue fill (the box alone in forced colors, with an outline). Phones list the areas one after another;
    tablets set them two by two; desktop in four equal columns, which land on the page grid's lines. Under the
    options: Clear all, Remember, the privacy line and the page's one statement of coverage. */
 .prefs { display: grid; row-gap: 2rem; min-width: 0; }
@@ -980,11 +1054,11 @@ body { container: page / inline-size; }
   height: 1.125rem;
   flex-shrink: 0;
   margin: 0.125rem 0 0;
-  accent-color: var(--ink);
+  accent-color: var(--select);
   cursor: pointer;
 }
-.prefs__option:hover { background: color-mix(in srgb, var(--manila) 22%, var(--paper)); }
-.prefs__option:has(input:checked) { background: color-mix(in srgb, var(--manila) 55%, var(--paper)); }
+.prefs__option:hover { background: color-mix(in srgb, var(--select-soft) 45%, var(--paper)); }
+.prefs__option:has(input:checked) { background: var(--select-soft); }
 .prefs__option input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .prefs__foot { display: grid; row-gap: 1rem; align-content: start; min-width: 0; }
 .prefs__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }

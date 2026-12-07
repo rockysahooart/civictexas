@@ -7,45 +7,46 @@ import taxonomy from "../src/lib/impact/taxonomy.json";
 // and the only data request (/api/edition) carries no parameters.
 const KEY = "texcivic.edition.v1";
 
-// The preference panel: two tab lists of categories (life, work) and one stage showing the open category's options.
+// The interests: every option is a checkbox in plain sight, in three sections, "Your life", "Your industry" and
+// "Your job". No tabs, tray or submit; the bills change as you tick, as on All bills.
 type Raw = { label: string; options?: { label: string }[]; occupations?: { label: string }[] };
 const FACETS = prefs.facets as Raw[];
 const FIELDS = prefs.industries as Raw[];
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const tab = (page: Page, kind: "life" | "work", label: string) =>
-  page.getByRole("tablist", { name: kind === "life" ? "Your life" : "Your work" }).getByRole("tab", { name: new RegExp(`^${escape(label)}`) });
-const stage = (page: Page) => page.locator('#edition-chooser [role="tabpanel"][data-active="true"]');
+const OPTIONS = FACETS.flatMap((f) => f.options!).length + FIELDS.length + FIELDS.flatMap((f) => f.occupations!).length;
+const chooser = (page: Page) => page.locator("#edition-chooser");
+const part = (page: Page, name: "Your life" | "Your industry" | "Your job") => chooser(page).getByRole("group", { name, exact: true });
+/** The interest boxes only, not "Remember on this device". */
+const boxes = (page: Page) => chooser(page).locator(".prefs__part").getByRole("checkbox");
 
-/** Opens the category an option belongs to, and returns the option's checkbox. A field's own box is "I work in this field". */
-async function option(page: Page, label: string) {
-  const facet = FACETS.find((f) => f.options!.some((o) => o.label === label));
-  if (facet) {
-    await tab(page, "life", facet.label).click();
-    return stage(page).getByRole("checkbox", { name: label, exact: true });
-  }
-  const field = FIELDS.find((f) => f.label === label || f.occupations!.some((o) => o.label === label));
+/** An option's checkbox. A job's name also says its field, e.g. "Nurse (health care)". */
+function option(page: Page, label: string) {
+  if (FACETS.some((f) => f.options!.some((o) => o.label === label)))
+    return part(page, "Your life").getByRole("checkbox", { name: label, exact: true });
+  if (FIELDS.some((f) => f.label === label)) return part(page, "Your industry").getByRole("checkbox", { name: label, exact: true });
+  const field = FIELDS.find((f) => f.occupations!.some((o) => o.label === label));
   if (!field) throw new Error(`No option named ${label}`);
-  await tab(page, "work", field.label).click();
-  return stage(page).getByRole("checkbox", { name: field.label === label ? "I work in this field" : label, exact: true });
+  return part(page, "Your job").getByRole("checkbox", { name: `${label} (${field.label.toLowerCase()})`, exact: true });
 }
 
 const lede = (page: Page) => page.locator("#your-edition-lede");
 
 async function ready(page: Page) {
-  await expect(stage(page).getByRole("checkbox").first()).toBeVisible();
+  await expect(chooser(page).getByRole("checkbox").first()).toBeAttached();
 }
 
 test.describe("first visit", () => {
-  test("shows the public edition at once and the choices open, with nothing chosen", async ({ page }) => {
+  test("shows the public edition at once and every option in plain sight, with nothing chosen", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("What bills in the Texas Legislature could mean for you");
     await expect(page.locator("#texas article").first()).toBeVisible();
-    await expect(page.locator("#your-edition-heading")).toHaveText("Choose what applies to you");
-    // Every category is a tab, and the first one's options are open.
-    await expect(page.getByRole("tablist", { name: "Your life" }).getByRole("tab")).toHaveCount(FACETS.length);
-    await expect(page.getByRole("tablist", { name: "Your work" }).getByRole("tab")).toHaveCount(FIELDS.length);
-    await expect(tab(page, "life", FACETS[0].label)).toHaveAttribute("aria-selected", "true");
-    await ready(page);
+    await expect(page.locator("#your-edition-heading")).toHaveText("For you");
+    await expect(lede(page)).toHaveText("Tick anything that fits. The bills relevant to you appear as you go.");
+    // Every option is a checkbox on the page, each group named; nothing to open first and nothing to submit.
+    await expect(boxes(page)).toHaveCount(OPTIONS);
+    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(0);
+    for (const f of FACETS) await expect(part(page, "Your life").getByRole("group", { name: f.label, exact: true })).toBeVisible();
+    await expect(chooser(page).getByRole("tab")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Done|Save|Apply|Show results|Change your interests/ })).toHaveCount(0);
     await expect(page.locator("#your-life, #your-work, #new-proposals, #since-last-visit")).toHaveCount(0);
     // Laws taking effect: dates from the official record only; proposals' dates are marked "if passed".
     await expect(page.locator("#taking-effect")).toContainText(/If passed|No new laws are set to take effect soon/);
@@ -59,15 +60,13 @@ test.describe("personalization", () => {
     await page.goto("/");
     await ready(page);
     const url = page.url();
-    await (await option(page, "I rent")).check();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For you");
-    await expect(lede(page)).toContainText("someone who rents");
+    await option(page, "I rent").check();
+    await expect(lede(page)).toHaveText(/^\d+\sbills?\s(is|are)\srelevant\sto\swhat\syou\schose\./);
     await expect(page.locator("#your-life")).toBeVisible();
-    // The category shows how many of its options are chosen, and the tray lists the choice.
-    await expect(tab(page, "life", "Home")).toHaveAccessibleName("Home 1 chosen");
-    await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveAccessibleName("Remove I rent");
-    await (await option(page, "Raising children")).check();
-    await expect(lede(page)).toContainText("someone who rents and is raising children");
+    // The ticked box is the record of the choice; Clear all counts them.
+    await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
+    await option(page, "Raising children").check();
+    await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
     expect(page.url()).toBe(url);
     const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
     expect(stored.choices).toEqual(["renter", "parent"]);
@@ -95,17 +94,9 @@ test.describe("personalization", () => {
     const work = page.locator("#your-work");
     await expect(work.locator("article").first()).toBeVisible();
     await expect(work.locator(".why-for-you").first()).toContainText("What this means for you");
-    await expect(lede(page)).toContainText("someone who is a nurse");
-    // The panel opens on the category that holds the choice; the token names the job and its field.
-    await expect(tab(page, "work", "Health care")).toHaveAttribute("aria-selected", "true");
-    await expect(stage(page).getByRole("checkbox", { name: "Nurse", exact: true })).toBeChecked();
-    await expect(page.getByRole("list", { name: "What you chose" })).toContainText("Nurse (health care)");
-    // A closed category draws nothing, not even the check mark of a chosen option.
-    await tab(page, "life", "Home").click();
-    const leaks = await page.locator('.prefs__panel[data-active="false"] *').evaluateAll((els) =>
-      els.filter((e) => getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none").length,
-    );
-    expect(leaks).toBe(0);
+    // The job's box is ticked, and its name says the field.
+    await expect(option(page, "Nurse")).toBeChecked();
+    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(1);
   });
 
   test("every choice either shows cited stories or says plainly that nothing is analyzed yet", async ({ page }) => {
@@ -116,7 +107,7 @@ test.describe("personalization", () => {
     const fields = FIELDS.map((f) => ({ name: f.label, section: "#your-work" }));
     expect(life.length + fields.length).toBeGreaterThanOrEqual(36);
     for (const { name, section } of [...life, ...fields]) {
-      await (await option(page, name)).check();
+      await option(page, name).check();
       await expect(page.locator(section), name).toBeVisible();
       const heading = await page.locator(`${section}-heading`).innerText();
       const n = Number(heading.match(/(\d+)\s*bills?$/)?.[1] ?? 0);
@@ -186,7 +177,7 @@ test("all 23 categories have a choice, and each shows at least three bills with 
 });
 
 test.describe("returning visitor", () => {
-  test("keeps choices in a tray of removable tokens, and shows developments since the last visit", async ({ page }) => {
+  test("finds the choices ticked where they were left, and shows developments since the last visit", async ({ page }) => {
     await page.addInitScript(
       (k) => {
         if (!sessionStorage.getItem("seeded")) {
@@ -197,10 +188,9 @@ test.describe("returning visitor", () => {
       KEY,
     );
     await page.goto("/");
-    await expect(lede(page)).toContainText("someone who has a child in school and is raising children");
-    await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveCount(2);
-    // On a desktop the categories stay open beside the tray; there is nothing to submit.
-    await expect(tab(page, "life", "School")).toHaveAccessibleName("School 1 chosen");
+    await expect(option(page, "A K–12 student in the family")).toBeChecked();
+    await expect(option(page, "Raising children")).toBeChecked();
+    await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Done|Save|Apply/ })).toHaveCount(0);
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
     // Today's visit is recorded for next time; a reload keeps this visit's "since".
@@ -208,10 +198,10 @@ test.describe("returning visitor", () => {
     expect(stored.lastVisit).not.toBe("2026-11-01");
     await page.reload();
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
-    // Removing a chip edits the choices in place.
-    await page.getByRole("button", { name: /Raising children/ }).click();
-    await expect(lede(page)).not.toContainText("raising children");
-    await expect(lede(page)).toContainText("someone who has a child in school");
+    // Unticking edits the choices in place.
+    await option(page, "Raising children").uncheck();
+    await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
+    expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!).choices).toEqual(["k12"]);
   });
 
   test("Clear all clears everything; unticking Remember keeps choices only in this tab", async ({ page }) => {
@@ -224,17 +214,20 @@ test.describe("returning visitor", () => {
     await page.goto("/");
     await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
-    await expect(lede(page)).toContainText("someone who rents");
+    await expect(option(page, "I rent")).toBeChecked();
     await page.getByRole("button", { name: "Clear all" }).click();
-    await expect(page.locator("#your-edition-heading")).toHaveText("Choose what applies to you");
+    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expect(option(page, "I rent")).not.toBeChecked();
+    await expect(lede(page)).toHaveText("Tick anything that fits. The bills relevant to you appear as you go.");
+    await expect(page.locator("#your-life")).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 
   test("a stale or tampered stored value can't select anything unknown", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: "x" })), KEY);
     await page.goto("/");
-    await expect(lede(page)).toContainText("someone who rents");
-    await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveCount(1);
+    await expect(option(page, "I rent")).toBeChecked();
+    await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
   });
 });
 
@@ -251,70 +244,70 @@ test("network failure: an error with Try again, and the retry succeeds", async (
   await expect(page.locator("#your-life")).toBeVisible();
 });
 
-test("keyboard: arrow keys move between categories, Tab reaches the options, Space sets them", async ({ page }) => {
+test("keyboard: Tab moves from box to box in reading order, Space ticks, and nothing moves", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  // Each list of categories is one Tab stop; the arrow keys move within it and open each category.
-  await tab(page, "life", "Home").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(tab(page, "life", "Work")).toBeFocused();
-  await expect(tab(page, "life", "Work")).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("End");
-  await expect(tab(page, "life", FACETS.at(-1)!.label)).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(tab(page, "life", "Home")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(tab(page, "work", FIELDS[0].label)).toBeFocused();
-  await page.keyboard.press("Tab");
-  const box = stage(page).getByRole("checkbox", { name: "I rent", exact: true });
-  await expect(box).toBeFocused();
+  const rent = option(page, "I rent");
+  await rent.focus();
+  const before = await page.evaluate(() => scrollY);
+  const box = (await chooser(page).locator("label.prefs__option").first().boundingBox())!;
   await page.keyboard.press("Space");
-  await expect(box).toBeChecked();
-  await expect(lede(page)).toContainText("someone who rents");
-  await expect(tab(page, "life", "Home")).toHaveAccessibleName("Home 1 chosen");
+  await expect(rent).toBeChecked();
+  await expect(page.locator("#your-life")).toBeVisible();
+  // Focus stays on the box, the page doesn't scroll and the box doesn't move.
+  await expect(rent).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  expect((await chooser(page).locator("label.prefs__option").first().boundingBox())!.y).toBeCloseTo(box.y, 0);
   await page.keyboard.press("Tab");
-  await expect(stage(page).getByRole("checkbox", { name: "I own a home", exact: true })).toBeFocused();
+  await expect(option(page, "I own a home")).toBeFocused();
+  // The focused box shows a focus ring.
+  const ring = await option(page, "I own a home").evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(ring).toBe("solid");
 });
 
-test.describe("panel layout", () => {
+test.describe("layout", () => {
   for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
-    test(`at ${width}×${height} every category is in the first screen, and the options keep one size`, async ({ page }) => {
+    test(`at ${width}×${height} the interests and the bills they choose are in view together`, async ({ page }) => {
       await page.setViewportSize({ width, height });
+      await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
       await page.goto("/");
-      await ready(page);
-      const tabs = page.locator('#edition-chooser [role="tab"]');
-      expect(await tabs.count()).toBe(FACETS.length + FIELDS.length);
-      for (const t of await tabs.all()) {
-        const box = (await t.boundingBox())!;
-        expect(box.y + box.height, await t.innerText()).toBeLessThanOrEqual(height);
-      }
-      // The panel, from its heading to the end of the tray, fits in one screen.
-      const top = (await page.locator("#your-edition-heading").boundingBox())!.y;
-      const tray = (await page.locator(".prefs__tray").boundingBox())!;
-      const stageBox = (await page.locator(".prefs__stage").boundingBox())!;
-      expect(Math.max(tray.y + tray.height, stageBox.y + stageBox.height) - top).toBeLessThanOrEqual(height);
-      // Opening another category changes neither the stage's size nor the page's height.
-      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (const label of ["Health care", "Also"]) {
-        await tab(page, "life", label).click();
-        expect((await page.locator(".prefs__stage").boundingBox())!.height).toBe(stageBox.height);
-      }
-      await tab(page, "work", "Health care").click();
-      expect((await page.locator(".prefs__stage").boundingBox())!.height).toBe(stageBox.height);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(pageHeight);
+      await expect(page.locator("#your-life article").first()).toBeVisible();
+      await page.locator("#your-edition").evaluate((el) => el.scrollIntoView());
+      const rail = (await page.locator("#your-edition").boundingBox())!;
+      const results = (await page.locator("#your-life-heading").boundingBox())!;
+      // Side by side: the bills in the columns right of the interests, both starting in this screen.
+      expect(results.x).toBeGreaterThan(rail.x + rail.width);
+      expect(results.y + results.height).toBeLessThanOrEqual(height);
+      await expect(option(page, "I rent")).toBeInViewport();
+      // The interests stay in view while the bills scroll by; a long list scrolls inside its column.
+      await page.mouse.move(results.x + 10, results.y + 10);
+      await page.mouse.wheel(0, 1600);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+      const after = (await page.locator("#your-edition").boundingBox())!;
+      expect(after.y).toBeGreaterThanOrEqual(0);
+      expect(after.y + after.height).toBeLessThanOrEqual(height);
+      // Ticking another box changes the bills, not the interests: the box stays where it was on the screen.
+      const at = (await option(page, "I own a home").locator("xpath=..").boundingBox())!;
+      await option(page, "I own a home").check();
+      await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
+      expect((await option(page, "I own a home").locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
+      await expect(option(page, "I own a home")).toBeFocused();
     });
   }
 
-  test("on a phone a returning visitor sees the tray, and the categories open on request", async ({ page }) => {
+  test("on a phone the interests are one plain list, and one tap reaches the bills", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
     await page.goto("/");
-    await expect(lede(page)).toContainText("someone who rents");
-    await expect(page.getByRole("list", { name: "What you chose" }).getByRole("button")).toHaveCount(1);
-    await expect(page.getByRole("tablist", { name: "Your life" })).toBeHidden();
-    await page.getByRole("button", { name: "Change your interests" }).click();
-    await expect(page.getByRole("tablist", { name: "Your life" })).toBeVisible();
-    await expect(stage(page).getByRole("checkbox", { name: "I rent", exact: true })).toBeChecked();
+    await expect(page.locator("#your-life article").first()).toBeVisible();
+    // One option a line, every one the column's width, no box around it.
+    const rows = chooser(page).locator("label.prefs__option");
+    const widths = new Set(await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width))));
+    expect(widths.size).toBe(1);
+    expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.getByRole("link", { name: "See them" }).click();
+    await expect(page.locator("#your-life-heading")).toBeInViewport();
   });
 });
 

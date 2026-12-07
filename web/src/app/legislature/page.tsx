@@ -127,7 +127,8 @@ export default async function LegislaturePage({
               ))}
             </nav>
           )}
-          <p className="text-sm text-ink-muted">
+          {/* Desktop: the record date sits with the page head it qualifies, not a section's distance below it. */}
+          <p className="text-sm text-ink-muted lg:-mt-12">
             {current.name}. Members last checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}.
             {comps.length === 1 && " Members of the 90th Legislature will be added after they take office in January 2027."}
             {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}

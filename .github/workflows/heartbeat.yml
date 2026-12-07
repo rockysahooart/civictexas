@@ -1,0 +1,52 @@
+name: Heartbeat
+
+# Runs the freshness watchdog every 30 minutes without depending on GitHub's cron, which drops most scheduled
+# runs for this repository: on Dec. 6-7, 2026 about 2 of 8 sync slots and 2 of 48 watchdog slots a day ran.
+#
+# Each heartbeat starts the watchdog (which starts a sync when one is due), waits 30 minutes, then starts the next
+# heartbeat with workflow_dispatch, an event GitHub delivers reliably. Only one chain runs: a new heartbeat cancels
+# one that is waiting. If the chain ever stops, it is restarted by the watchdog (after every sync, and on its own
+# best-effort schedule), by the best-effort cron below, or by an external scheduler (docs/sync-reliability.md).
+#
+# Costs nothing: Actions minutes are free for public repositories. Reads and writes no data itself, and never
+# starts summary generation.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */2 * * *" # best effort: only restarts the chain if it has stopped
+
+permissions:
+  contents: read
+  actions: write # start the watchdog and the next heartbeat
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: true
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INTERVAL_SECONDS: "1800"
+    steps:
+      - name: Start the watchdog
+        run: |
+          for attempt in 1 2 3; do
+            gh workflow run watchdog.yml && exit 0
+            sleep $((attempt * 15))
+          done
+          echo "::warning::could not start the watchdog; the next heartbeat will try again"
+      - name: Wait
+        run: sleep "$INTERVAL_SECONDS"
+      - name: Start the next heartbeat
+        run: |
+          for attempt in 1 2 3 4 5; do
+            gh workflow run heartbeat.yml && exit 0
+            sleep $((attempt * 20))
+          done
+          echo "::error::could not start the next heartbeat; the watchdog or cron will restart the chain"
+          exit 1

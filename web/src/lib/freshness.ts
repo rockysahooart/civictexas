@@ -49,3 +49,27 @@ export function parseUpstreamCursor(cursor: string | null | undefined): Date | n
   }
   return new Date(guess + 6 * 3_600_000);
 }
+
+/** Hours without a published change after which the Legislature counts as quiet (matches the watchdog). */
+export const UPSTREAM_QUIET_AFTER_HOURS = 36;
+
+/**
+ * Why a session's records look the way they do, so a delayed check on our side is never confused with the
+ * Legislature not publishing anything new:
+ * - "delayed": our last successful check is older than COVERAGE.staleAfterHours.
+ * - "quiet": we checked recently, and the Legislature's latest published change is older than
+ *   UPSTREAM_QUIET_AFTER_HOURS. Records are current; there is simply nothing new.
+ * - "current": checked recently, with recent official changes (or no change index to compare).
+ * - "final": the session ended; its records no longer change.
+ */
+export function sessionUpdateState(
+  input: { checkedAt: Date | string | null; upstreamCursor: string | null; sessionEndDate: string | null },
+  now = new Date(),
+): "delayed" | "quiet" | "current" | "final" {
+  const { stale, final } = recordFreshness({ billSyncedAt: null, sessionCheckedAt: input.checkedAt, sessionEndDate: input.sessionEndDate }, now);
+  if (final) return "final";
+  if (stale) return "delayed";
+  const upstream = parseUpstreamCursor(input.upstreamCursor);
+  if (upstream && now.getTime() - upstream.getTime() > UPSTREAM_QUIET_AFTER_HOURS * 3_600_000) return "quiet";
+  return "current";
+}

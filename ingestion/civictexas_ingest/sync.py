@@ -38,7 +38,7 @@ progress_log = logging.getLogger(__name__ + ".progress")
 
 @dataclass
 class SyncResult:
-    run_id: str
+    run_id: Optional[str]  # None when another sync of the session was already running
     status: str
     seen: int = 0
     changed: int = 0
@@ -91,7 +91,10 @@ def sync_bills(conn: psycopg.Connection, provider: LegislativeProvider, session_
     session_end = db.ensure_session(conn, session_id)
     conn.commit()
     db.close_stale_runs(conn, provider.source_id, session_id)
-    run_id = db.start_run(conn, provider.source_id, session_id, mode)
+    run_id = db.claim_run(conn, provider.source_id, session_id, mode)
+    if run_id is None:
+        log.warning("another sync of %s is running; not starting a second", session_id)
+        return SyncResult(run_id=None, status="already_running", conn=conn)
     result = SyncResult(run_id=run_id, status="running")
     recent = db.recently_synced(conn, session_id, resume_within_hours) if resume_within_hours > 0 else set()
     total = len(refs) if isinstance(refs, (list, tuple)) else None

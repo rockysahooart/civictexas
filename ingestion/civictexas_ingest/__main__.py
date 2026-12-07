@@ -19,6 +19,9 @@ from .models import BillRef
 from .providers.tlc_ftp import TlcFtpProvider, parse_bill_id
 from .sync import should_skip, sync_bills
 
+# Exit status when another sync of the same session is running (EX_TEMPFAIL): not an error, nothing done.
+ALREADY_RUNNING = 75
+
 SAMPLE_FILE = Path(__file__).resolve().parent.parent / "sample_bills.json"
 
 
@@ -75,6 +78,11 @@ def main(argv=None) -> int:
         return _recover(args, config, provider, fetcher)
 
     with db.connect(config.database_url) as conn:
+        # Checked before listing changes, so a second start costs no requests to the Legislature's server.
+        # sync_bills checks again atomically when it claims the run.
+        if db.running_run(conn, provider.source_id, args.session):
+            print(f"Not starting {args.session}: another sync of this session is running.")
+            return ALREADY_RUNNING
         if args.mode == "incremental" and not args.force and \
                 should_skip(conn, provider, args.session, config.min_sync_interval_minutes):
             print(f"Skipping {args.session}: last successful sync was under "
@@ -108,6 +116,9 @@ def main(argv=None) -> int:
         if result.conn is not None and result.conn is not conn:
             result.conn.close()
 
+    if result.status == "already_running":
+        print(f"Not starting {args.session}: another sync of this session started first.")
+        return ALREADY_RUNNING
     print(f"{args.session} {mode}: {result.status} - {result.seen} seen, {result.changed} changed, "
           f"{result.documents_added} documents added, {len(result.errors)} errors, "
           f"{result.skipped_recent} skipped as recently synced, {result.reconnects} reconnects, "

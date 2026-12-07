@@ -50,7 +50,7 @@ test.describe("freshness notices on a disposable database", () => {
     await expect(notice).toBeVisible();
     await expect(notice).toContainText("we aim to check every three hours");
     await page.goto(`${WRITE}/transparency#sync`);
-    await expect(page.getByText(/overdue; a catch-up check is scheduled/).first()).toBeVisible();
+    await expect(page.getByText(/our check is delayed; a catch-up check is scheduled/).first()).toBeVisible();
   });
 
   test("an unchanged bill is current when its session was checked recently", async ({ page }) => {

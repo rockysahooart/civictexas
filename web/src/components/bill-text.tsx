@@ -29,7 +29,7 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
           <ol className="flex flex-wrap gap-1.5">
             {sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="meta inline-flex min-h-11 items-center border border-control bg-surface px-2.5 no-underline hover:bg-folder">
+                <a href={`#${s.id}`} className="meta inline-flex min-h-11 items-center border border-rule-dashed px-2.5 no-underline hover:border-ink">
                   {s.label}
                 </a>
               </li>
@@ -38,12 +38,12 @@ export function BillText({ text, officialUrl }: { text: string; officialUrl: str
         </HelpPanel>
       )}
       <div
-        className="ledger max-h-[75vh] overflow-auto border border-rule-strong bg-surface px-4 py-5 shadow-[4px_4px_0_var(--surface-sunken)] sm:px-8"
+        className="max-h-[75vh] overflow-auto border-y border-ink bg-surface px-4 py-6 sm:px-8"
         tabIndex={0}
         role="region"
         aria-label="Official bill text"
       >
-        <div className="mx-auto max-w-[72ch] font-document text-[length:var(--text-document)] leading-[1.55] break-words whitespace-pre-wrap">
+        <div className="mx-auto max-w-[72ch] font-document text-[length:var(--text-document)] leading-[1.6] break-words whitespace-pre-wrap">
           {segments.map((segment, i) =>
             segment.kind === "anchor" ? (
               <span key={i} id={segment.id} className="scroll-mt-4" />

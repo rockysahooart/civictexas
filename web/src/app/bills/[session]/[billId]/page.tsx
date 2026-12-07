@@ -223,7 +223,7 @@ export default async function BillDetailPage({
     { id: "record", label: "The record", part: "E" },
   ];
 
-  // Row 1 of the record sheet: the record's facts, each a mono label over its value.
+  // Row 1 of the record sheet: the record's facts, each a label over its value.
   const recordFacts = [
     { label: "Session", value: bill.session_name },
     { label: "Measure", value: `${chamberName} ${isJointResolution(bill.bill_type) ? "joint resolution" : isBillLike ? "bill" : "resolution"}` },
@@ -248,19 +248,19 @@ export default async function BillDetailPage({
             {recordFacts.map((f) => (
               <div key={f.label} className="record-sheet__cell">
                 <dt className="type-label text-ink-muted">{f.label}</dt>
-                <dd className="font-meta text-sm leading-normal">{f.value}</dd>
+                <dd className="tabular-nums text-sm leading-normal">{f.value}</dd>
               </div>
             ))}
           </dl>
           <div className="record-sheet__row record-sheet__row--id">
-            <div className="record-sheet__cell gap-2 p-5 sm:p-6">
+            <div className="record-sheet__cell gap-2 py-6">
               <p className="type-label text-ink-muted">Identifier</p>
               <h1 className="type-identifier whitespace-nowrap">
                 {bill.identifier}
                 <span className="sr-only">, {bill.session_name}</span>
               </h1>
             </div>
-            <div className="record-sheet__cell gap-2.5 p-5 sm:p-6">
+            <div className="record-sheet__cell gap-2.5 py-6">
               <p className="type-label text-ink-muted">
                 {citedAs ? (
                   "Short title · stated in the bill text"
@@ -291,7 +291,7 @@ export default async function BillDetailPage({
         <div className="help-only doc-section__margin">
           <HelpNote id="term.caption" />
           {/* The "Official record" slip: where the record lives and when we last checked it. */}
-          <dl className="space-y-[var(--space-line)] border border-ink bg-surface px-4 pt-3 pb-3.5 text-sm">
+          <dl className="space-y-[var(--space-line)] border-t border-ink pt-3 text-sm">
             <dt className="type-label text-ink-muted">Official record</dt>
             <dd>
               <a href={bill.official_url} className="link">
@@ -372,7 +372,7 @@ export default async function BillDetailPage({
                 {statutes.map((c) => (
                   <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
                     <dt className="text-sm">{c.code}</dt>
-                    <dd className="min-w-0 space-y-1 font-meta text-sm leading-relaxed [overflow-wrap:anywhere]">
+                    <dd className="min-w-0 space-y-1 tabular-nums text-sm leading-relaxed [overflow-wrap:anywhere]">
                       <StatuteUnits verb="Amends" units={c.amended} />
                       <StatuteUnits verb="Repeals" units={c.repealed} />
                     </dd>
@@ -422,22 +422,17 @@ export default async function BillDetailPage({
             </HelpNote>
           }
         >
-          {/* A02 Case record sheet, status row: the rubber stamp set slightly askew, then
-              the date, what the status means, the answer to "is it in effect?", the stage
-              checkboxes and the latest official action. */}
-          <div className="record-sheet flex flex-col gap-6 p-5 sm:flex-row sm:gap-8 sm:p-6">
+          {/* A02 Case record sheet, status row: the stamp, then the date, what the status
+              means, the answer to "is it in effect?", the stage checkboxes and the latest
+              official action. Open: rules above and below, no box inside a box. */}
+          <div className="record-sheet flex flex-col gap-6 py-6 sm:flex-row sm:gap-8">
             <div className="shrink-0 pt-1">
-              <StatusStamp status={bill.status} size="lg" className="-rotate-3" />
+              <StatusStamp status={bill.status} size="lg" />
             </div>
             <div className="min-w-0 space-y-3">
               {bill.status_date && <p className="type-label text-ink-muted">As of {formatDate(bill.status_date)}</p>}
               <p className="text-sm leading-normal">{statusExplanation(bill.status, bill.bill_type)}</p>
-              <div
-                className={cn(
-                  "space-y-1 border px-4 pt-3 pb-3.5",
-                  guidance.standing === "enacted" ? "border-green" : guidance.standing === "not_enacted" ? "border-accent" : "border-rule-dashed",
-                )}
-              >
+              <div className="space-y-1 pt-1">
                 {isBillLike && (
                   <p
                     className={cn(
@@ -521,7 +516,7 @@ export default async function BillDetailPage({
       {/* The secondary disclosure area: the same ruled index on every bill. Rules belong
           here, where they separate dense records; each part opens on its own. */}
       {/* Part E, the supporting record: deliberately quieter than the four questions.
-          A02's black part bar heads it; each part below opens on its own. */}
+          A part rule and label head it; each part below opens on its own. */}
       <section id="record" aria-labelledby="record-heading" className="doc-section doc-section--record">
         <div className="doc-section__head">
           <h2 id="record-heading" className="part-bar">

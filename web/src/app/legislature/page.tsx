@@ -156,19 +156,19 @@ export default async function LegislaturePage({
                         .map((p) => (
                           <div key={p}>
                             <dt className="text-ink-muted">{p}</dt>
-                            <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{parties[p]}</dd>
+                            <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{parties[p]}</dd>
                           </div>
                         ))}
                       {unmatched > 0 && (
                         <div>
                           <dt className="text-ink-muted">Party not matched</dt>
-                          <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{unmatched}</dd>
+                          <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{unmatched}</dd>
                         </div>
                       )}
                       {recorded < total && (
                         <div>
                           <dt className="text-ink-muted">No member record</dt>
-                          <dd className="font-meta text-[length:var(--text-section)] leading-none tracking-tight">{total - recorded}</dd>
+                          <dd className="tabular-nums text-[length:var(--text-section)] leading-none tracking-tight">{total - recorded}</dd>
                         </div>
                       )}
                     </dl>

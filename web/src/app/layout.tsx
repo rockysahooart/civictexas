@@ -11,11 +11,11 @@ import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { HELP_COOKIE, parseHelpPreference } from "@/lib/help/preference";
 import "./globals.css";
 
-// Figma's type system (docs/design-system.md#type), self-hosted from src/fonts
-// (SIL Open Font License; no request leaves the site): Inter for the wordmark,
-// headlines, body, navigation and controls; IBM Plex Mono for identifiers, dates,
-// labels and references; Courier Prime only for status stamps and the official
-// bill text. Each has a system fallback in globals.css.
+// Two typefaces (docs/design-system.md#type), self-hosted from src/fonts (SIL Open
+// Font License; no request leaves the site). Inter is the system face: wordmark,
+// headlines, body, navigation, controls, labels, identifiers, dates and figures.
+// Source Serif 4 sets only the Legislature's own words: official captions, the
+// official bill text and passages quoted from it. There is no fixed-width face.
 const sans = localFont({
   src: [
     { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
@@ -28,24 +28,16 @@ const sans = localFont({
   variable: "--font-sans-face",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
-const typewriter = localFont({
+const serif = localFont({
   src: [
-    { path: "../fonts/courier-prime-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/courier-prime-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/source-serif-4-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/source-serif-4-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/source-serif-4-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/source-serif-4-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
-  variable: "--font-typewriter-face",
-  fallback: ["Courier New", "monospace"],
-});
-const mono = localFont({
-  src: [
-    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
-  ],
-  display: "swap",
-  variable: "--font-mono-face",
-  fallback: ["ui-monospace", "Menlo", "monospace"],
+  variable: "--font-serif-face",
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
 export const metadata: Metadata = {
@@ -64,7 +56,7 @@ export const viewport: Viewport = { themeColor: "#f3f0e7", width: "device-width"
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
   return (
-    <html lang="en" data-help={help} className={`${sans.variable} ${typewriter.variable} ${mono.variable}`}>
+    <html lang="en" data-help={help} className={`${sans.variable} ${serif.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
@@ -110,7 +102,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>
-        {/* A02 footer: the folder band, an ink rule, two columns of mono label and 12px text. */}
+        {/* A02 footer: the folder band, an ink rule, two columns of a capital label and 12px text. */}
         <footer className="border-t border-ink bg-folder-band text-xs leading-[1.45] text-ink-muted">
           <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-4 px-[var(--page-inline)] pt-6 pb-8 md:grid-cols-2 lg:pt-8 lg:pb-10">
             <div className="space-y-2">

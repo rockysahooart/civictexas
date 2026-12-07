@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // The bill section index: sticky under the header at every width, in either
 // scroll direction; a click lands the section heading below both bars; the tab of
-// the section being read is marked (aria-current, manila); on phones the active
+// the section being read is marked (aria-current, a 2px ink underline, no fill); on phones the active
 // tab is scrolled into view inside the row.
 const TABS = [
   ["What it means", "meaning"],
@@ -12,7 +12,7 @@ const TABS = [
   ["The record", "record"],
 ] as const;
 
-const MANILA = "rgb(228, 206, 152)";
+const INK = "rgb(27, 26, 23)";
 
 for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
   test(`section index at ${width}px`, async ({ page }) => {
@@ -29,7 +29,11 @@ for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
       await tab.click();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       await expect(tab).toHaveAttribute("aria-current", "location");
-      expect(await tab.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(MANILA);
+      const style = await tab.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { bg: cs.backgroundColor, color: cs.borderBottomColor, width: cs.borderBottomWidth };
+      });
+      expect(style).toEqual({ bg: "rgba(0, 0, 0, 0)", color: INK, width: "2px" });
       await expect(nav).toBeInViewport();
       const heading = (await page.locator(`#${id}-heading`).boundingBox())!;
       const bar = (await nav.boundingBox())!;

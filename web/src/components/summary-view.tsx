@@ -97,7 +97,7 @@ function QuotedSources({ content }: { content: SummaryContent }) {
             key={i}
             className="grid gap-x-4 sm:grid-cols-[9rem_minmax(0,1fr)]"
           >
-            <span className="font-meta text-sm">{c.section}</span>
+            <span className="tabular-nums text-sm">{c.section}</span>
             <q className="text-sm [overflow-wrap:anywhere]">{c.quote}</q>
           </li>
         ))}

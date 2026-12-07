@@ -20,7 +20,7 @@ export function folderFor(pathname: string): Folder | undefined {
   return FOLDERS.slice(1).find((f) => pathname === f.href || pathname.startsWith(`${f.href}/`));
 }
 
-/** "Folder B · Register of bills": the mono kicker above a page title. */
+/** "Folder B · Register of bills": the kicker above a page title. */
 export function folderKicker(href: string): string {
   const f = FOLDERS.find((x) => x.href === href)!;
   return `Folder ${f.ref} · ${f.title}`;

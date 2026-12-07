@@ -104,22 +104,22 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
       <div className="grid-page">
         <section
           aria-labelledby="impact-heading"
-          className="col-span-full border border-ink bg-surface p-5 sm:p-6 lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full"
+          className="section-head col-span-full !pt-1 lg:col-span-8 3xl:col-span-12 3xl:in-data-[help=off]:col-span-full"
         >
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span aria-hidden="true" className="part-bar inline-flex">
+              <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span aria-hidden="true" className="type-label">
                   Who it affects
                 </span>
                 <span id="impact-heading" className="font-medium">
                   Find bills by who they could apply to
                   {active && (
-                    <span className="ml-2 font-meta text-xs font-normal">({selected.length} chosen)</span>
+                    <span className="ml-2 tabular-nums text-xs font-normal">({selected.length} chosen)</span>
                   )}
                 </span>
               </span>
-              <span aria-hidden="true" className="font-meta text-xs group-open:rotate-180">
+              <span aria-hidden="true" className="tabular-nums text-xs group-open:rotate-180">
                 ▾
               </span>
             </summary>
@@ -146,9 +146,9 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-medium">
                           <span>
                             {c.label}
-                            {count > 0 && <span className="ml-2 font-meta text-xs font-normal">({count})</span>}
+                            {count > 0 && <span className="ml-2 tabular-nums text-xs font-normal">({count})</span>}
                           </span>
-                          <span aria-hidden="true" className="font-meta text-xs group-open/cat:rotate-180">
+                          <span aria-hidden="true" className="tabular-nums text-xs group-open/cat:rotate-180">
                             ▾
                           </span>
                         </summary>
@@ -227,7 +227,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                           className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium hover:bg-surface"
                         >
                           {POPULATION_BY_ID.get(id)?.label}
-                          <span aria-hidden="true" className="font-meta">
+                          <span aria-hidden="true" className="tabular-nums">
                             ×
                           </span>
                           <span className="sr-only">(remove)</span>
@@ -256,9 +256,6 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
             aria-live="polite"
             className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.375rem] leading-[1.18] font-semibold tracking-[-0.01em] focus:outline-none sm:text-[1.75rem]"
           >
-            <span aria-hidden="true" className="part-bar inline-flex">
-              Register
-            </span>
             {!index
               ? failed
                 ? "The group index couldn’t be loaded"
@@ -275,7 +272,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           )}
 
           {index && (
-            <div className="measure space-y-1 font-meta text-xs text-ink-muted">
+            <div className="measure meta space-y-1 text-ink-muted">
               {matches.length > 0 && (
                 <p>
                   {coverage.reviewed.toLocaleString("en-US")} checked against the bill text ·{" "}
@@ -319,30 +316,30 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           )}
 
           {shown.length > 0 && (
-            <ol className="border-t-2 border-ink xl:grid xl:grid-cols-2 xl:gap-x-[var(--grid-gap)] 3xl:grid-cols-3">
+            <ol data-register className="border-t-2 border-ink xl:grid xl:grid-cols-2 xl:gap-x-[var(--grid-gap)] 3xl:grid-cols-3">
               {shown.map(({ bill, reasons }) => (
                 <li
                   key={`${bill.session_id}-${bill.identifier}`}
-                  className="relative flex flex-col gap-[var(--space-line)] py-[var(--space-row)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-ink"
+                  className="group relative flex flex-col gap-[var(--space-line)] py-[var(--space-row)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-rule"
                 >
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-[var(--space-line)]">
-                    <h3 className="flex items-baseline gap-x-2.5">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
+                    <h3 className="flex items-baseline gap-x-2">
                       <Link
                         href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
-                        className="type-bill-number underline underline-offset-4 [word-spacing:-0.25em]"
+                        className="type-bill-number underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink"
                       >
                         {bill.identifier}
                         <span className="sr-only">, {bill.session_id} session</span>
                       </Link>
-                      <span aria-hidden="true" className="type-label text-ink-muted">
+                      <span aria-hidden="true" className="meta text-ink-muted">
                         {bill.session_id}
                       </span>
                     </h3>
-                    <p>
+                    <p className="self-center">
                       <StatusStamp status={bill.status} />
                     </p>
                   </div>
-                  <p className="measure font-typewriter text-[0.9375rem] leading-[1.6]">
+                  <p className="measure type-official">
                     {keepLastWordsTogether(bill.caption)}
                   </p>
                   <dl className="measure space-y-2 text-sm">
@@ -383,7 +380,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                   </button>
                 )}
               </span>
-              <span className="font-meta text-sm">
+              <span className="meta">
                 Page {page} of {pages}
               </span>
               <span className="text-right">

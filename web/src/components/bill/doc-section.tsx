@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
  * status, summary or length (see .doc-section in globals.css and
  * docs/design-system.md "Bill page template").
  *
- * - `part` makes it one of the four questions: a kraft mono part letter over an
+ * - `part` makes it one of the four questions: a part letter over an
  *   oversized Inter Bold heading (.type-pillar), all four on one left edge with
  *   the same generous space above (.doc-section--pillar). Nothing else on the
  *   page is set this large, so the questions read as the page's spine.

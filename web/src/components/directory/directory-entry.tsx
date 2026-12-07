@@ -9,8 +9,14 @@ import { cn } from "@/lib/utils";
 /**
  * One record in the compact legislative index (the left third of the
  * directory). The whole entry is one link to the full bill page; on desktop
- * PreviewLinks turns a click into "show in the preview". The selected entry
- * sits on manila (desktop only, where the preview exists).
+ * PreviewLinks turns a click into "show in the preview".
+ *
+ * Every entry has the same shape: identifier, session and status on one line,
+ * the official caption in the serif (the Legislature's words), then the filing
+ * date. Hairlines divide entries. The entry shown in the preview (desktop only,
+ * where the preview exists) is marked by structure, not fill: ink rules close it
+ * above and below, the identifier drops its underline, and a quiet "In preview"
+ * label points across to the record.
  */
 export function DirectoryEntry({
   bill,
@@ -24,21 +30,29 @@ export function DirectoryEntry({
   const href = `/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`;
   return (
     <li
+      data-selected={selected || undefined}
       className={cn(
         // Figma index row: 14px padding, 6px between lines, a hairline under each row.
-        // The selected row's manila extends 12px into the gutter on both sides; the
-        // text stays on the column edge.
-        "group relative -mx-[var(--space-stack)] flex flex-col gap-[var(--space-line)] px-[var(--space-stack)] py-[var(--space-row)] transition-colors after:absolute after:inset-x-[var(--space-stack)] after:bottom-0 after:h-px after:bg-ink",
-        selected ? "lg:bg-folder" : "lg:hover:bg-folder/50",
+        "group relative flex flex-col gap-[var(--space-line)] py-[var(--space-row)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-rule",
+        // Selected: the hairlines above and below turn ink (the rule above covers the
+        // previous entry's hairline), so the entry reads as held, not highlighted.
+        selected &&
+          "lg:before:absolute lg:before:inset-x-0 lg:before:-top-px lg:before:h-px lg:before:bg-ink lg:after:bg-ink",
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-[var(--space-line)]">
-        <h3 className="flex items-baseline gap-x-2.5">
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
+        <h3 className="flex items-baseline gap-x-2">
           <Link
             href={href}
             data-preview-href={previewHref}
             data-preview-label={bill.identifier}
-            className="entry-link type-bill-number underline underline-offset-4 [word-spacing:-0.25em]"
+            aria-current={selected ? "true" : undefined}
+            className={cn(
+              "entry-link type-bill-number underline decoration-1 underline-offset-4",
+              selected
+                ? "decoration-rule lg:no-underline"
+                : "decoration-rule group-hover:decoration-ink",
+            )}
           >
             {bill.identifier}
             <span className="sr-only">, {bill.session_id} session</span>
@@ -49,18 +63,23 @@ export function DirectoryEntry({
               </span>
             )}
           </Link>
-          <span
-            aria-hidden="true"
-            className="type-label text-ink-muted"
-          >
+          <span aria-hidden="true" className="meta text-ink-muted">
             {bill.session_id}
           </span>
         </h3>
-        <p>
+        <p className="self-center">
           <StatusStamp status={bill.status} />
         </p>
+        {selected && (
+          <p
+            aria-hidden="true"
+            className="type-label ml-auto hidden self-center text-ink lg:block"
+          >
+            In preview →
+          </p>
+        )}
       </div>
-      <p className="font-typewriter text-[0.9375rem] leading-[1.6] lg:line-clamp-3">
+      <p className="type-official lg:line-clamp-3">
         {keepLastWordsTogether(bill.caption ?? "")}
       </p>
       {bill.filed_date && (

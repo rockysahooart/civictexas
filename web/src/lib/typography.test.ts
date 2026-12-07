@@ -1,12 +1,13 @@
-// Rule (docs/design-system.md#type): TexCivic uses Figma's three typefaces,
-// Inter, IBM Plex Mono and Courier Prime, self-hosted from src/fonts.
+// Rule (docs/design-system.md#type): TexCivic uses two typefaces, Inter (the
+// system face) and Source Serif 4 (the Legislature's own words), self-hosted
+// from src/fonts. No monospace face may be declared or used.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "..");
-const ALLOWED_FAMILIES = ["Inter", "IBM Plex Mono", "Courier Prime"];
-const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|ui-monospace|"SF Mono"|Menlo|Consolas|"?Courier New"?|Courier|monospace)$/;
+const ALLOWED_FAMILIES = ["Inter", "Source Serif 4"];
+const GENERIC = /^(var\(--font-[\w-]+(?:,\s*"[^"]+")?\)|"?Helvetica Neue"?|Helvetica|Arial|system-ui|sans-serif|Georgia|"Times New Roman"|serif)$/;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -24,13 +25,13 @@ describe("typography", () => {
     }
     const fontFiles = readdirSync(join(SRC, "fonts")).filter((f) => /\.woff2?$/.test(f));
     expect(fontFiles.length).toBeGreaterThan(0);
-    for (const f of fontFiles) expect(f).toMatch(/^(inter|ibm-plex-mono|courier-prime)-latin-/);
+    for (const f of fontFiles) expect(f).toMatch(/^(inter|source-serif-4)-latin-/);
   });
 
-  it("names no typeface other than Inter, IBM Plex Mono and Courier Prime", () => {
+  it("names no typeface other than Inter and Source Serif 4", () => {
     for (const { path, text } of sources) {
       // CSS declarations and custom properties that hold a font stack.
-      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|meta|typewriter)):\s*([^;]+);/g)) {
+      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|serif|document)):\s*([^;]+);/g)) {
         for (const part of m[1].split(/,(?![^(]*\))/).map((p) => p.trim())) {
           const named = part.replace(/^var\(--font-[\w-]+,\s*"([^"]+)"\)$/, "$1").replace(/^"|"$/g, "");
           if (ALLOWED_FAMILIES.includes(named)) continue;
@@ -43,6 +44,12 @@ describe("typography", () => {
       }
       // SVG text set in a named face.
       expect(text, path).not.toMatch(/font-family="(?!inherit)/);
+    }
+  });
+
+  it("uses no monospace face or mono utility anywhere", () => {
+    for (const { path, text } of sources) {
+      expect(text, path).not.toMatch(/\bfont-(mono|meta|typewriter)\b|--font-(mono|meta|typewriter)|monospace|ui-monospace/);
     }
   });
 

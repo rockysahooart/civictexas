@@ -14,12 +14,12 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   const sheet = await box(page, 'form[role="search"]');
   const field = await box(page, "#q");
   const button = await box(page, 'form[role="search"] button[type="submit"]');
-  // Columns 1–8 of 1312px with 32px gutters end at 64 + 864; the sheet's 24px
-  // padding and 1px rule set the field in from both edges.
+  // Columns 1–8 of 1312px with 32px gutters end at 64 + 864. The search request
+  // is open (no box), so the field and button sit on the column edges.
   expect(sheet.x).toBe(64);
   expect(Math.round(sheet.x + sheet.width)).toBe(928);
-  expect(field.x).toBe(89);
-  expect(Math.round(button.x + button.width)).toBe(903);
+  expect(field.x).toBe(64);
+  expect(Math.round(button.x + button.width)).toBe(928);
   expect(field.height).toBeGreaterThanOrEqual(48);
   const off = await box(page, "#results-heading");
 
@@ -35,12 +35,16 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   expect(Math.abs(rail.y - (await box(page, "main header")).y)).toBeLessThanOrEqual(16);
 });
 
-test("directory rows: one rule under each row; filters sit inside the search sheet without extra rules", async ({ page }) => {
+test("directory rows: one rule under each row; the search request is open, with no box or extra rules", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills");
   const details = page.locator("details").filter({ hasText: "Filters and sorting" });
   expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-  expect(await page.locator('form[role="search"]').evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe("1px");
+  const form = await page.locator('form[role="search"]').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return [cs.borderTopWidth, cs.borderBottomWidth, cs.backgroundColor];
+  });
+  expect(form).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
   const row = page.locator("ol > li").first();
   const pad = await row.evaluate((el) => getComputedStyle(el).paddingTop);
   expect(pad).toBe("14px");
@@ -64,7 +68,9 @@ for (const [width, margin] of [
 // Design rule: no decorative accent bars, thick side borders or colored strips.
 // Allowed: focus outlines, the current-link underline, status stamps, timeline
 // and data-visualization marks, dashed missing-data outlines, 1px rules, and
-// A02's 2px ink rule over a ledger register ([data-register]).
+// A02's full-width 2px ink rule over a ledger register ([data-register]), a section
+// heading (.section-head) or a part label (.part-bar). Those are horizontal rules
+// across the whole column, always ink, never a colored or vertical strip.
 for (const help of ["off", "on"] as const) {
   test(`no accent bars, Help Mode ${help}`, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -75,6 +81,7 @@ for (const help of ["off", "on"] as const) {
         [...document.querySelectorAll("body *")]
           .filter((el) => {
             if (el.closest("figure, svg, [data-viz], [data-register], nav[aria-label='Main']")) return false;
+            if (el.matches(".section-head, .part-bar")) return false;
             const cs = getComputedStyle(el);
             if (cs.display === "none" || cs.visibility === "hidden") return false;
             const w = (side: string) => Number.parseFloat(cs.getPropertyValue(`border-${side}-width`)) || 0;

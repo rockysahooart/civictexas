@@ -54,19 +54,17 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
   return (
     <article aria-labelledby="preview-heading" className="record-sheet">
       <header className="record-sheet__row">
-        <div className="record-sheet__cell gap-2 p-5 sm:p-6">
-          <p className="type-label text-ink-muted">
-            Identifier · {bill.session_name}
-          </p>
-          {/* Figma's bill identity at its 390px size: Plex SemiBold 56, Inter SemiBold 20. */}
+        <div className="record-sheet__cell gap-2 py-6">
+          <p className="type-label text-ink-muted">{bill.session_name}</p>
+          {/* Figma's bill identity at its 390px size: Inter Bold 56, the caption in the serif. */}
           <h2
             id="preview-heading"
-            className="font-meta text-[3.5rem] leading-none font-semibold tracking-[-0.04em] [word-spacing:-0.25em] 3xl:text-[5.5rem]"
+            className="text-[3.5rem] leading-none font-bold tracking-[-0.03em] tabular-nums 3xl:text-[5.5rem]"
           >
             {bill.identifier}
           </h2>
           <p className="type-label pt-2 text-ink-muted">Official caption</p>
-          <p className="type-caption max-w-[34ch] text-[1.25rem] leading-[1.3]">
+          <p className="type-caption max-w-[44ch] text-[1.25rem] leading-[1.32]">
             {keepLastWordsTogether(bill.caption ?? "")}
           </p>
           <p className="pt-3">
@@ -79,9 +77,9 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
       </header>
 
       <section aria-label="Where it stands" className="record-sheet__row">
-        <div className="record-sheet__cell gap-3 p-5 sm:p-6">
+        <div className="record-sheet__cell gap-3 py-6">
           <p>
-            <StatusStamp status={bill.status} size="lg" className="-rotate-3" />
+            <StatusStamp status={bill.status} size="lg" />
           </p>
           <p className="type-record pt-1">{STANDING_LABELS[standing]}</p>
           <p className="measure text-sm leading-normal text-ink-muted">
@@ -105,7 +103,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
           aria-labelledby="preview-meaning"
           className="record-sheet__row"
         >
-          <div className="record-sheet__cell gap-3 p-5 sm:p-6">
+          <div className="record-sheet__cell gap-3 py-6">
             <h3 id="preview-meaning" className="type-section">
               What does it mean?
             </h3>
@@ -124,7 +122,7 @@ export function RecordPreview({ preview }: { preview: BillPreview }) {
       )}
 
       <div className="record-sheet__row">
-        <div className="record-sheet__cell px-5 pt-2 pb-4 sm:px-6">
+        <div className="record-sheet__cell pt-2 pb-4">
           <MetaList
             items={[
               ...(bill.filed_date

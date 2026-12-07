@@ -166,9 +166,9 @@ export default async function BillsPage({
             action="/bills"
             role="search"
             aria-label="Search bills"
-            className="space-y-4 border border-ink bg-surface p-5 sm:p-6"
+            className="space-y-4 pt-[var(--space-stack)]"
           >
-            {/* A02 "Search request" sheet: a part bar, the field, then filters. */}
+            {/* A02 "Search request": a part rule and label, the field, then filters. No box. */}
             <p aria-hidden="true" className="part-bar">
               Search request
             </p>
@@ -203,14 +203,14 @@ export default async function BillsPage({
                 <span>
                   Filters and sorting
                   {active.length > 0 && (
-                    <span className="ml-2 font-meta text-xs font-normal">
+                    <span className="ml-2 tabular-nums text-xs font-normal">
                       ({active.length} active)
                     </span>
                   )}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="font-meta text-xs group-open:rotate-180"
+                  className="tabular-nums text-xs group-open:rotate-180"
                 >
                   ▾
                 </span>
@@ -369,9 +369,6 @@ export default async function BillsPage({
             className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.375rem] leading-[1.18] font-semibold tracking-[-0.01em] sm:text-[1.75rem]"
             aria-live="polite"
           >
-            <span aria-hidden="true" className="part-bar inline-flex">
-              Register
-            </span>
             {results.total === 0
               ? "No bills found"
               : `${results.total.toLocaleString("en-US")} bill${results.total === 1 ? "" : "s"}`}
@@ -386,10 +383,10 @@ export default async function BillsPage({
                 <li key={f.key}>
                   <Link
                     href={billsHref({ ...base, [f.key]: null })}
-                    className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-sm font-medium no-underline hover:bg-surface"
+                    className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-sm font-medium no-underline hover:bg-surface"
                   >
                     {f.label}
-                    <span aria-hidden="true" className="font-meta">
+                    <span aria-hidden="true" className="tabular-nums">
                       ×
                     </span>
                     <span className="sr-only">(remove filter)</span>
@@ -449,7 +446,7 @@ export default async function BillsPage({
             </SystemNotice>
           ) : (
             <>
-              <p className="font-meta text-xs text-ink-muted">
+              <p className="meta text-ink-muted">
                 Showing {first}–{last} of{" "}
                 {results.total.toLocaleString("en-US")} ·{" "}
                 {SORT_DESCRIPTIONS[filters.sort]}
@@ -488,7 +485,7 @@ export default async function BillsPage({
                   </Link>
                 )}
               </span>
-              <span className="font-meta text-sm">
+              <span className="meta">
                 Page {filters.page} of {totalPages}
               </span>
               <span className="text-right">

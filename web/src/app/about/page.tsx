@@ -30,7 +30,7 @@ export default function AboutPage() {
 
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-x-[var(--grid-gap)]">
       <section className="space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby="purpose">
-        <h2 id="purpose" className="part-bar">
+        <h2 id="purpose" className="section-head type-section">
           Purpose
         </h2>
         <p>
@@ -56,7 +56,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby="offers">
-        <h2 id="offers" className="part-bar">
+        <h2 id="offers" className="section-head type-section">
           What you can do here
         </h2>
         <ul className="ml-5 list-disc space-y-1">
@@ -75,7 +75,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby="independence">
-        <h2 id="independence" className="part-bar">
+        <h2 id="independence" className="section-head type-section">
           Independence
         </h2>
         <p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby="credits">
-        <h2 id="credits" className="part-bar">
+        <h2 id="credits" className="section-head type-section">
           Credits
         </h2>
         <p>
@@ -115,7 +115,7 @@ export default function AboutPage() {
           <a href={OFFICIAL_SITE.url} className="link">
             {OFFICIAL_SITE.name}
           </a>
-          . Type set in Inter, IBM Plex Mono and Courier Prime, all under the SIL Open Font License.
+          . Type set in Inter and Source Serif 4, both under the SIL Open Font License.
         </p>
       </section>
       </div>

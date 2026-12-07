@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The bill page's section index, set as A02's segmented index tabs: joined boxes
- * outlined 1px in ink on card stock, a kraft mono part letter, the label in Inter
- * Medium 14, 44px tall.
+ * The bill page's section index: a quiet row of links on a hairline, each a
+ * part letter and the label in Inter Medium 14, 44px tall.
  *
  * - Sticky at every width, directly under the global header, scrolling up or down.
  *   It is a direct child of the bill page's <article>, so it stays pinned for the
  *   whole page (a sticky element only sticks inside its parent).
- * - The tab of the section being read sits on manila and carries
+ * - The tab of the section being read is ink on a 2px ink underline and carries
  *   aria-current="location". It follows scrolling (the jump to an anchor is
  *   instant, so the clicked section is the one in view) and is set at once on click.
  * - Links are plain anchors: they work without JavaScript, by keyboard, and land
@@ -78,23 +77,25 @@ export function DossierNav({ items, className }: { items: { id: string; label: s
     >
       <ul
         ref={listRef}
-        className="flex overflow-x-auto pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:thin] sm:pr-0 sm:[mask-image:none]"
+        className="flex gap-x-6 overflow-x-auto border-b border-rule pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:pr-0 sm:[mask-image:none] lg:gap-x-8"
       >
         {items.map((item) => {
           const isActive = item.id === active;
           return (
-            <li key={item.id} className="-ml-px shrink-0 first:ml-0">
+            <li key={item.id} className="shrink-0">
               <a
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => setActive(item.id)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 border border-ink px-3.5 text-sm font-medium whitespace-nowrap no-underline",
-                  isActive ? "bg-folder" : "bg-surface hover:bg-folder/60",
+                  // The section being read: ink text on a 2px ink underline that sits on
+                  // the row's hairline. No fill, no box.
+                  "-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 text-sm font-medium whitespace-nowrap no-underline",
+                  isActive ? "border-ink text-ink" : "border-transparent text-ink-muted hover:border-rule-dashed hover:text-ink",
                 )}
               >
                 {item.part && (
-                  <span aria-hidden="true" className="type-label text-kraft">
+                  <span aria-hidden="true" className="type-label text-ink-muted">
                     {item.part}
                   </span>
                 )}

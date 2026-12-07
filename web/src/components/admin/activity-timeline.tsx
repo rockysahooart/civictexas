@@ -13,8 +13,8 @@ function ActionText({ description }: { description: string }) {
 }
 
 /**
- * Official actions as A02's history table, newest first: an ink rule on top, a mono
- * header row, then No. (mono muted), Date (mono), Where and Action in Inter 14,
+ * Official actions as A02's history table, newest first: an ink rule on top, a
+ * header row, then No. (muted), Date (tabular), Where and Action in Inter 14,
  * each row ruled in filing gray. Wording is exactly as recorded. Phones stack
  * each row: number and date over place and action.
  */

@@ -42,8 +42,6 @@
   --link: var(--printing-ink); /* A02: links are ink, underlined */
   --link-hover: var(--admin-red-deep);
   --focus: var(--printing-ink);
-  --selected-bg: var(--printing-ink);
-  --selected-fg: var(--archive-paper);
 
   /* Feedback */
   --notice-bg: #efe6d2;
@@ -62,7 +60,7 @@
   --stamp-neutral: var(--ink-muted);
 
   /* Help Mode marginalia (Figma: Help Mode v1, 09.3 Components).
-     A manila slip; the mono kicker and its color name the kind (no side rule). */
+     A manila slip; the kicker and its color name the kind (no side rule). */
   --help-bg: #f0e3bf; /* Figma admin/manila-soft */
   --help-border: var(--admin-red);
   --help-ink: var(--printing-ink);
@@ -100,15 +98,16 @@
   --masthead-h: 4.1875rem; /* A02 header: 67px phone, 70px desktop */
 
 
-  /* Figma's three families (docs/design-system.md#type). next/font sets the
+  /* Two families (docs/design-system.md#type). next/font sets the
      --font-*-face variables on <html>.
-     Inter: wordmark, headlines, body, navigation, controls, summaries.
-     IBM Plex Mono: identifiers, dates, labels, references, technical text.
-     Courier Prime: status stamps and the official bill text only. */
+     Inter: the system face. Wordmark, headlines, body, navigation, controls,
+       labels, identifiers, dates, figures and status.
+     Source Serif 4: the Legislature's own words only. Official captions, the
+       official bill text and passages quoted from it.
+     There is no fixed-width face; figures that line up use tabular numerals. */
   --font-sans: var(--font-sans-face, "Inter"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-meta: var(--font-mono-face, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-typewriter: var(--font-typewriter-face, "Courier Prime"), "Courier New", Courier, monospace;
-  --font-document: var(--font-typewriter);
+  --font-serif: var(--font-serif-face, "Source Serif 4"), Georgia, "Times New Roman", serif;
+  --font-document: var(--font-serif);
 
   /*
    * Type scale, extracted from the Figma v1 frames (page 08). Each fluid size runs
@@ -117,18 +116,19 @@
    *                                                              390px   1440px
    */
   --text-display: clamp(2.75rem, 2.1rem + 2.7vw, 4rem); /*        Inter 700  44  →  64 */
-  --text-identifier: clamp(3.5rem, 1.9rem + 6.6vw, 7.5rem); /*    Plex 600   56  → 120 */
-  --text-caption: clamp(1.25rem, 1.06rem + 0.77vw, 1.75rem); /*   Inter 600  20  →  28 */
+  --text-identifier: clamp(3.5rem, 1.9rem + 6.6vw, 7.5rem); /*    Inter 700  56  → 120 */
+  --text-caption: clamp(1.25rem, 1.06rem + 0.77vw, 1.75rem); /*   Serif 600  20  →  28 (official caption) */
   --text-lede: 1.25rem; /*                                         Inter 400  20 */
   --text-section: 1.25rem; /*                                      Inter 600  20 */
-  --text-record: 1.25rem; /*                                       Plex 600   20 (bill number in lists) */
-  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*        numerical index (Legislature, unchanged) */
+  --text-record: 1.25rem; /*                                       Inter 600  20 (bill number in lists) */
+  --text-figure: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem); /*        Inter 500 tabular (Legislature figures) */
   --text-body: 1rem; /*                                            Inter 400  16 / 1.55 */
+  --text-official: 1.0625rem; /*                                   Serif 400  17 / 1.5 (captions in lists) */
   --text-small: 0.875rem; /*                                       Inter 400  14 / 1.5 */
   --text-fine: 0.75rem; /*                                         Inter 400  12 / 1.45 */
-  --text-meta: 0.75rem; /*                                         Plex 400   12 / 1.5 */
-  --text-label: 0.6875rem; /*                                      Plex 500   11 / 1.4, +6%, caps */
-  --text-document: 0.875rem; /*                                    Courier Prime 14 / 1.55 */
+  --text-meta: 0.8125rem; /*                                       Inter 400  13 / 1.5, tabular */
+  --text-label: 0.6875rem; /*                                      Inter 600  11 / 1.4, +7%, caps */
+  --text-document: 1rem; /*                                        Serif 400  16 / 1.6 (official bill text) */
 
   /* Spacing: 4 8 12 16 24 32 48 64 96. Tailwind's 1 2 3 4 6 8 12 16 24. */
   --gutter: 1rem;
@@ -236,8 +236,6 @@
   --color-accent: var(--admin-red);
   --color-accent-deep: var(--admin-red-deep);
   --color-green: var(--institutional-green);
-  --color-selected: var(--selected-bg);
-  --color-selected-fg: var(--selected-fg);
   --color-notice: var(--notice-bg);
   --color-notice-border: var(--notice-border);
   --color-warning: var(--warning-bg);
@@ -254,16 +252,14 @@
   --color-stamp-neutral: var(--stamp-neutral);
 
   --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
   --font-document: var(--font-document);
-  --font-typewriter: var(--font-typewriter);
   --text-display: var(--text-display);
   --text-section: var(--text-section);
   --text-figure: var(--text-figure);
   --text-body: var(--text-body);
   --text-meta: var(--text-meta);
   --text-document: var(--text-document);
-  --font-meta: var(--font-meta);
-  --font-mono: var(--font-meta);
 
   --radius-sm: 2px;
   --radius: 2px;
@@ -402,14 +398,14 @@
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  /* Bill identifier: IBM Plex Mono SemiBold 56/1/-4% (390) → 120/0.92/-6% (1440). */
+  /* Bill identifier: Inter Bold 56/1/-3% (390) → 120/0.92/-4.5% (1440), tabular figures. */
   .type-identifier {
-    font-family: var(--font-meta);
+    font-family: var(--font-sans);
     font-size: var(--text-identifier);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.04em;
-    word-spacing: -0.25em;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
   }
   @media (min-width: 64rem) {
     .type-display,
@@ -419,17 +415,26 @@
     }
     .type-identifier {
       line-height: 0.92;
-      letter-spacing: -0.06em;
+      letter-spacing: -0.045em;
     }
   }
-  /* Bill caption under the identifier: Inter SemiBold 20/1.3 (390) → 28/1.18/-1% (1440). */
+  /* The official caption under the identifier: the Legislature's words, so serif.
+     Source Serif 4 SemiBold 20/1.3 (390) → 28/1.22 (1440). */
   .type-caption {
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-size: var(--text-caption);
     font-weight: 600;
     line-height: 1.24;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     text-wrap: pretty;
+  }
+  /* An official caption in a list or preview: Source Serif 4 Regular 17/1.5. */
+  .type-official {
+    font-family: var(--font-serif);
+    font-size: var(--text-official);
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
   }
   /* Lead paragraph: Inter Regular 20/1.45/-0.5%. */
   .type-lede {
@@ -461,20 +466,21 @@
     line-height: 1.5;
     letter-spacing: 0;
   }
-  /* Bill number in an index: IBM Plex Mono SemiBold 20/1.25/-2%. */
+  /* Bill number in an index: Inter SemiBold 20/1.25/-1%, tabular figures. */
   .type-bill-number {
-    font-family: var(--font-meta);
+    font-family: var(--font-sans);
     font-size: var(--text-record);
     font-weight: 600;
     line-height: 1.25;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
   }
   .type-figure {
-    font-family: var(--font-meta);
+    font-family: var(--font-sans);
     font-size: var(--text-figure);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
   }
   /* Display sizes break long words rather than overflow at large text sizes. */
@@ -486,7 +492,6 @@
     hyphens: manual;
   }
 
-  /* The wordmark: Inter Medium 16/1.5, as Figma sets it. No mark, box or icon beside it. */
   /* A02 wordmark: Inter SemiBold 20/1.3. */
   .wordmark {
     font-family: var(--font-sans);
@@ -496,32 +501,26 @@
     letter-spacing: 0;
   }
 
-  /* Monospaced metadata: IBM Plex Mono Regular 12/1.5. Sentence case. */
+  /* Metadata (dates, counts, references): Inter Regular 13/1.5, tabular figures. Sentence case. */
   .meta {
-    font-family: var(--font-meta);
     font-size: var(--text-meta);
     line-height: 1.5;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
-  /* Label: IBM Plex Mono Medium 11/1.4, +6%, capitals. Kickers, field and catalog labels. */
-  .type-label {
-    font-family: var(--font-meta);
-    font-size: var(--text-label);
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  /* Small label for form fields and table captions: sans, medium, sentence case. */
-  /* Figma Admin/Mono/Label 11: field labels, kickers, catalog labels. */
+  /* Label: Inter SemiBold 11/1.4, +7%, capitals. The one label style: kickers,
+     field labels and part labels. */
+  .type-label,
   .filing-label {
-    font-family: var(--font-meta);
-    font-size: 0.6875rem;
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    font-weight: 600;
     line-height: 1.4;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .filing-label {
     color: var(--ink-muted);
   }
   /* A definable term inside a small label keeps a 24px target (WCAG 2.5.8). */
@@ -583,17 +582,6 @@
     color: var(--ink);
     border-color: var(--ink);
   }
-
-  /* Faint ruled-ledger texture for records; removed for print and forced colors. */
-  .ledger {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(1.75rem - 1px),
-      color-mix(in srgb, var(--filing-gray) 28%, transparent) calc(1.75rem - 1px),
-      color-mix(in srgb, var(--filing-gray) 28%, transparent) 1.75rem
-    );
-  }
 }
 
 /*
@@ -624,9 +612,6 @@ html[data-help="on"] .help-off-only {
 }
 
 @media (forced-colors: active) {
-  .ledger {
-    background-image: none;
-  }
   .seat-mark {
     forced-color-adjust: none;
   }
@@ -683,7 +668,7 @@ html[data-help="on"] .help-off-only {
 
 /* ---- Help Mode slips (Figma 09.3) ------------------------------------- */
 /* Help note (Figma 68:2350, without its side rule): a manila-soft slip, 12/16/14
-   padding, 6px between lines; the kind is stated by the mono kicker and its color.
+   padding, 6px between lines; the kind is stated by the kicker and its color.
    Design rule: no accent bars, thick side borders or colored strips anywhere. */
 .help-note {
   display: flex;
@@ -704,11 +689,10 @@ html[data-help="on"] .help-off-only {
   outline-offset: -1px;
 }
 .help-note__kicker {
-  font-family: var(--font-meta);
-  font-size: 0.6875rem;
-  font-weight: 500;
+  font-size: var(--text-label);
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--kraft);
 }
@@ -719,8 +703,7 @@ html[data-help="on"] .help-off-only {
 .help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red); }
 .help-note__title { font-weight: 600; line-height: 1.45; }
 .help-note__source {
-  font-family: var(--font-meta);
-  font-size: 0.75rem;
+  font-size: var(--text-meta);
   color: var(--ink);
 }
 .help-note__source a { color: inherit; }
@@ -827,33 +810,42 @@ body { container: page / inline-size; }
 .doc-section__body.doc-index > * + * { margin-top: 0; }
 
 /* ---- A02 · Public Records Office components ------------------------------ */
-/* Part heading (27:4292 "Part heading"): a black bar with a mono 11 capital label
-   on paper, 7/14 padding (6/12 on phones). Heads supporting record material. */
+/* Part heading (27:4292 "Part heading"), restrained: the capital label sits under
+   a 2px ink rule instead of inside a black bar, so a part is marked by one line
+   and whitespace. Heads supporting record material and directory tools. */
 .part-bar {
-  display: flex;
-  align-items: center;
-  background: var(--ink);
-  color: var(--ink-inverse);
-  padding: 0.375rem 0.75rem;
-  font-family: var(--font-meta);
+  display: block;
+  border-top: 2px solid var(--ink);
+  padding-top: 0.625rem;
+  color: var(--ink);
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
-@media (min-width: 48rem) { .part-bar { padding: 0.4375rem 0.875rem; } }
 
-/* Case record sheet (27:4292): card stock outlined 1.5px in ink; rows ruled in
-   ink, cells divided by filing-gray hairlines; each cell a mono label over its value. */
-.record-sheet { background: var(--surface); border: 1.5px solid var(--ink); }
-.record-sheet__row { display: grid; border-bottom: 1px solid var(--ink); }
+/* A page section heading (Sources, About, the Legislature's chambers, the home
+   registers): Inter SemiBold 20 under a 2px ink rule. Part labels (.part-bar) are
+   kept for tools and supporting material, where a quieter head is wanted. */
+.section-head {
+  border-top: 2px solid var(--ink);
+  padding-top: 0.75rem;
+}
+
+/* Case record sheet (27:4292), open: no box or card fill. A 2px ink rule opens
+   the record and a 1px ink rule closes it; rows and cells are divided by
+   filing-gray hairlines, and text sits on the column edge. Each cell is a label
+   over its value. */
+.record-sheet { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.record-sheet__row { display: grid; border-bottom: 1px solid var(--rule); }
 .record-sheet__row:last-child { border-bottom: 0; }
-.record-sheet__cell { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; min-width: 0; }
+.record-sheet__cell { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.875rem 0; min-width: 0; }
 .record-sheet__cell + .record-sheet__cell { border-top: 1px solid var(--rule); }
 @media (min-width: 48rem) {
   .record-sheet__row { grid-auto-flow: column; grid-auto-columns: minmax(0, auto); }
-  .record-sheet__cell + .record-sheet__cell { border-top: 0; border-left: 1px solid var(--rule); }
+  .record-sheet__cell + .record-sheet__cell { border-top: 0; border-left: 1px solid var(--rule); padding-left: 1.25rem; }
+  .record-sheet__cell:not(:last-child) { padding-right: 1.25rem; }
 }
 
 /* The four questions of a bill page: one oversized heading style, one left edge,
@@ -870,18 +862,15 @@ body { container: page / inline-size; }
 @media (min-width: 120rem) { .type-pillar { font-size: 3.5rem; line-height: 1.02; letter-spacing: -0.025em; } }
 @media (min-width: 160rem) { .type-pillar { font-size: 4rem; } }
 
-/* A02 catalog label (subjects): card stock, 1px ink, mono 11, 3/8 padding. */
+/* A02 catalog label (subjects): a filing-gray hairline, Inter 13, 3/8 padding. */
 .catalog-label {
   display: inline-flex;
   align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule-dashed);
   padding: 0.1875rem 0.5rem;
-  font-family: var(--font-meta);
-  font-size: var(--text-label);
-  font-weight: 500;
+  font-size: var(--text-meta);
+  font-weight: 400;
   line-height: 1.4;
-  letter-spacing: 0.06em;
   text-wrap: balance;
 }
 
@@ -907,7 +896,8 @@ body { container: page / inline-size; }
 .record-sheet__row--facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .record-sheet__row--facts > .record-sheet__cell + .record-sheet__cell { border-top: 0; }
 .record-sheet__row--facts > .record-sheet__cell:nth-child(n + 3) { border-top: 1px solid var(--rule); }
-.record-sheet__row--facts > .record-sheet__cell:nth-child(even) { border-left: 1px solid var(--rule); }
+.record-sheet__row--facts > .record-sheet__cell:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 1rem; }
+.record-sheet__row--facts > .record-sheet__cell:nth-child(odd) { padding-right: 1rem; }
 @media (min-width: 48rem) {
   .record-sheet__row--facts { grid-template-columns: none; }
   .record-sheet__row--facts > .record-sheet__cell:nth-child(n + 3) { border-top: 0; }

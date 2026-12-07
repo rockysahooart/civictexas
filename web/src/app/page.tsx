@@ -72,7 +72,7 @@ export default async function Home() {
           </div>
         </div>
         {data && (
-          <section aria-labelledby="freshness-heading" id="freshness" className="col-span-full space-y-4 self-start border border-ink bg-surface p-5 sm:p-6 lg:col-span-5 3xl:col-span-6">
+          <section aria-labelledby="freshness-heading" id="freshness" className="col-span-full space-y-4 self-start lg:col-span-5 3xl:col-span-6">
             <h2 id="freshness-heading" className="part-bar">
               Status of records
             </h2>
@@ -82,13 +82,13 @@ export default async function Home() {
                 What&apos;s included
               </Link>
             </p>
-            <table className="w-full border-y border-ink text-sm">
+            <table className="w-full border-b border-ink text-sm">
               <caption className="sr-only">Sessions on this site</caption>
               <thead>
-                <tr className="border-b border-ink text-left">
-                  <th scope="col" className="type-label py-2 pr-3 font-medium text-ink-muted">Session</th>
-                  <th scope="col" className="type-label py-2 pr-3 text-right font-medium text-ink-muted">Bills</th>
-                  <th scope="col" className="type-label py-2 font-medium text-ink-muted">Last checked</th>
+                <tr className="border-b border-rule text-left">
+                  <th scope="col" className="type-label py-2 pr-3 text-ink-muted">Session</th>
+                  <th scope="col" className="type-label py-2 pr-3 text-right text-ink-muted">Bills</th>
+                  <th scope="col" className="type-label py-2 text-ink-muted">Last checked</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,7 +102,7 @@ export default async function Home() {
                   return (
                     <tr key={s.id} className="border-b border-rule align-baseline last:border-b-0">
                       <th scope="row" className="py-2.5 pr-3 text-left font-normal">
-                        <span className="font-meta font-semibold">{s.id}</span>
+                        <span className="tabular-nums font-semibold">{s.id}</span>
                         <span className="block text-xs leading-[1.45] text-ink-muted">{s.name}</span>
                       </th>
                       <td className="meta py-2.5 pr-3 text-right">{Number(s.bill_count).toLocaleString("en-US")}</td>
@@ -156,10 +156,9 @@ export default async function Home() {
               <p>No recently filed bills are available.</p>
             ) : (
               <LaneList>
-                {data.filed.map((bill, i) => (
+                {data.filed.map((bill) => (
                   <LaneRow
                     key={bill.id}
-                    entry={i + 1}
                     href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
                     identifier={bill.identifier}
                     srContext={`, ${bill.session_id} session`}
@@ -191,10 +190,9 @@ export default async function Home() {
               </p>
             ) : (
               <LaneList>
-                {data.enacted.map((bill, i) => (
+                {data.enacted.map((bill) => (
                   <LaneRow
                     key={bill.id}
-                    entry={i + 1}
                     href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
                     identifier={bill.identifier}
                     srContext={`, ${bill.session_id} session`}

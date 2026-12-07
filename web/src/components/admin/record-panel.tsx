@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /**
  * One independently expandable part of "Explore the record". A native
  * <details>, so it works without JavaScript and is announced as expandable.
- * The summary carries a real heading for the document outline; a mono note
+ * The summary carries a real heading for the document outline; a note
  * states what is inside. Rows are ruled in filing gray, as A02's registers.
  * Links to the panel's id open it (see OpenOnHash).
  */
@@ -29,10 +29,10 @@ export function RecordPanel({
         <h3 className="type-record">{title}</h3>
         <span className="flex shrink-0 items-baseline gap-3 text-ink-muted">
           {note && <span className="meta hidden sm:inline">{note}</span>}
-          <span aria-hidden="true" className="font-meta text-lg leading-none text-ink group-open:hidden">
+          <span aria-hidden="true" className="tabular-nums text-lg leading-none text-ink group-open:hidden">
             +
           </span>
-          <span aria-hidden="true" className="hidden font-meta text-lg leading-none text-ink group-open:inline">
+          <span aria-hidden="true" className="hidden tabular-nums text-lg leading-none text-ink group-open:inline">
             −
           </span>
         </span>

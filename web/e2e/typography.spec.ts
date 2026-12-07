@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Figma's type system: Inter for everything readable, IBM Plex Mono for
-// identifiers, dates and labels, Courier Prime for stamps and bill text. All are
+// Two typefaces: Inter for everything, Source Serif 4 for the Legislature's own
+// words (official captions and bill text). No monospace anywhere. Both are
 // self-hosted and must actually load.
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about"]) {
   test(`${path}: only the brand faces load and are applied`, async ({ page }) => {
@@ -18,19 +18,25 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
         loaded,
         body: family(document.body),
         h1: family(document.querySelector("main :is(.type-display, .type-title, .type-pillar)")),
-        meta: family(document.querySelector(".meta, .font-meta")),
+        meta: family(document.querySelector(".meta, .type-label")),
+        official: family(document.querySelector(".type-caption, .type-official")),
         families: [...new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()))],
       };
     });
-    // next/font/local names the faces after their variables: "sans", "mono" and "typewriter".
+    // next/font/local names the faces after their variables: "sans" and "serif".
     expect(result.loaded.some((f) => /sans/i.test(f))).toBe(true);
     expect(result.body).toMatch(/sans/i);
     if (result.h1) expect(result.h1).toMatch(/sans/i);
-    if (result.meta) {
-      expect(result.meta).toMatch(/mono/i);
-      expect(result.loaded.some((f) => /mono/i.test(f))).toBe(true);
+    if (result.meta) expect(result.meta).toMatch(/sans/i);
+    if (result.official) {
+      expect(result.official).toMatch(/serif/i);
+      expect(result.loaded.some((f) => /serif/i.test(f))).toBe(true);
     }
-    for (const f of result.families) expect(f, `font in use on ${path}`).toMatch(/sans|mono|typewriter/i);
+    // The Next.js development overlay brings its own face; it is never in a production build.
+    for (const f of result.families.filter((f) => !f.startsWith("__nextjs"))) {
+      expect(f, `font in use on ${path}`).toMatch(/sans|serif/i);
+      expect(f, `no monospace on ${path}`).not.toMatch(/mono|courier|plex|typewriter/i);
+    }
     // Self-hosted: every font file comes from this site.
     for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
   });

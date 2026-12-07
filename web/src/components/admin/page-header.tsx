@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * A02 page title: a mono folder kicker ("Folder B · Register of bills"), the
+ * A02 page title: a folder kicker ("Folder B · Register of bills"), the
  * Inter Bold 44→64 headline, a 20px lede at most 45rem wide, 12px apart.
  * `display` is reserved for the homepage headline.
  */
@@ -16,7 +16,7 @@ export function PageHeader({
   titleClassName,
 }: {
   title: React.ReactNode;
-  /** Mono kicker above the title, e.g. folderKicker("/bills"). */
+  /** Kicker above the title, e.g. folderKicker("/bills"). */
   kicker?: React.ReactNode;
   lead?: React.ReactNode;
   /** Compact administrative metadata under the title (identifiers, dates, counts). */
@@ -37,7 +37,7 @@ export function PageHeader({
   );
 }
 
-/** A02 definition rows: a mono 11 label in a 160px column, the value in Inter 14,
+/** A02 definition rows: an 11px capital label in a 160px column, the value in Inter 14,
  *  12px above and below, a filing-gray hairline under each row. */
 export function MetaList({ items, className }: { items: { label: string; value: React.ReactNode }[]; className?: string }) {
   return (

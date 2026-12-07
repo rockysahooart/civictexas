@@ -36,7 +36,7 @@ test("filters by group, explains matches and keeps choices off the network", asy
   await choose(page, "Home and household", "Homeowners and property owners");
   const anyCount = Number((await heading.innerText()).match(/([\d,]+)/)![1].replace(",", ""));
   await page.getByRole("radio", { name: "Show only bills for all of them" }).check();
-  await expect(heading).not.toHaveText(new RegExp(`^Register${anyCount} `));
+  await expect(heading).not.toHaveText(new RegExp(`^${anyCount} `));
   const allText = await heading.innerText();
   const allCount = /No bills/.test(allText) ? 0 : Number(allText.match(/([\d,]+)/)![1].replace(",", ""));
   expect(allCount).toBeLessThan(anyCount);

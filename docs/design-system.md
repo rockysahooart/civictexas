@@ -5,18 +5,20 @@
 ### A02 at a glance
 
 - **Palette:** paper `#f6f2e9`, card `#fcfaf5`, ink `#1b1a17`, ink-soft `#4e4840`, manila `#e4ce98`, folder band and footer `#eee6d3`, tab edge `#b8975a`, rule `#c9bfa9`, dashed rule `#8c8270`, kraft `#5e4a2e`, green `#2f5c40`, red `#9a2f22`, help `#f0e3bf`. Links are ink, underlined.
-- **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. A 12px red square, the wordmark (Inter SemiBold 20) and a mono "Independent · Nonpartisan" label; on wide screens the mono freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
+- **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. A 12px red square, the wordmark (Inter SemiBold 20) and an "Independent · Nonpartisan" capital label; on wide screens the freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
 - **Folders (primary navigation, `config/folders.ts`):** lettered folder tabs on the `#eee6d3` band from 768px: A Index, B Legislation, C Legislature, D Sources, E About. Closed tabs are manila with a tab-edge border; the open tab is paper, outlined in ink on three sides, its label semibold. Below 768px a manila folder bar ("Folder B · Legislation" + "Change folder") opens the same list. Tabs are 44px tall.
-- **Page title (`PageHeader`):** a mono kraft kicker ("Folder B · Register of bills"), the Inter Bold 44→64 headline, a 20px lede up to 45rem, 12px apart.
-- **Part bar (`.part-bar`):** a black bar with a mono 11 uppercase label on paper (7/14 padding). Heads supporting material: home registers, Legislature sections, About and Sources sections, "Explore the record".
-- **Case record sheet (`.record-sheet`):** card stock outlined 1.5px in ink; rows ruled in ink, cells divided by filing-gray hairlines; each cell a mono label over its value. Used for a bill's identity, its status row and the directory preview.
-- **Ledger register (`LaneList`/`LaneRow`, `[data-register]`):** a 2px ink rule on top, each entry ruled in ink: entry number and underlined bill number (Plex SemiBold 20) in 200px; "Caption" over the caption in Courier Prime 16/1.75; stamp and last action in 260px. Phones stack the columns.
-- **Notice (`SystemNotice`):** card stock outlined 1px in its tone (kraft, red, green; warning on help yellow), a mono kicker in the tone, an Inter Medium 16 title, 14px body. Full outline only, never a side strip.
-- **Definition rows (`MetaList`):** mono 11 label in a 160px column, Inter 14 value, 12px padding, filing-gray hairline under each row.
-- **History table (`ActivityTimeline`):** ink rule on top, mono header row, No. / Date / Where / Action.
-- **Segmented tabs:** joined 1px ink boxes on card stock; the selected one is filled in ink (`VersionNav`, the bill section index).
-- **Catalog label (`.catalog-label`):** card stock, 1px ink, mono 11 (subjects).
-- **Footer:** `#eee6d3`, 1px ink rule on top, two columns with mono 11 labels and 12px text.
+- **Page title (`PageHeader`):** a kraft capital kicker ("Folder B · Register of bills"), the Inter Bold 44→64 headline, a 20px lede up to 45rem, 12px apart.
+- **Section heading (`.section-head` + `.type-section`):** Inter SemiBold 20 under a 2px ink rule. Heads page sections: home registers, Legislature chambers, About and Sources sections.
+- **Part label (`.part-bar`):** an 11px capital label under a 2px ink rule, no fill (it was a black bar). Heads tools and supporting material: "Search request", "Part E · Explore the record".
+- **Case record sheet (`.record-sheet`), open:** no box or card fill. A 2px ink rule opens it and a 1px ink rule closes it; rows and cells are divided by filing-gray hairlines; text sits on the column edge; each cell a capital label over its value. Used for a bill's identity, its status row and the directory preview. Never a box inside it.
+- **Ledger register (`LaneList`/`LaneRow`, `[data-register]`):** the same shape as a directory entry. Under its section heading, each entry closes on a hairline: underlined bill number (Inter SemiBold 20) and session in 200px; the official caption in Source Serif 4 17/1.5; stamp and last action in 260px. Columns are aligned by whitespace, not divided by rules. Phones stack the columns.
+- **Directory entry (`DirectoryEntry`):** identifier, session and stamp on one line; the caption in the serif; the filing date. Hairlines between entries. **The selected entry** (the one in the preview, desktop only) is marked by structure, never by a fill: the hairlines above and below it turn ink, its identifier drops the underline, and an "In preview →" label points across to the preview. `data-selected` and `aria-current` mark it.
+- **Notice (`SystemNotice`):** card stock outlined 1px in its tone (kraft, red, green; warning on help yellow), a capital kicker in the tone, an Inter Medium 16 title, 14px body. Full outline only, never a side strip.
+- **Definition rows (`MetaList`):** an 11px capital label in a 160px column, Inter 14 value, 12px padding, filing-gray hairline under each row.
+- **History table (`ActivityTimeline`):** ink rule on top, a capital header row, No. / Date / Where / Action.
+- **Tab rows (`VersionNav`, the bill section index):** links on a filing-gray hairline; the current one is ink on a 2px ink underline, the rest muted. No boxes, no fills.
+- **Catalog label (`.catalog-label`):** a dashed-rule hairline, Inter 13 (subjects).
+- **Footer:** `#eee6d3`, 1px ink rule on top, two columns with capital labels and 12px text.
 
 
 The web app looks like a well-kept public records office: archive paper, manila folders, filing labels, typewritten documents and rubber-stamped statuses. The look is there to make records easy to scan and trust, not to decorate them. Readability, accessibility and accuracy come first.
@@ -44,13 +46,14 @@ Color never carries meaning alone: stamps have words, amendment markup is also u
 
 ## Type
 
-**Figma's type system is the source of truth (page 08 v1 frames).** TexCivic uses exactly Figma's three typefaces: **Inter**, **IBM Plex Mono** and **Courier Prime**. No other font may be imported, declared or referenced (CSS, inline styles, SVG text, generated images). All are self-hosted from `web/src/fonts` (latin subset, SIL Open Font License, licenses alongside) through `next/font/local`; no request leaves the site and the build fetches nothing. The social image (`opengraph-image.tsx`) loads the same Inter files. `src/lib/typography.test.ts` fails the build if another family, a font import or a weight above 700 appears, and `e2e/typography.spec.ts` checks that the faces actually load and are applied.
+**Two typefaces, no monospace (December 2026).** TexCivic uses **Inter** as the system face and **Source Serif 4** only where the serif adds editorial meaning: the Legislature's own words. No other font may be imported, declared or referenced (CSS, inline styles, SVG text, generated images), and no monospace face is used anywhere: not for identifiers, dates, labels, stamps, tables, figures or bill text. Numbers that must line up use Inter's tabular figures (`tabular-nums`). Both faces are self-hosted from `web/src/fonts` (latin subset, SIL Open Font License, licenses alongside) through `next/font/local`; no request leaves the site and the build fetches nothing. The social image (`opengraph-image.tsx`) loads the same Inter files. `src/lib/typography.test.ts` fails the build if another family, a capital utility, a font import or a weight above 700 appears, and `e2e/typography.spec.ts` checks that the faces actually load, that captions are set in the serif and that nothing renders in a capital face.
+
+This replaces Figma's original three faces (Inter, IBM Plex Mono, Courier Prime). The A02 roles stay; only their face changed.
 
 | Token | Family | Use | Never for |
 | --- | --- | --- | --- |
-| `--font-sans` (`font-sans`, default) | Inter | Wordmark, headlines, section headings, body, navigation, buttons, forms, Help Mode, captions, plain-language summaries | — |
-| `--font-meta` (`font-meta`, `.meta`, `.type-label`) | IBM Plex Mono | Bill identifiers, session codes, dates and times, references, counts, kickers and field labels (11px capitals) | Sentences and explanatory copy |
-| `--font-typewriter` (`font-typewriter`, `--font-document`) | Courier Prime | Status stamps (`StatusStamp`) and the official bill text (`BillText`) | Anything else |
+| `--font-sans` (`font-sans`, default) | Inter | Everything: wordmark, headlines, section headings, body, navigation, buttons, forms, labels, identifiers, dates, figures, status stamps, Help Mode, plain-language summaries | — |
+| `--font-serif` (`font-serif`, `--font-document`) | Source Serif 4 | The official caption (`.type-caption`, `.type-official`), the official bill text (`BillText`) | Headlines, labels, interface text, our own explanations |
 
 Official PDFs keep their own typography (they are shown in the browser's PDF viewer, never re-set).
 
@@ -59,35 +62,36 @@ Official PDFs keep their own typography (they are shown in the browser's PDF vie
 | Class | Figma style | Use |
 | --- | --- | --- |
 | `.type-display`, `.type-title` | Inter Bold 44/1.06/−2% → 64/0.98/−3% | One page headline (`h1`) |
-| `.type-identifier` | IBM Plex Mono SemiBold 56/1/−4% → 120/0.92/−6% | The bill identifier on its page |
-| `.type-caption` | Inter SemiBold 20/1.3 → 28/1.18/−1% | The bill's caption or short title under the identifier |
+| `.type-identifier` | Inter Bold 56/1/−3% → 120/0.92/−4.5%, tabular | The bill identifier on its page |
+| `.type-caption` | Source Serif 4 SemiBold 20/1.3 → 28/1.24 | The official caption or short title under the identifier |
+| `.type-official` | Source Serif 4 Regular 17/1.5 | Official captions in lists, the preview and register rows |
 | `.type-lede` | Inter Regular 20/1.45/−0.5% | A page's lead paragraph |
 | `.type-section` | Inter SemiBold 20/1.3/−0.5% | Section headings (the four questions, home modules) |
 | `.type-subsection` | Inter SemiBold 16/1.45 (between Figma's 20 and 14) | Headings inside a section |
 | `.type-record` | Inter Medium 16/1.5 | A record's short answer ("Enacted — became law") |
-| `.type-bill-number` | IBM Plex Mono SemiBold 20/1.25/−2% | Bill numbers in lists |
-| `.type-label`, `.filing-label` | IBM Plex Mono Medium 11/1.4/+6%, capitals | Kickers, field and catalog labels |
-| `.meta` | IBM Plex Mono Regular 12/1.5 | Dates, references, trails |
-| `.wordmark` | Inter Medium 16/1.5 | The wordmark |
+| `.type-bill-number` | Inter SemiBold 20/1.25/−1%, tabular | Bill numbers in lists |
+| `.type-label`, `.filing-label` | Inter SemiBold 11/1.4/+7%, capitals | The one label style: kickers, field labels, part labels |
+| `.meta` | Inter Regular 13/1.5, tabular | Dates, references, counts, trails |
+| `.wordmark` | Inter SemiBold 20/1.3 | The wordmark |
 | body · small · fine | Inter Regular 16/1.55 · 14/1.5 · 12/1.45 | Reading text · notes and rows · source lines |
-| `StatusStamp` | Courier Prime Bold 12/1.3/+10% (15 large), capitals | Status |
-| `BillText` | Courier Prime Regular 14/1.55 | Official bill text |
-| `.type-figure` | IBM Plex Mono 40 → 72 | Numerical index on the Legislature page (unchanged) |
+| `StatusStamp` | Inter SemiBold 11/1.3/+7% (12 large), capitals, 1px rule in the tone, upright | Status |
+| `BillText` | Source Serif 4 Regular 16/1.6 | Official bill text |
+| `.type-figure` | Inter Medium 40 → 72, tabular | Numerical index on the Legislature page |
 
-**Weights:** 400 body, 500 navigation and short answers, 600 headings and identifiers, 700 only for the page headline and stamps. Italic exists only for Inter 400.
+**Weights:** 400 body, 500 navigation and short answers, 600 headings, labels and stamps, 700 only for the page headline, the four questions and the bill identifier. Italic exists only for the 400 weights.
 
 **Scale contrast** comes from the 120px identifier and 64px headline against 14–16px reading text and 20px section headings. Headlines use `text-wrap: balance`; long words break rather than overflow at 200% text.
 
 ## Technical information
 
 Legislative identifiers and references are part of the identity of a record, not clutter to remove. Every bill page keeps,
-above the three questions: the identifier (display scale, Plex Mono), the short title when the bill text states one, the
+above the four questions: the identifier (display scale, Inter Bold), the short title when the bill text states one, the
 official caption labeled as the Legislature's wording, and a ruled metadata row (session, chamber of origin, filed, latest
 action, text version, last checked, status stamp). Search results and directory rows keep identifier, session, caption
 and status.
 
 Every technical element must serve identification, classification, navigation, comprehension, verification, comparison
-or source attribution. Set them in Plex Mono, aligned in rows or columns under a rule; never scatter codes for effect,
+or source attribution. Set them in Inter with tabular figures, aligned in rows or columns under a rule; never scatter codes for effect,
 never invent reference numbers, and never present a reviewed editorial title as an official name.
 
 **Statutory references** (`lib/statutes.ts`) are read from the "is amended" and "is repealed" clauses of the version
@@ -100,11 +104,11 @@ shown, grouped by code, and placed in "What does it mean?" beside the explanatio
 - Columns: 4 on phones, 8 on tablets, 12 from `lg`. Directory pages split 7 / 5; bill pages put the three questions in 8 columns; Sources and transparency puts contents in 3 and text in 8.
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px (Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24). Related label and value: 4. Items in a group: 8–16. Between groups: 24–32. Between sections: 48–64. After a page title: 64–96.
 - Grid (`.grid-page`): 4 columns on phones, 8 from 768px, 12 from 1024px, with 16, 24 and 32px gutters, inside the page margins (16, 24, 32px) and `--page-max`. Page sections span whole columns (`col-span-full lg:col-span-8`, `3 + 9` on the Legislature and transparency pages). Lists inside a section repeat the grid's columns and gutters (`IndexRow`: identifier and stamp in the first two columns, caption and dates from column 3), so their lines land on page columns. Rules run the width of the section they head.
-- Directory (`/bills`, master-detail): below the search, desktop splits into a compact index (columns 1–4) and a sticky record preview (columns 5–12). Index entries (`DirectoryEntry`): identifier in IBM Plex Mono at 24px, status as plain text, caption clamped to three lines, filing date; the selected entry sits on manila (`bg-folder`), others warm on hover; thin rules inset to the column edge. A plain click on desktop shows the record in the preview without leaving the directory (`PreviewLinks`, capture phase, `?preview=90R-HB1372` in the address so it can be shared); modified clicks, phones and no-JavaScript open the full bill page, which every entry links to. The preview (`RecordPreview`): session, the identifier at title scale, the caption as a regular-weight headline, "Open the full record", standing and stage timeline, the reviewed summary overview if one exists, then compact metadata. Phones get the index only, in natural reading order.
-- Masthead (Figma v1, 72:8936): 120px on phones and 128px from 1024px, on the card color above a 1px ink rule, with one centred row: the wordmark (Inter Medium 16), the mono label "Independent · Nonpartisan" 8px after it (from 1024px), navigation as Inter Medium 14 ink links 32px apart, then Help Mode 32px after. Below 1024px a bordered "Menu" button beside Help Mode opens the navigation under the masthead. The current section is set semibold, as Figma's "Current" folder tab is; no underline, tab or box. While reading, the masthead folds to a 60px bar (`--masthead-h`) without script: the header sticks with a negative top (`--masthead-h − --masthead-rest`) and the row sticks 8px from the top inside it, so Help Mode is always in reach. With enlarged text it scrolls with the page.
-- Homepage (Figma 72:8712): the bill-page frame (`.doc-section`): reading column 1–8, Help Mode margin 9–12. The intro is the headline, the lead (`.type-lede`), "Explore legislation" and the search, all in the reading column; it carries no help slips, so Help Mode never changes its height. Modules (`SectionModule`, `LaneList`, `LaneRow` in `components/admin/lane-list.tsx`): a `type-section` heading, a short muted note, then a list under a 1px ink rule whose rows follow Figma's index entry: mono bill number, session label and stamp on one line, the caption at 14px, then mono dates, with hairlines between rows. Help slips sit in the margin beside their module. Modules: Recently filed, Became law, Coverage. `e2e/homepage.spec.ts` checks that every module shares the reading column.
+- Directory (`/bills`, master-detail): below the search, desktop splits into a compact index (columns 1–4) and a sticky record preview (columns 5–12). Index entries (`DirectoryEntry`): identifier in IBM Plex Mono at 24px, status as plain text, caption clamped to three lines, filing date; the selected entry is held by ink rules above and below with an "In preview →" label (no fill); hairlines between entries sit on the column edge. A plain click on desktop shows the record in the preview without leaving the directory (`PreviewLinks`, capture phase, `?preview=90R-HB1372` in the address so it can be shared); modified clicks, phones and no-JavaScript open the full bill page, which every entry links to. The preview (`RecordPreview`): session, the identifier at title scale, the caption as a regular-weight headline, "Open the full record", standing and stage timeline, the reviewed summary overview if one exists, then compact metadata. Phones get the index only, in natural reading order.
+- Masthead (Figma v1, 72:8936): 120px on phones and 128px from 1024px, on the card color above a 1px ink rule, with one centred row: the wordmark (Inter Medium 16), the capital label "Independent · Nonpartisan" 8px after it (from 1024px), navigation as Inter Medium 14 ink links 32px apart, then Help Mode 32px after. Below 1024px a bordered "Menu" button beside Help Mode opens the navigation under the masthead. The current section is set semibold, as Figma's "Current" folder tab is; no underline, tab or box. While reading, the masthead folds to a 60px bar (`--masthead-h`) without script: the header sticks with a negative top (`--masthead-h − --masthead-rest`) and the row sticks 8px from the top inside it, so Help Mode is always in reach. With enlarged text it scrolls with the page.
+- Homepage (Figma 72:8712): the bill-page frame (`.doc-section`): reading column 1–8, Help Mode margin 9–12. The intro is the headline, the lead (`.type-lede`), "Explore legislation" and the search, all in the reading column; it carries no help slips, so Help Mode never changes its height. Modules (`SectionModule`, `LaneList`, `LaneRow` in `components/admin/lane-list.tsx`): a `type-section` heading, a short muted note, then a list under a 1px ink rule whose rows follow Figma's index entry: bill number, session and stamp on one line, the caption in the serif, then dates, with hairlines between rows. Help slips sit in the margin beside their module. Modules: Recently filed, Became law, Coverage. `e2e/homepage.spec.ts` checks that every module shares the reading column.
 - Help slips cite outside authorities only, with the date they were checked against them. Slips describing the site itself carry no citation. Help never narrows a reading column in a section already narrower than the page; it sits above the content at full measure instead. `e2e/homepage.spec.ts` checks that every module's edges line up.
-- Monospace (IBM Plex Mono) is for identifiers, dates, counts, codes, labels and section numbers. Sentences, captions and status explanations are Inter, even when they contain a date.
+- There is no monospace. Identifiers, dates, counts, codes, labels and section numbers are Inter (tabular figures where numbers line up). Sentences, captions and status explanations are Inter, even when they contain a date.
 - Help Mode margin notes get their own column only while Help Mode is on (`.help-columns`); with it off, content keeps the section's full width.
 - Figures (`Figure`) hold the title rule, graphic, key, readout and caption to one width (`max-w-3xl`).
 - Long reference lists show the first few items and fold the rest into a disclosure (`StatuteUnits`, subject lists).
@@ -124,7 +128,7 @@ All in `web/src/components/admin/` unless noted.
 | `FilingLabel` | Small sans label for a field or group; sentence case |
 | `FolderSection` | A major section: 2px ink rule, section-scale `h2` (or `subsection` in directories), optional aside link |
 | `FolderTabs` | Primary navigation as folder tabs; marks the current section |
-| `StatusStamp` | Rubber-stamp status in Plex Mono capitals (a stamp is the one place capitals are used); tone from the verified status only |
+| `StatusStamp` | Rubber-stamp status in Inter SemiBold capitals (a stamp is the one place capitals are used); tone from the verified status only |
 | `IndexRow` | One bill in a list: identifier, stamp, caption, official filing date, latest action. The whole entry is one link (`.entry-link`): click anywhere, one tab stop, focus ring around the entry, hover darkens the entry's bottom rule and the identifier underline. No card background or border |
 | `StageTimeline` | Where a bill stands: a thin line with milestone dots and labels underneath, as an information graphic, not a stepper. Solid dot and ink line for reached stages, hollow dot and muted line for future ones, a slow pulse on the current stage of a bill still moving (none with reduced motion), a stopped-tone dot and "Stopped here" for vetoes. No boxes, hover or pointer. A screen-reader sentence states the current stage; the caption says progress is not guaranteed |
 | `ParticipationList` | "How can you get involved?": a lede, then ruled rows under "Open now" and "If it advances" (or "What comes next" when nothing more can happen). Each row is a title in the first column and a sentence with plain links to official sites in the second, on thin rules, with no cards, buttons or promotional calls to action. Future steps are set with a muted title. Links send no referrer. Built only by `participationGuidance()` (`web/src/lib/participation.ts`) |
@@ -250,18 +254,18 @@ Every bill page uses one composition, whatever its status, summary or length (`c
 - **Identity (A02 case record sheet):** the breadcrumb ("← All bills" or "Back to your results"), then one sheet: a facts row (Session · Measure · Filed · Text version), then the identifier (`.type-identifier`, 120px desktop) beside the official caption (Inter SemiBold 28, with a stated short title first when the text has one) and the source line. The identifier and caption sit side by side from 1440px and stack below. With Help Mode on, the caption slip and the "Official record" slip sit in the margin.
 - **Section index (`DossierNav`):** A02 segmented tabs, A–E, sticky under the header, anchored to the four questions and the record. It scrolls sideways on phones.
 - **The four questions, in order:** Part A What does it mean? · Part B What's the status? · Part C How could it affect you? · Part D How can you get involved?
-  - Each has a kraft mono "Part A" kicker and an Inter Bold heading (`.type-pillar`, 32px on phones → 44px on desktop). Nothing else on a bill page is set this large except the identifier.
+  - Each has a kraft "Part A" kicker and an Inter Bold heading (`.type-pillar`, 32px on phones → 44px on desktop). Nothing else on a bill page is set this large except the identifier.
   - All four share one left edge (column 1) and the same space above (72 → 88 → 112px) and below the heading (24 → 32px), so the rhythm is identical on every bill.
   - No cards, accent bars, dividers, icons or containers distinguish them: scale, whitespace and alignment do.
-- **Part B status row:** a record sheet with the large stamp set 3° askew, then the "As of" date, the explanation, the "In effect?" answer (outlined in green once enacted, red when it did not become law, dashed otherwise), the stage checkboxes (`StageTimeline`: a 14px ink box crossed once reached, Courier Prime 14; the current stage is bold and says so) and the latest official action in mono 12px.
+- **Part B status row:** a record sheet with the large stamp, upright, then the "As of" date, the explanation, the "In effect?" answer (its label green once enacted, red when it did not become law; no box), the stage checkboxes (`StageTimeline`: a 14px ink box crossed once reached, Inter 14; the current stage is bold and says so) and the latest official action in 13px.
 - **Part E Explore the record:** deliberately quieter. A part bar heads it; legislative history (A02 history table), authors, votes, bill text (segmented version tabs), fiscal notes and sources (definition rows) are each a disclosure. Supporting information stays progressively disclosed.
 
 ## Help Mode (Figma: Help Mode v1, pages 07 and 09)
 
-- **Toggle:** a switch (`role="switch"`, `aria-checked`) with a boxed mono OFF/ON tag. The ON tag is manila.
+- **Toggle:** a switch (`role="switch"`, `aria-checked`) with a boxed capital OFF/ON tag. The ON tag is manila.
 - **Status strip:** when Help Mode is on, a manila strip under the masthead reads "HELP MODE ON" and says that explanations appear next to what they explain and the official record is unchanged.
 - **Slips (`HelpNote`):**
-  - A manila-soft slip (12/16/14px padding, 6px between lines). It holds a mono 11px uppercase kicker that names its kind in the kind's color, the term in semibold 14px, one plain 14px sentence, an optional "Learn more" disclosure and the outside source in mono 12px. It has no side rule.
+  - A manila-soft slip (12/16/14px padding, 6px between lines). It holds a 11px capital kicker that names its kind in the kind's color, the term in semibold 14px, one plain 14px sentence, an optional "Learn more" disclosure and the outside source in 13px. It has no side rule.
   - The kind sets the kicker's words and color (`helpKind()` in `lib/help/registry.ts`): definition and how-to (kraft), status (ink), when it takes effect (green), proposed (red), where this comes from and why this is missing (ink-soft). Missing data has no fill and a dashed outline.
   - Slips describing the site itself carry no citation.
 - **Placement:**
@@ -288,10 +292,10 @@ Shared tokens in `globals.css`. Pages use these instead of their own margins, pa
 **Directory:**
 - Title, lead and search sit in columns 1–8. The help rail sits in columns 9–12, level with the title.
 - The filters stay in a disclosure with no rules around it.
-- Results show a count heading, then one mono line: "Showing 1–10 of N · order".
+- Results show a count heading, then one 13px line: "Showing 1–10 of N · order".
 - Freshness ("Last checked …") is part of the coverage line under the title, not repeated above the list.
-- **Index row:** the identifier (mono, 20px), the session code (mono, 11px, uppercase) and the status (12px) share one line. Below them come the caption (14px) and the filing date (mono, 12px). Each row has one hairline beneath it.
-- The selected row's manila background extends 12px into the gutter on each side, while its text stays on the column edge.
+- **Index row:** the identifier (Inter SemiBold, 20px), the session code (13px) and the status (12px) share one line. Below them come the caption (14px) and the filing date (13px). Each row has one hairline beneath it.
+- The selected row has no background. Ink rules close it above and below, its identifier drops the underline, and an "In preview →" label sits at the end of its first line.
 - **Record preview:** the groups are separated by whitespace, with no rules.
 
 
@@ -332,7 +336,7 @@ Desktop and wider screens are composed for their width, never a phone layout str
 
 ## Bill section index (sticky)
 
-`DossierNav`: A02 segmented tabs A–E, sticky directly under the header at every width and in both scroll directions (it is a direct child of the bill `<article>`). The tab for the section being read carries `aria-current="location"` and a manila fill; a click sets it at once. Plain anchors: they work without JavaScript and from the keyboard, and `scroll-padding-top` (header + 76px) lands every heading below both bars. On phones the row scrolls sideways and the active tab is scrolled into view within the row only, smoothly unless reduced motion is preferred. Tested by `e2e/section-index.spec.ts` at 320–2560px.
+`DossierNav`: A02 segmented tabs A–E, sticky directly under the header at every width and in both scroll directions (it is a direct child of the bill `<article>`). The tab for the section being read carries `aria-current="location"` and a 2px ink underline (no fill); a click sets it at once. Plain anchors: they work without JavaScript and from the keyboard, and `scroll-padding-top` (header + 76px) lands every heading below both bars. On phones the row scrolls sideways and the active tab is scrolled into view within the row only, smoothly unless reduced motion is preferred. Tested by `e2e/section-index.spec.ts` at 320–2560px.
 
 ## Rule: no single-word last lines (permanent)
 
@@ -348,15 +352,15 @@ No multiline text block may end with one word alone on its last line: headlines,
 | Figma | Production | Treatment |
 |---|---|---|
 | A02 Header + Folder tabs | `layout.tsx` header, `FolderTabs`, `FolderBar`, `FreshnessChip` | See "A02 at a glance" |
-| Help Mode status (72:8850) | `.help-strip` | Manila-soft, manila-deep bottom hairline, mono 11 label, 12px text |
-| Help toggle (68:2304) | `HelpToggle` | 44px, 12/6 padding, 20px "?" mark with a 1.5px border, 14px semibold, mono 11 ON/OFF tag (manila when on) |
+| Help Mode status (72:8850) | `.help-strip` | Manila-soft, manila-deep bottom hairline, 11px capital label, 12px text |
+| Help toggle (68:2304) | `HelpToggle` | 44px, 12/6 padding, 20px "?" mark with a 1.5px border, 14px semibold, 11px capital ON/OFF tag (manila when on) |
 | Help note (68:2350) | `HelpNote`, `HelpPanel`, `Term` | As above, without the side rule |
 | Search field (17:2375) | `.control.control-search` | 48px, 2px ink border, card |
-| Select (17:2388) | `.filing-label` + `select.control` | Mono 11 uppercase label, 6px gap, 1px ink box on card, 14px value |
+| Select (17:2388) | `.filing-label` + `select.control` | 11px capital label, 6px gap, 1px ink box on card, 14px value |
 | Button (17:2366/2370) | `.button`, `.button-secondary` | 40px+ (44px touch), 20px padding, 14px semibold, square corners |
-| Stamp (17:2323…) | `StatusStamp` | 1.5px rule in the status tone (2px large), a glyph (check enacted, cross stopped, ring otherwise), Courier Prime Bold 12px (15 large) capitals, 0.1em tracking |
-| Bill row (72:8874) | `DirectoryEntry` | Identifier, session and stamp on one line; caption 14px; mono 12px date; 14px padding, 6px gaps |
-| Footer (72:8930) | `layout.tsx` footer | 1px ink rule, 20/28 padding, mono 11 label, 12px text in ink-soft |
+| Stamp (17:2323…) | `StatusStamp` | 1px rule in the status tone, a glyph (check enacted, cross stopped, ring otherwise), Inter SemiBold 11px (12 large) capitals, 0.07em tracking |
+| Bill row (72:8874) | `DirectoryEntry` | Identifier, session and stamp on one line; caption in Source Serif 4 17px; 13px date; 14px padding, 6px gaps |
+| Footer (72:8930) | `layout.tsx` footer | 1px ink rule, 20/28 padding, 11px capital label, 12px text in ink-soft |
 | Colors (admin/*) | `:root` | paper #f6f2e9, card #fcfaf5, ink #1b1a17, ink-soft #4e4840, manila #e4ce98, manila-soft #f0e3bf, kraft #5e4a2e, rule #c9bfa9, rule-strong #8c8270, green #2f5c40, red #9a2f22 |
 
 Typefaces, sizes and weights follow Figma exactly (see Type).

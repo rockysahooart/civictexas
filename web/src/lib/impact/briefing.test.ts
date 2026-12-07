@@ -270,12 +270,14 @@ describe("headlines", () => {
 describe("preferences and text", () => {
   it("keeps only known choices", () => {
     expect(knownChoices(["renter", "nope", 3, "healthcare.nurse", "renter"])).toEqual(["renter", "healthcare.nurse"]);
-    expect(sanitize({ choices: ["renter", "nope"], remember: "yes", lastVisit: "2026-12-01" })).toEqual({
+    expect(sanitize({ choices: ["renter", "nope"], remember: true, lastVisit: "2026-12-01" })).toEqual({
       choices: ["renter"],
       remember: true,
       lastVisit: "2026-12-01",
     });
-    expect(sanitize({ choices: "renter", lastVisit: "yesterday" })).toEqual({ choices: [], remember: true, lastVisit: null });
+    // Remembering is only ever an explicit choice: anything but true is off.
+    expect(sanitize({ choices: ["renter"], remember: "yes" }).remember).toBe(false);
+    expect(sanitize({ choices: "renter", lastVisit: "yesterday" })).toEqual({ choices: [], remember: false, lastVisit: null });
   });
 
   it("describes choices as one phrase", () => {

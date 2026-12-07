@@ -935,29 +935,35 @@ body { container: page / inline-size; }
    Modelled on All bills: the controls in plain sight above their results, which change as you tick. Nothing to
    submit. One page, one scroll: no sticky or separately scrolling columns.
    - Phones: one column, the interests first, then the bills chosen for you, then what's happening in Texas.
-   - Desktop: the interests across the page (foldable to one line once chosen); under them two columns of unequal
-     weight: the bills chosen for you in the wide one, what's happening in Texas in a narrower one beside it. */
+   - Desktop: the interests across the page in four columns, always open; under them, with nothing chosen, what's
+     happening in Texas over the whole width; once something is chosen, two columns of unequal weight: the bills
+     chosen for you in the wide one, what's happening in Texas in a narrower one beside it. */
 .foryou-main > * + * { margin-top: var(--space-section); }
 .foryou-main:not(:empty) + .foryou-side { margin-top: var(--space-section); }
 .foryou-band > .foryou-feed { margin-top: 2.5rem; }
-.foryou-rail__fold { display: none; }
 
 .foryou-rail { display: grid; row-gap: 1.5rem; min-width: 0; }
 .foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
 /* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
 .foryou-rail__lede { min-height: 3em; max-width: 40rem; font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
 
-/* The interests (components/edition/preference-rail.tsx). Three sections with one structure: a title, then named
-   categories of options. Every option is a native checkbox and its words: no border, no button shape. A chosen
-   option is marked twice: the ticked box and a quiet manila fill (the box alone in forced colors, with an outline).
-   Tablets and wider set the categories in equal columns, as many as the space holds; phones list them. */
-.prefs { display: grid; row-gap: 1.25rem; min-width: 0; }
-.prefs__part { display: grid; row-gap: 0.75rem; min-width: 0; }
-.prefs__part + .prefs__part { border-top: 1px solid var(--rule); padding-top: 1rem; }
+/* The interests (components/edition/preference-rail.tsx, lib/impact/areas.ts). Four areas with one structure: a
+   title, then named groups of options; a field's jobs are listed under it. Every option is a native checkbox and its
+   words: no border, no button shape, no rules between areas. A chosen option is marked twice: the ticked box and a
+   quiet manila fill (the box alone in forced colors, with an outline). Phones list the areas one after another;
+   tablets set them two by two; desktop in four equal columns, which land on the page grid's lines. Under the
+   options: Clear all, Remember, the privacy line and the page's one statement of coverage. */
+.prefs { display: grid; row-gap: 2rem; min-width: 0; }
+.prefs__area { display: grid; row-gap: 1rem; align-content: start; min-width: 0; }
 .prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
 .prefs__name { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: var(--font-size-body); font-weight: 600; line-height: var(--line-height-body); }
 .prefs__category { min-width: 0; }
-.prefs__columns { display: grid; row-gap: 0.875rem; min-width: 0; }
+.prefs__options { margin-inline: -0.5rem; }
+/* A field's jobs sit under it, their boxes under the field's words. */
+.prefs__options--jobs { margin-inline: 0; padding-left: 1.75rem; }
+@media (min-width: 48rem) {
+  .prefs__options--jobs .prefs__option { min-height: 1.75rem; padding-block: 0.125rem; }
+}
 .prefs__option {
   display: flex;
   min-height: 2.25rem;
@@ -980,39 +986,42 @@ body { container: page / inline-size; }
 .prefs__option:hover { background: color-mix(in srgb, var(--manila) 22%, var(--paper)); }
 .prefs__option:has(input:checked) { background: color-mix(in srgb, var(--manila) 55%, var(--paper)); }
 .prefs__option input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.prefs__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding-top: 0.25rem; }
+.prefs__foot { display: grid; row-gap: 1rem; align-content: start; min-width: 0; }
+.prefs__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
+.prefs__coverage { max-width: var(--measure); text-wrap: pretty; }
 
-/* Phones: one option a line under its category's name, like a list in a column of type. */
-@media (max-width: 47.99rem) {
-  .prefs__options { margin-inline: -0.5rem; }
-}
-/* Tablets and wider: equal columns. A category never splits across columns, and every option is the column's width,
-   so wrapping is the same everywhere: under the words, never under the box. */
+/* Tablets: two by two; the foot sits under the third area, beside the longer fourth. */
 @media (min-width: 48rem) {
-  .prefs__columns { display: block; columns: 13rem; column-gap: 2rem; }
-  .prefs__category { break-inside: avoid; padding-bottom: 1rem; }
-  .prefs__columns--flat { padding-bottom: 0.25rem; }
-  .prefs__columns li { break-inside: avoid; }
-  .prefs__options { margin-inline: -0.5rem; }
-  .prefs__option { min-height: 2rem; padding-block: 0.3125rem; }
+  .prefs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; grid-template-areas: "a b" "c d" "f d"; column-gap: var(--grid-gap); row-gap: 2.5rem; }
+  .prefs__option { min-height: 2rem; padding-block: 0.25rem; }
+}
+/* Desktop and wider: four equal columns, one area each, titles on one line. The foot runs under the first three,
+   beside Work & business, which has the most options. */
+@media (min-width: 64rem) {
+  .prefs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "a b c d" "f f f d"; row-gap: 2rem; }
+}
+/* From 2560 the columns are wide enough for Work & business to set its fields (each with its jobs) in two columns,
+   so the four areas end close together and the foot can run under all four. */
+@media (min-width: 160rem) {
+  .prefs { grid-template-rows: auto auto; grid-template-areas: "a b c d" "f f f f"; }
+  .prefs__category--field > .prefs__options { columns: 2; column-gap: var(--grid-gap); }
+  .prefs__category--field > .prefs__options > li { break-inside: avoid; }
+}
+@media (min-width: 48rem) {
+  .prefs__area--home-family { grid-area: a; }
+  .prefs__area--health { grid-area: b; }
+  .prefs__area--money { grid-area: c; }
+  .prefs__area--work { grid-area: d; }
+  .prefs__foot { grid-area: f; }
 }
 /* One line at tablet width, whatever it says. */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .foryou-rail__lede { min-height: 1.5em; }
 }
 @media (min-width: 64rem) {
-  /* The head: "For you", what the choices find and the fold control on one line. */
+  /* The head: "For you" and what the choices find, on one line. */
   .foryou-rail__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; }
   .foryou-rail__lede { flex: 1 1 22rem; min-height: 1.5em; }
-  .foryou-rail__fold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; margin-left: auto; }
-  .foryou-rail__chosen { max-width: 48rem; color: var(--ink-muted); text-wrap: pretty; }
-  .foryou-rail[data-folded] > .prefs { display: none; }
-
-  /* The options across the page: life over the full width, industry and job side by side under it. */
-  .foryou-rail .prefs { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 1.25rem; }
-  .prefs__part--life, .prefs__foot { grid-column: 1 / -1; }
-  .prefs__part--industry { grid-column: 1 / span 5; }
-  .prefs__part--job { grid-column: 6 / -1; }
 
   /* The bills: chosen for you in columns 1-8, Texas in 9-12 (1-11 and 12-16 from 1920). With nothing chosen yet,
      Texas takes the whole width. */
@@ -1029,14 +1038,7 @@ body { container: page / inline-size; }
   /* The secondary column's lead is a heading-size headline, a step under the main column's. */
   .foryou-main:not(:empty) + .foryou-side .themes { grid-template-columns: minmax(0, 1fr); }
 }
-/* Small desktops (1024-1279): the fold control takes its own line under "For you" instead of wrapping to the
-   right edge. */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .foryou-rail__fold { flex-basis: 100%; margin-left: 0; }
-}
 @media (min-width: 120rem) {
-  .prefs__part--industry { grid-column: 1 / span 6; }
-  .prefs__part--job { grid-column: 7 / -1; }
   .foryou-main { grid-column: 1 / span 11; }
   .foryou-side { grid-column: 12 / -1; }
 }

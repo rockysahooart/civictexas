@@ -4,12 +4,12 @@
 // life or work is ever sent.
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { COVERAGE } from "@/config/coverage";
 import { CHOICES, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
 import { possiblyRelated } from "@/lib/impact/lenses";
 import { useBriefingIndex } from "@/lib/impact/use-index";
 import { useEdition } from "@/lib/impact/use-edition";
-import type { EditionData } from "@/lib/impact/server";
 import { useEditionPrefs, useLastVisit } from "@/lib/edition-preferences";
 import { formatDate } from "@/lib/format";
 import { keepLastWordsTogether } from "@/lib/typography";
@@ -27,7 +27,16 @@ const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "li
 
 /* ---- The chooser and the two personal sections -------------------------------------------------------------- */
 
-export function PersonalEdition({ children }: { children?: React.ReactNode }) {
+export function PersonalEdition({
+  children,
+  held,
+  analyzed,
+}: {
+  children?: React.ReactNode;
+  /** Bills on the site, and how many have a reviewed analysis: from the server, so the coverage line is there at once. */
+  held: number;
+  analyzed: number;
+}) {
   const { prefs, hydrated, toggle, setRemember, reset } = useEditionPrefs();
   const { state, retry } = useEdition();
   const data = state.status === "ready" ? state.data : null;
@@ -53,19 +62,12 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
   );
   const total = new Set([...lifeMatches, ...workMatches].map((m) => `${m.bill.session_id}-${m.bill.identifier}`)).size;
 
-  // Desktop only: the options can fold to one line so they don't crowd the bills. They're open on a first visit
-  // and while you're choosing; a returning reader starts with them folded and the choices named. Phones always
-  // show them (the button and the folding are desktop-only in globals.css).
-  const [open, setOpen] = useState<boolean | null>(null);
-  if (hydrated && open === null) setOpen(chosen.length === 0);
-  const folded = !none && open === false;
-
-  // One page, one scroll. Phones: the interests, then the bills, in one column. Desktop: the interests across the
-  // page; under them the bills chosen for you in the wide columns and what's happening in Texas in a narrower
-  // column beside them (.foryou-band in globals.css).
+  // One page, one scroll. The interests across the page, then the bills: on arrival nothing is ticked and the bills
+  // that reach the most Texans take the whole width; once something is chosen, the bills chosen for you take the
+  // wide columns and what's happening in Texas a narrower column beside them (.foryou-band in globals.css).
   return (
     <div className="foryou-band">
-      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail" data-folded={folded || undefined}>
+      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail">
         <div className="foryou-rail__head section-head">
           <h2 id="your-edition-heading" className="type-pillar">
             For you
@@ -80,30 +82,23 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
             ) : (
               <>
                 {keepLastWordsTogether(`${total} ${total === 1 ? "bill is" : "bills are"} relevant to what you chose.`)}{" "}
-                {/* Phones: the bills are below the interests; one tap takes you there. Desktop shows them alongside. */}
+                {/* Phones: the bills are below the interests; one tap takes you there. */}
                 <a href="#for-you-results" className="link whitespace-nowrap lg:hidden">
                   See them
                 </a>
               </>
             )}
           </p>
-          {!none && (
-            <div className="foryou-rail__fold">
-              {folded && <p className="foryou-rail__chosen">{keepLastWordsTogether(`You chose: ${listOf(chosen.map(chosenLabel))}.`)}</p>}
-              <button
-                type="button"
-                className="link min-h-6 whitespace-nowrap"
-                aria-expanded={!folded}
-                aria-controls="edition-chooser"
-                onClick={() => setOpen(folded)}
-              >
-                {folded ? "Change your choices" : "Hide the options"}
-              </button>
-            </div>
-          )}
         </div>
 
-        <PreferenceRail chosen={chosen} remember={prefs.remember} onToggle={toggle} onClear={reset} onRemember={setRemember} />
+        <PreferenceRail
+          chosen={chosen}
+          remember={prefs.remember}
+          onToggle={toggle}
+          onClear={reset}
+          onRemember={setRemember}
+          coverage={<Coverage held={held} analyzed={analyzed} chosen={hydrated ? chosen : []} counts={counts} ready={Boolean(data)} />}
+        />
 
         {state.status === "error" && (
           <div role="alert" className="measure space-y-2">
@@ -118,7 +113,6 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
 
       <div id="for-you-results" className="foryou-feed">
         <div className="foryou-main">
-          {data && chosen.length > 0 && <CoverageNote data={data} chosen={chosen} counts={counts} />}
           {data && life.length > 0 && (
             <EditionSection
               id="your-life"
@@ -143,15 +137,27 @@ export function PersonalEdition({ children }: { children?: React.ReactNode }) {
 }
 
 /**
- * One short statement of what the edition is built from, and what it can't say yet. A choice with nothing
- * analyzed is named, so an empty result never reads as "nothing affects you".
+ * The page's one statement of coverage, under the options: what has been analyzed so far, where the rest is, and
+ * for a choice with nothing analyzed yet, that it is still being analyzed (never "nothing affects you").
  */
-function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Choice[]; counts: Map<string, number> }) {
+function Coverage({
+  held,
+  analyzed,
+  chosen,
+  counts,
+  ready,
+}: {
+  held: number;
+  analyzed: number;
+  chosen: Choice[];
+  counts: Map<string, number>;
+  ready: boolean;
+}) {
   const [related, setRelated] = useState(false);
-  const empty = chosen.filter((c) => (counts.get(c.id) ?? 0) === 0);
+  const empty = ready ? chosen.filter((c) => (counts.get(c.id) ?? 0) === 0) : [];
   const lenses = [...new Map(chosen.filter((c) => c.lens).map((c) => [`${lensKind(c)}:${c.lens}`, c])).values()];
   return (
-    <div className="foryou-coverage measure space-y-1 text-body text-ink-muted">
+    <div className="prefs__coverage space-y-2 text-ink-muted">
       {empty.length > 0 && (
         <p className="text-ink">
           {keepLastWordsTogether(`We’re still analyzing legislation relevant to ${listOf(empty.map((c) => c.label.toLowerCase()))}.`)}
@@ -159,26 +165,24 @@ function CoverageNote({ data, chosen, counts }: { data: EditionData; chosen: Cho
       )}
       <p>
         {keepLastWordsTogether(
-          `So far we’ve analyzed ${data.bills.length} of the ${data.total.toLocaleString("en-US")} bills filed. A bill that isn’t listed may not be analyzed yet.`,
+          `So far we’ve analyzed ${analyzed.toLocaleString("en-US")} of the ${held.toLocaleString("en-US")} bills on this site (${COVERAGE.short}). A bill that isn’t listed may not be analyzed yet.`,
+        )}{" "}
+        <Link href={AWAITING_PATH} className="link whitespace-nowrap">
+          What “not yet analyzed” means
+        </Link>
+        {lenses.length > 0 && (
+          <>
+            {" · "}
+            <button type="button" className="link whitespace-nowrap" aria-expanded={related} onClick={() => setRelated((v) => !v)}>
+              {related ? "Hide related bills" : "Related bills not yet analyzed"}
+            </button>
+          </>
         )}
       </p>
-      {lenses.length > 0 && (
-        <p className="flex flex-wrap gap-x-5">
-          <button type="button" className="link min-h-11 text-ink" aria-expanded={related} onClick={() => setRelated((v) => !v)}>
-            {related ? "Hide related bills" : "Related bills not yet analyzed"}
-          </button>
-          <Link href={AWAITING_PATH} className="link inline-flex min-h-11 items-center text-ink">
-            What “not yet analyzed” means
-          </Link>
-        </p>
-      )}
-      {related && <PossiblyRelated chosen={lenses} />}
+      {related && lenses.length > 0 && <PossiblyRelated chosen={lenses} />}
     </div>
   );
 }
-
-/** A choice as the folded line names it; a job says its field. */
-const chosenLabel = (c: Choice) => (c.kind === "work" && c.id.includes(".") ? `${c.label} (${c.groupLabel.toLowerCase()})` : c.label);
 
 const listOf = (items: string[]) =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;

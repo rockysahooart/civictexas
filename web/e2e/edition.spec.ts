@@ -5,58 +5,72 @@ import taxonomy from "../src/lib/impact/taxonomy.json";
 
 // The reader's own edition on the front page. Read-only against the public record: choices live in the browser,
 // and the only data request (/api/edition) carries no parameters.
-const KEY = "texcivic.edition.v1";
+const KEY = "texcivic.edition.v2";
+const RETIRED = "texcivic.edition.v1";
 
-// The interests: every option is a checkbox in plain sight, in three sections, "Your life", "Your industry" and
-// "Your job". No tabs, tray or submit; the bills change as you tick, as on All bills.
+// The interests: every option is a checkbox in plain sight, in four areas, "Home & family", "Health & wellbeing",
+// "Money & everyday life" and "Work & business". No tabs, tray, folding or submit; the bills change as you tick, as
+// on All bills. Nothing is ticked on arrival, and choices are kept only if "Remember on this device" is ticked.
 type Raw = { label: string; options?: { label: string }[]; occupations?: { label: string }[] };
 const FACETS = prefs.facets as Raw[];
 const FIELDS = prefs.industries as Raw[];
 const OPTIONS = FACETS.flatMap((f) => f.options!).length + FIELDS.length + FIELDS.flatMap((f) => f.occupations!).length;
+const AREAS = ["Home & family", "Health & wellbeing", "Money & everyday life", "Work & business"];
 const chooser = (page: Page) => page.locator("#edition-chooser");
-const part = (page: Page, name: "Your life" | "Your industry" | "Your job") => chooser(page).getByRole("group", { name, exact: true });
+const area = (page: Page, name: string) => chooser(page).getByRole("group", { name, exact: true });
 /** The interest boxes only, not "Remember on this device". */
-const boxes = (page: Page) => chooser(page).locator(".prefs__part").getByRole("checkbox");
+const boxes = (page: Page) => chooser(page).locator(".prefs__area").getByRole("checkbox");
 
 /** An option's checkbox. A job's name also says its field, e.g. "Nurse (health care)". */
 function option(page: Page, label: string) {
-  if (FACETS.some((f) => f.options!.some((o) => o.label === label)))
-    return part(page, "Your life").getByRole("checkbox", { name: label, exact: true });
-  if (FIELDS.some((f) => f.label === label)) return part(page, "Your industry").getByRole("checkbox", { name: label, exact: true });
+  if (FACETS.some((f) => f.options!.some((o) => o.label === label)) || FIELDS.some((f) => f.label === label))
+    return chooser(page).getByRole("checkbox", { name: label, exact: true });
   const field = FIELDS.find((f) => f.occupations!.some((o) => o.label === label));
   if (!field) throw new Error(`No option named ${label}`);
-  return part(page, "Your job").getByRole("checkbox", { name: `${label} (${field.label.toLowerCase()})`, exact: true });
+  return area(page, "Work & business").getByRole("checkbox", { name: `${label} (${field.label.toLowerCase()})`, exact: true });
 }
 
 const lede = (page: Page) => page.locator("#your-edition-lede");
-
-/** Desktop: a returning reader's options start folded to one line; this opens them. Phones always show them. */
-async function unfold(page: Page) {
-  const change = page.getByRole("button", { name: "Change your choices" });
-  if (await change.isVisible()) await change.click();
-  await expect(chooser(page)).toBeVisible();
-}
 
 async function ready(page: Page) {
   await expect(chooser(page).getByRole("checkbox").first()).toBeAttached();
 }
 
 test.describe("first visit", () => {
-  test("shows the public edition at once and every option in plain sight, with nothing chosen", async ({ page }) => {
+  test("shows Texas bills at once and every option in four areas, with nothing chosen", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("What bills in the Texas Legislature could mean for you");
     await expect(page.locator("#texas article").first()).toBeVisible();
     await expect(page.locator("#your-edition-heading")).toHaveText("For you");
     await expect(lede(page)).toHaveText("Tick anything that fits. The bills relevant to you appear as you go.");
-    // Every option is a checkbox on the page, each group named; nothing to open first and nothing to submit.
+    // Every option is a checkbox on the page, in one of four named areas; nothing to open first and nothing to submit.
     await expect(boxes(page)).toHaveCount(OPTIONS);
-    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(0);
-    for (const f of FACETS) await expect(part(page, "Your life").getByRole("group", { name: f.label, exact: true })).toBeVisible();
+    for (const name of AREAS) await expect(area(page, name).getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(chooser(page).locator(".prefs__area")).toHaveCount(4);
+    // Nothing is ticked, nothing is remembered and nothing folds.
+    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
+    await expect(page.getByLabel("Remember on this device")).not.toBeChecked();
+    await expect(page.locator("#your-edition").getByRole("button", { name: /Change your choices|Hide the options/ })).toHaveCount(0);
     await expect(chooser(page).getByRole("tab")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Done|Save|Apply|Show results|Change your interests/ })).toHaveCount(0);
     await expect(page.locator("#your-life, #your-work, #new-proposals, #since-last-visit")).toHaveCount(0);
+    // The bills that reach the most Texans sit right under the options.
+    const prefsBox = (await chooser(page).boundingBox())!;
+    const texas = (await page.locator("#texas-heading").boundingBox())!;
+    expect(texas.y).toBeGreaterThan(prefsBox.y + prefsBox.height);
+    // The page's one statement of coverage is under the options, and nowhere else on the page.
+    await expect(page.locator(".prefs__coverage")).toContainText(/So far we’ve analyzed [\d,]+ of the [\d,]+ bills on this site/);
+    await expect(page.getByText(/analyzed so far|we’ve analyzed \d+ of/)).toHaveCount(1);
     // Laws taking effect: dates from the official record only; proposals' dates are marked "if passed".
     await expect(page.locator("#taking-effect")).toContainText(/If passed|No new laws are set to take effect soon/);
+  });
+
+  test("choices made before this version, kept without asking, are removed and not restored", async ({ page }) => {
+    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), RETIRED);
+    await page.goto("/");
+    await expect(boxes(page).first()).toBeAttached();
+    await expect(option(page, "I rent")).not.toBeChecked();
+    expect(await page.evaluate((k) => localStorage.getItem(k), RETIRED)).toBeNull();
   });
 });
 
@@ -75,14 +89,29 @@ test.describe("personalization", () => {
     await option(page, "Raising children").check();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
     expect(page.url()).toBe(url);
-    const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
-    expect(stored.choices).toEqual(["renter", "parent"]);
+    // Not remembered unless asked: nothing is kept on the device, and a reload starts with nothing ticked.
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     // Privacy: no request says what was chosen.
     for (const r of requests) {
       expect(r.url(), r.url()).not.toMatch(/renter|parent|choices/);
       expect(r.postData() ?? "").not.toMatch(/renter|parent/);
       if (r.url().includes("/api/")) expect(new URL(r.url()).search).toBe("");
     }
+    await page.reload();
+    await expect(boxes(page).first()).toBeAttached();
+    await expect(option(page, "I rent")).not.toBeChecked();
+  });
+
+  test("ticking Remember keeps the choices on this device and restores them on the next visit", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await option(page, "I rent").check();
+    await page.getByLabel("Remember on this device").check();
+    expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!)).toMatchObject({ choices: ["renter"], remember: true });
+    await page.reload();
+    await expect(option(page, "I rent")).toBeChecked();
+    await expect(page.getByLabel("Remember on this device")).toBeChecked();
+    await expect(page.locator("#your-life")).toBeVisible();
   });
 
   test("overlapping choices list each bill once, with every reason", async ({ page }) => {
@@ -101,10 +130,9 @@ test.describe("personalization", () => {
     const work = page.locator("#your-work");
     await expect(work.locator("article").first()).toBeVisible();
     await expect(work.locator(".why-for-you").first()).toContainText("What this means for you");
-    // The job's box is ticked, and its name says the field.
-    await unfold(page);
+    // The job's box is ticked, under its field in Work & business, and its name says the field.
     await expect(option(page, "Nurse")).toBeChecked();
-    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(1);
+    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(1);
   });
 
   test("every choice either shows cited stories or says plainly that nothing is analyzed yet", async ({ page }) => {
@@ -164,11 +192,10 @@ const categories = [
 test("all 23 categories have a choice, and each shows at least three bills with who and how", async ({ page }) => {
   test.setTimeout(240_000);
   expect(categories).toHaveLength(23);
-  const KEYED = "texcivic.edition.v1";
   for (const { kind, lens, ids } of categories) {
     expect(ids.length, lens.label).toBeGreaterThan(0);
     await page.goto("/");
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEYED, JSON.stringify({ choices: ids, remember: true })]);
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ choices: ids, remember: true })]);
     await page.reload();
     const section = kind === "life" ? "#your-life" : "#your-work";
     await expect(page.locator(`${section} article`).first(), lens.label).toBeVisible();
@@ -196,15 +223,10 @@ test.describe("returning visitor", () => {
       KEY,
     );
     await page.goto("/");
-    // Desktop: the options are folded to one line that names the choices; the bills come first.
-    const change = page.getByRole("button", { name: "Change your choices" });
-    await expect(change).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#your-edition")).toContainText("You chose: A K–12 student in the family and Raising children.");
-    await expect(chooser(page)).toBeHidden();
-    await change.click();
-    await expect(page.getByRole("button", { name: "Hide the options" })).toHaveAttribute("aria-expanded", "true");
+    // Remembered choices are ticked where they were left; the options stay open, with nothing folded away.
     await expect(option(page, "A K–12 student in the family")).toBeChecked();
     await expect(option(page, "Raising children")).toBeChecked();
+    await expect(chooser(page)).toBeVisible();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Done|Save|Apply/ })).toHaveCount(0);
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
@@ -214,13 +236,12 @@ test.describe("returning visitor", () => {
     await page.reload();
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
     // Unticking edits the choices in place.
-    await unfold(page);
     await option(page, "Raising children").uncheck();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
     expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!).choices).toEqual(["k12"]);
   });
 
-  test("Clear all clears everything; unticking Remember keeps choices only in this tab", async ({ page }) => {
+  test("Clear all clears everything; unticking Remember keeps choices only in this page", async ({ page }) => {
     await page.addInitScript((k) => {
       if (!sessionStorage.getItem("seeded")) {
         localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true }));
@@ -228,24 +249,27 @@ test.describe("returning visitor", () => {
       }
     }, KEY);
     await page.goto("/");
-    await unfold(page);
+    await expect(page.getByLabel("Remember on this device")).toBeChecked();
     await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await expect(option(page, "I rent")).toBeChecked();
     await page.getByRole("button", { name: "Clear all" }).click();
-    await expect(chooser(page).locator(".prefs__part").getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
     await expect(option(page, "I rent")).not.toBeChecked();
     await expect(lede(page)).toHaveText("Tick anything that fits. The bills relevant to you appear as you go.");
     await expect(page.locator("#your-life")).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 
-  test("a stale or tampered stored value can't select anything unknown", async ({ page }) => {
-    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: "x" })), KEY);
+  test("a stale or tampered stored value can't select anything unknown, and isn't restored unless remembered", async ({ page }) => {
+    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: true })), KEY);
     await page.goto("/");
-    await unfold(page);
     await expect(option(page, "I rent")).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
+    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: "x" })), KEY);
+    await page.reload();
+    await expect(boxes(page).first()).toBeAttached();
+    await expect(option(page, "I rent")).not.toBeChecked();
   });
 });
 
@@ -285,30 +309,34 @@ test("keyboard: Tab moves from box to box in reading order, Space ticks, and not
 
 test.describe("layout", () => {
   for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
-    test(`at ${width}×${height} the interests sit across the page above the bills, in one page scroll`, async ({ page }) => {
+    test(`at ${width}×${height} the four areas are four equal columns above the bills, in one page scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
       await page.goto("/");
       await expect(page.locator("#your-life article").first()).toBeVisible();
-      // Folded for a returning reader: the head is one line, and the bills start in the first screen.
-      const rail = (await page.locator("#your-edition").boundingBox())!;
-      const life = (await page.locator("#your-life-heading").boundingBox())!;
-      expect(rail.height).toBeLessThan(140);
-      expect(life.y + life.height).toBeLessThanOrEqual(height);
+      // Four areas side by side: titles on one line, columns of equal width on the page grid.
+      const titles = await chooser(page).locator(".prefs__title").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      expect(titles).toHaveLength(4);
+      for (const t of titles) expect(Math.round(t.y)).toBe(Math.round(titles[0].y));
+      const cols = await chooser(page).locator(".prefs__area").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      for (const c of cols) expect(Math.abs(c.width - cols[0].width)).toBeLessThanOrEqual(1);
+      for (let i = 1; i < 4; i++) expect(cols[i].x).toBeGreaterThan(cols[i - 1].x + cols[i - 1].width);
       // The interests span the page; the bills for you take the wide columns and Texas a narrower one beside them.
+      const rail = (await page.locator("#your-edition").boundingBox())!;
       const main = (await page.locator(".foryou-main").boundingBox())!;
       const side = (await page.locator(".foryou-side").boundingBox())!;
       expect(Math.round(main.x)).toBe(Math.round(rail.x));
+      expect(Math.round(cols[0].x)).toBe(Math.round(rail.x));
+      expect(main.y).toBeGreaterThan(rail.y + rail.height);
       expect(side.x).toBeGreaterThan(main.x + main.width);
       expect(main.width).toBeGreaterThan(side.width * 1.8);
       expect(rail.width).toBeGreaterThanOrEqual(main.width + side.width);
-      // One scroll: nothing sticks or scrolls on its own.
+      // One scroll: nothing sticks, folds or scrolls on its own.
       for (const sel of ["#your-edition", "#edition-chooser", ".foryou-main", ".foryou-side"]) {
         const cs = await page.locator(sel).evaluate((el) => [getComputedStyle(el).position, getComputedStyle(el).overflowY]);
         expect(cs, sel).toEqual(["static", "visible"]);
       }
-      // Opened, the options change the bills as they're ticked, and the box stays where it was.
-      await unfold(page);
+      // The options change the bills as they're ticked, and the box stays where it was.
       const at = (await option(page, "I own a home").locator("xpath=..").boundingBox())!;
       await option(page, "I own a home").check();
       await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
@@ -323,8 +351,8 @@ test.describe("layout", () => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
     await page.goto("/");
     await expect(page.locator("#your-life article").first()).toBeVisible();
-    // One option a line, every one the column's width, no box around it.
-    const rows = chooser(page).locator("label.prefs__option");
+    // One option a line, every one the column's width (a field's jobs indented under it), no box around it.
+    const rows = chooser(page).locator(".prefs__options:not(.prefs__options--jobs) > li > label.prefs__option");
     const widths = new Set(await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width))));
     expect(widths.size).toBe(1);
     expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");

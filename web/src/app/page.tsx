@@ -2,11 +2,7 @@ import Link from "next/link";
 import { PersonalEdition, PersonalLater } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
 import { DataUnavailable } from "@/components/notices";
-import { TRANSPARENCY } from "@/config/brand";
-import { COVERAGE } from "@/config/coverage";
-import { getFreshness } from "@/lib/bills";
 import { DataUnavailableError } from "@/lib/db";
-import { formatDateTime } from "@/lib/format";
 import { getEdition, getLawsTakingEffect } from "@/lib/impact/server";
 import { keepLastWordsTogether } from "@/lib/typography";
 
@@ -19,8 +15,8 @@ const texasDateline = () =>
 
 async function loadEdition() {
   try {
-    const [edition, laws, freshness] = await Promise.all([getEdition(), getLawsTakingEffect(texasToday()), getFreshness()]);
-    return { edition, laws, freshness };
+    const [edition, laws] = await Promise.all([getEdition(), getLawsTakingEffect(texasToday())]);
+    return { edition, laws };
   } catch (error) {
     if (error instanceof DataUnavailableError) return null;
     throw error;
@@ -34,11 +30,6 @@ async function loadEdition() {
  */
 export default async function Home() {
   const data = await loadEdition();
-  const lastChecked = data?.freshness
-    .map((f) => f.last_successful_at)
-    .filter((d): d is Date => d !== null)
-    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())
-    .at(-1);
   const today = texasToday();
   const next = data?.edition.sessions.find((s) => s.start_date && s.start_date > today) ?? null;
 
@@ -67,7 +58,7 @@ export default async function Home() {
       ) : (
         <>
           {/* The interests and the bills they choose; the shared edition follows the personal results. */}
-          <PersonalEdition>
+          <PersonalEdition held={data.edition.total} analyzed={data.edition.bills.length}>
             <PublicEdition bills={data.edition.bills} />
           </PersonalEdition>
           <PersonalLater />
@@ -84,13 +75,6 @@ export default async function Home() {
           <h2 id="utilities-heading" className="section-head type-section">
             Find a bill
           </h2>
-          {data && (
-            <p className="text-ink-muted">
-              {keepLastWordsTogether(
-                `${data.edition.total.toLocaleString("en-US")} bills filed. ${data.edition.bills.length} analyzed so far.`,
-              )}
-            </p>
-          )}
         </div>
         <div className="col-span-full space-y-4 pt-3 lg:col-span-8 3xl:col-span-11">
           <form action="/bills" method="get" role="search" className="max-w-[40rem] space-y-2">
@@ -121,14 +105,6 @@ export default async function Home() {
               </Link>
             </li>
           </ul>
-          <p className="text-body text-ink-muted">
-            {keepLastWordsTogether(
-              `${COVERAGE.sessions} We check for updates ${COVERAGE.frequency}${lastChecked ? `; last on ${formatDateTime(lastChecked)}` : ""}.`,
-            )}{" "}
-            <Link href={`${TRANSPARENCY.path}#sync`} className="link">
-              Update status
-            </Link>
-          </p>
         </div>
       </section>
     </div>

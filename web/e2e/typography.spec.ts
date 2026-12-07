@@ -11,6 +11,11 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
     });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
+    // Faces use font-display: swap, so a face first needed after the initial layout
+    // (the serif captions) can still be loading when fonts.ready resolves. Wait for it.
+    if (await page.locator(".type-caption, .type-official").count()) {
+      await page.waitForFunction(() => [...document.fonts].some((f) => /serif/i.test(f.family) && f.status === "loaded"), null, { timeout: 10_000 });
+    }
     const result = await page.evaluate(() => {
       const loaded = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/['"]/g, ""));
       const family = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : "");

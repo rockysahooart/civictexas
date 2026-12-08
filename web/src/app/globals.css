@@ -183,6 +183,10 @@
   --space-line: 0.5rem; /* 8: spacing is whole baseline units (4px) */
   --space-stack: 0.75rem; /* 12 */
   --space-row: 1rem; /* 16 */
+  /* Between distinct groups of content (the For you module and the front page's sections). Desktop widens it so a
+     group is always set further from the next than its own stories are from each other (docs/design-system.md,
+     "Negative space"). */
+  --space-group: var(--space-section);
   --space-group: 2rem; /* 32 */
   --rail-offset: 1rem; /* 16 */
   --control-h: 3rem; /* 48 */
@@ -204,6 +208,7 @@
     --grid-gap: 2rem;
     --masthead-h: 4.375rem;
     --space-section: 2.75rem;
+    --space-group: 4.5rem; /* 72 */
     /* 1024-1279: six columns, 464-591px. */
     --measure: var(--span-6);
     --measure-title: var(--span-7);
@@ -1275,7 +1280,7 @@ body { container: page / inline-size; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gap);
-    row-gap: 0.75rem;
+    row-gap: var(--space-headline);
     align-items: start;
   }
   .edition__lead > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
@@ -1284,7 +1289,10 @@ body { container: page / inline-size; }
 }
 @media (min-width: 100rem) and (max-width: 119.99rem) {
   .edition__lead > .story:has(> .story__deck) { display: block; }
-  .edition__lead > .story:has(> .story__deck) > * + * { margin-top: 0.75rem; }
+  /* One column of text under the headline: the explanation ends on the same column line as the rest. */
+  .edition__lead > .story:has(> .story__deck) > .story__deck { max-width: var(--measure); }
+  .edition__lead > .story:has(> .story__deck) > * + * { margin-top: var(--space-line); }
+  .edition__lead > .story:has(> .story__deck) > :is(h2, h3, h4) + * { margin-top: var(--space-headline); }
 }
 @media (min-width: 175rem) {
   .edition__lead > .story:has(> .story__deck) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1293,13 +1301,39 @@ body { container: page / inline-size; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gap);
-    row-gap: 0.75rem;
+    row-gap: var(--space-line);
     align-items: start;
   }
   .edition__lead .story__body > * { margin-block: 0; }
   .edition__lead .story__body > :first-child { grid-row: 1 / span 3; }
   .edition__lead .story__body > :not(:first-child) { grid-column: 2; }
 }
+
+/* Negative space, from desktop up (phones keep their spacing). One scale of whole baseline units, each step
+   further apart than the last, so space alone says what belongs together:
+     8px   lines of one story: its explanation, why it is here, its status, Details (--space-line)
+     12px  a headline to its text (--space-headline)
+     32px  a section's heading to its stories (--space-heading)
+     40px  story to story, in a row or a column (--e-gap; 48px from 1920)
+     72px  section to section, and the For you module to what follows (--space-group; 96px from 1920)
+   Stories in a row share their headlines' top line; a rail beside the featured story shares its first baseline, so
+   the columns read as one page. Details keeps a 24px target here, so it sits with its status line instead of
+   floating below it; phones keep the 44px target. */
+:root { --space-headline: 0.75rem; --space-heading: 2rem; }
+@media (min-width: 64rem) {
+  .story > *,
+  .story__body > * { margin-block: 0; }
+  .story > * + *,
+  .story__body > * + * { margin-top: var(--space-line); }
+  .story > :is(h2, h3, h4) + * { margin-top: var(--space-headline); }
+  .story .disclosure > summary { min-height: 1.5rem; }
+  .edition { row-gap: var(--space-heading); }
+  .edition__note { margin-top: calc(var(--space-line) - var(--space-heading)); }
+  .explore__results { row-gap: var(--space-group); }
+  .doc-flow--edition > * + * { margin-top: var(--space-group); }
+  .edition__stories { align-items: baseline; }
+}
+@media (min-width: 120rem) { :root { --space-group: 6rem; } }
 
 /* Briefs elsewhere in the reading area (new bills for you, since your last visit): two to a row of 4 columns each,
    three of 3 from 1920. */

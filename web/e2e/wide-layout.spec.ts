@@ -64,7 +64,9 @@ test("ultrawide compositions: choices beside the bills, featured story beside it
   const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
   const rail = (await page.locator("#texas .edition__rail").first().boundingBox())!;
   const brief = (await page.locator("#texas .edition__briefs .edition__brief").first().boundingBox())!;
-  expect(Math.abs(lead.y - rail.y)).toBeLessThanOrEqual(1);
+  // The rail starts beside the featured story (its first line sits on the featured baseline: see the negative-space test).
+  expect(rail.y).toBeGreaterThanOrEqual(lead.y - 1);
+  expect(rail.y).toBeLessThan(lead.y + 48);
   expect(rail.x).toBeGreaterThan(lead.x + lead.width);
   expect(brief.y, "briefs sit under the featured story").toBeGreaterThan(lead.y + lead.height - 1);
 
@@ -145,6 +147,48 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
         expect(c, `${path}: characters a line`).toBeGreaterThanOrEqual(45);
         expect(c, `${path}: characters a line`).toBeLessThanOrEqual(78);
       }
+    }
+  });
+}
+
+// Negative space as structure (docs/design-system.md "Negative space"): from desktop up, each step of the spacing
+// scale is further apart than the last, in whole 4px baseline units, so space alone says what belongs together; and
+// the rail beside the featured story shares its first baseline.
+for (const width of [1440, 1920, 2560, 3440]) {
+  test(`negative space at ${width}px: story lines < heading to stories < story to story < section to section`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
+    await page.goto("/");
+    await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+    const s = await page.evaluate(() => {
+      const px = (el: Element | null, prop: "rowGap" | "marginTop") => parseFloat(getComputedStyle(el!)[prop]);
+      const brief = document.querySelector("#your-life .edition__briefs .story__body")!;
+      return {
+        line: px(brief.children[1], "marginTop"),
+        heading: px(document.querySelector("#your-life"), "rowGap"),
+        story: px(document.querySelector("#your-life .edition__briefs"), "rowGap"),
+        group: px(document.querySelector(".explore__results"), "rowGap"),
+      };
+    });
+    expect(s.line).toBeLessThan(s.heading);
+    expect(s.heading).toBeLessThan(s.story);
+    expect(s.story).toBeLessThan(s.group);
+    for (const v of Object.values(s)) expect(v % 4, JSON.stringify(s)).toBe(0);
+
+    // From 1600 the rail sits beside the featured story: their first lines share a baseline.
+    if (width >= 1600) {
+      const [lead, rail] = await page.evaluate(() =>
+        ["#your-life .edition__lead h3", "#your-life .edition__rail h3"].map((sel) => {
+          const h = document.querySelector(sel)!;
+          const probe = document.createElement("span");
+          probe.style.cssText = "display:inline-block;width:0;height:0";
+          h.querySelector("a")!.prepend(probe);
+          const y = probe.getBoundingClientRect().bottom;
+          probe.remove();
+          return y;
+        }),
+      );
+      expect(Math.abs(lead - rail)).toBeLessThanOrEqual(1);
     }
   });
 }

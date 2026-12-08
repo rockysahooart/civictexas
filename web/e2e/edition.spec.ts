@@ -109,7 +109,10 @@ test.describe("personalization", () => {
     await expect(cta).toHaveCount(0);
     const rent = await choice(page, RENT);
     const medicare = await choice(page, "Medicare");
-    await rent.scrollIntoViewIfNeeded();
+    // Bring both choices into view first, so Playwright never has to scroll to reach one: any movement is the page's.
+    await medicare.scrollIntoViewIfNeeded();
+    await expect(rent).toBeInViewport({ ratio: 1 });
+    await expect(medicare).toBeInViewport({ ratio: 1 });
     const y = await page.evaluate(() => scrollY);
     await rent.check();
     await expect(cta).toHaveText(/^View \d[\d,]* relevant bills? ↓$/);

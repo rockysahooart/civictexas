@@ -81,7 +81,7 @@ describe("typography", () => {
   });
 
   // Three sizes, each a token in rem so text follows the reader's browser setting: display 60px (40px below
-  // 768px, so a title's longest word fits a phone), heading 24px, body 16px. Line height and tracking come from the
+  // 768px, so a title's longest word fits a phone; 72px from 1440px), heading 24px, body 16px. Line height and tracking come from the
   // same tokens. Nothing else sets a size.
   it("sets type only through the three size tokens", () => {
     const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
@@ -91,6 +91,8 @@ describe("typography", () => {
     expect(css).not.toContain("--font-size-small");
     // 60/64, 24/32, 16/24 exactly: the larger two as rem lengths, since 64/60 and 32/24 are not exact ratios.
     expect(css).toContain("--line-height-display: 4rem;");
+    // 72/76 from 1440px, still one display role, set in the same media query as the wide page margins.
+    expect(css).toMatch(/@media \(min-width: 90rem\) \{\s*:root \{[^}]*--font-size-display: 4\.5rem;[^}]*--line-height-display: 4\.75rem;/);
     expect(css).toContain("--line-height-heading: 2rem;");
     expect(css).toContain("--line-height-body: 1.5;");
     // Every bill card's headline is one role; there is no featured or brief headline size to override it.

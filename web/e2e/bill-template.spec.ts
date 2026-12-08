@@ -54,7 +54,7 @@ test("mobile: help slips sit under the heading of what they explain", async ({ p
 });
 
 // The headline is the page's title: it runs across the grid (capped on very wide screens so a line stays near 55
-// characters), balanced and never truncated, in Helvetica Bold at 60/64 from tablet up. The deck under it keeps its reading width; the
+// characters), balanced and never truncated, in Helvetica Bold at 60/64 from tablet up and 72/76 from 1440px. The deck under it keeps its reading width; the
 // identifier line, headline, deck and section navigation share one left edge; the facts box sits under the headline,
 // beside the deck. HB 1359 has one of the longer headlines (about 150 characters), HB 1051 the shortest (44).
 for (const width of [390, 768, 1024, 1280, 1440, 1920, 2560, 3440]) {
@@ -93,8 +93,8 @@ for (const width of [390, 768, 1024, 1280, 1440, 1920, 2560, 3440]) {
         };
       });
       const at = `${href} at ${width}px`;
-      expect(r.fontSize, at).toBe(width < 768 ? "40px" : "60px");
-      expect(r.lineHeight, at).toBe(width < 768 ? "44px" : "64px");
+      expect(r.fontSize, at).toBe(width < 768 ? "40px" : width < 1440 ? "60px" : "72px");
+      expect(r.lineHeight, at).toBe(width < 768 ? "44px" : width < 1440 ? "64px" : "76px");
       expect(r.weight, at).toBe("700"); // Helvetica Bold, the page title's face
       expect(r.wrap, at).toBe("balance");
       expect(r.overflow, at).not.toBe("ellipsis");

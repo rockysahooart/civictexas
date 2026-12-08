@@ -109,10 +109,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
               <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span id="impact-heading" className="font-semibold">
+                <span id="impact-heading" className="font-medium">
                   Find bills by who they’re relevant to
                   {active && (
-                    <span className="ml-2 tabular-nums text-small font-normal">({selected.length} chosen)</span>
+                    <span className="ml-2 tabular-nums text-body font-normal">({selected.length} chosen)</span>
                   )}
                 </span>
               </span>
@@ -139,10 +139,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         className="group/cat mb-2 break-inside-avoid border-t border-ink"
                         open={count > 0 || undefined}
                       >
-                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body font-semibold">
+                        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-body font-medium">
                           <span>
                             {c.label}
-                            {count > 0 && <span className="ml-2 tabular-nums text-small font-normal">({count})</span>}
+                            {count > 0 && <span className="ml-2 tabular-nums text-body font-normal">({count})</span>}
                           </span>
                           <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open/cat:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
                             <path d="M3.5 5.5 7 9l3.5-3.5" />
@@ -205,7 +205,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         className="mt-0.5 size-5 shrink-0 accent-[var(--select)]"
                       />
                       <span>
-                        <span className="font-semibold">{l.label}.</span> {l.description}
+                        <span className="font-medium">{l.label}.</span> {l.description}
                       </span>
                     </label>
                   ))}
@@ -220,7 +220,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                         <button
                           type="button"
                           onClick={() => toggle(id)}
-                          className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-body font-semibold hover:bg-surface"
+                          className="inline-flex min-h-11 items-center gap-2 border border-folder-edge bg-folder px-3 text-body font-medium hover:bg-surface"
                         >
                           {POPULATION_BY_ID.get(id)?.label}
                           <span aria-hidden="true" className="tabular-nums">
@@ -250,7 +250,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
             ref={resultsRef}
             tabIndex={-1}
             aria-live="polite"
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-heading font-semibold focus:outline-none"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-heading font-medium focus:outline-none"
           >
             {!index
               ? failed
@@ -340,7 +340,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                   <dl className="measure space-y-2 text-body">
                     {reasons.map(({ population, evidence }) => (
                       <div key={population.id}>
-                        <dt className="flex flex-wrap items-baseline gap-x-2 font-semibold">
+                        <dt className="flex flex-wrap items-baseline gap-x-2 font-medium">
                           {population.label}
                           <span
                             className={cn(

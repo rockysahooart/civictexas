@@ -567,7 +567,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
           <ul className="cal-bills">
             {bills.map((b) => (
               <li key={b.key}>
-                <Link href={b.href} className="link font-semibold whitespace-nowrap" rel={b.external ? "external" : undefined}>
+                <Link href={b.href} className="toc-link font-medium whitespace-nowrap" rel={b.external ? "external" : undefined}>
                   {b.identifier}
                 </Link>
                 {b.external && <span className="meta text-ink-muted"> (official record)</span>}{" "}

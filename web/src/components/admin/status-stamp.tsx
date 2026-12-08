@@ -31,8 +31,8 @@ export function StatusStamp({ status, size = "sm", className }: { status: string
       className={cn(
         // The status in words, in its tone, after a small mark (check, cross or ring). No box and no capitals:
         // the words carry it, the color and mark only repeat it.
-        "inline-flex max-w-full items-center gap-1.5 font-semibold [overflow-wrap:anywhere]",
-        size === "lg" ? "text-body" : "text-small",
+        "inline-flex max-w-full items-center gap-1.5 font-medium [overflow-wrap:anywhere]",
+        size === "lg" ? "text-body" : "text-body",
         TONES[statusTone(status)],
         className,
       )}

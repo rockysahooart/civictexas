@@ -233,7 +233,7 @@ test.describe("personalization", () => {
         const first = page.locator(`${section} article`).first();
         await expect(first.locator(".why-for-you"), name).toBeVisible();
         await expect(first, name).toContainText("Who it’s relevant to");
-        await expect(first.locator('a[rel="external"]'), name).toHaveAttribute("href", /capitol\.texas\.gov|^https?:/);
+        await expect(first.locator('a[rel="external"]').first(), name).toHaveAttribute("href", /capitol\.texas\.gov|^https?:/);
         if (n < 3) await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
       }
       // The public edition stays on the page whatever is chosen.
@@ -250,7 +250,7 @@ test.describe("personalization", () => {
     await expect(related).toContainText("we can’t yet say whether or how they relate to you");
     await expect(related.locator("article")).toHaveCount(0);
     const shown = await related.locator("li a").allInnerTexts();
-    const edition = new Set(await page.locator("#your-life article .story__status a").allInnerTexts());
+    const edition = new Set(await page.locator("#your-life article .story__status .story__id").allInnerTexts());
     for (const id of shown) expect(edition.has(id)).toBe(false);
   });
 });

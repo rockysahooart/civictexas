@@ -112,7 +112,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <ul className="text-ink-muted">
               {EVENT_TYPES.map((t) => (
                 <li key={t.id}>
-                  <span className="font-semibold text-ink">{t.label}.</span> {keepLastWordsTogether(t.text)}
+                  <span className="font-medium text-ink">{t.label}.</span> {keepLastWordsTogether(t.text)}
                 </li>
               ))}
             </ul>

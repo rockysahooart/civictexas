@@ -21,7 +21,7 @@ export function StatuteUnits({ verb, units }: { verb: "Amends" | "Repeals"; unit
       </p>
       {rest.length > 0 && (
         <details className="group">
-          <summary className="min-h-11 py-2 font-sans font-semibold">
+          <summary className="min-h-11 py-2 font-sans font-medium">
             Show {rest.length} more <span className="sr-only">{verb === "Amends" ? "amended" : "repealed"} references</span>
           </summary>
           <p>{rest.join(" · ")}</p>

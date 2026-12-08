@@ -24,10 +24,10 @@ export function ActivityTimeline({ actions, start = 0, total }: { actions: Actio
     <table className="w-full table-fixed border-t border-ink text-body">
       <thead className="max-sm:sr-only">
         <tr className="border-b border-ink text-left">
-          <th scope="col" className="type-label w-14 py-2 pr-4 font-semibold text-ink-muted">No.</th>
-          <th scope="col" className="type-label w-32 py-2 pr-4 font-semibold text-ink-muted">Date</th>
-          <th scope="col" className="type-label w-24 py-2 pr-4 font-semibold text-ink-muted">Where</th>
-          <th scope="col" className="type-label py-2 font-semibold text-ink-muted">Action</th>
+          <th scope="col" className="type-label w-14 py-2 pr-4 font-medium text-ink-muted">No.</th>
+          <th scope="col" className="type-label w-32 py-2 pr-4 font-medium text-ink-muted">Date</th>
+          <th scope="col" className="type-label w-24 py-2 pr-4 font-medium text-ink-muted">Where</th>
+          <th scope="col" className="type-label py-2 font-medium text-ink-muted">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -38,7 +38,7 @@ export function ActivityTimeline({ actions, start = 0, total }: { actions: Actio
             <td className="col-start-2 text-ink-muted sm:py-2.5 sm:pr-4">{ACTOR_LABELS[a.actor] ?? ""}</td>
             <td className="col-start-2 min-w-0 [overflow-wrap:anywhere] sm:py-2.5">
               <ActionText description={a.description} />
-              {a.comment && <span className="meta text-ink-muted">{"\u00a0—\u00a0"}{keepLastWordsTogether(a.comment)}</span>}
+              {a.comment && <span className="meta text-ink-muted">{"\u00a0—\u00a0"}{a.comment.length <= 30 ? a.comment.replace(/ /g, "\u00a0") : keepLastWordsTogether(a.comment)}</span>}
             </td>
           </tr>
         ))}

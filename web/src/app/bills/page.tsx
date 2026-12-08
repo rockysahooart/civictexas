@@ -180,7 +180,7 @@ export default async function BillsPage({
             className="scroll-mt-28 space-y-4 pt-[var(--space-stack)]"
           >
             <div>
-              <label htmlFor="q" className="mb-1.5 block font-semibold">
+              <label htmlFor="q" className="mb-1.5 block font-medium">
                 Search by bill number or words
               </label>
               <div className="flex gap-2">
@@ -206,11 +206,11 @@ export default async function BillsPage({
               }
               className="group"
             >
-              <summary className="flex min-h-11 items-center justify-between gap-2 font-semibold">
+              <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
                 <span>
                   Filter and sort
                   {active.length > 0 && (
-                    <span className="ml-2 tabular-nums text-small font-normal">
+                    <span className="ml-2 tabular-nums text-body font-normal">
                       ({active.length} active)
                     </span>
                   )}
@@ -370,7 +370,7 @@ export default async function BillsPage({
         >
           <h2
             id="results-heading"
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-heading font-semibold"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-heading font-medium"
             aria-live="polite"
           >
             {results.total === 0
@@ -387,7 +387,7 @@ export default async function BillsPage({
                 <li key={f.key}>
                   <Link
                     href={billsHref({ ...base, [f.key]: null })}
-                    className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-body font-semibold no-underline hover:bg-surface"
+                    className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-body font-medium no-underline hover:bg-surface"
                   >
                     {f.label}
                     <span aria-hidden="true" className="tabular-nums">

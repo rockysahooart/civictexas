@@ -77,13 +77,13 @@ function SyncStatus({ data }: { data: Awaited<ReturnType<typeof loadSyncStatus>>
         });
         return (
           <div key={s.id} className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <dt className="font-semibold">{s.name}</dt>
+            <dt className="font-medium">{s.name}</dt>
             <dd className="space-y-0.5">
               <p>
                 Last checked:{" "}
                 <span className="meta">{f?.last_successful_at ? formatDateTime(f.last_successful_at) : "not yet"}</span>
                 {final && <span className="text-ink-muted"> (session ended; records are final)</span>}
-                {stale && <span className="font-semibold text-warning-ink"> (our check is delayed; a catch-up check is scheduled)</span>}
+                {stale && <span className="font-medium text-warning-ink"> (our check is delayed; a catch-up check is scheduled)</span>}
               </p>
               {upstream && (
                 <p className="text-ink-muted">

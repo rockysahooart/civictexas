@@ -8,6 +8,7 @@ import { GridOverlay } from "@/components/dev/grid-overlay";
 import { FreshnessChip } from "@/components/a02/freshness-chip";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { HELP_COOKIE, parseHelpPreference } from "@/lib/help/preference";
 import "./globals.css";
@@ -23,8 +24,6 @@ const sans = localFont({
     { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/inter-latin-400-italic.woff2", weight: "400", style: "italic" },
     { path: "../fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
   variable: "--font-sans-face",
@@ -34,8 +33,6 @@ const serif = localFont({
   src: [
     { path: "../fonts/source-serif-4-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/source-serif-4-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../fonts/source-serif-4-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/source-serif-4-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   display: "swap",
   variable: "--font-serif-face",
@@ -45,7 +42,6 @@ const serif = localFont({
 const mono = localFont({
   src: [
     { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
   ],
   display: "swap",
   variable: "--font-mono-face",
@@ -82,8 +78,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <header className="masthead z-30 border-b border-ink bg-paper">
           <div className="mx-auto flex min-h-[calc(var(--masthead-h)-1px)] max-w-[var(--page-max)] flex-wrap items-center gap-x-4 gap-y-2 px-[var(--page-inline)] py-[0.6875rem] lg:py-3">
             <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3 no-underline">
-              <span aria-hidden="true" className="size-3 shrink-0 bg-cobalt" />
-              <span className="wordmark truncate">
+              <LogoMark className="h-7 w-auto shrink-0 text-ink" />
+              {/* Below 360px the mark stands alone so Help Mode stays on its line; the name is still read out. */}
+              <span className="wordmark truncate max-[22.49rem]:sr-only">
                 {BRAND.name}
                 <span className="sr-only">, home</span>
               </span>
@@ -106,7 +103,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* The Help Mode status line, repeating the switch's state in words. */}
         <div className="help-only help-strip">
           <p className="mx-auto grid max-w-[var(--page-max)] grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 px-[var(--page-inline)] py-2">
-            <span className="font-semibold">Help Mode is on.</span>
+            <span className="font-medium">Help Mode is on.</span>
             <span>
               Short explanations appear <span className="lg:hidden">under</span>
               <span className="hidden lg:inline">beside</span> terms and records.
@@ -122,7 +119,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <footer className="border-t border-ink bg-folder-band text-body text-ink-muted">
           <div className="mx-auto grid max-w-[var(--page-max)] gap-x-12 gap-y-6 px-[var(--page-inline)] pt-8 pb-10 md:grid-cols-2 lg:pt-10 lg:pb-12">
             <div className="space-y-2">
-              <p className="font-semibold text-ink">{BRAND.name} is independent and nonpartisan.</p>
+              <p className="font-medium text-ink">{BRAND.name} is independent and nonpartisan.</p>
               <p className="max-w-[var(--measure)]">
                 It isn’t part of the State of Texas, the Legislature, any government agency or any political party.
                 Nothing here is legal advice.
@@ -153,7 +150,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </nav>
             </div>
             <div className="space-y-2">
-              <p className="font-semibold text-ink">Where the information comes from</p>
+              <p className="font-medium text-ink">Where the information comes from</p>
               <p>
                 Bills, votes and history come from{" "}
                 <a href={OFFICIAL_SITE.url} className="link text-ink">

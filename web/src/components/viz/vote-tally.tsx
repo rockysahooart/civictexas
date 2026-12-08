@@ -54,7 +54,7 @@ export function VoteTally({
         {marker !== null && (
           <span aria-hidden="true" data-viz="threshold" className="absolute top-0 bottom-[-4px] w-0 border-l-2 border-ink" style={{ left: `${marker}%` }}>
             <span
-              className={`meta absolute top-0 whitespace-nowrap text-small font-semibold ${marker > 60 ? "right-1.5" : "left-1.5"}`}
+              className={`meta absolute top-0 whitespace-nowrap text-body font-medium ${marker > 60 ? "right-1.5" : "left-1.5"}`}
             >
               {threshold!.required} needed
             </span>
@@ -69,7 +69,7 @@ export function VoteTally({
               <Mark prefix={`${prefix}-k`} category={p.category} x={6} y={6} r={5} />
             </svg>
             <span>
-              <span className="meta font-semibold">{p.n}</span> {p.label.toLowerCase()}
+              <span className="meta font-medium">{p.n}</span> {p.label.toLowerCase()}
             </span>
           </li>
         ))}

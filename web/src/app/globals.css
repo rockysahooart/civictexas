@@ -121,20 +121,21 @@
   --font-nav: var(--font-mono-face, "IBM Plex Mono"), Menlo, Consolas, monospace;
 
   /*
-   * Type: four sizes and nothing else (docs/design-system.md "Type"). rem, so every size follows browser zoom
-   * and the reader's default text size; no viewport-based sizes. Hierarchy beyond these four comes from
-   * composition, spacing, alignment, column proportions and two weights (400, 600).
+   * Type: three sizes, two weights, and nothing else (docs/design-system.md "Type"). rem, so every size follows
+   * browser zoom and the reader's default text size; no viewport-based sizes. Hierarchy beyond these comes from
+   * scale contrast, composition, spacing, alignment and column spans; metadata is set apart by colour and place,
+   * never a smaller size.
    */
-  --font-size-display: 2.5rem; /* 40: page headlines, the lead story, bill identifiers, big figures */
-  --font-size-heading: 1.5rem; /* 24: section headings, secondary headlines, official captions */
-  --font-size-body: 1rem; /*      16: almost everything: reading text, controls, labels, story headlines in lists */
-  --font-size-small: 0.875rem; /* 14: metadata only (dates, counts, sources, status lines) and Help Mode slips */
-  /* Every line height is a whole number of the 4px baseline unit (--baseline): 44, 32, 24 and 20px. */
+  --font-size-display: 3.75rem; /* 60: page titles and the dominant editorial headline (the featured story) */
+  --font-size-heading: 1.5rem; /*  24: section headings, secondary bill headlines, official captions, identifiers */
+  --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  /* Every line height is a whole number of the 4px baseline unit (--baseline): 64, 32 and 24px. */
   --baseline: 0.25rem;
-  --line-height-display: 1.1;
+  --line-height-display: 1.0667;
   --line-height-heading: 1.3333;
   --line-height-body: 1.5;
-  --line-height-small: 1.4286;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
   --tracking-body: 0;
@@ -192,6 +193,11 @@
   --control-h: 3rem; /* 48 */
 }
 
+/* Below 768px a 60px title would push its longest word ("Legislature") past a 320px screen, so the display role
+   is set at 40px (44px lines) there; from 768px up it is 60px. */
+@media (max-width: 47.99rem) {
+  :root { --font-size-display: 2.5rem; --line-height-display: 1.1; }
+}
 @media (min-width: 48rem) {
   :root {
     --grid-cols: 8;
@@ -305,7 +311,7 @@
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-document: var(--font-document);
-  /* Tailwind's own size scale is cleared: text-display, text-heading, text-body and text-small are the only
+  /* Tailwind's own size scale is cleared: text-display, text-heading and text-body are the only
      size utilities, each with its line height and tracking. */
   --text-*: initial;
   --text-display: var(--font-size-display);
@@ -317,9 +323,8 @@
   --text-body: var(--font-size-body);
   --text-body--line-height: var(--line-height-body);
   --text-body--letter-spacing: var(--tracking-body);
-  --text-small: var(--font-size-small);
-  --text-small--line-height: var(--line-height-small);
-  --text-small--letter-spacing: var(--tracking-body);
+  --font-weight-normal: var(--font-weight-regular);
+  --font-weight-medium: 500;
 
   --radius-sm: 2px;
   --radius: 2px;
@@ -354,7 +359,7 @@
   h3,
   h4 {
     font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0;
     line-height: var(--line-height-body);
     text-wrap: balance;
@@ -376,7 +381,7 @@
   }
   strong,
   b {
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
   }
   a {
     color: inherit;
@@ -442,34 +447,63 @@
     text-decoration-thickness: 2px;
   }
 
+  /* Links that are the item itself, in a list of bills read like a newspaper's table of contents (By topic, the
+     calendar, laws taking effect, bills awaiting analysis): primary ink at rest, cobalt and underlined on hover and
+     keyboard focus. Where there is no hover (touch screens), a faint cobalt underline stays, so they still read as
+     links. Links inside running text keep .link. */
+  .toc-link {
+    color: var(--ink);
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .toc-link:hover,
+  .toc-link:focus-visible {
+    color: var(--link);
+    text-decoration-line: underline;
+  }
+  @media (hover: none) {
+    .toc-link {
+      text-decoration-line: underline;
+      text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent);
+    }
+  }
+  /* One headline after another: 12px apart, the space under a headline, so each is its own target. */
+  .toc > li + li { margin-top: 0.75rem; }
+
   /*
-   * Type roles. Each uses one of the four sizes with its line height and tracking; weight is 400 or 600.
-   *   40 display: .type-display, .type-title, .type-identifier, .type-figure (one per page)
-   *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-headline-lead,
-   *               .type-headline, .wordmark
-   *   16 body:    everything else that is read or operated, labels included
-   *   14 small:   .meta (dates, counts, references) and Help Mode slips only
+   * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500.
+   *   60 display: .type-display, .type-title (page titles, one per page) and the featured story's headline
+   *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-identifier,
+   *               .type-figure, .type-headline, .type-headline-brief (from desktop), .wordmark
+   *   16 body:    everything else that is read or operated: reading text, metadata (.meta, in secondary ink),
+   *               labels, buttons, navigation and controls
    */
   .type-display,
-  .type-title,
+  .type-title {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+  }
   .type-identifier,
   .type-figure {
     font-family: var(--font-sans);
-    font-size: var(--font-size-display);
-    font-weight: 600;
-    line-height: var(--line-height-display);
-    letter-spacing: var(--tracking-display);
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
   }
   .type-display,
   .type-title { text-wrap: balance; }
   .type-identifier,
   .type-figure { font-variant-numeric: tabular-nums; }
-  .type-figure { line-height: 1; } /* a figure alone on its line */
   /* The official caption under the identifier: the Legislature's words, so serif. */
   .type-caption {
     font-family: var(--font-serif);
     font-size: var(--font-size-heading);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
     letter-spacing: 0;
     text-wrap: pretty;
@@ -478,14 +512,14 @@
   .type-official {
     font-family: var(--font-serif);
     font-size: var(--font-size-body);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
   /* Lead paragraph: reading size; set apart by its place and measure, not a fifth size. */
   .type-lede {
     font-size: var(--font-size-body);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
@@ -493,7 +527,7 @@
   .type-bill-number {
     font-family: var(--font-sans);
     font-size: var(--font-size-heading);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
   }
@@ -503,7 +537,7 @@
   .type-record {
     font-family: var(--font-sans);
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
@@ -520,15 +554,17 @@
   .wordmark {
     font-family: var(--font-sans);
     font-size: var(--font-size-heading);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
   }
 
-  /* Metadata (dates, counts, references): small, tabular figures. Sentence case. */
+  /* Metadata (dates, counts, references): reading size, set apart by secondary ink and its place, with tabular
+     figures. Sentence case. */
   .meta {
-    font-size: var(--font-size-small);
-    line-height: var(--line-height-small);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    color: var(--ink-muted);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
@@ -538,7 +574,7 @@
   .filing-label {
     font-family: var(--font-sans);
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -582,7 +618,7 @@
     border-radius: 0;
     padding: 0.5rem 1.25rem;
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     text-decoration: none;
     background: var(--select);
@@ -701,8 +737,8 @@ html[data-help="on"] .help-off-only {
   background: var(--help-bg);
   color: var(--help-ink);
   padding: 0.75rem 1rem 0.875rem;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   max-width: var(--measure);
 }
 .help-note > * { margin: 0; }
@@ -713,9 +749,9 @@ html[data-help="on"] .help-off-only {
   outline-offset: -1px;
 }
 .help-note__kicker {
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
   color: var(--kraft);
 }
 .help-note[data-kind="status"] .help-note__kicker { color: var(--ink); }
@@ -723,9 +759,9 @@ html[data-help="on"] .help-off-only {
 .help-note[data-kind="missing"] .help-note__kicker { color: var(--ink-muted); }
 .help-note[data-kind="effective"] .help-note__kicker { color: var(--institutional-green); }
 .help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red); }
-.help-note__title { font-weight: 600; line-height: var(--line-height-small); }
+.help-note__title { font-weight: var(--font-weight-medium); line-height: var(--line-height-body); }
 .help-note__source {
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-body);
   color: var(--ink);
 }
 .help-note__source a { color: inherit; }
@@ -822,8 +858,8 @@ body { container: page / inline-size; }
 .help-strip {
   background: var(--help-bg);
   border-bottom: 1px solid var(--folder-edge);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 /* A ruled index inside a section (Explore the record): rows carry their own rules. */
 .doc-section__body.doc-index > * + * { margin-top: 0; }
@@ -838,7 +874,7 @@ body { container: page / inline-size; }
   padding-top: 0.625rem;
   color: var(--ink);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
 }
 
@@ -870,7 +906,7 @@ body { container: page / inline-size; }
 .type-pillar {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -883,9 +919,9 @@ body { container: page / inline-size; }
   align-items: center;
   border: 1px solid var(--rule-dashed);
   padding: 0.1875rem 0.5rem;
-  font-size: var(--font-size-small);
-  font-weight: 400;
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
   text-wrap: balance;
 }
 
@@ -927,7 +963,7 @@ body { container: page / inline-size; }
 .type-headline {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -937,7 +973,7 @@ body { container: page / inline-size; }
 .type-headline-brief {
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   letter-spacing: 0;
   text-wrap: pretty;
@@ -951,6 +987,7 @@ body { container: page / inline-size; }
 }
 .story__link:hover,
 .story__link:focus-visible {
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.12em;
@@ -958,7 +995,7 @@ body { container: page / inline-size; }
 /* "For you": the one line that says why a story is in the reader's edition, labelled in words in secondary ink,
    so it never depends on color. */
 .for-you__label {
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   color: var(--kraft);
 }
 
@@ -969,7 +1006,7 @@ body { container: page / inline-size; }
   align-items: center;
   gap: 0.5rem;
   font-size: var(--font-size-body);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   list-style: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1011,7 +1048,7 @@ body { container: page / inline-size; }
   color: var(--ink-muted);
   font-family: var(--font-nav);
   font-size: var(--font-size-body);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   letter-spacing: 0;
   text-decoration: none;
@@ -1022,7 +1059,7 @@ body { container: page / inline-size; }
   padding-bottom: calc(0.5rem + 1px);
   background: var(--paper);
   color: var(--cobalt);
-  font-weight: 600;
+  font-weight: var(--font-weight-regular); /* the open tab is marked by its shape and cobalt, not weight; Plex Mono is loaded at 400 only */
 }
 .folder-tab[aria-current="page"]::before,
 .folder-tab[aria-current="page"]::after {
@@ -1099,7 +1136,7 @@ body { container: page / inline-size; }
   min-height: 1.5rem;
   align-items: center;
   color: var(--link);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -1145,8 +1182,8 @@ body { container: page / inline-size; }
 .prefs__summary:hover .prefs__title { color: var(--link-hover); }
 .prefs__summary:focus-visible,
 .prefs__refine > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
-.prefs__count { color: var(--ink-muted); font-size: var(--font-size-small); line-height: var(--line-height-small); font-variant-numeric: tabular-nums; }
+.prefs__title { font-size: var(--font-size-heading); font-weight: var(--font-weight-medium); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
+.prefs__count { color: var(--ink-muted); font-size: var(--font-size-body); line-height: var(--line-height-body); font-variant-numeric: tabular-nums; }
 .prefs__panel { padding-bottom: 1rem; }
 .prefs__options { margin-inline: -0.5rem; }
 .prefs__option {
@@ -1258,14 +1295,14 @@ body { container: page / inline-size; }
 @media (min-width: 64rem) {
   .edition__lead .type-headline-lead {
     font-size: var(--font-size-display);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-display);
     letter-spacing: var(--tracking-display);
   }
   .edition__brief .type-headline-brief,
   .story-columns .type-headline-brief {
     font-size: var(--font-size-heading);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
     text-wrap: balance;
@@ -1313,13 +1350,13 @@ body { container: page / inline-size; }
    further apart than the last, so space alone says what belongs together:
      8px   lines of one story: its explanation, why it is here, its status, Details (--space-line)
      12px  a headline to its text (--space-headline)
-     32px  a section's heading to its stories (--space-heading)
-     40px  story to story, in a row or a column (--e-gap; 48px from 1920)
+     24px  a section's heading to its stories (--space-heading)
+     32px  story to story, in a row or a column: the grid's gutter (--e-gap = --grid-gap; 40px from 1920, 48px from 2560)
      72px  section to section, and the For you module to what follows (--space-group; 96px from 1920)
    Stories in a row share their headlines' top line; a rail beside the featured story shares its first baseline, so
    the columns read as one page. Details keeps a 24px target here, so it sits with its status line instead of
    floating below it; phones keep the 44px target. */
-:root { --space-headline: 0.75rem; --space-heading: 2rem; }
+:root { --space-headline: 0.75rem; --space-heading: 1.5rem; }
 @media (min-width: 64rem) {
   .story > *,
   .story__body > * { margin-block: 0; }
@@ -1331,9 +1368,135 @@ body { container: page / inline-size; }
   .edition__note { margin-top: calc(var(--space-line) - var(--space-heading)); }
   .explore__results { row-gap: var(--space-group); }
   .doc-flow--edition > * + * { margin-top: var(--space-group); }
-  .edition__stories { align-items: baseline; }
 }
 @media (min-width: 120rem) { :root { --space-group: 6rem; } }
+
+/* A story's sections at every width. Phones keep the open list they had: the record on one line run together with
+   dots, "Read bill" as a cobalt text link with "More details" beside it, and the official record under More details.
+   "Read bill" floats so More details sits on its line and, when opened, its contents run the full measure below both. */
+.story__body > * + *,
+.story__foot > * + * { margin-top: 0.75rem; }
+.story__label { font-weight: var(--font-weight-medium); }
+/* Who it is relevant to: one group a line, wrapped lines indented under their first, so each group reads as one. */
+.story__who li { padding-left: 1rem; text-indent: -1rem; }
+.story__source { display: none; }
+.story__actions { display: flow-root; }
+.story__read {
+  float: left;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: 1.5rem;
+  color: var(--link);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.story__read:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+.story__more > summary { vertical-align: top; }
+.story__details { clear: left; padding-top: 0.25rem; padding-bottom: 0.5rem; }
+
+/* Stories as editorial cards, from desktop up.
+
+   The sheet. Each story is set on a card a shade lighter than the page (--card, white on #FAFAF8), the width of its
+   columns exactly: a card's edges are the column lines of the 12-column grid, and the channels of page between cards
+   are the grid's own gutters, the same across and down (--grid-gap: 32px, 40px from 1920, 48px from 2560). No
+   borders, shadows or bars; 3px corners. Every card has the same padding (24px, 32px from 1920). Cards in a row share
+   a height, with their record and actions at the foot, on one line across the row.
+
+   Inside, five sections, 16px apart (lines within a section 8px, a headline 12px over its text):
+     headline     24px (40px on the featured card), regular weight, ink
+     summary      16px reading text: the featured and standard cards; compact cards in the rail go without
+     relevance    why it is here, or who it is relevant to, on a tint (--surface-sunken) with 12/16px of padding:
+                  the one tonal change inside the card, for the part that is about the reader
+     record       the bill's number and standing, then each date on its own line, at 14px in secondary ink, and the
+                  official record on Texas Legislature Online as a tertiary link
+     actions      "Read bill": a solid cobalt button, the only filled thing on the card. "More details": a text button
+                  in ink with its chevron, cobalt on hover. Both 40px tall, on one line.
+   Featured: the headline across the card, the summary in the first column and the rest in the next (gaps of a gutter
+   plus both paddings, so its columns line up with the text of the cards under it). Standard: one column, the foot at
+   the bottom. Compact: the headline, relevance and foot. */
+:root { --card: var(--surface); --card-pad: 1.5rem; --card-section: 1rem; }
+@media (min-width: 120rem) { :root { --card-pad: 2rem; } }
+@media (max-width: 63.99rem) { .story__deck--card { display: none; } }
+@media (min-width: 64rem) {
+  .edition__stories { --e-gap: var(--grid-gap); align-items: start; }
+  .story-columns { row-gap: var(--grid-gap); }
+  .edition__lead > .story,
+  .edition__brief > .story,
+  .story-columns > li > .story {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: var(--card-pad);
+  }
+  .edition__briefs,
+  .edition__rail > ul { align-items: stretch; }
+  .edition__brief,
+  .story-columns > li { display: flex; }
+  .edition__brief > .story,
+  .story-columns > li > .story { flex: 1; display: flex; flex-direction: column; }
+  .edition__brief > .story > .story__body,
+  .story-columns > li > .story > .story__body { flex: 1; display: flex; flex-direction: column; }
+
+  /* Sections 16px apart; lines within one 8px. */
+  .story > .story__body,
+  .story__body > * + *,
+  .story__foot > * + * { margin-top: var(--card-section); }
+  .story__record > * + * { margin-top: var(--space-line); }
+  .edition__brief .story__foot,
+  .story-columns .story__foot { margin-top: auto; padding-top: var(--card-section); }
+
+  .story__relevance {
+    background: var(--surface-sunken);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+  }
+  .story__who > * + * { margin-top: var(--space-line); }
+
+  /* The record: each fact its own line. */
+  .story__status .story__fact { display: block; }
+  .story__status .story__fact > .story__sep { display: none; }
+  .story__source { display: block; }
+  .story__source--details { display: none; }
+  .story__tertiary {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .story__tertiary:hover { color: var(--link-hover); }
+
+  /* Actions: one filled button, one text button. */
+  .story__read {
+    min-height: 2.5rem;
+    margin-right: 1.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--select);
+    color: var(--ink-inverse);
+    text-decoration: none;
+  }
+  .story__read:hover { background: var(--cobalt-deep); color: var(--ink-inverse); }
+  .story .story__more > summary {
+    min-height: 2.5rem;
+    color: var(--ink);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+  }
+  .story .story__more > summary:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; }
+  .story__details { padding-top: var(--card-section); }
+
+  .edition__lead > .story:has(> .story__deck) { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
+}
+/* Where the featured card sets its text in columns, the columns' tops are level: no section margin over the second. */
+@media (min-width: 80rem) and (max-width: 99.99rem), (min-width: 120rem) {
+  .edition__lead > .story:has(> .story__deck) > .story__body { margin-top: 0; }
+}
+@media (min-width: 175rem) {
+  .edition__lead > .story:has(> .story__deck) > .story__body { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
+  .edition__lead > .story:has(> .story__deck) > .story__body > * + * { margin-top: 0; }
+}
 
 /* Briefs elsewhere in the reading area (new bills for you, since your last visit): two to a row of 4 columns each,
    three of 3 from 1920. */
@@ -1350,7 +1513,13 @@ body { container: page / inline-size; }
 }
 @media (min-width: 64rem) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 120rem) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.theme > * + * { margin-top: 0.5rem; }
+/* From desktop up, each theme is on the same sheet as the stories, a card the width of its columns, its headlines a
+   table of contents. */
+@media (min-width: 64rem) {
+  .themes { row-gap: var(--grid-gap); }
+  .theme { background: var(--card); border-radius: var(--radius-lg); padding: var(--card-pad); }
+}
+.theme > * + * { margin-top: 0.75rem; }
 
 /* Dates ahead: a date column and what happens then. */
 .dates { display: grid; row-gap: 1.25rem; }
@@ -1416,12 +1585,12 @@ body { container: page / inline-size; }
 .ev[data-tier="conditional"] { border-style: dotted; border-width: 2px; }
 .ev[data-status="cancelled"] { background: var(--paper); border-style: dashed; color: var(--ink-muted); }
 .ev[data-status="cancelled"] :is(.cal-item__title, .cal-chip__title, .cal-next__title) { text-decoration: line-through; text-decoration-thickness: 1px; }
-.cal-labels { display: flex; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.125rem; font-size: var(--font-size-small); line-height: var(--line-height-small); }
-.cal-type { font-weight: 600; }
+.cal-labels { display: flex; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.125rem; font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.cal-type { font-weight: var(--font-weight-medium); }
 .cal-status { font-style: italic; }
-.ev[data-status="cancelled"] .cal-status { font-style: normal; font-weight: 600; color: var(--ink); }
-.cal-labels > * + *::before { content: "·"; margin-right: 0.5rem; font-style: normal; font-weight: 400; }
-.cal-foryou { color: var(--link); font-weight: 600; }
+.ev[data-status="cancelled"] .cal-status { font-style: normal; font-weight: var(--font-weight-medium); color: var(--ink); }
+.cal-labels > * + *::before { content: "·"; margin-right: 0.5rem; font-style: normal; font-weight: var(--font-weight-regular); }
+.cal-foryou { color: var(--link); font-weight: var(--font-weight-medium); }
 .cal-foryou::after { content: ""; }
 
 /* The next date. */
@@ -1429,7 +1598,7 @@ body { container: page / inline-size; }
 .calx__none { max-width: var(--measure); text-wrap: pretty; }
 .cal-next { display: grid; row-gap: 1.5rem; }
 .cal-next__lead { padding: 1.5rem; display: grid; row-gap: 0.5rem; justify-items: start; }
-.cal-next__date { font-weight: 600; }
+.cal-next__date { font-weight: var(--font-weight-medium); }
 .cal-next__title { color: inherit; max-width: var(--measure-title); text-wrap: balance; }
 .cal-next__lead .meta { color: inherit; }
 .cal-next__actions { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; margin-top: 0.25rem; }
@@ -1460,14 +1629,14 @@ body { container: page / inline-size; }
 /* The agenda: the date, the labels and the title, each event a button that opens its details. */
 .calx__agenda-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; row-gap: 0.5rem; }
 .cal-views ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; }
-.cal-views a { display: inline-flex; min-height: 1.5rem; align-items: center; }
-.cal-views a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration-thickness: 2px; }
+.cal-views a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.cal-views a[aria-current="page"] { color: var(--ink); font-weight: var(--font-weight-medium); text-decoration-thickness: 2px; }
 .cal-agenda-month { margin-top: 1.5rem; }
 .cal-agenda-month__name { margin-bottom: 0.5rem; }
 .cal-agenda { display: grid; row-gap: 0.5rem; }
 .cal-item { display: grid; row-gap: 0.25rem; width: 100%; padding: 0.75rem 1rem; text-align: left; cursor: pointer; }
 .cal-item__date { color: inherit; }
-.cal-item__title { font-weight: 600; text-wrap: pretty; }
+.cal-item__title { font-weight: var(--font-weight-medium); text-wrap: pretty; }
 .cal-item:hover .cal-item__title { text-decoration: underline; text-underline-offset: 0.15em; }
 
 /* The month: a table, from tablets up. Each day lists its events as small buttons in the same colours. */
@@ -1478,15 +1647,15 @@ body { container: page / inline-size; }
 .cal-table { display: none; }
 @media (min-width: 48rem) {
   .cal-table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1rem; }
-  .cal-table th { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+  .cal-table th { text-align: left; font-weight: var(--font-weight-medium); padding-bottom: 0.5rem; }
   .cal-table abbr { text-decoration: none; }
   .cal-table td { vertical-align: top; height: 7rem; padding: 0.5rem 0.25rem 0.75rem 0; border-top: 1px solid var(--rule); }
-  .cal-table td[data-past] .cal-table__day { color: var(--ink-muted); font-weight: 400; }
+  .cal-table td[data-past] .cal-table__day { color: var(--ink-muted); font-weight: var(--font-weight-regular); }
   .cal-table td[aria-current="date"] { border-top: 2px solid var(--ink); }
-  .cal-table__day { display: block; font-weight: 600; }
-  .cal-table__today { font-size: var(--font-size-small); font-weight: 600; }
+  .cal-table__day { display: block; font-weight: var(--font-weight-medium); }
+  .cal-table__today { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); }
   .cal-chip { display: grid; width: 100%; margin-top: 0.25rem; padding: 0.25rem 0.375rem; text-align: left; cursor: pointer;
-    font-size: var(--font-size-small); line-height: var(--line-height-small); overflow-wrap: anywhere; }
+    font-size: var(--font-size-body); line-height: var(--line-height-body); overflow-wrap: anywhere; }
   /* A day is narrow: type, status and For you stack, one to a line, rather than wrapping after a separator. */
   .cal-chip .cal-labels { display: grid; }
   .cal-chip .cal-labels > * + *::before { content: none; }
@@ -1503,8 +1672,8 @@ body { container: page / inline-size; }
 .cal-dialog h2 { text-wrap: balance; }
 .cal-facts { display: grid; row-gap: 0.5rem; }
 .cal-facts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: 1rem; }
-.cal-facts dt { font-weight: 600; }
-.cal-dialog__note { font-weight: 600; max-width: var(--measure); text-wrap: pretty; }
+.cal-facts dt { font-weight: var(--font-weight-medium); }
+.cal-dialog__note { font-weight: var(--font-weight-medium); max-width: var(--measure); text-wrap: pretty; }
 .cal-dialog__section > * + * { margin-top: 0.5rem; }
 .cal-dialog__section ul { display: grid; row-gap: 0.375rem; }
 .cal-dialog__agenda > * + * { margin-top: 0.5rem; }
@@ -1515,7 +1684,7 @@ body { container: page / inline-size; }
 /* How certain, and where dates come from. */
 .calx__key { display: grid; row-gap: var(--space-section); }
 .cal-certainty-key dl { display: grid; row-gap: 0.75rem; margin-top: 0.5rem; }
-.cal-certainty-key dt { display: flex; align-items: center; column-gap: 0.5rem; font-weight: 600; }
+.cal-certainty-key dt { display: flex; align-items: center; column-gap: 0.5rem; font-weight: var(--font-weight-medium); }
 .cal-certainty-key dd { max-width: var(--measure); text-wrap: pretty; }
 .cal-tier-sample { width: 1.5rem; height: 1rem; border: 1px solid var(--ink-muted); background: var(--surface-sunken); }
 [data-tier="tentative"] > dt .cal-tier-sample { border-style: dashed; }

@@ -60,7 +60,7 @@ function ItemGroup({
             key={item.key}
             className="grid gap-x-6 gap-y-1.5 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:grid-cols-[var(--span-3)_minmax(0,1fr)] lg:gap-x-[var(--grid-gap)] 3xl:grid-cols-[var(--span-2)_minmax(0,1fr)]"
           >
-            <h4 className={muted ? "font-semibold text-ink-muted" : "font-semibold"}>{item.title}</h4>
+            <h4 className={muted ? "font-medium text-ink-muted" : "font-medium"}>{item.title}</h4>
             <div className="min-w-0 space-y-2">
               <p className="measure text-pretty">{item.body}</p>
               {item.links.length > 0 && (

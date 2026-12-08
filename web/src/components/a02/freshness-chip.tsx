@@ -31,7 +31,7 @@ export async function FreshnessChip() {
     state = { text: "Update status unavailable", stale: true };
   }
   return (
-    <Link href="/transparency#sync" className="inline-flex min-h-11 items-center gap-2 text-small text-ink-muted no-underline hover:text-ink hover:underline">
+    <Link href="/transparency#sync" className="inline-flex min-h-11 items-center gap-2 text-body text-ink-muted no-underline hover:text-ink hover:underline">
       <span aria-hidden="true" className={state.stale ? "size-2 shrink-0 bg-accent" : "size-2 shrink-0 bg-green"} />
       {state.text}
     </Link>

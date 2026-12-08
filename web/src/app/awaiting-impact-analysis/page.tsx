@@ -87,17 +87,17 @@ export default async function AwaitingPage() {
             <caption className="sr-only">Bills by whether they’ve been analyzed</caption>
             <thead>
               <tr className="border-b border-rule text-left">
-                <th scope="col" className="py-2 pr-3 font-semibold text-ink-muted">
+                <th scope="col" className="py-2 pr-3 font-medium text-ink-muted">
                   Bills
                 </th>
-                <th scope="col" className="py-2 text-right font-semibold whitespace-nowrap text-ink-muted">
+                <th scope="col" className="py-2 text-right font-medium whitespace-nowrap text-ink-muted">
                   How many
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-rule align-baseline">
-                <th scope="row" className="py-2.5 pr-3 text-left font-semibold">
+                <th scope="row" className="py-2.5 pr-3 text-left font-medium">
                   Analyzed, on For you
                 </th>
                 <td className="meta py-2.5 text-right">{n(qualified)}</td>
@@ -166,7 +166,7 @@ export default async function AwaitingPage() {
                   key={`${b.session_id}-${b.identifier}`}
                   className="grid gap-x-[var(--grid-gap)] gap-y-1 border-b border-rule py-3 md:grid-cols-[minmax(7rem,9rem)_minmax(0,1fr)_minmax(10rem,14rem)]"
                 >
-                  <Link href={`/bills/${b.session_id}/${billSlug(b.bill_type, b.bill_number)}`} className="type-bill-number link">
+                  <Link href={`/bills/${b.session_id}/${billSlug(b.bill_type, b.bill_number)}`} className="type-bill-number toc-link">
                     {b.identifier}
                     <span className="sr-only">, {b.session_id} session</span>
                   </Link>
@@ -217,16 +217,16 @@ function ChoiceTable({ kind, index }: { kind: "life" | "work"; index: BriefingIn
         ]);
   return (
     <table className="w-full border-b border-ink text-body">
-      <caption className="pb-2 text-left font-semibold">{kind === "life" ? "Your life" : "Your work"}</caption>
+      <caption className="pb-2 text-left font-medium">{kind === "life" ? "Your life" : "Your work"}</caption>
       <thead>
         <tr className="border-b border-rule text-left">
-          <th scope="col" className="py-2 pr-3 font-semibold text-ink-muted">
+          <th scope="col" className="py-2 pr-3 font-medium text-ink-muted">
             Interest
           </th>
-          <th scope="col" className="py-2 pr-3 text-right font-semibold text-ink-muted">
+          <th scope="col" className="py-2 pr-3 text-right font-medium text-ink-muted">
             Analyzed
           </th>
-          <th scope="col" className="py-2 text-right font-semibold text-ink-muted">
+          <th scope="col" className="py-2 text-right font-medium text-ink-muted">
             Related, not yet&nbsp;analyzed
           </th>
         </tr>

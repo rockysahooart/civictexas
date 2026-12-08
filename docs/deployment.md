@@ -1,6 +1,6 @@
 # Deployment
 
-Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://civictexas-seven.vercel.app. Every service is on a free tier.
+Status (2026-12-08): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://texascivic.org. The domain is registered at Name.com and uses Vercel's nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`); https://civictexas-seven.vercel.app redirects to it. Canonical, social and sitemap addresses come from `VERCEL_PROJECT_PRODUCTION_URL` (`web/src/config/brand.ts`), so they follow the primary domain without a code change. The hosting services are on free tiers.
 
 ## 1. Waitlist (already live)
 

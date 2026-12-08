@@ -6,7 +6,7 @@ TexCivic helps Texans stay informed about legislation relevant to their lives, w
 
 TexCivic is an independent, nonpartisan project designed and developed by [Rocky Sahoo](https://rockysahoo.space). Everything it says about a bill comes from the official legislative record.
 
-**Status: early public version**, live at **https://civictexas-seven.vercel.app**.
+**Status: early public version**, live at **https://texascivic.org**.
 
 - 1,855 bills filed for the 90th Legislature (2027), and a sample of 15 from the 89th, checked against the official Texas Legislative Council files every three hours.
 - 583 of those bills have a plain-language summary written with Claude (Anthropic) from the official bill text. Each one cites the bill and was approved by a person before publication. Only bills with a summary can be matched to your choices so far.

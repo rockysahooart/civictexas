@@ -72,3 +72,20 @@ export function advance(state: TypewriterState, lengths: readonly number[]): Typ
     }
   }
 }
+
+/**
+ * Where a word stands in a sentence, as [start, end) character ranges, matching whole words only and ignoring case:
+ * "you" is found in "for you in Texas" but not in "your life". The headline sets the reader it speaks to, "you", in
+ * cobalt.
+ */
+export function rangesOf(chars: readonly string[], word: string): [number, number][] {
+  const target = charactersOf(word.toLowerCase());
+  const letter = (c: string | undefined) => c !== undefined && /[\p{L}\p{N}]/u.test(c);
+  const out: [number, number][] = [];
+  for (let i = 0; i + target.length <= chars.length; i++) {
+    if (!target.every((c, j) => chars[i + j].toLowerCase() === c)) continue;
+    if (letter(chars[i - 1]) || letter(chars[i + target.length])) continue;
+    out.push([i, i + target.length]);
+  }
+  return out;
+}

@@ -574,6 +574,10 @@
   .typewriter__caret {
     white-space: nowrap;
   }
+  /* "you", the reader the headline speaks to, in cobalt (an exception the owner asked for, Dec 8, 2026). */
+  .typewriter__you {
+    color: var(--cobalt);
+  }
   .typewriter__cursor {
     position: relative;
   }

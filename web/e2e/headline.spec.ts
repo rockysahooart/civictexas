@@ -81,13 +81,26 @@ test("every sentence keeps at least two words on its last line", async ({ page }
     await page.evaluate(() => document.fonts.ready);
     const lasts = await page.locator(".typewriter__measure").evaluateAll((els) =>
       els.map((el) => {
-        const n = el.firstChild!;
+        // Each word's line, by its first character; "you" is its own span, so walk every text node.
         const words: { top: number; t: string }[] = [];
-        for (const m of (n.textContent ?? "").matchAll(/\S+/g)) {
-          const r = document.createRange();
-          r.setStart(n, m.index!);
-          r.setEnd(n, m.index! + m[0].length);
-          words.push({ top: Math.round(r.getClientRects()[0].top), t: m[0] });
+        let word: { top: number; t: string } | null = null;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = n.textContent ?? "";
+          for (let i = 0; i < text.length; i++) {
+            if (/\s/.test(text[i]) && text[i] !== "\u00a0") {
+              word = null;
+              continue;
+            }
+            if (!word) {
+              const r = document.createRange();
+              r.setStart(n, i);
+              r.setEnd(n, i + 1);
+              word = { top: Math.round(r.getClientRects()[0].top), t: "" };
+              words.push(word);
+            }
+            word.t += text[i];
+          }
         }
         const bottom = Math.max(...words.map((w) => w.top));
         return words.filter((w) => w.top === bottom).length + (words.some((w) => w.top !== bottom) ? 0 : 99);
@@ -165,3 +178,33 @@ for (const width of [390, 768, 1280, 1920, 3440]) {
     }
   });
 }
+
+test("“you” is set in cobalt as it is typed, and “your” is not", async ({ page }) => {
+  await open(page, 1440);
+  const cobalt = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--cobalt)";
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+  // Through a full lap, the marked spans are the word "you", in cobalt, typed a letter at a time.
+  const seen = new Set<string>();
+  for (let t = 0; t < 24_000; t += 100) {
+    await page.clock.runFor(100);
+    const marks = await page.locator(".typewriter__live .typewriter__you").evaluateAll((els) =>
+      els.map((el) => ({ text: el.textContent ?? "", color: getComputedStyle(el).color, hidden: !!el.closest(".typewriter__rest") })),
+    );
+    // The typed part and the invisible rest together spell "you", once, when the first sentence is on screen.
+    if (marks.length) expect(marks.map((m) => m.text).join("")).toBe("you");
+    for (const m of marks) expect(m.color).toBe(cobalt);
+    const shown = marks.filter((m) => !m.hidden).map((m) => m.text).join("");
+    if (shown) seen.add(shown);
+  }
+  expect(seen).toContain("you");
+  expect(seen).toContain("y");
+  // Only the first sentence says "you"; "your life" and "your behalf" are not marked.
+  const measured = await page.locator(".typewriter__measure").evaluateAll((els) => els.map((el) => el.querySelectorAll(".typewriter__you").length));
+  expect(measured).toEqual([1, 0, 0]);
+});

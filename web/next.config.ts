@@ -24,7 +24,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The former Vercel address redirects to texascivic.org today. If it is ever switched to serve the site
+      // directly (a fallback for networks that block the new domain), search engines must not index it twice.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "civictexas-seven.vercel.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
   },
 };
 

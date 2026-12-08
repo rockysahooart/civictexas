@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseAmendmentMarkup, truncateForDisplay } from "./bill-text";
-import { isUnavailable } from "./db-errors";
+import { isSaturated, isUnavailable } from "./db-errors";
 import { formatDate, formatTimestampDate, isStale } from "./format";
 import { billsHref, parseBillFilters, parseBillNumber, parseBillSlug } from "./search-params";
 import { STATUS_LABELS, billStepIndex, statusExplanation } from "./status";
@@ -134,6 +134,14 @@ describe("database error classification", () => {
     expect(isUnavailable({ code: "42P01" })).toBe(false); // undefined table
     expect(isUnavailable({ code: "42501" })).toBe(false); // permission denied
     expect(isUnavailable(new Error("x"))).toBe(false);
+  });
+  it("treats a full connection pooler as unavailable and retryable", () => {
+    const full = { code: "XX000", message: "(EMAXCONN) max client connections reached, limit: 200" };
+    expect(isSaturated(full)).toBe(true);
+    expect(isUnavailable(full)).toBe(true);
+    expect(isSaturated({ code: "53300" })).toBe(true);
+    expect(isSaturated({ code: "XX000", message: "internal error" })).toBe(false);
+    expect(isUnavailable({ code: "XX000", message: "internal error" })).toBe(false);
   });
 });
 

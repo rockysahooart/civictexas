@@ -96,9 +96,11 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
       await page.goto(path);
       if (root !== 16) await page.evaluate((r) => (document.documentElement.style.fontSize = `${r}px`), root);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
-      const seen = await page.evaluate(() => {
+      const display = `${(60 * root) / 16}px`;
+      const seen = await page.evaluate((display) => {
         const sizes = new Set<string>();
         const weights = new Set<string>();
+        const large: string[] = [];
         for (const el of document.querySelectorAll("body *")) {
           if (el.closest("svg, nextjs-portal")) continue;
           const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
@@ -107,15 +109,52 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
           if (cs.display === "none") continue;
           sizes.add(cs.fontSize);
           weights.add(cs.fontWeight);
+          if (cs.fontSize === display && !el.closest("h1")) large.push(`${el.tagName}.${el.className}`);
         }
-        return { sizes: [...sizes], weights: [...weights] };
-      });
+        return { sizes: [...sizes], weights: [...weights], large };
+      }, display);
       const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
       for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
       expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
       expect(seen.sizes, path).toContain(allowed[0]); // every page has its 60px title
+      expect(seen.large, `${path}: 60px is for the page title only`).toEqual([]);
     }
+  });
+}
+
+// Every bill card sets its headline, summary, relevance, record and actions alike: 24/32 regular headlines, 16/24 for
+// the rest, whether the card is featured, standard or compact. Cards differ by span and sections, never by type.
+for (const width of [390, 1024, 1440, 1920, 2560]) {
+  test(`${width}px: every bill card uses the same type for the same part`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("#texas article.story").first()).toBeVisible();
+    const parts = await page.evaluate(() => {
+      const pick = (el: Element | null) => {
+        if (!el) return null;
+        const cs = getComputedStyle(el);
+        return `${cs.fontFamily.split(",")[0]} ${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight}`;
+      };
+      return [...document.querySelectorAll("article.story")]
+        .filter((a) => a.getClientRects().length)
+        .map((a) => ({
+          size: [...a.classList].find((c) => c.startsWith("story--")),
+          headline: pick(a.querySelector(":scope > :is(h2, h3, h4)")),
+          deck: pick(a.querySelector(".story__deck")),
+          id: pick(a.querySelector(".story__id")),
+          read: pick(a.querySelector(".story__read")),
+          more: pick(a.querySelector(".story__more > summary")),
+        }));
+    });
+    expect(parts.length).toBeGreaterThan(3);
+    expect(new Set(parts.map((p) => p.size)).size, "featured and other formats are both on the page").toBeGreaterThan(1);
+    for (const key of ["headline", "deck", "id", "read", "more"] as const) {
+      const values = new Set(parts.map((p) => p[key]).filter(Boolean));
+      expect([...values], key).toHaveLength(1);
+    }
+    expect(parts[0].headline).toMatch(/ 24px\/32px 400$/);
+    expect(parts[0].read).toMatch(/ 16px\/24px 500$/);
   });
 }
 

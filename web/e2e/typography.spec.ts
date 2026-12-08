@@ -194,6 +194,8 @@ const BODY_INK = "rgb(81, 90, 103)"; // --ink, #515a67
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
   test(`${path}: titles and headers are near-black, body copy dark grey`, async ({ page }) => {
     await page.goto(path);
+    // Pages stream in behind a "Loading…" status; read the colours once the page title has arrived.
+    await page.locator("main h1").first().waitFor();
     const r = await page.evaluate(() => {
       const own = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
       const color = (el: Element) => getComputedStyle(el).color;

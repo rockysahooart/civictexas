@@ -623,3 +623,72 @@ def test_unreadable_pdf_keeps_placeholder(conn):
     sync_bills(conn, provider, "90R", [BillRef("90R", "HB", 1344)], mode="sample")
     rows = conn.execute("select source_url, is_current from source_documents where doc_type = 'bill_text'").fetchall()
     assert rows == [(HB1344_HTML, True)]
+
+
+class CalendarFetcher:
+    """Serves saved copies of the real calendar pages instead of the network, counting requests."""
+
+    def __init__(self):
+        cal = OFFICIAL.parent / "calendar"
+        empty = (cal / "upcoming_house_empty.html").read_bytes()
+        notice = "https://capitol.texas.gov/tlodocs/89R/schedules/html/{}.HTM"
+        # SYNTHETIC: the House's upcoming list with two real notices on it, one marked canceled.
+        listing = (b'<table><tr><td>September 15, 2026</td><td><a href="' + notice.format("C4502026091510001").encode()
+                   + b'">HTML</a></td></tr><tr><td>September 2, 2026 <span class="redText">(Canceled/see notice)'
+                   b'</span></td><td><a href="' + notice.format("C5402026090210001").encode() + b'">HTML</a></td></tr></table>')
+        self.pages = {
+            "https://capitol.texas.gov/Committees/MeetingsUpcoming.aspx?Chamber=H": listing,
+            "https://capitol.texas.gov/Committees/MeetingsUpcoming.aspx?Chamber=S": empty,
+            "https://capitol.texas.gov/Committees/MeetingsUpcoming.aspx?Chamber=J": empty,
+            notice.format("C4502026091510001"): (cal / "notice_C4502026091510001.htm").read_bytes(),
+            notice.format("C5402026090210001"): (cal / "notice_C5402026090210001.htm").read_bytes(),
+            "https://www.sunset.texas.gov/sunset-commission-meetings": (cal / "sunset_meetings.html").read_bytes(),
+            "ftp://ftp.legis.state.tx.us/bills/89R/reports/signedbygov.htm":
+                (cal / "signedbygov_89R_excerpt.htm").read_bytes(),
+        }
+        self.requests = []
+
+    def get(self, url):
+        from civictexas_ingest.fetch import PermanentFetchError
+        self.requests.append(url)
+        if url in self.pages:
+            return self.pages[url]
+        if "/billhistory/" in url:  # SYNTHETIC remarks, in the shape SB 2774 records them
+            day = "January 1, 2027" if "SB%202774" in url else "April 1, 2027"
+            return (f"<billhistory><action><description>Effective on . . .</description><comment>{day}</comment>"
+                    f"</action></billhistory>").encode()
+        raise PermanentFetchError(f"not found: {url}")
+
+
+def test_calendar_sync_stores_events_idempotently_and_publicly(conn):
+    from civictexas_ingest import calendar_sources as cal
+    today = date(2026, 9, 1)
+    fetcher = CalendarFetcher()
+    notices = cal.sync_notices(conn, fetcher, today)
+    assert (notices.status, notices.seen, notices.changed) == ("succeeded", 2, 2)
+    assert count(conn, "select status from calendar_events where id = 'tlo-89R-C5402026090210001'") == "cancelled"
+    assert count(conn, "select chair from calendar_events where id = 'tlo-89R-C4502026091510001'") == "Rep. Ken King"
+    sunset = cal.sync_sunset(conn, fetcher, date(2026, 12, 7))
+    assert sunset.changed == 6
+    assert count(conn, "select status from calendar_events where id = 'sunset-2026-12-16'") == "conditional"
+    laws = cal.sync_laws(conn, fetcher, ["89R"])
+    assert laws.status == "succeeded"
+    assert count(conn, "select jsonb_array_length(bills) from calendar_events where id = 'laws-89R-2027-01-01'") == 1
+    assert "1 enacted bills have no effective date" in laws.notes  # SB 9: "See remarks", nothing invented
+    assert count(conn, "select count(*) from sync_runs where mode = 'calendar' and status = 'succeeded'") == 3
+
+    # Again: nothing changes, and past meetings already on file aren't fetched again.
+    fetcher.requests.clear()
+    assert cal.sync_notices(conn, fetcher, date(2026, 12, 7)).changed == 0
+    assert not any("schedules/html" in u for u in fetcher.requests)
+    assert cal.sync_sunset(conn, fetcher, date(2026, 12, 7)).changed == 0
+    assert cal.sync_laws(conn, fetcher, ["89R"]).changed == 0
+    assert not any("/billhistory/" in u for u in fetcher.requests)  # remarks dates already known
+    assert cal.laws_checked_recently(conn, 20)
+
+    # The public reads every event; it can't write any.
+    conn.execute("set role anon")
+    assert count(conn, "select count(*) from calendar_events") == 11  # 2 notices, 6 Sunset dates, 3 law dates
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("update calendar_events set status = 'cancelled'")
+    conn.rollback()

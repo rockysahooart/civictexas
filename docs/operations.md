@@ -24,7 +24,7 @@ depends on cron alone.
 | --- | --- | --- |
 | `heartbeat.yml` | itself, with `workflow_dispatch`, every 30 minutes; cron `23 */2 * * *` and the watchdog restart it if the chain stops | Starts the watchdog, waits 30 minutes, starts the next heartbeat. Touches no data. |
 | `watchdog.yml` | the heartbeat; the end of every sync (`workflow_run`); cron `7,41 * * * *` (best effort) | Reads `sync_state` and `sync_runs`; starts catch-up syncs; opens or closes the alert issue; restarts the heartbeat if none is running. |
-| `sync.yml` | the watchdog when a check is due; cron `37 1-22/3 * * *` (best effort); manual dispatch | Incremental sync of changed bills for the current sessions. |
+| `sync.yml` | the watchdog when a check is due; cron `37 1-22/3 * * *` (best effort); manual dispatch | Incremental sync of changed bills for the current sessions, then the calendar's sources (committee notices, Sunset meetings, effective dates; see [calendar.md](calendar.md)). |
 
 All are free GitHub Actions jobs (the repository is public, so minutes cost nothing). None calls
 a paid service: summary generation is never triggered by a sync, the heartbeat or the watchdog.

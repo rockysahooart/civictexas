@@ -126,15 +126,17 @@
    * scale contrast, composition, spacing, alignment and column spans; metadata is set apart by colour and place,
    * never a smaller size.
    */
-  --font-size-display: 3.75rem; /* 60: page titles and the dominant editorial headline (the featured story) */
-  --font-size-heading: 1.5rem; /*  24: section headings, secondary bill headlines, official captions, identifiers */
+  --font-size-display: 3.75rem; /* 60: page titles only */
+  --font-size-heading: 1.5rem; /*  24: section headings, every bill card headline, official captions, identifiers */
   --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  /* Every line height is a whole number of the 4px baseline unit (--baseline): 64, 32 and 24px. */
+  /* Every line height is a whole number of the 4px baseline unit (--baseline): exactly 64, 32 and 24px at a 16px
+     root. The two larger ones are rem lengths, since 64/60 and 32/24 are not exact as ratios; reading text keeps the
+     ratio 1.5, which is exact and passes to any child. All three scale with the reader's text size. */
   --baseline: 0.25rem;
-  --line-height-display: 1.0667;
-  --line-height-heading: 1.3333;
+  --line-height-display: 4rem;
+  --line-height-heading: 2rem;
   --line-height-body: 1.5;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
@@ -196,7 +198,7 @@
 /* Below 768px a 60px title would push its longest word ("Legislature") past a 320px screen, so the display role
    is set at 40px (44px lines) there; from 768px up it is 60px. */
 @media (max-width: 47.99rem) {
-  :root { --font-size-display: 2.5rem; --line-height-display: 1.1; }
+  :root { --font-size-display: 2.5rem; --line-height-display: 2.75rem; }
 }
 @media (min-width: 48rem) {
   :root {
@@ -473,9 +475,9 @@
 
   /*
    * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500.
-   *   60 display: .type-display, .type-title (page titles, one per page) and the featured story's headline
+   *   60 display: .type-display, .type-title (page titles only, one per page)
    *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-identifier,
-   *               .type-figure, .type-headline, .type-headline-brief (from desktop), .wordmark
+   *               .type-figure, .type-headline (every bill card's headline), .wordmark
    *   16 body:    everything else that is read or operated: reading text, metadata (.meta, in secondary ink),
    *               labels, buttons, navigation and controls
    */
@@ -959,24 +961,16 @@ body { container: page / inline-size; }
    Headlines are plain-language summaries, so they are set in the sans; the serif stays reserved for the
    Legislature's own words (official captions). Column width, position and whitespace do the work rules and boxes
    would: the lead and secondary headlines at heading size, briefs at reading size. No cards, no fills, no badges. */
-.type-headline-lead,
+/* Every bill card's headline, at every width and in every card: heading size, regular weight. Featured, standard
+   and compact cards differ by span, sectioning and space, never by type. Section titles above them are the same size
+   in medium, so the weight and the place, not a size, tell a heading from a headline. */
 .type-headline {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
-  overflow-wrap: break-word;
-}
-/* Briefs: reading size, semibold; set apart by weight and the space around them. */
-.type-headline-brief {
-  font-family: var(--font-sans);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-body);
-  letter-spacing: 0;
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 /* A story's status line keeps to reading width, like the text above it. */
@@ -1290,24 +1284,6 @@ body { container: page / inline-size; }
   .edition__stories { --e-main: 6; --e-brief-cols: 2; --e-gap: 3rem; }
 }
 
-/* Scale makes the hierarchy, not weight: the featured headline at 40px in regular weight; secondary developments and
-   briefs at 24px in regular weight, a clear step over the 16px text; section titles keep the semibold. */
-@media (min-width: 64rem) {
-  .edition__lead .type-headline-lead {
-    font-size: var(--font-size-display);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--line-height-display);
-    letter-spacing: var(--tracking-display);
-  }
-  .edition__brief .type-headline-brief,
-  .story-columns .type-headline-brief {
-    font-size: var(--font-size-heading);
-    font-weight: var(--font-weight-regular);
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--tracking-heading);
-    text-wrap: balance;
-  }
-}
 /* The featured story's text in columns of reading width under its headline, when it has an explanation (deck): two
    of 4 columns at 1280-1599 (featured 8), one column at 1600-1919 (featured 5, already reading width), two of 3 from
    1920 and three of 2 from 2800 (featured 6). The explanation in the first; why it is relevant, its status and
@@ -1418,7 +1394,6 @@ body { container: page / inline-size; }
    plus both paddings, so its columns line up with the text of the cards under it). Standard: one column, the foot at
    the bottom. Compact: the headline, relevance and foot. */
 :root { --card: var(--surface); --card-pad: 1.5rem; --card-section: 1rem; }
-@media (min-width: 120rem) { :root { --card-pad: 2rem; } }
 @media (max-width: 63.99rem) { .story__deck--card { display: none; } }
 @media (min-width: 64rem) {
   .edition__stories { --e-gap: var(--grid-gap); align-items: start; }

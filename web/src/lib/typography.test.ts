@@ -84,6 +84,16 @@ describe("typography", () => {
       expect(css).toContain(`--font-size-${name}: ${rem};`);
     }
     expect(css).not.toContain("--font-size-small");
+    // 60/64, 24/32, 16/24 exactly: the larger two as rem lengths, since 64/60 and 32/24 are not exact ratios.
+    expect(css).toContain("--line-height-display: 4rem;");
+    expect(css).toContain("--line-height-heading: 2rem;");
+    expect(css).toContain("--line-height-body: 1.5;");
+    // Every bill card's headline is one role; there is no featured or brief headline size to override it.
+    for (const { path, text } of sources) expect(text, path).not.toMatch(/type-headline-(lead|brief)/);
+    for (const { path, text } of sources) {
+      if (path.endsWith("opengraph-image.tsx")) continue;
+      for (const m of text.matchAll(/line-height:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^(var\(--line-height-(display|heading|body)\)|1|inherit)$/);
+    }
     for (const { path, text } of sources) {
       if (path.endsWith("opengraph-image.tsx")) continue;
       for (const m of text.matchAll(/font-size:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-size-(display|heading|body)\)$/);

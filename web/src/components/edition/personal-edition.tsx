@@ -20,8 +20,6 @@ const AWAITING_PATH = "/awaiting-impact-analysis";
 /** Stories shown in a section before "Show more": the featured story, four briefs under it and three in the rail. */
 const BRIEFS = 4;
 const RAIL = 3;
-/** Longest headline set at the lead size. */
-export const LEAD_MAX = 110;
 
 const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "life" ? "circumstances" : "professions");
 
@@ -308,10 +306,8 @@ function EditionSection({
   note?: (m: EditionMatch) => string | undefined;
 }) {
   const [all, setAll] = useState(false);
-  // The lead is set at display size, so it goes to the first of the strongest few whose headline is short enough.
-  const leadAt = Math.max(0, matches.slice(0, 4).findIndex((m) => m.bill.analysis.headline.length <= LEAD_MAX));
-  const lead = matches[leadAt];
-  const rest = matches.filter((_, i) => i !== leadAt);
+  // Every headline is the same size, so the strongest match leads: the featured card is set apart by its span.
+  const [lead, ...rest] = matches;
   const briefs = rest.slice(0, BRIEFS);
   const rail = rest.slice(BRIEFS, BRIEFS + RAIL);
   const more = rest.slice(BRIEFS + RAIL);
@@ -349,7 +345,7 @@ function EditionSection({
               <Story
                 bill={lead.bill}
                 evidence={lead.evidence}
-                size={lead.bill.analysis.headline.length <= LEAD_MAX ? "lead" : "major"}
+                size="lead"
                 note={note?.(lead)}
               />
             }

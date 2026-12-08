@@ -16,12 +16,6 @@ export const billHref = (b: Pick<EligibleBill, "session_id" | "bill_type" | "bil
 
 export type StorySize = "lead" | "major" | "brief" | "compact";
 
-const HEADLINE: Record<StorySize, string> = {
-  lead: "type-headline-lead",
-  major: "type-headline",
-  brief: "type-headline-brief",
-  compact: "type-headline-brief",
-};
 
 /**
  * Who a story is relevant to, as the summary names them: the first few groups, one to a line (a group's own name may
@@ -104,7 +98,7 @@ const sourceLink = (bill: EligibleBill, className: string) => (
 
 /**
  * One bill as an editorial card, in the order a reader needs it:
- *   headline       what could change, at the size its place on the page gives it
+ *   headline       what could change: 24px in every card; featured, standard and compact differ by span and sections
  *   summary        the plain-language explanation (featured and standard cards; compact cards in the rail go
  *                  without, and phones keep briefs to a headline and one explanation)
  *   relevance      why it is in the reader's edition, when they chose something, or else who it is relevant to,
@@ -142,13 +136,13 @@ export function Story({
   return (
     <article className={cn("story", `story--${size}`, "space-y-3", className)} aria-labelledby={id}>
       {note && <p className="type-label text-kraft">{note}</p>}
-      <H id={id} className={HEADLINE[size]}>
+      <H id={id} className="type-headline">
         <Link href={href} className="story__link">
           <KeepTogether text={analysis.headline} />
         </Link>
       </H>
       {deck && (
-        <p className={cn("story__deck measure", size === "lead" ? "type-lede" : "text-body", size === "brief" && "story__deck--card")}>
+        <p className={cn("story__deck measure text-body", size === "brief" && "story__deck--card")}>
           <KeepTogether text={deck} />
         </p>
       )}

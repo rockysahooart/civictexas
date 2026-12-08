@@ -1,6 +1,6 @@
 # Deployment
 
-Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://texascivic.org (formerly https://civictexas-seven.vercel.app, which still serves the same deployment). Every service is on a free tier.
+Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://texascivic.org. The former address, https://civictexas-seven.vercel.app, redirects there. Every hosting service is on a free tier.
 
 ## 1. Waitlist (already live)
 
@@ -62,7 +62,7 @@ Keep all connection strings secret. The admin (`postgres`) strings are only for 
 
 ### Custom domain
 
-The site is served at `texascivic.org`, attached to the Vercel project under **Settings → Domains**. The apex `texascivic.org` is the primary domain and `www.texascivic.org` redirects to it. DNS is set at the registrar, as Vercel's Domains page asks (Vercel nameservers, or the A and CNAME records it lists). The `vercel.app` address keeps working.
+The site is served at `texascivic.org`, attached to the Vercel project under **Settings → Domains** as the production domain, with a Let's Encrypt certificate Vercel renews. The domain is registered at Name.com and uses Vercel's nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`), so Vercel manages its DNS. `civictexas-seven.vercel.app` redirects to it (307). To serve `www.texascivic.org`, add it on the same page and set it to redirect to the apex; until then it has no certificate.
 
 ## 5. After deploying
 

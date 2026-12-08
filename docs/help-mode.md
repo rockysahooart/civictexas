@@ -53,7 +53,7 @@ The registry has 51 entries:
 - Texas Legislative Council, [Glossary of Legislative Terms](https://tlc.texas.gov/docs/legref/glossary.pdf)
 - Texas Legislative Council, [The Legislative Process in Texas](https://tlc.texas.gov/docs/legref/legislativeprocess.pdf)
 - Legislative Budget Board, [Fiscal Notes](https://www.lbb.texas.gov/Fiscal_Notes.aspx)
-- This project's [Sources and transparency page](https://civictexas-seven.vercel.app/transparency), for how our own records work
+- This project's [Sources and transparency page](https://texascivic.org/transparency), for how our own records work
 
 ### Adding or changing an entry
 

@@ -1,6 +1,6 @@
 # Deployment
 
-Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://civictexas-seven.vercel.app. Every service is on a free tier.
+Status (2026-12-03): the waitlist is on GitHub Pages, the database is on Supabase (free tier, East US), the sync runs on GitHub Actions, and the app is on Vercel (Hobby) at https://texascivic.org (formerly https://civictexas-seven.vercel.app, which still serves the same deployment). Every service is on a free tier.
 
 ## 1. Waitlist (already live)
 
@@ -56,8 +56,13 @@ Keep all connection strings secret. The admin (`postgres`) strings are only for 
 2. Set **Root Directory** to `web`. Vercel detects the framework as Next.js.
 3. Add the environment variables:
    - `DATABASE_URL`: `WEB_DATABASE_URL` (the restricted web login on the transaction pooler)
+   - `NEXT_PUBLIC_SITE_URL` (optional): the public origin used for canonical links, social previews, the sitemap and robots.txt. It defaults to `https://texascivic.org` (set in `web/src/config/brand.ts`), so production needs nothing; set it only for a copy served elsewhere.
 4. Deploy. Production deploys come from `main`. After changing an environment variable, redeploy for it to take effect.
 5. If pages show "Legislative data is unavailable", check the Vercel function logs for `[civictexas] database error code=...`. `28P01` means the password in `DATABASE_URL` is wrong or outdated.
+
+### Custom domain
+
+The site is served at `texascivic.org`, attached to the Vercel project under **Settings → Domains**. The apex `texascivic.org` is the primary domain and `www.texascivic.org` redirects to it. DNS is set at the registrar, as Vercel's Domains page asks (Vercel nameservers, or the A and CNAME records it lists). The `vercel.app` address keeps working.
 
 ## 5. After deploying
 

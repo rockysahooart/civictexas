@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PersonalEdition, PersonalLater } from "@/components/edition/personal-edition";
+import { PersonalEdition } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
 import { DataUnavailable } from "@/components/notices";
 import { DataUnavailableError } from "@/lib/db";
@@ -57,11 +57,11 @@ export default async function Home() {
         <DataUnavailable />
       ) : (
         <>
-          {/* The interests and the bills they choose; the shared edition follows the personal results. */}
+          {/* The choices in a sidebar and the bills they find beside them; the shared edition follows the personal
+              results in the same reading area. */}
           <PersonalEdition held={data.edition.total} analyzed={data.edition.bills.length}>
             <PublicEdition bills={data.edition.bills} />
           </PersonalEdition>
-          <PersonalLater />
           <TakingEffectSection
             laws={data.laws}
             bills={data.edition.bills}
@@ -70,13 +70,13 @@ export default async function Home() {
         </>
       )}
 
-      <section aria-labelledby="utilities-heading" id="find" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-2 lg:col-span-4">
+      <section aria-labelledby="utilities-heading" id="find" className="split">
+        <div className="split__aside">
           <h2 id="utilities-heading" className="section-head type-section">
             Find a bill
           </h2>
         </div>
-        <div className="col-span-full space-y-4 pt-3 lg:col-span-8">
+        <div className="split__main space-y-4 pt-3">
           <form action="/bills" method="get" role="search" className="max-w-[var(--measure)] space-y-2">
             <label htmlFor="home-q" className="block font-semibold">
               Search by bill number or words

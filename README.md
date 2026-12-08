@@ -39,9 +39,9 @@ TexCivic is an independent, nonpartisan project designed and developed by [Rocky
 
 Most people never look up a bill. They hear about a law after it passes, if at all. TexCivic is built for that reader, around five priorities.
 
-1. **Personalized discovery.** Find legislation relevant to your everyday life. Under My Life you choose what describes you: renting or owning a home, raising children, caring for a relative, your health coverage, retirement, utility bills, taxes, getting to work, and more. The front page then leads with the bills that relate to those choices.
-2. **Professional intelligence.** Follow legislative developments in your field. My Profession covers 11 industries, from health care and education to farming, construction, finance and the licensed trades.
-3. **Continuous awareness.** See what's new since your last visit, what's moving, and which enacted laws take effect soon. Each bill says where it stands now and what has to happen next.
+1. **Personalized discovery.** Find legislation relevant to your everyday life and work. For you opens with a short sidebar of choices in four areas, Home & family, Health & wellbeing, Money & everyday life and Work & business, each a handful of broad options (renting, raising children, Medicaid, utility bills, taxes, running a business, health care work and more), with specific jobs and regions as optional refinements. Before you choose, the reading area beside it shows what's happening in Texas; as you tick, the bills relevant to you appear there at once, like turning the pages of a publication rather than filling in a form.
+2. **Professional intelligence.** Follow legislative developments in your field. Work & business covers working and job seeking, running a business and 11 industries, from health care and education to farming, construction, finance and the licensed trades, with individual jobs under each.
+3. **Continuous awareness.** See what's new since your last visit, what's moving, and which enacted laws take effect soon. The Calendar lists sessions, deadlines, committee hearings and effective dates, each marked as on the record, set by law, expected, or only if a bill passes. Each bill says where it stands now and what has to happen next.
 4. **Accessible information.** Explanations are written in plain language and backed by official evidence: each statement quotes the section of the bill it comes from. Help Mode explains legislative terms and steps where they appear.
 5. **Privacy-first personalization.** You don't need an account, and you're never asked for personal details. Your choices stay in your browser: they are not sent to the server or put in the address, a cookie or analytics. You can turn off remembering them, or clear them at any time.
 
@@ -87,14 +87,15 @@ TexCivic exists to narrow the distance between Texans and their state government
 
 | Feature | Current state |
 | --- | --- |
-| Personalized front page | **Live**: a personal edition built from your My Life and My Profession choices, updated as you choose, with each bill's relevance explained from its cited summary. Choices never leave the browser. |
+| Personalized front page | **Live**: a sidebar of broad choices in four areas beside the bills they find, updated as you choose, with each bill's relevance explained from its cited summary. Choices never leave the browser. |
+| Legislative calendar | **Live**: sessions, deadlines counted by law, committee hearings from bill histories, effective dates of enacted laws, and the dates proposals would take effect if passed, by list or by month, optionally narrowed to your choices. Committee notices published ahead of meetings are not synced yet. |
 | Near-real-time Texas legislative updates | **Live**: checked against the official files every three hours, with a watchdog every 30 minutes that catches up missed checks. The official files refresh about daily. Not real-time. |
 | Searchable bill directory | **Live** for the 90th Legislature, plus a sample from the 89th |
 | Plain-language, source-grounded bill summaries | **Live** for 583 bills. Each is generated from one official bill version, checked automatically and approved by a person. Bills without one are listed under Awaiting Impact Analysis. |
 | Original legislative documents | **Live**: full text of every stored version, plus official HTML/PDF links |
 | Legislative status and voting history | **Live**: status, full action history, committee vote tallies and record vote references. Member party and district from Open States. House record votes show counts and each member's vote from the official House Journal. Senate member votes are not included yet. |
 | Bill amendments and version comparisons | Every version is stored, with added and deleted text marked. A side-by-side comparison is planned. |
-| Legislative impact explanations | **Live**: who could be affected and how, from each summary's cited statements, matched to the My Life and My Profession choices |
+| Legislative impact explanations | **Live**: who could be affected and how, from each summary's cited statements, matched to the For you choices |
 | Saved bills and notifications | Database tables only |
 | Community feedback and discussions | Database tables only |
 | Transparent sourcing and AI accuracy reporting | **Live**: sources and sync times on every bill, plus anonymous error reports |
@@ -247,7 +248,9 @@ Items are checked only when their implementation has been verified.
 
 ### Phase 5: Personalization
 
-- [x] Personal edition: choices from My Life and My Profession reshape the front page, stored only in the browser
+- [x] Personal edition: choices from four areas reshape the front page, stored only in the browser
+- [x] Personalization first: a sidebar of six to eight broad choices per area beside the bills, with jobs and regions as refinements
+- [x] Legislative calendar, optionally narrowed to your choices
 - [x] Neutral relevance copy: "Bills relevant to you" and "What this means for you", never implying a bill doesn't apply because it hasn't been analyzed yet
 - [ ] Geographic personalization by county, city and district (future opportunity)
 - [ ] Optional user accounts

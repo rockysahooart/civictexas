@@ -2,13 +2,14 @@ import { TRANSPARENCY } from "@/config/brand";
 
 /**
  * The site's folders (A02 · Public Records Office): the primary navigation as lettered folder tabs. The front page
- * is the primary experience (the reader's edition); the bill register and the Legislature are supporting folders.
+ * is the primary experience (the reader's edition); the bill register, the Legislature and the calendar are supporting folders.
  * Sources and About sit in the footer and in the mobile folder list.
  */
 export const FOLDERS = [
   { ref: "A", href: "/", label: "For you", title: "For you" },
   { ref: "B", href: "/bills", label: "All bills", title: "All bills" },
   { ref: "C", href: "/legislature", label: "Legislature", title: "The Legislature" },
+  { ref: "D", href: "/calendar", label: "Calendar", title: "Calendar" },
 ] as const;
 
 /** Supporting pages listed after the folders in the mobile folder list. */

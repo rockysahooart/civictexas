@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FolderBar, FolderTabs } from "@/components/a02/folder-tabs";
+import { GridOverlay } from "@/components/dev/grid-overlay";
 import { FreshnessChip } from "@/components/a02/freshness-chip";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
@@ -112,6 +113,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             </span>
           </p>
         </div>
+        {process.env.NODE_ENV === "development" && <GridOverlay />}
         <main id="main" className="mx-auto min-h-[100svh] w-full max-w-[var(--page-max)] flex-1 px-[var(--page-inline)] pt-[var(--page-top)] pb-[var(--page-bottom)]">
           {children}
         </main>

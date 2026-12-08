@@ -1,16 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 // Inter for everything, Source Serif 4 for the Legislature's own words (official
-// captions and bill text), and IBM Plex Mono for the three core navigation tabs
+// captions and bill text), and IBM Plex Mono for the four core navigation tabs
 // only. All are self-hosted and must actually load.
 const NAV = ".folder-tab, .folder-bar__current, .folder-bar__tab";
-for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about"]) {
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about"]) {
   test(`${path}: only the brand faces load and are applied`, async ({ page }) => {
     const fontRequests: string[] = [];
     page.on("request", (r) => {
       if (r.resourceType() === "font") fontRequests.push(r.url());
     });
-    await page.goto(path);
+    // A bill page streams its record in after a loading state: wait for it, so its captions are on the page.
+    await page.goto(path, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     // Faces use font-display: swap, so a face first needed after the initial layout
     // (the serif captions) can still be loading when fonts.ready resolves. Wait for it.

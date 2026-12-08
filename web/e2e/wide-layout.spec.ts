@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // screen (64px at 1440 → 120px from 2560; content capped at 3200px), the header,
 // page content and footer share one left edge, no page leaves its right-hand
 // columns empty by accident, and nothing overflows. Phones are unchanged.
-const PAGES = ["/", "/bills", "/bills/89R/HB2", "/bills/90R/HB1353", "/legislature", "/transparency", "/about"];
+const PAGES = ["/", "/bills", "/bills/89R/HB2", "/bills/90R/HB1353", "/legislature", "/calendar", "/transparency", "/about"];
 const FRAMES: [number, number][] = [
   // [viewport width, expected left edge of content]
   [1280, 64],
@@ -54,14 +54,19 @@ for (const [width, left] of FRAMES) {
   });
 }
 
-test("ultrawide compositions: lead story beside its briefs, parallel chambers, asymmetric questions", async ({ page }) => {
+test("ultrawide compositions: choices beside the bills, featured story beside its rail, parallel chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
+  const side = (await page.locator(".explore__side").boundingBox())!;
+  const results = (await page.locator(".explore__results").boundingBox())!;
+  expect(results.x).toBeGreaterThan(side.x + side.width);
   const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
-  const briefs = (await page.locator("#texas .edition__brief").first().boundingBox())!;
-  expect(Math.abs(lead.y - briefs.y)).toBeLessThanOrEqual(1);
-  expect(briefs.x).toBeGreaterThan(lead.x + lead.width);
+  const rail = (await page.locator("#texas .edition__rail").first().boundingBox())!;
+  const brief = (await page.locator("#texas .edition__briefs .edition__brief").first().boundingBox())!;
+  expect(Math.abs(lead.y - rail.y)).toBeLessThanOrEqual(1);
+  expect(rail.x).toBeGreaterThan(lead.x + lead.width);
+  expect(brief.y, "briefs sit under the featured story").toBeGreaterThan(lead.y + lead.height - 1);
 
   await page.goto("/legislature");
   await expect(page.locator("#senate")).toBeVisible();
@@ -91,14 +96,14 @@ test("phones keep the A02 mobile frame", async ({ page }) => {
   expect(body.y).toBeGreaterThan(heading.y);
 });
 
-// One 12-column grid on desktop and wider (docs/design-system.md "Grid and widths"): the interests, the columns of
+// One 12-column grid on desktop and wider (docs/design-system.md "Grid anatomy and baseline"): the choices, the reading area,
 // bills, each story and every width-limited text block start and end on the grid's column lines, and reading text
 // keeps about 45-75 characters a line.
 for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
   test(`one 12-column grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter", "teacher"], remember: true })));
-    for (const path of ["/", "/bills/89R/HB2", "/transparency", "/about"]) {
+    for (const path of ["/", "/bills/89R/HB2", "/transparency", "/about", "/calendar"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       if (path === "/") await expect(page.locator("#your-life .edition__lead")).toBeVisible();
       const r = await page.evaluate(() => {
@@ -118,7 +123,7 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
         const off: string[] = [];
         const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
         const shown = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== "hidden";
-        for (const el of document.querySelectorAll(".prefs__area, .foryou-main, .foryou-side, .edition__lead, .edition__brief")) {
+        for (const el of document.querySelectorAll(".explore__side, .explore__results, .edition__lead, .edition__brief, .cal-event")) {
           if (!shown(el)) continue;
           const b = el.getBoundingClientRect();
           if (!on(b.left) || !on(b.right)) off.push(`${name(el)} ${Math.round(b.left)}-${Math.round(b.right)}`);

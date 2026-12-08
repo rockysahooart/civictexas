@@ -245,21 +245,35 @@ describe("the public edition", () => {
 describe("headlines", () => {
   it("puts the change first and names the kind of measure", () => {
     expect(headlineOf("HB 1051 would raise the Texas minimum wage to $15 an hour by 2029. It also indexes it.", "HB")).toEqual({
-      headline: "A bill would raise the Texas minimum wage to $15 an hour by 2029",
+      headline: "This bill would raise the Texas minimum wage to $15 an hour by 2029",
       deck: "It also indexes it.",
     });
   });
 
   it("leads with what a joint resolution would do when its first sentence only says what it is", () => {
     const h = headlineOf("HJR 35 proposes a change to the Texas Constitution. It would let voters cap appraisal increases at 5 percent. It needs voter approval.", "HJR");
-    expect(h.headline).toBe("A proposed amendment would let voters cap appraisal increases at 5 percent");
+    expect(h.headline).toBe("This proposed amendment would let voters cap appraisal increases at 5 percent");
     expect(h.deck).toBe("Proposes a change to the Texas Constitution. It needs voter approval.");
   });
 
   it("leads with what a new chapter would do, not where it goes", () => {
     const h = headlineOf("HB 808 would add a new Chapter 83 to the Texas Labor Code. The chapter would require employers to give paid sick leave. It starts in 2028.", "HB");
-    expect(h.headline).toBe("A bill would require employers to give paid sick leave");
+    expect(h.headline).toBe("This bill would require employers to give paid sick leave");
     expect(h.deck).toBe("Would add a new Chapter 83 to the Texas Labor Code. It starts in 2028.");
+  });
+
+  it("says \"This law\" for a bill that became law, only where the verb can be safely put in the present", () => {
+    const law = (o: string) => headlineOf(o, "HB", "signed").headline;
+    expect(law("HB 9 would require landlords to repair air conditioning.")).toBe("This law requires landlords to repair air conditioning");
+    expect(law("HB 9 would apply the cap to cities.")).toBe("This law applies the cap to cities");
+    expect(law("HB 9 would establish a fund.")).toBe("This law establishes a fund");
+    expect(law("HB 9 would have the agency report.")).toBe("This law has the agency report");
+    expect(law("HB 9 would also require a report.")).toBe("This bill would also require a report");
+    // Two verbs: keep the bill's own words.
+    expect(law("HB 9 would raise the wage and index it to inflation.")).toBe("This bill would raise the wage and index it to inflation");
+    // A proposal is never called a law, and a resolution keeps its noun.
+    expect(headlineOf("HB 9 would require a report.", "HB", "in_committee").headline).toBe("This bill would require a report");
+    expect(headlineOf("HCR 9 would honor a team.", "HCR", "signed").headline).toBe("This resolution would honor a team");
   });
 
   it("does not split at section numbers or abbreviations", () => {

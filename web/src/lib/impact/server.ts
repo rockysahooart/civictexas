@@ -102,7 +102,7 @@ async function buildImpactIndex(): Promise<BriefingIndex> {
         analysis: e.eligible
           ? {
               ...e.analysis,
-              ...deckClipped(headlineOf(e.analysis.overview, bill.bill_type)),
+              ...deckClipped(headlineOf(e.analysis.overview, bill.bill_type, bill.status)),
               effective: (content?.effective_dates ?? []).map((d) => d.text?.trim() ?? "").find(Boolean) ?? null,
               overview: clipSentences(e.analysis.overview, 420),
               // A briefing shows two; the bill page has them all.

@@ -122,6 +122,8 @@ export function useEditionPrefs() {
       choices = choices.filter((x) => CHOICES.get(x)?.parent !== id);
     write({ ...current, choices });
   }, []);
+  /** Replace the choices at once: a broad choice stands for several granular ones (areas.ts). */
+  const setChoices = useCallback((choices: string[]) => write({ ...read(), choices: knownChoices(choices) }), []);
   const setRemember = useCallback((remember: boolean) => write({ ...read(), remember }), []);
   // Clear all: no choices and no visit history. "Remember on this device" stays as the visitor set it.
   const reset = useCallback(() => {
@@ -131,7 +133,7 @@ export function useEditionPrefs() {
     cached = null;
     write({ choices: [], remember, lastVisit: null });
   }, []);
-  return { prefs, hydrated, toggle, setRemember, reset };
+  return { prefs, hydrated, toggle, setChoices, setRemember, reset };
 }
 
 let sinceMemo: { value: string | null } | null = null;

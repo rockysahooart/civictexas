@@ -209,3 +209,46 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
 }
 
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
+/**
+ * A section's stories on the page's column lines (.edition__stories in globals.css): the featured story with the next
+ * briefs under it in the widest span, and later developments in a narrow rail beside it. On phones and tablets the
+ * rail follows the briefs, so reading order is the order of strength.
+ */
+export function StoryGrid({
+  lead,
+  briefs,
+  rail,
+}: {
+  lead: React.ReactNode;
+  briefs: { key: string; node: React.ReactNode }[];
+  rail: { key: string; node: React.ReactNode }[];
+}) {
+  return (
+    <div className="edition__stories">
+      <div className="edition__main">
+        <div className="edition__lead">{lead}</div>
+        {briefs.length > 0 && (
+          <ul className="edition__briefs">
+            {briefs.map((b) => (
+              <li key={b.key} className="edition__brief">
+                {b.node}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {rail.length > 0 && (
+        <div className="edition__rail">
+          <ul>
+            {rail.map((b) => (
+              <li key={b.key} className="edition__brief">
+                {b.node}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

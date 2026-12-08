@@ -77,7 +77,7 @@ export function FolderBar() {
               );
             })}
             {SUPPORTING.map((p) => (
-              <li key={p.href} className="[&:nth-child(4)]:mt-1 [&:nth-child(4)]:border-t [&:nth-child(4)]:border-rule [&:nth-child(4)]:pt-1">
+              <li key={p.href} className="[&:nth-child(5)]:mt-1 [&:nth-child(5)]:border-t [&:nth-child(5)]:border-rule [&:nth-child(5)]:pt-1">
                 <Link
                   href={p.href}
                   aria-current={pathname === p.href ? "page" : undefined}

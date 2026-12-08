@@ -6,7 +6,7 @@ const WRITE = process.env.E2E_WRITE_URL;
 
 test.describe("database unavailable", () => {
   test.skip(!UNAVAILABLE, "set E2E_UNAVAILABLE_URL to an app started with an unreachable database");
-  for (const path of ["/", "/bills", "/bills/89R/HB2"]) {
+  for (const path of ["/", "/bills", "/bills/89R/HB2", "/calendar"]) {
     test(`${path} explains the outage and what still works`, async ({ page }) => {
       const problems = watchConsole(page);
       const response = await page.goto(`${UNAVAILABLE}${path}`);

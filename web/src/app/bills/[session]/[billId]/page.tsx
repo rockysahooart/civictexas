@@ -227,7 +227,7 @@ export default async function BillDetailPage({
   const measure = `${chamberName} ${isJointResolution(bill.bill_type) ? "joint resolution" : isBillLike ? "bill" : "resolution"}`;
   // The newest summary leads the page: its overview, split into a plain-language headline and a deck.
   const lead = summaries[0]
-    ? headlineOf((summaries[0].content as SummaryContent).overview.text, bill.bill_type)
+    ? headlineOf((summaries[0].content as SummaryContent).overview.text, bill.bill_type, bill.status)
     : null;
   const effectiveLine = (summaries[0]?.content as SummaryContent | undefined)?.effective_dates?.[0]?.text ?? null;
 

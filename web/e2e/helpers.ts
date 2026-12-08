@@ -17,6 +17,8 @@ export const PAGES = [
   "/bills/90R/HB101",
   "/bills/90R/HB1344",
   "/legislature",
+  "/calendar",
+  "/calendar?view=month&month=2027-03",
   "/transparency",
   "/about",
   "/bills/89R/HB9999",

@@ -5,7 +5,7 @@ import { keyDate, publicStories, standingOf, themesOf } from "@/lib/impact/editi
 import type { EligibleBill } from "@/lib/impact/lenses";
 import type { TakingEffect } from "@/lib/impact/server";
 import { keepLastWordsTogether } from "@/lib/typography";
-import { Story, billHref } from "./story";
+import { Story, StoryGrid, billHref } from "./story";
 
 /**
  * What's changing in Texas: the same for every reader, always shown. Stories are chosen by how broadly the
@@ -13,8 +13,9 @@ import { Story, billHref } from "./story";
  * popularity.
  */
 export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
-  const stories = publicStories(bills, 7);
+  const stories = publicStories(bills, 8);
   const [lead, ...rest] = stories;
+  const item = (b: EligibleBill) => ({ key: `${b.session_id}-${b.identifier}`, node: <Story bill={b} size="brief" /> });
   const themes = themesOf(bills.filter((b) => standingOf(b) !== "stopped")).filter((t) => t.total > 0);
   if (!lead) return null;
   return (
@@ -27,17 +28,8 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
         </p>
       </div>
-      {/* One list on the page's column lines: the lead, then briefs (.edition__stories in globals.css). */}
-      <ul className="edition__stories">
-        <li className="edition__lead">
-          <Story bill={lead} size="lead" />
-        </li>
-        {rest.map((b) => (
-          <li key={`${b.session_id}-${b.identifier}`} className="edition__brief">
-            <Story bill={b} size="brief" />
-          </li>
-        ))}
-      </ul>
+      {/* The featured story, briefs under it and a rail beside (StoryGrid). */}
+      <StoryGrid lead={<Story bill={lead} size="lead" />} briefs={rest.slice(0, 4).map(item)} rail={rest.slice(4).map(item)} />
 
       <div className="space-y-6">
         <h3 className="type-section">By topic</h3>
@@ -107,20 +99,25 @@ export function TakingEffectSection({
     })),
   ];
   return (
-    <section aria-labelledby="taking-effect-heading" id="taking-effect" className="grid-page gap-y-6">
-      <div className="col-span-full space-y-2 lg:col-span-4">
+    <section aria-labelledby="taking-effect-heading" id="taking-effect" className="split">
+      <div className="split__aside">
         <h2 id="taking-effect-heading" className="section-head type-section">
           Dates ahead
         </h2>
         <p className="text-ink-muted">
           {keepLastWordsTogether("From the Legislature’s official record. A bill’s date counts only if it passes.")}
         </p>
+        <p>
+          <Link href="/calendar" className="link">
+            Every date in the calendar
+          </Link>
+        </p>
       </div>
-      <div className="col-span-full space-y-6 pt-3 lg:col-span-8">
+      <div className="split__main space-y-6 pt-3">
         {laws.length > 0 ? (
           <ul className="space-y-3">
             {laws.map((l) => (
-              <li key={`${l.session_id}-${l.identifier}`} className="grid gap-x-6 sm:grid-cols-[11rem_minmax(0,1fr)]">
+              <li key={`${l.session_id}-${l.identifier}`} className="grid gap-x-6 sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[var(--span-2)_minmax(0,1fr)] lg:gap-x-[var(--grid-gap)]">
                 <span className="font-semibold tabular-nums">{formatDate(l.date)}</span>
                 <span>
                   <Link href={billHref(l)} className="link font-semibold">

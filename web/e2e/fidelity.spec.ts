@@ -50,7 +50,7 @@ test("directory rows: one rule under each row; the search request is open, with 
   expect(form).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
   const row = page.locator("ol > li").first();
   const pad = await row.evaluate((el) => getComputedStyle(el).paddingTop);
-  expect(pad).toBe("14px");
+  expect(pad).toBe("16px"); // --space-row, on the 4px baseline
 });
 
 for (const [width, margin] of [

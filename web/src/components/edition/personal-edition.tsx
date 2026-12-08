@@ -3,7 +3,7 @@
 // same for everyone (/api/edition, no parameters) and the matching happens here, so nothing about a visitor's
 // life or work is ever sent.
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { COVERAGE } from "@/config/coverage";
 import { CHOICES, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
@@ -14,11 +14,12 @@ import { useEditionPrefs, useLastVisit } from "@/lib/edition-preferences";
 import { formatDate } from "@/lib/format";
 import { keepLastWordsTogether } from "@/lib/typography";
 import { PreferenceRail } from "./preference-rail";
-import { Story, billHref } from "./story";
+import { Story, StoryGrid, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
-/** Stories shown in a section before "Show more": a lead and six briefs. */
-const FIRST = 7;
+/** Stories shown in a section before "Show more": the featured story, four briefs under it and three in the rail. */
+const BRIEFS = 4;
+const RAIL = 3;
 /** Longest headline set at the lead size. */
 export const LEAD_MAX = 110;
 
@@ -36,7 +37,9 @@ export function PersonalEdition({
   held: number;
   analyzed: number;
 }) {
-  const { prefs, hydrated, toggle, setRemember, reset } = useEditionPrefs();
+  const { prefs, hydrated, toggle, setChoices, setRemember, reset } = useEditionPrefs();
+  const side = useRef<HTMLElement>(null);
+  const fits = useFitsWindow(side);
   const { state, retry } = useEdition();
   const data = state.status === "ready" ? state.data : null;
   const chosen = prefs.choices.map((id) => CHOICES.get(id)).filter((c): c is Choice => Boolean(c));
@@ -61,19 +64,25 @@ export function PersonalEdition({
   );
   const total = new Set([...lifeMatches, ...workMatches].map((m) => `${m.bill.session_id}-${m.bill.identifier}`)).size;
 
-  // One page, one scroll. The interests across the page, then the bills: on arrival nothing is ticked and the bills
-  // that reach the most Texans take the whole width; once something is chosen, the bills chosen for you take the
-  // wide columns and what's happening in Texas a narrower column beside them (.foryou-band in globals.css).
+  // One page, one scroll: the choices in a sidebar, the bills in the reading area beside it (.explore in
+  // globals.css); phones list the choices, then the bills. Before anything is chosen the reading area shows what's
+  // happening in Texas; as choices are made, the bills relevant to them appear at its top, in place.
   return (
-    <div className="foryou-band">
-      <section aria-labelledby="your-edition-heading" id="your-edition" className="foryou-rail">
+    <div className="explore">
+      <section
+        ref={side}
+        data-fits={fits || undefined}
+        aria-labelledby="your-edition-heading"
+        id="your-edition"
+        className="explore__side foryou-rail"
+      >
         <div className="foryou-rail__head section-head">
           <h2 id="your-edition-heading" className="type-pillar">
             For you
           </h2>
           <p id="your-edition-lede" className="foryou-rail__lede" aria-live="polite">
             {none ? (
-              keepLastWordsTogether("Tick anything that fits. The bills relevant to you appear as you go.")
+              keepLastWordsTogether("Choose what applies to you. The bills relevant to you appear as you go.")
             ) : !data ? (
               "Finding the bills relevant to you…"
             ) : total === 0 ? (
@@ -85,8 +94,9 @@ export function PersonalEdition({
         </div>
 
         <PreferenceRail
-          chosen={chosen}
+          chosen={hydrated ? prefs.choices : []}
           remember={prefs.remember}
+          onSet={setChoices}
           onToggle={toggle}
           onClear={reset}
           onRemember={setRemember}
@@ -101,32 +111,61 @@ export function PersonalEdition({
             </button>
           </div>
         )}
-
       </section>
 
-      <div id="for-you-results" className="foryou-feed">
-        <div className="foryou-main">
-          {data && life.length > 0 && (
-            <EditionSection
-              id="your-life"
-              title="Bills relevant to your life"
-              matches={lifeMatches}
-              empty="We’re still analyzing legislation relevant to your circumstances."
-            />
-          )}
-          {data && work.length > 0 && (
-            <EditionSection
-              id="your-work"
-              title="Bills relevant to your work"
-              matches={workMatches}
-              empty="We’re still analyzing legislation relevant to your circumstances."
-            />
-          )}
-        </div>
-        <div className="foryou-side">{children}</div>
+      <div id="for-you-results" className="explore__results">
+        {data && life.length > 0 && (
+          <EditionSection
+            id="your-life"
+            title="Bills relevant to your life"
+            matches={lifeMatches}
+            empty="We’re still analyzing legislation relevant to your circumstances."
+          />
+        )}
+        {data && work.length > 0 && (
+          <EditionSection
+            id="your-work"
+            title="Bills relevant to your work"
+            matches={workMatches}
+            empty="We’re still analyzing legislation relevant to your circumstances."
+          />
+        )}
+        <PersonalLater />
+        {children}
       </div>
     </div>
   );
+}
+
+/**
+ * Whether the sidebar fits the window on desktop, so it can stay in view beside the bills (position: sticky). When it
+ * doesn't (several areas open on a short screen), it scrolls with the page instead: never a scroll of its own.
+ */
+function useFitsWindow(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [fits, setFits] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const check = () => {
+      // The masthead (--masthead-h, in rem), the gap above the sidebar and a margin below it.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const masthead = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--masthead-h")) || 4.375;
+      const top = masthead * rem + 3 * rem;
+      setFits(desktop.matches && el.offsetHeight <= window.innerHeight - top);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    window.addEventListener("resize", check);
+    desktop.addEventListener("change", check);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+      desktop.removeEventListener("change", check);
+    };
+  }, [ref]);
+  return fits;
 }
 
 /**
@@ -273,8 +312,13 @@ function EditionSection({
   const leadAt = Math.max(0, matches.slice(0, 4).findIndex((m) => m.bill.analysis.headline.length <= LEAD_MAX));
   const lead = matches[leadAt];
   const rest = matches.filter((_, i) => i !== leadAt);
-  const briefs = rest.slice(0, FIRST - 1);
-  const more = rest.slice(FIRST - 1);
+  const briefs = rest.slice(0, BRIEFS);
+  const rail = rest.slice(BRIEFS, BRIEFS + RAIL);
+  const more = rest.slice(BRIEFS + RAIL);
+  const item = (m: EditionMatch) => ({
+    key: `${m.bill.session_id}-${m.bill.identifier}`,
+    node: <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />,
+  });
   return (
     <section aria-labelledby={`${id}-heading`} id={id} className="edition">
       {/* Focusable, so "View N relevant bills" can take keyboard and screen-reader users here. */}
@@ -300,22 +344,18 @@ function EditionSection({
       )}
       {lead && (
         <>
-          {/* One list on the page's column lines: the lead, then briefs (.edition__stories in globals.css). */}
-          <ul className="edition__stories">
-            <li className="edition__lead">
+          <StoryGrid
+            lead={
               <Story
                 bill={lead.bill}
                 evidence={lead.evidence}
                 size={lead.bill.analysis.headline.length <= LEAD_MAX ? "lead" : "major"}
                 note={note?.(lead)}
               />
-            </li>
-            {[...briefs, ...(all ? more : [])].map((m) => (
-              <li key={`${m.bill.session_id}-${m.bill.identifier}`} className="edition__brief">
-                <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />
-              </li>
-            ))}
-          </ul>
+            }
+            briefs={[...briefs, ...(all ? more : [])].map(item)}
+            rail={rail.map(item)}
+          />
           {more.length > 0 && (
             <p>
               <button type="button" className="button button-secondary" aria-expanded={all} onClick={() => setAll((v) => !v)}>
@@ -343,19 +383,20 @@ export function PersonalLater() {
   const developments = since ? developmentsSince(matches, since) : [];
   return (
     <>
-      <section aria-labelledby="new-proposals-heading" id="new-proposals" className="grid-page gap-y-6">
-        <div className="col-span-full space-y-2 lg:col-span-4">
+      {/* In the reading area, under the bills chosen for you: a heading and its briefs on the same column lines. */}
+      <section aria-labelledby="new-proposals-heading" id="new-proposals" className="edition">
+        <div className="space-y-2">
           <h2 id="new-proposals-heading" className="section-head type-section">
             New bills for you
           </h2>
-          <p className="text-ink-muted">Filed in the last 14 days.</p>
+          <p className="measure text-ink-muted">Filed in the last 14 days.</p>
         </div>
-        <div className="col-span-full lg:col-span-8">
+        <div>
           {fresh.length === 0 ? (
             <p className="measure">None of the bills filed in the last 14 days that we’ve analyzed are about what you chose.</p>
           ) : (
             <ul className="story-columns">
-              {fresh.slice(0, 8).map((m) => (
+              {fresh.slice(0, 6).map((m) => (
                 <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
                   <Story bill={m.bill} evidence={m.evidence} size="brief" headingLevel={3} />
                 </li>
@@ -366,14 +407,14 @@ export function PersonalLater() {
       </section>
 
       {since && (
-        <section aria-labelledby="since-heading" id="since-last-visit" className="grid-page gap-y-6">
-          <div className="col-span-full space-y-2 lg:col-span-4">
+        <section aria-labelledby="since-heading" id="since-last-visit" className="edition">
+          <div className="space-y-2">
             <h2 id="since-heading" className="section-head type-section">
               What’s new since your last visit
             </h2>
-            <p className="text-ink-muted">{keepLastWordsTogether(`New filings and official actions since ${formatDate(since)}.`)}</p>
+            <p className="measure text-ink-muted">{keepLastWordsTogether(`New filings and official actions since ${formatDate(since)}.`)}</p>
           </div>
-          <div className="col-span-full lg:col-span-8">
+          <div>
             {developments.length === 0 ? (
               <p className="measure">Nothing new on these bills since then.</p>
             ) : (

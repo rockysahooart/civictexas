@@ -129,10 +129,12 @@
   --font-size-heading: 1.5rem; /* 24: section headings, secondary headlines, official captions */
   --font-size-body: 1rem; /*      16: almost everything: reading text, controls, labels, story headlines in lists */
   --font-size-small: 0.875rem; /* 14: metadata only (dates, counts, sources, status lines) and Help Mode slips */
+  /* Every line height is a whole number of the 4px baseline unit (--baseline): 44, 32, 24 and 20px. */
+  --baseline: 0.25rem;
   --line-height-display: 1.1;
-  --line-height-heading: 1.25;
+  --line-height-heading: 1.3333;
   --line-height-body: 1.5;
-  --line-height-small: 1.45;
+  --line-height-small: 1.4286;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
   --tracking-body: 0;
@@ -178,9 +180,9 @@
   --page-inline: 1.25rem; /* A02 mobile: 20 */
   --page-top: 1.5rem; /* A02 mobile: 24 */
   --page-bottom: 3rem; /* A02 mobile: 48 */
-  --space-line: 0.375rem; /* 6 */
+  --space-line: 0.5rem; /* 8: spacing is whole baseline units (4px) */
   --space-stack: 0.75rem; /* 12 */
-  --space-row: 0.875rem; /* 14 */
+  --space-row: 1rem; /* 16 */
   --space-group: 2rem; /* 32 */
   --rail-offset: 1rem; /* 16 */
   --control-h: 3rem; /* 48 */
@@ -1043,24 +1045,6 @@ body { container: page / inline-size; }
   .folder-tab[aria-current="page"]::after { display: none; }
 }
 
-/* ---- For you: the interests and the bills they choose ------------------------------------------------------------
-   Modelled on All bills: the controls in plain sight above their results, which change as you tick. Nothing to
-   submit. One page, one scroll: no sticky or separately scrolling columns.
-   - Phones: one column, the interests first, then the bills chosen for you, then what's happening in Texas.
-   - Desktop: the interests across the page in four columns, always open; under them, with nothing chosen, what's
-     happening in Texas over the whole width; once something is chosen, two columns of unequal weight: the bills
-     chosen for you in the wide one, what's happening in Texas in a narrower one beside it. */
-.foryou-main > * + * { margin-top: var(--space-section); }
-.foryou-main:not(:empty) + .foryou-side { margin-top: var(--space-section); }
-.foryou-band > .foryou-feed { margin-top: 2.5rem; }
-
-.foryou-rail { display: grid; row-gap: 1.5rem; min-width: 0; }
-.foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
-/* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
-.foryou-rail__lede { min-height: 3em; max-width: var(--measure); font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
-
-/* "View 214 relevant bills ↓": the count of what the choices find, as a link to it (personal-edition.tsx). A cobalt
-   link in the body size, semibold, underlined; a 24px-tall target. The arrow says the bills are further down. */
 /* Sections set side by side, as many across as a reading width (span-6, 5, 4, 3 or 2 as the page widens) allows,
    sharing the whole grid between them. With four sections that is 2, 3 or 4 across, each a whole number of columns
    (6, 4 or 3), so every section starts and ends on a column line and the rules reach the grid's right edge. One
@@ -1070,6 +1054,41 @@ body { container: page / inline-size; }
   .measure-grid { grid-template-columns: repeat(auto-fit, minmax(var(--measure), 1fr)); column-gap: var(--grid-gap); }
 }
 
+
+/* ---- For you: an exploration module -----------------------------------------------------------------------------
+   Two parts on the page grid: what you choose, in a sidebar (columns 1-4; 1-3 from 1920), and what it finds, in the
+   reading area beside it (columns 5-12; 4-12 from 1920), so the choices and the bills are on screen together.
+   Before anything is chosen the reading area shows what's happening in Texas; as you choose, the bills relevant to
+   you appear at its top, in place. One page, one scroll: the sidebar stays in view while it fits the window
+   (data-fits, set by personal-edition.tsx) and otherwise scrolls with the page; nothing scrolls on its own. Phones
+   and tablets keep one column: the choices, then the bills. The same split (.split) sets the front page's later
+   sections, so their headings and text share these column lines. */
+:root { --aside-span: 4; --main-start: 5; --results-cols: 8; }
+@media (min-width: 120rem) { :root { --aside-span: 3; --main-start: 4; --results-cols: 9; } }
+
+.explore { display: grid; row-gap: var(--space-section); }
+.explore__results { display: grid; row-gap: var(--space-section); align-content: start; min-width: 0; }
+.split { display: grid; row-gap: 1.5rem; }
+.split__aside > * + * { margin-top: 0.5rem; }
+@media (min-width: 64rem) {
+  .explore,
+  .split { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
+  .explore__side,
+  .split__aside { grid-column: 1 / span var(--aside-span); min-width: 0; }
+  .explore__results,
+  .split__main { grid-column: var(--main-start) / -1; min-width: 0; }
+  .explore__side[data-fits] { position: sticky; top: calc(var(--masthead-h) + 1.5rem); }
+}
+
+/* The sidebar: "For you", the line that becomes "View 214 relevant bills ↓", the four areas as disclosures, then
+   Clear all, Remember, the privacy line and the page's one statement of coverage. */
+.foryou-rail { display: grid; row-gap: 1.5rem; align-content: start; min-width: 0; }
+.foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
+/* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
+.foryou-rail__lede { min-height: 3em; max-width: var(--measure); font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
+
+/* "View 214 relevant bills ↓": the count of what the choices find, as the way to it. A cobalt link in the body size,
+   semibold, underlined; a 24px-tall target. */
 .results-link {
   display: inline-flex;
   min-height: 1.5rem;
@@ -1082,33 +1101,55 @@ body { container: page / inline-size; }
 }
 .results-link:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
 .results-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-/* A results heading reached from the link takes focus without a ring: the page has moved to it. Keyboard focus that
-   lands there by tabbing is not possible (tabindex -1). */
-.edition > .section-head:focus { outline: none; }
+/* A results heading reached from the link takes focus without a ring: the page has moved to it. Tabbing can't land
+   there (tabindex -1). */
+.edition > .section-head:focus,
+.edition > div > .section-head:focus { outline: none; }
 
-/* The interests (components/edition/preference-rail.tsx, lib/impact/areas.ts). Four areas with one structure: a
-   title, then named groups of options; a field's jobs are listed under it. Every option is a native checkbox and its
-   words: no border, no button shape, no rules between areas. A chosen option is marked twice: the ticked box and a
-   quiet light-blue fill (the box alone in forced colors, with an outline). Phones list the areas one after another;
-   tablets set them two by two; desktop in four equal columns, which land on the page grid's lines. Under the
-   options: Clear all, Remember, the privacy line and the page's one statement of coverage. */
-.prefs { display: grid; row-gap: 2rem; min-width: 0; }
-.prefs__area { display: grid; row-gap: 1rem; align-content: start; min-width: 0; }
-.prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
-.prefs__name { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: var(--font-size-body); font-weight: 600; line-height: var(--line-height-body); }
-.prefs__category { min-width: 0; }
-.prefs__options { margin-inline: -0.5rem; }
-/* A field's jobs sit under it, their boxes under the field's words. */
-.prefs__options--jobs { margin-inline: 0; padding-left: 1.75rem; }
-@media (min-width: 48rem) {
-  .prefs__options--jobs .prefs__option { min-height: 1.75rem; padding-block: 0.125rem; }
+/* The choices (components/edition/preference-rail.tsx, lib/impact/areas.ts): four areas, each a disclosure with six to
+   eight broad choices; a field's jobs or the three regions are a smaller disclosure under their choice. Every choice
+   is a native checkbox and its words: no box, chip or button shape. A chosen one is marked twice: the ticked box and
+   a quiet light-blue fill (the box alone in forced colors, with an outline). Hairlines separate the four areas, as
+   on a contents page; the area's title and how many are chosen sit on its line. */
+.prefs { display: grid; min-width: 0; }
+.prefs__area { min-width: 0; border-top: 1px solid var(--rule); }
+.prefs__area:last-of-type { border-bottom: 1px solid var(--rule); }
+.prefs__summary {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  list-style: none;
 }
+.prefs__summary::-webkit-details-marker { display: none; }
+/* The disclosure's mark, drawn in CSS like a story's Details: a chevron after the title, turned when open. */
+.prefs__summary::after,
+.prefs__refine > summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-0.1rem, -0.1rem);
+}
+.prefs__summary::after { margin-left: auto; }
+.prefs__area[open] > .prefs__summary::after,
+.prefs__refine[open] > summary::before { transform: rotate(-135deg) translate(-0.1rem, -0.1rem); }
+.prefs__summary:hover .prefs__title { color: var(--link-hover); }
+.prefs__summary:focus-visible,
+.prefs__refine > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
+.prefs__count { color: var(--ink-muted); font-size: var(--font-size-small); line-height: var(--line-height-small); font-variant-numeric: tabular-nums; }
+.prefs__panel { padding-bottom: 1rem; }
+.prefs__options { margin-inline: -0.5rem; }
 .prefs__option {
   display: flex;
   min-height: 2.25rem;
   align-items: flex-start;
   gap: 0.625rem;
-  padding: 0.4375rem 0.5rem;
+  padding: 0.375rem 0.5rem;
   border-radius: 2px;
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
@@ -1118,121 +1159,97 @@ body { container: page / inline-size; }
   width: 1.125rem;
   height: 1.125rem;
   flex-shrink: 0;
-  margin: 0.125rem 0 0;
+  margin: 0.1875rem 0 0;
   accent-color: var(--select);
   cursor: pointer;
 }
 .prefs__option:hover { background: color-mix(in srgb, var(--select-soft) 45%, var(--paper)); }
 .prefs__option:has(input:checked) { background: var(--select-soft); }
 .prefs__option input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.prefs__foot { display: grid; row-gap: 1rem; align-content: start; min-width: 0; }
+/* A refinement: "Choose a job" under its field, its boxes under the field's words. */
+.prefs__refine { margin: 0 0 0.25rem 2.25rem; }
+.prefs__refine > summary {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--link);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.prefs__refine > summary::-webkit-details-marker { display: none; }
+.prefs__refine > summary:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+.prefs__refine > .prefs__options { margin-left: -0.5rem; }
+.prefs__foot { display: grid; row-gap: 1rem; align-content: start; min-width: 0; margin-top: 1.5rem; }
 .prefs__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
 .prefs__coverage { max-width: var(--measure); text-wrap: pretty; }
-
-/* Tablets: two by two; the foot sits under the third area, beside the longer fourth. */
-@media (min-width: 48rem) {
-  .prefs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; grid-template-areas: "a b" "c d" "f d"; column-gap: var(--grid-gap); row-gap: 2.5rem; }
+@media (min-width: 64rem) {
   .prefs__option { min-height: 2rem; padding-block: 0.25rem; }
-}
-/* Desktop and wider: four equal columns, one area each, titles on one line. The foot runs under the first three,
-   beside Work & business, which has the most options. */
-@media (min-width: 64rem) {
-  .prefs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "a b c d" "f f f d"; row-gap: 2rem; }
-}
-/* From 2560 the columns are wide enough for Work & business to set its fields (each with its jobs) in two columns,
-   so the four areas end close together and the foot can run under all four. */
-@media (min-width: 160rem) {
-  .prefs { grid-template-rows: auto auto; grid-template-areas: "a b c d" "f f f f"; }
-  .prefs__category--field > .prefs__options { columns: 2; column-gap: var(--grid-gap); }
-  .prefs__category--field > .prefs__options > li { break-inside: avoid; }
-}
-@media (min-width: 48rem) {
-  .prefs__area--home-family { grid-area: a; }
-  .prefs__area--health { grid-area: b; }
-  .prefs__area--money { grid-area: c; }
-  .prefs__area--work { grid-area: d; }
-  .prefs__foot { grid-area: f; }
-}
-/* One line at tablet width, whatever it says. */
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .foryou-rail__lede { min-height: 1.5em; }
-}
-@media (min-width: 64rem) {
-  /* The head: "For you" and the link to what the choices find, on one line. */
-  .foryou-rail__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; }
-  /* One sentence, so it may take the wide reading width: the instruction and the link that replaces it both fit on
-     one line, and ticking the first box never moves the boxes below. */
-  .foryou-rail__lede { flex: 1 1 22rem; min-height: 1.5em; max-width: var(--measure-wide); }
-
-  /* The bills: chosen for you in the wide column, what's happening in Texas in the narrow one, on the page's own
-     column lines (columns 1-8 and 9-12; 1-9 and 10-12 from 2080, where reading text is three columns). With nothing
-     chosen yet, Texas takes the whole width. */
-  .foryou-band > .foryou-feed { margin-top: 3rem; }
-  .foryou-feed { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
-  .foryou-main { grid-column: 1 / span var(--main-span); min-width: 0; }
-  .foryou-side { grid-column: var(--side-start) / -1; min-width: 0; }
-  .foryou-main:empty { display: none; }
-  .foryou-main:empty + .foryou-side { grid-column: 1 / -1; }
-  .foryou-main:not(:empty) + .foryou-side { margin-top: 0; }
-  .foryou-main:not(:empty) + .foryou-side .themes { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .prefs__option { transition: background-color 120ms ease-out; }
+  .prefs__summary::after,
+  .prefs__refine > summary::before { transition: transform 120ms ease-out; }
 }
 @media (forced-colors: active) {
   .prefs__option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
-/* ---- Stories on the grid ----------------------------------------------------------------------------------------
-   A section's stories (components/edition/*.tsx) are one list on the page's column lines: the lead first, at display
-   size, then briefs, each a whole number of columns. The lead is wider than reading text, so from 1280 its text is
-   set in columns of reading width under the headline: the explanation in the first, why it is relevant and its status
-   in the next. A brief is as wide as reading text, so its words fill its column. How many columns each takes depends
-   on where the list sits (the whole width, the wide column of For you, or the narrow one) and on the screen:
-     where       1024-2079 (reading: 6-4 cols)   2080-2799 (3 cols)        2800+ (2 cols)
-     whole       lead 8, briefs 4                lead 6, briefs 3          lead 6, briefs 2
-     wide        8 of 8; briefs 4                9: lead 6, briefs 3       8: lead 4, briefs 2
-     narrow      4 of 4; one under another       3 of 3                    4: lead 4, briefs 2
+/* ---- Stories in the reading area ----------------------------------------------------------------------------------
+   A section's stories (StoryGrid in components/edition/story.tsx) are set asymmetrically on the page's column lines:
+   the featured story at display size over the widest span with the next briefs under it, and later developments in a
+   narrow column beside (the rail). The reading area is 8 columns (9 from 1920):
+     1024-1599   featured 8 (its text in two columns of 4 from 1280), briefs under it two of 4; the rail below, two of 4
+     1600-1919   featured 5, briefs under it one of 5; the rail beside, 3
+     1920+       featured 6 (its text in columns of reading width), briefs under it two of 3; the rail beside, 3
    Phones list the stories one under another; tablets set briefs two by two. */
 .edition { display: grid; row-gap: 2.5rem; }
 .edition__note { margin-top: -1rem; }
 .edition__stories {
   --e-cols: 1;
-  --e-lead: 1;
-  --e-brief: 1;
+  --e-main: 1;
+  --e-brief-cols: 1;
+  --e-rail: 1;
+  --e-rail-cols: 1;
+  --e-gap: 2.5rem;
   display: grid;
   grid-template-columns: repeat(var(--e-cols), minmax(0, 1fr));
   column-gap: var(--grid-gap);
-  row-gap: 2.5rem;
+  row-gap: var(--e-gap);
   align-items: start;
 }
-.edition__lead { grid-column: span var(--e-lead); min-width: 0; }
-.edition__brief { grid-column: span var(--e-brief); min-width: 0; }
+.edition__main { grid-column: span var(--e-main); display: grid; row-gap: var(--e-gap); min-width: 0; }
+.edition__rail { grid-column: span var(--e-rail); min-width: 0; }
+.edition__briefs,
+.edition__rail > ul {
+  display: grid;
+  grid-template-columns: repeat(var(--e-brief-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: var(--e-gap);
+  align-items: start;
+}
+.edition__rail > ul { grid-template-columns: repeat(var(--e-rail-cols), minmax(0, 1fr)); }
+.edition__lead,
+.edition__brief { min-width: 0; }
 @media (min-width: 48rem) {
-  .edition__stories { --e-cols: 2; --e-lead: 2; --e-brief: 1; }
+  .edition__stories { --e-cols: 2; --e-main: 2; --e-brief-cols: 2; --e-rail: 2; --e-rail-cols: 2; }
 }
 @media (min-width: 64rem) {
-  :root { --main-span: 8; --side-start: 9; }
-  .edition__stories { --e-cols: 12; --e-lead: 8; --e-brief: 4; }
-  .foryou-main .edition__stories { --e-cols: 8; --e-lead: 8; --e-brief: 4; }
-  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 4; --e-lead: 4; --e-brief: 4; }
+  .edition__stories { --e-cols: var(--results-cols); --e-main: 8; --e-brief-cols: 2; --e-rail: 8; --e-rail-cols: 2; }
 }
-@media (min-width: 120rem) { .edition__stories { row-gap: 3rem; } }
-@media (min-width: 130rem) {
-  :root { --main-span: 9; --side-start: 10; }
-  .edition__stories { --e-lead: 6; --e-brief: 3; }
-  .foryou-main .edition__stories { --e-cols: 9; --e-lead: 6; --e-brief: 3; }
-  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 3; --e-lead: 3; --e-brief: 3; }
+@media (min-width: 100rem) {
+  .edition__stories { --e-main: 5; --e-brief-cols: 1; --e-rail: 3; --e-rail-cols: 1; }
 }
-@media (min-width: 175rem) {
-  :root { --main-span: 8; --side-start: 9; }
-  .edition__stories { --e-lead: 6; --e-brief: 2; }
-  .foryou-main .edition__stories { --e-cols: 8; --e-lead: 4; --e-brief: 2; }
-  .foryou-main:not(:empty) + .foryou-side .edition__stories { --e-cols: 4; --e-lead: 4; --e-brief: 2; }
+@media (min-width: 120rem) {
+  .edition__stories { --e-main: 6; --e-brief-cols: 2; --e-gap: 3rem; }
 }
 
-/* The lead: a 40px headline in regular weight (scale, not weight, makes it the lead) across its columns, then its
-   text in columns of reading width. In the narrow column the lead is a step down, a 24px headline over one column. */
+/* Scale makes the hierarchy, not weight: the featured headline at 40px in regular weight; secondary developments and
+   briefs at 24px in regular weight, a clear step over the 16px text; section titles keep the semibold. */
 @media (min-width: 64rem) {
   .edition__lead .type-headline-lead {
     font-size: var(--font-size-display);
@@ -1240,14 +1257,6 @@ body { container: page / inline-size; }
     line-height: var(--line-height-display);
     letter-spacing: var(--tracking-display);
   }
-  .foryou-main:not(:empty) + .foryou-side .edition__lead .type-headline-lead {
-    font-size: var(--font-size-heading);
-    font-weight: 600;
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--tracking-heading);
-  }
-  /* Briefs: a 24px headline in regular weight, a clear step over the 16px text and under the lead; section titles
-     keep the semibold. */
   .edition__brief .type-headline-brief,
   .story-columns .type-headline-brief {
     font-size: var(--font-size-heading);
@@ -1257,24 +1266,29 @@ body { container: page / inline-size; }
     text-wrap: balance;
   }
 }
-/* The lead's text in columns, in the wide column and across the whole width (not in the narrow column): two from
-   1280; three across the whole width from 2800, where the lead is six columns and reading text two. Only a lead with
-   an explanation (deck) is set this way. */
+/* The featured story's text in columns of reading width under its headline, when it has an explanation (deck): two
+   of 4 columns at 1280-1599 (featured 8), one column at 1600-1919 (featured 5, already reading width), two of 3 from
+   1920 and three of 2 from 2800 (featured 6). The explanation in the first; why it is relevant, its status and
+   details in the next. */
 @media (min-width: 80rem) {
-  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) {
+  .edition__lead > .story:has(> .story__deck) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     row-gap: 0.75rem;
     align-items: start;
   }
-  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
-  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > .story__deck { grid-column: 1; max-width: none; }
-  :is(.foryou-main, .foryou-main:empty + .foryou-side) .edition__lead > .story:has(> .story__deck) > .story__body { grid-column: 2; }
+  .edition__lead > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
+  .edition__lead > .story:has(> .story__deck) > .story__deck { grid-column: 1; max-width: none; }
+  .edition__lead > .story:has(> .story__deck) > .story__body { grid-column: 2; }
+}
+@media (min-width: 100rem) and (max-width: 119.99rem) {
+  .edition__lead > .story:has(> .story__deck) { display: block; }
+  .edition__lead > .story:has(> .story__deck) > * + * { margin-top: 0.75rem; }
 }
 @media (min-width: 175rem) {
-  .foryou-main:empty + .foryou-side .edition__lead > .story:has(> .story__deck) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .foryou-main:empty + .foryou-side .edition__lead > .story:has(> .story__deck) > .story__body {
+  .edition__lead > .story:has(> .story__deck) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .edition__lead > .story:has(> .story__deck) > .story__body {
     grid-column: 2 / span 2;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1282,24 +1296,26 @@ body { container: page / inline-size; }
     row-gap: 0.75rem;
     align-items: start;
   }
-  .foryou-main:empty + .foryou-side .edition__lead .story__body > * { margin-block: 0; }
-  .foryou-main:empty + .foryou-side .edition__lead .story__body > :first-child { grid-row: 1 / span 3; }
-  .foryou-main:empty + .foryou-side .edition__lead .story__body > :not(:first-child) { grid-column: 2; }
+  .edition__lead .story__body > * { margin-block: 0; }
+  .edition__lead .story__body > :first-child { grid-row: 1 / span 3; }
+  .edition__lead .story__body > :not(:first-child) { grid-column: 2; }
 }
 
-/* Briefs elsewhere on the front page (new bills for you, since your last visit): in the eight-column right part of
-   the page, two to a row, four from 2800, each a whole number of columns. */
+/* Briefs elsewhere in the reading area (new bills for you, since your last visit): two to a row of 4 columns each,
+   three of 3 from 1920. */
 .story-columns { display: grid; column-gap: var(--grid-gap); row-gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) { .story-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 120rem) { .story-columns { row-gap: 3rem; } }
-@media (min-width: 175rem) { .story-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 120rem) { .story-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 3rem; } }
 
+/* "By topic": two themes a row of 4 columns in the reading area, three of 3 from 1920. */
 .themes {
   display: grid;
   column-gap: var(--grid-gap);
   row-gap: 2rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
+@media (min-width: 64rem) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 120rem) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .theme > * + * { margin-top: 0.5rem; }
 
 /* Dates ahead: a date column and what happens then. */
@@ -1326,11 +1342,64 @@ body { container: page / inline-size; }
   .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 2; position: static; padding-left: 0; }
 }
 
-/* Front page "By topic": on the column lines on desktop: four themes a row (three columns each), six from 2800 (two
-   each, reading width). */
+/* ---- Calendar (app/calendar, components/calendar/calendar-view.tsx) ----------------------------------------------
+   The .split grid: views, "Only bills relevant to you", the legend and sources in the sidebar; the dates in the
+   reading area. A date sits in a two-column gutter (the same --span-2 as "Dates ahead" on the front page) with
+   what happens beside it. How certain a date is, is said in words; a date that could still move is also set in
+   italic, so the difference is visible at a glance and never carried by colour alone. */
+.cal__aside > * + * { margin-top: 1.5rem; }
+.cal-views ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; }
+.cal-views a { display: inline-flex; min-height: 1.5rem; align-items: center; }
+.cal-views a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration-thickness: 2px; }
+.cal-mine > * + * { margin-top: 0.5rem; }
+.cal-legend dl { margin-top: 0.5rem; }
+.cal-legend dl > div + div { margin-top: 0.5rem; }
+.cal-legend dt { font-weight: 600; }
+.cal__main { display: grid; row-gap: 3rem; align-content: start; min-width: 0; }
+.cal-events > li { padding-block: 1rem; border-top: 1px solid var(--rule); }
+.cal-events > li:first-child { border-top: 0; }
+.cal-event { display: grid; row-gap: 0.25rem; scroll-margin-top: calc(var(--masthead-h) + 1.5rem); }
+.cal-event__body > * + * { margin-top: 0.25rem; }
+.cal-certainty { font-weight: 600; }
+.cal-certainty--open { font-weight: 600; font-style: italic; }
+.cal-event[data-certainty="expected"] time,
+.cal-event[data-certainty="conditional"] time { font-style: italic; }
+.cal-bills { margin-top: 0.5rem; max-width: var(--measure); }
+.cal-bills > li + li { margin-top: 0.25rem; }
+.cal-more > summary { display: inline-flex; min-height: 1.5rem; align-items: center; cursor: pointer; }
+.cal-grid__nav { display: flex; justify-content: space-between; gap: 1.5rem; }
+.cal-table { display: none; }
 @media (min-width: 64rem) {
-  .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cal { grid-template-rows: auto 1fr; }
+  .cal__main { grid-row: 1 / span 2; }
+  .cal__key { grid-row: 2; margin-top: 1.5rem; }
 }
-@media (min-width: 175rem) {
-  .themes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 48rem) {
+  .cal-event { grid-template-columns: var(--span-2) minmax(0, 1fr); column-gap: var(--grid-gap); }
+  .cal-event__when { display: grid; align-content: start; }
+  .cal-table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1rem; }
+  .cal-table caption { text-align: left; padding-bottom: 1rem; }
+  .cal-table th { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+  .cal-table abbr { text-decoration: none; }
+  .cal-table td { vertical-align: top; height: 6rem; padding: 0.5rem 0.75rem 0.75rem 0; border-top: 1px solid var(--rule); }
+  .cal-table td[aria-current="date"] { border-top: 2px solid var(--ink); }
+  .cal-table__day { display: block; font-weight: 600; }
+  .cal-table__event { display: block; margin-top: 0.25rem; font-size: var(--font-size-small); line-height: var(--line-height-small); color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; overflow-wrap: anywhere; }
+  .cal-table__event:hover { color: var(--link-hover); }
 }
+/* Ultrawide: the reading area has nine columns, so the date takes one. */
+@media (min-width: 120rem) { .cal-event { grid-template-columns: var(--col) minmax(0, 1fr); } }
+
+/* ---- Development grid overlay (components/dev/grid-overlay.tsx; never in a production build) ----------------------
+   The page's own columns, from the same tokens, over everything, and the 4px baseline with every sixth line (24px)
+   stronger. Pointer events pass through. */
+.grid-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--cobalt) 22%, transparent) 0 1px, transparent 1px 1.5rem),
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--cobalt) 7%, transparent) 0 1px, transparent 1px var(--baseline)); }
+.grid-overlay__columns { display: grid; height: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--page-inline);
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); column-gap: var(--grid-gap); }
+.grid-overlay__column { background: color-mix(in srgb, var(--cobalt) 8%, transparent); }
+@media (max-width: 47.99rem) { .grid-overlay__column:nth-child(n + 5) { display: none; } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .grid-overlay__column:nth-child(n + 9) { display: none; } }
+

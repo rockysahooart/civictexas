@@ -29,17 +29,44 @@ const PRONOUN =
 const STRUCTURAL = /^(?:would |proposes to )?(?:add|create|amend|change|rewrite|update)s? (?:a |an |the )?(?:new )?(?:sub)?(?:chapter|section|article)\b/i;
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
+// Verbs whose present tense isn't the base form plus -s.
+const IRREGULAR: Record<string, string> = { be: "is", have: "has", do: "does", go: "goes" };
+/** "require" → "requires", "apply" → "applies", "establish" → "establishes". */
+export function presentTense(verb: string): string {
+  if (IRREGULAR[verb]) return IRREGULAR[verb];
+  if (/(?:s|sh|ch|x|z)$/.test(verb)) return `${verb}es`;
+  if (/[^aeiou]y$/.test(verb)) return `${verb.slice(0, -1)}ies`;
+  return `${verb}s`;
+}
+
+/**
+ * The headline of a bill that became law: "This law requires …" instead of "This bill would require …". Only when
+ * that is a safe rewrite: one verb right after "would", a lowercase word that is plainly a verb, and no second verb
+ * joined to it ("would raise … and require …" keeps "This bill would", which is still accurate: it says what the
+ * text does, and the status says it became law).
+ */
+function asLaw(predicate: string): string | null {
+  const m = predicate.match(/^would ([a-z]+)\b(.*)$/);
+  if (!m || /\b(?:and|or)\s+(?:also\s+)?[a-z]+\s/.test(m[2]) || /\bwould\b/.test(m[2])) return null;
+  // Not a base-form verb: an adverb ("would also", "would generally"), a participle or a plural.
+  if (/^(?:also|not|only|still|then|now|first|instead|again|either|never|no)$/.test(m[1])) return null;
+  if (/ly$/.test(m[1]) && !/^(?:apply|supply|comply|rely|reply|multiply|imply)$/.test(m[1])) return null;
+  if (/(?:ed|ing|s)$/.test(m[1]) && !/(?:ss|us)$/.test(m[1])) return null;
+  return `This law ${presentTense(m[1])}${m[2]}`;
+}
+
 /**
  * A plain-language headline and deck from a reviewed overview. The overview starts with the bill's identifier
- * ("HB 1051 would raise the Texas minimum wage."); the headline puts the change first and names the kind of measure
- * instead ("A bill would raise the Texas minimum wage"). When the first sentence only says what kind of measure it
- * is ("HJR 35 proposes a change to the Texas Constitution."), the second sentence, which says what it would do,
- * leads. The deck is the rest of the overview, unchanged.
+ * ("HB 1051 would raise the Texas minimum wage."); the headline puts the change first and names the measure instead
+ * ("This bill would raise the Texas minimum wage"; for a bill that became law, "This law raises …" where that is a
+ * safe rewrite). When the first sentence only says what kind of measure it is ("HJR 35 proposes a change to the Texas
+ * Constitution."), the second sentence, which says what it would do, leads. The deck is the rest of the overview,
+ * unchanged.
  */
-export function headlineOf(overview: string, billType: string): { headline: string; deck: string } {
+export function headlineOf(overview: string, billType: string, status?: string): { headline: string; deck: string } {
   const all = sentences(overview);
   if (all.length === 0) return { headline: overview.trim(), deck: "" };
-  const noun = /JR$/.test(billType) ? "A proposed amendment" : /R$/.test(billType) ? "A resolution" : "A bill";
+  const noun = /JR$/.test(billType) ? "This proposed amendment" : /R$/.test(billType) ? "This resolution" : "This bill";
   let lead = all[0];
   let rest = all.slice(1);
   const stripped = lead.replace(IDENTIFIER, "");
@@ -52,7 +79,9 @@ export function headlineOf(overview: string, billType: string): { headline: stri
     // The overview doesn't open with the identifier: keep its first sentence as written.
     return { headline: lead.replace(/\.$/, ""), deck: rest.join(" ") };
   }
-  let headline = `${noun} ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`;
+  const predicate = `${lead.charAt(0).toLowerCase()}${lead.slice(1)}`;
+  const enacted = (status === "signed" || status === "became_law_without_signature") && !/R$/.test(billType);
+  let headline = (enacted && asLaw(predicate)) || `${noun} ${predicate}`;
   // A very long sentence keeps only its main clause, up to a colon or dash; the full sentence is in the deck.
   if (headline.length > 150) {
     const cut = headline.search(/:\s|\s—\s|;\s/);

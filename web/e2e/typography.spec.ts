@@ -108,7 +108,8 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
           const cs = getComputedStyle(el);
           if (cs.display === "none") continue;
           sizes.add(cs.fontSize);
-          weights.add(cs.fontWeight);
+          // The front page's typed headline is the one line set in SemiBold (600); it is checked on its own below.
+          if (!el.closest("#front")) weights.add(cs.fontWeight);
           if (cs.fontSize === display && !el.closest("h1")) large.push(`${el.tagName}.${el.className}`);
         }
         return { sizes: [...sizes], weights: [...weights], large };
@@ -116,6 +117,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
       const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
       for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
+      if (path === "/") expect(await page.locator("#front").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
       expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
       expect(seen.sizes, path).toContain(allowed[0]); // every page has its 60px title
       expect(seen.large, `${path}: 60px is for the page title only`).toEqual([]);
@@ -180,3 +182,32 @@ test("the logo mark sits beside the wordmark and is the favicon", async ({ page,
   expect(icon.status()).toBe(200);
   expect(await icon.text()).toContain("fill-rule=\"evenodd\"");
 });
+
+// Text inks (docs/design-system.md "Colour"): one cool grey family at one saturation. Titles and headers are near-black;
+// body copy is dark grey, not black; secondary text is lighter. A heading may carry a deliberate colour of its own (a
+// link's cobalt, a status, a muted label), but never the body grey, and reading text is never set in the heading ink.
+const HEADING_INK = "rgb(22, 25, 29)"; // --ink-heading, #16191d
+const BODY_INK = "rgb(58, 65, 74)"; // --ink, #3a414a
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
+  test(`${path}: titles and headers are near-black, body copy dark grey`, async ({ page }) => {
+    await page.goto(path);
+    const r = await page.evaluate(() => {
+      const own = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+      const color = (el: Element) => getComputedStyle(el).color;
+      return {
+        body: color(document.body),
+        h1: color(document.querySelector("h1")!),
+        headings: [...document.querySelectorAll(":is(main, h1) :is(h1, h2, h3, h4, h5, h6), h1")].filter(own).map((el) => `${color(el)} ${el.textContent!.trim().slice(0, 30)}`),
+        // Reading text: paragraphs at the body size (an official caption at the heading size is a header).
+        paragraphs: [...document.querySelectorAll("main p")]
+          .filter((el) => own(el) && !el.closest("h1, h2, h3, h4, h5, h6") && parseFloat(getComputedStyle(el).fontSize) < 24).map((el) => `${color(el)} ${el.textContent!.trim().slice(0, 30)}`),
+      };
+    });
+    expect(r.body).toBe(BODY_INK);
+    expect(r.h1).toBe(HEADING_INK);
+    expect(r.headings.filter((h) => h.startsWith(BODY_INK)), `${path}: headings in body grey`).toEqual([]);
+    expect(r.paragraphs.filter((p) => p.startsWith(HEADING_INK)), `${path}: reading text in heading ink`).toEqual([]);
+    expect(r.paragraphs.some((p) => p.startsWith(BODY_INK)), `${path}: body copy present`).toBe(true);
+  });
+}
+

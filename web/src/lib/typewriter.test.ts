@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, charactersOf, delayOf, initialState, TIMING, type TypewriterState } from "./typewriter";
+import { advance, charactersOf, delayOf, initialState, rangesOf, TIMING, type TypewriterState } from "./typewriter";
 import { keepLastWordsTogether } from "./typography";
 
 const PHRASES = ["What could change for you in Texas?", "Explore legislation relevant to your life.", "Know what’s being proposed on your behalf."];
@@ -71,5 +71,14 @@ describe("typewriter", () => {
 
   it("never leaves one word alone on a sentence's last line", () => {
     for (const p of PHRASES) expect(keepLastWordsTogether(p)).toMatch(/\u00a0\S+$/);
+  });
+
+  it("finds the word “you” whole, wherever it stands, and not inside “your”", () => {
+    const at = (text: string) => rangesOf(charactersOf(text), "you");
+    expect(at(PHRASES[0])).toEqual([[22, 25]]);
+    expect(at(PHRASES[1])).toEqual([]);
+    expect(at(PHRASES[2])).toEqual([]);
+    expect(at("You, and you\u00a0too; youth")).toEqual([[0, 3], [9, 12]]);
+    expect(at("you’re")).toEqual([[0, 3]]);
   });
 });

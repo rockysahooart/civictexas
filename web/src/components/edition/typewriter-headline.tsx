@@ -10,9 +10,30 @@
 //    so there is no flash before hydration).
 // The typing pauses while the headline is off screen or the tab is hidden, and stops when the reader pauses it
 // (`paused`): the sentence being typed is then shown in full, with no cursor, until they play it again.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { advance, charactersOf, delayOf, initialState, type TypewriterState } from "@/lib/typewriter";
+// The reader the headline speaks to, "you", is set in cobalt in every layer, as it is typed.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { advance, charactersOf, delayOf, initialState, rangesOf, type TypewriterState } from "@/lib/typewriter";
 import { keepLastWordsTogether } from "@/lib/typography";
+
+/** Characters `from` to `to` of a sentence, with each marked range ("you") in its own span. */
+function marked(chars: readonly string[], ranges: readonly [number, number][], from: number, to: number): ReactNode[] {
+  const out: ReactNode[] = [];
+  let i = from;
+  for (const [start, end] of ranges) {
+    if (end <= i || start >= to) continue;
+    if (start > i) out.push(chars.slice(i, start).join(""));
+    const a = Math.max(start, i);
+    const b = Math.min(end, to);
+    out.push(
+      <span key={a} className="typewriter__you">
+        {chars.slice(a, b).join("")}
+      </span>,
+    );
+    i = b;
+  }
+  if (i < to) out.push(chars.slice(i, to).join(""));
+  return out;
+}
 
 export function TypewriterHeadline({
   phrases,
@@ -27,6 +48,7 @@ export function TypewriterHeadline({
 }) {
   const lines = useMemo(() => phrases.map((p) => charactersOf(keepLastWordsTogether(p))), [phrases]);
   const lengths = useMemo(() => lines.map((l) => l.length), [lines]);
+  const yous = useMemo(() => lines.map((l) => rangesOf(l, "you")), [lines]);
   const [state, setState] = useState<TypewriterState>(() => initialState(lengths));
   const box = useRef<HTMLSpanElement>(null);
   // Paused, the sentence being typed is completed and held; played again, it carries on from there.
@@ -77,6 +99,7 @@ export function TypewriterHeadline({
   }, [lengths, paused]);
 
   const line = lines[state.phrase] ?? [];
+  const you = yous[state.phrase] ?? [];
   // The cursor is kept on the line of the character before it: alone at the end of a finished sentence, an empty
   // inline box may wrap to a line of its own, below the headline. After a space it may start the next line.
   const typed = line.slice(0, state.shown);
@@ -88,16 +111,16 @@ export function TypewriterHeadline({
       <span ref={box} className="typewriter" data-phase={state.phase} data-paused={paused ? "" : undefined} aria-hidden="true">
         {lines.map((l, i) => (
           <span key={i} className="typewriter__measure" data-still={i === still ? "" : undefined}>
-            {l.join("")}
+            {marked(l, yous[i] ?? [], 0, l.length)}
           </span>
         ))}
         <span className="typewriter__live">
-          {(glued ? typed.slice(0, -1) : typed).join("")}
+          {marked(line, you, 0, glued ? typed.length - 1 : typed.length)}
           <span className="typewriter__caret">
-            {glued}
+            {glued ? marked(line, you, typed.length - 1, typed.length) : null}
             <span className="typewriter__cursor" />
           </span>
-          <span className="typewriter__rest">{line.slice(state.shown).join("")}</span>
+          <span className="typewriter__rest">{marked(line, you, state.shown, line.length)}</span>
         </span>
       </span>
     </>

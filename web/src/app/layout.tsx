@@ -24,6 +24,8 @@ const sans = localFont({
     { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/inter-latin-400-italic.woff2", weight: "400", style: "italic" },
     { path: "../fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
+    // SemiBold for one line only: the front page's typed headline (.front-intro__title).
+    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
   ],
   display: "swap",
   variable: "--font-sans-face",

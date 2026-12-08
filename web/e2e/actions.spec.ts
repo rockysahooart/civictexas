@@ -6,8 +6,8 @@ import { expect, test, type Locator } from "@playwright/test";
 // underlined on hover and keyboard focus, and a faint underline where there is no hover.
 
 const COBALT = "rgb(37, 79, 160)";
-const INK = "rgb(36, 46, 59)";
-const MUTED = "rgb(80, 93, 112)";
+const INK = "rgb(58, 65, 74)"; // --ink, body copy (#3a414a)
+const MUTED = "rgb(83, 92, 106)"; // --ink-muted (#535c6a)
 
 const style = (l: Locator) =>
   l.evaluate((el) => {

@@ -376,6 +376,25 @@ One grid, stated once in `globals.css`, in the anatomy most grid guides describe
 - **Baseline.** A 4px baseline (`--baseline`). Each size's line height is a multiple of it: display 44px (1.1 × 40), heading 32px (1.3333 × 24), body 24px (1.5 × 16), small 20px (1.4286 × 14). Space between lines of a group is `--space-line` (8px) and between rows `--space-row` (16px), so text in neighbouring columns stays on a shared rhythm.
 - **No arbitrary widths.** A component has no width of its own: a max-width is a span or a reading width. `e2e/wide-layout.spec.ts` checks that columns, stories and reading-width text start and end on grid lines.
 
+### Negative space (December 2026)
+
+Space is the structure; there are no rules, boxes or fills between stories. From 1024 up, one scale of whole baseline units, each step further apart than the last, so space alone says what belongs together (phones keep their spacing):
+
+| Step | Space | Token |
+| --- | --- | --- |
+| Lines of one story: its explanation, why it is here, its status, Details | 8px | `--space-line` |
+| A headline to its text | 12px | `--space-headline` |
+| A section's heading to its stories | 32px | `--space-heading` |
+| Story to story, in a row or a column | 40px (48px from 1920) | `--e-gap` |
+| Section to section, and the For you module to what follows | 72px (96px from 1920) | `--space-group` |
+
+- Every column of stories uses the page gutter (`--grid-gap`), and every story spans whole columns of the same width: briefs, the rail, "New bills for you" and "By topic" all take the same span at a given width.
+- Stories in a row share their headlines' top line. The rail beside the featured story shares its first baseline (`align-items: baseline`), so the 40px and 24px headlines read as one line across the page.
+- The featured story is one unit over its span: its headline across the span, its text in reading-width columns under it, ending on the same column line (1600–1919: one column of 4, leaving the fifth as deliberate space).
+- On desktop, Details keeps a 24px target, so it sits with its status line instead of floating below it. Phones keep the 44px target.
+- The sidebar's 2px rule and the reading area's first section rule start on the same line, and their headings share a baseline.
+- `e2e/wide-layout.spec.ts` checks the order of the scale, that each step is a whole baseline unit, and the shared baseline at 1440–3440.
+
 ### Development grid overlay
 
 In development only (`components/dev/grid-overlay.tsx`, rendered when `NODE_ENV` is `development`, never in a production build): press **Alt+G**, or add `?grid` to the address, to draw the page's columns (4 / 8 / 12, with the page's margins and gutters) and the 4px baseline over the page. The choice lasts for the browser tab (`sessionStorage`, `texcivic.dev.grid`). The overlay ignores the pointer and is hidden from assistive technology.

@@ -34,7 +34,7 @@ export default async function Home() {
   const next = data?.edition.sessions.find((s) => s.start_date && s.start_date > today) ?? null;
 
   return (
-    <div className="doc-flow">
+    <div className="doc-flow doc-flow--edition">
       <section aria-labelledby="front" className="grid-page gap-y-5">
         <p className="col-span-full text-small text-ink-muted tabular-nums">{texasDateline()}</p>
         <h1 id="front" className="type-display col-span-full lg:col-span-8">

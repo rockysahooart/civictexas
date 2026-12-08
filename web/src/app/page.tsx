@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { PersonalEdition } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
-import { TypewriterHeadline } from "@/components/edition/typewriter-headline";
+import { FrontIntro } from "@/components/edition/front-intro";
 import { DataUnavailable } from "@/components/notices";
 import { DataUnavailableError } from "@/lib/db";
 import { getEdition, getLawsTakingEffect } from "@/lib/impact/server";
-import { keepLastWordsTogether } from "@/lib/typography";
 
 export const dynamic = "force-dynamic";
 
@@ -44,24 +43,14 @@ export default async function Home() {
 
   return (
     <div className="doc-flow doc-flow--edition">
-      <section aria-labelledby="front" className="grid-page gap-y-5">
-        <p className="col-span-full text-body text-ink-muted tabular-nums">{texasDateline()}</p>
-        {/* One h1: the sentences are typed in turn in a box held to the tallest; screen readers hear the still one. */}
-        <h1 id="front" className="type-display col-span-full lg:col-span-8">
-          <TypewriterHeadline phrases={HEADLINES} still={1} />
-        </h1>
-        {/* Phones and tablets: the standfirst under the headline, as before. */}
-        <p className="type-lede col-span-full max-w-[var(--measure)] lg:hidden">
-          {keepLastWordsTogether(
-            "Plain-language summaries of Texas bills, checked against each bill’s text. Tell us what applies to you, and this page shows the bills relevant to your life and work.",
-          )}
-        </p>
-        {/* Desktop: a shorter standfirst beside the headline, level with its last line, as in a broadsheet; what you
-            choose is explained where you choose it. */}
-        <p className="type-lede hidden lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:block lg:self-end">
-          {keepLastWordsTogether("Plain-language summaries of Texas bills, checked against each bill’s text.")}
-        </p>
-      </section>
+      {/* Date, headline and caption, one left-aligned composition: scale and proximity make the order, not rules. */}
+      <FrontIntro
+        dateline={texasDateline()}
+        phrases={HEADLINES}
+        still={1}
+        caption="Plain-language summaries of Texas bills, checked against each bill’s text."
+        more="Tell us what applies to you, and this page shows the bills relevant to your life and work."
+      />
 
       {!data ? (
         <DataUnavailable />

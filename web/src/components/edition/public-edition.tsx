@@ -13,12 +13,9 @@ import { Story, StoryGrid, billHref } from "./story";
  * popularity.
  */
 export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
-  const stories = publicStories(bills, 8);
+  const stories = publicStories(bills, 9);
   const [lead, ...rest] = stories;
-  const item = (size: "brief" | "compact") => (b: EligibleBill) => ({
-    key: `${b.session_id}-${b.identifier}`,
-    node: <Story bill={b} size={size} />,
-  });
+  const item = (b: EligibleBill) => ({ key: `${b.session_id}-${b.identifier}`, node: <Story bill={b} size="brief" /> });
   const themes = themesOf(bills.filter((b) => standingOf(b) !== "stopped")).filter((t) => t.total > 0);
   if (!lead) return null;
   return (
@@ -31,8 +28,8 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
         </p>
       </div>
-      {/* The featured story, briefs under it and a rail beside (StoryGrid). */}
-      <StoryGrid lead={<Story bill={lead} size="lead" />} briefs={rest.slice(0, 4).map(item("brief"))} rail={rest.slice(4).map(item("compact"))} />
+      {/* The featured story across both columns, then the rest two by two (StoryGrid): nine, so the rows fill. */}
+      <StoryGrid lead={<Story bill={lead} size="lead" />} rest={rest.map(item)} />
 
       <div className="space-y-6">
         <h3 className="type-section">By topic</h3>

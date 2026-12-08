@@ -103,3 +103,56 @@ test("reduced motion: the still headline, no cursor, nothing typed", async ({ pa
   expect((await page.locator("#front").boundingBox())!).toEqual(before);
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(STILL);
 });
+
+test("the reader can pause the headline: the sentence is held in full, nothing moves, and it plays again", async ({ page }) => {
+  await open(page, 1440);
+  const pause = page.getByRole("button", { name: "Pause the headline" });
+  await expect(pause).toBeVisible();
+  // Before the headline in reading and tab order.
+  const [p, h] = await Promise.all([pause.boundingBox(), page.locator("#front").boundingBox()]);
+  expect(p!.y + p!.height).toBeLessThanOrEqual(h!.y);
+  await page.clock.runFor(3_000); // past the first hold, into deleting
+  const before = (await page.locator("#front").boundingBox())!;
+  await pause.click();
+  const play = page.getByRole("button", { name: "Play the headline" });
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  const held = await live(page);
+  expect(norm(held.typed)).toBe(norm(held.full));
+  await expect(page.locator(".typewriter__cursor")).toBeHidden();
+  await page.clock.runFor(10_000);
+  expect(await live(page)).toEqual(held);
+  expect((await page.locator("#front").boundingBox())!).toEqual(before);
+  await play.click();
+  await expect(page.getByRole("button", { name: "Pause the headline" })).toHaveAttribute("aria-pressed", "false");
+  await page.clock.runFor(4_000);
+  expect((await live(page)).typed).not.toBe(held.typed);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(STILL);
+});
+
+test("with reduced motion there is nothing to pause, so no control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, 390);
+  await expect(page.getByRole("button", { name: /the headline/ })).toBeHidden();
+});
+
+// The introduction is one left-aligned column: the date, the headline, then its caption directly under it, at every
+// width; the front page's sections are opened by space, not rules.
+for (const width of [390, 768, 1280, 1920, 3440]) {
+  test(`the introduction reads date, headline, caption on one left edge at ${width}px`, async ({ page }) => {
+    await open(page, width);
+    const date = (await page.locator(".front-intro__date").boundingBox())!;
+    const title = (await page.locator("#front").boundingBox())!;
+    const caption = page.locator(".front-intro__caption");
+    await expect(caption).toContainText("Plain-language summaries of Texas bills, checked against each bill’s text.");
+    const cap = (await caption.boundingBox())!;
+    expect(Math.abs(date.x - title.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(cap.x - title.x)).toBeLessThanOrEqual(1);
+    expect(title.y).toBeGreaterThan(date.y + date.height - 1);
+    expect(cap.y).toBeGreaterThan(title.y + title.height - 1);
+    expect(cap.y - (title.y + title.height)).toBeLessThanOrEqual(32);
+    for (const id of ["#your-edition-heading", "#texas-heading"]) {
+      const rule = await page.locator(id).evaluate((el) => getComputedStyle(el.closest(".section-head") ?? el).borderTopWidth);
+      expect(rule, id).toBe("0px");
+    }
+  });
+}

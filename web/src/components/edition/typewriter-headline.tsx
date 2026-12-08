@@ -8,22 +8,39 @@
 //  - Screen readers hear one stable headline (`still`); the typing layers are aria-hidden.
 //  - With reduced motion, the still sentence is shown with no cursor and no timers run (the CSS decides what shows,
 //    so there is no flash before hydration).
-// The typing pauses while the headline is off screen or the tab is hidden.
+// The typing pauses while the headline is off screen or the tab is hidden, and stops when the reader pauses it
+// (`paused`): the sentence being typed is then shown in full, with no cursor, until they play it again.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { advance, charactersOf, delayOf, initialState, type TypewriterState } from "@/lib/typewriter";
 import { keepLastWordsTogether } from "@/lib/typography";
 
-export function TypewriterHeadline({ phrases, still }: { phrases: readonly string[]; /** Index of the sentence screen readers hear and reduced motion shows. */ still: number }) {
+export function TypewriterHeadline({
+  phrases,
+  still,
+  paused = false,
+}: {
+  phrases: readonly string[];
+  /** Index of the sentence screen readers hear and reduced motion shows. */
+  still: number;
+  /** Stopped by the reader: the current sentence is shown in full and nothing moves. */
+  paused?: boolean;
+}) {
   const lines = useMemo(() => phrases.map((p) => charactersOf(keepLastWordsTogether(p))), [phrases]);
   const lengths = useMemo(() => lines.map((l) => l.length), [lines]);
   const [state, setState] = useState<TypewriterState>(() => initialState(lengths));
   const box = useRef<HTMLSpanElement>(null);
+  // Paused, the sentence being typed is completed and held; played again, it carries on from there.
+  const [wasPaused, setWasPaused] = useState(paused);
+  if (paused !== wasPaused) {
+    setWasPaused(paused);
+    if (paused) setState((s) => initialState(lengths, s.phrase));
+  }
 
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || paused) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let current = initialState(lengths);
+    let current = state;
     let timer: number | undefined;
     let onScreen = true;
 
@@ -55,13 +72,15 @@ export function TypewriterHeadline({ phrases, still }: { phrases: readonly strin
       reduce.removeEventListener("change", run);
       document.removeEventListener("visibilitychange", run);
     };
-  }, [lengths]);
+    // Resumes from where it was paused; the state is read once, when the timers start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lengths, paused]);
 
   const line = lines[state.phrase] ?? [];
   return (
     <>
       <span className="sr-only">{keepLastWordsTogether(phrases[still] ?? "")}</span>
-      <span ref={box} className="typewriter" data-phase={state.phase} aria-hidden="true">
+      <span ref={box} className="typewriter" data-phase={state.phase} data-paused={paused ? "" : undefined} aria-hidden="true">
         {lines.map((l, i) => (
           <span key={i} className="typewriter__measure" data-still={i === still ? "" : undefined}>
             {l.join("")}

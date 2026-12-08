@@ -54,7 +54,7 @@ for (const [width, left] of FRAMES) {
   });
 }
 
-test("ultrawide compositions: choices beside the bills, featured story beside its rail, parallel chambers, asymmetric questions", async ({ page }) => {
+test("ultrawide compositions: choices beside the bills, the featured story over two columns, parallel chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
@@ -62,13 +62,8 @@ test("ultrawide compositions: choices beside the bills, featured story beside it
   const results = (await page.locator(".explore__results").boundingBox())!;
   expect(results.x).toBeGreaterThan(side.x + side.width);
   const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
-  const rail = (await page.locator("#texas .edition__rail").first().boundingBox())!;
   const brief = (await page.locator("#texas .edition__briefs .edition__brief").first().boundingBox())!;
-  // The rail starts beside the featured story (its first line sits on the featured baseline: see the negative-space test).
-  expect(rail.y).toBeGreaterThanOrEqual(lead.y - 1);
-  expect(rail.y).toBeLessThan(lead.y + 48);
-  expect(rail.x).toBeGreaterThan(lead.x + lead.width);
-  expect(brief.y, "briefs sit under the featured story").toBeGreaterThan(lead.y + lead.height - 1);
+  expect(brief.y, "the stories sit under the featured story").toBeGreaterThan(lead.y + lead.height - 1);
 
   await page.goto("/legislature");
   await expect(page.locator("#senate")).toBeVisible();
@@ -169,7 +164,7 @@ for (const width of [1440, 1920, 2560, 3440]) {
         line: px(record.children[1], "marginTop"),
         heading: px(document.querySelector("#your-life"), "rowGap"),
         story: px(document.querySelector("#your-life .edition__briefs"), "rowGap"),
-        across: px(document.querySelector("#your-life .edition__stories"), "columnGap"),
+        across: px(document.querySelector("#your-life .edition__briefs"), "columnGap"),
         group: px(document.querySelector(".explore__results"), "rowGap"),
       };
     });
@@ -182,17 +177,17 @@ for (const width of [1440, 1920, 2560, 3440]) {
 }
 
 // Story cards are the grid made visible: every card's edges are column lines of the reading area, every card has
-// the same padding, and from 1600 the rail's first card starts level with the featured card.
-for (const width of [1024, 1440, 1600, 1920, 2560, 3440]) {
+// the same padding, and exactly two columns: the featured card across both, every other card in one.
+for (const width of [1024, 1280, 1440, 1600, 1920, 2560, 3440]) {
   test(`story cards on the column lines at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/");
     await expect(page.locator("#your-life .edition__lead")).toBeVisible();
-    const r = await page.evaluate((w) => {
+    const r = await page.evaluate(() => {
       const results = document.querySelector(".explore__results")!.getBoundingClientRect();
-      const gap = parseFloat(getComputedStyle(document.querySelector("#your-life .edition__stories")!).columnGap);
-      const n = w >= 1920 ? 9 : 8;
+      const gap = parseFloat(getComputedStyle(document.querySelector("#your-life .edition__briefs")!).columnGap);
+      const n = 8;
       const col = (results.width - (n - 1) * gap) / n;
       const cards = [...document.querySelectorAll("#your-life .edition__lead > .story, #your-life .edition__brief > .story")];
       return {
@@ -210,10 +205,8 @@ for (const width of [1024, 1440, 1600, 1920, 2560, 3440]) {
           };
         }),
         page: getComputedStyle(document.body).backgroundColor,
-        lead: document.querySelector("#your-life .edition__lead > .story")!.getBoundingClientRect().top,
-        rail: document.querySelector("#your-life .edition__rail .story")?.getBoundingClientRect().top ?? null,
       };
-    }, width);
+    });
     expect(r.cards.length).toBeGreaterThan(3);
     const pad = r.cards[0].pad;
     for (const c of r.cards) {
@@ -227,6 +220,13 @@ for (const width of [1024, 1440, 1600, 1920, 2560, 3440]) {
       expect(c.radius).toBeGreaterThanOrEqual(2);
       expect(c.radius).toBeLessThanOrEqual(4);
     }
-    if (width >= 1600) expect(Math.abs(r.lead - r.rail!)).toBeLessThanOrEqual(1);
+    // Exactly two columns of stories at every desktop width: the featured story across all 8 columns of the reading
+    // area, every other story 4, starting on its first or fifth column.
+    expect(Math.round(r.cards[0].span)).toBe(8);
+    expect(Math.round(r.cards[0].start)).toBe(0);
+    for (const c of r.cards.slice(1)) {
+      expect(Math.round(c.span), JSON.stringify(c)).toBe(4);
+      expect([0, 4]).toContain(Math.round(c.start));
+    }
   });
 }

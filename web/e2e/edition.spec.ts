@@ -388,7 +388,7 @@ test("keyboard: Tab moves from box to box in reading order, Space ticks, and not
 });
 
 test.describe("layout", () => {
-  for (const [width, height, span] of [[1440, 900, 4], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440, 3]] as const) {
+  for (const [width, height, span] of [[1440, 900, 4], [1920, 1080, 4], [2560, 1440, 4], [3440, 1440, 4]] as const) {
     test(`at ${width}×${height} the choices are a ${span}-column sidebar beside the bills, in one page scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
@@ -402,10 +402,10 @@ test.describe("layout", () => {
       expect(results.x).toBeGreaterThan(side.x + side.width);
       expect(Math.round(results.x + results.width)).toBe(Math.round(explore.x + explore.width));
       expect(Math.abs(results.y - side.y)).toBeLessThanOrEqual(1);
-      // Spans of the 12-column grid: 4 + 8, or 3 + 9 from 1920.
+      // Spans of the 12-column grid: 4 + 8 at every width, so the stories' two columns are 4 each.
       const ratio = (results.width + 1) / (side.width + 1);
-      expect(ratio).toBeGreaterThan(span === 4 ? 1.8 : 2.7);
-      expect(ratio).toBeLessThan(span === 4 ? 2.3 : 3.4);
+      expect(ratio).toBeGreaterThan(1.8);
+      expect(ratio).toBeLessThan(2.3);
       // One natural page scroll: nothing scrolls on its own, and the sidebar sticks only when it fits the window.
       for (const sel of ["#your-edition", "#edition-chooser", ".explore__results"]) {
         expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).overflowY), sel).toBe("visible");

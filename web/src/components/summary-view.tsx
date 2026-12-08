@@ -127,7 +127,7 @@ function QuotedSources({ content }: { content: SummaryContent }) {
             key={i}
             className="grid gap-x-4 sm:grid-cols-[9rem_minmax(0,1fr)]"
           >
-            <span className="tabular-nums text-small">{c.section}</span>
+            <span className="tabular-nums text-body">{c.section}</span>
             <q className="text-body [overflow-wrap:anywhere]">{c.quote}</q>
           </li>
         ))}
@@ -185,7 +185,7 @@ export function AffectedGroupsView({ summary }: { summary: Summary }) {
             key={i}
             className="grid max-w-[var(--measure-wide)] gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
           >
-            <p className="font-semibold">
+            <p className="font-medium">
               {keepLastWordsTogether(g.group)}
               {g.basis === "inferred" && (
                 <span className="mt-0.5 block text-body font-normal text-ink-muted">Our reading; not named in the bill</span>
@@ -216,7 +216,7 @@ export function PopulationImpactsView({ summary }: { summary: Summary }) {
         {items.map((i) => (
           <li key={i.population}>
             <p>
-              <span className="font-semibold">{POPULATION_BY_ID.get(i.population)!.label}</span>
+              <span className="font-medium">{POPULATION_BY_ID.get(i.population)!.label}</span>
               <span className="text-ink-muted"> · {LEVEL_BY_ID.get(i.applicability)?.label?.toLowerCase()}</span>
             </p>
             <p>

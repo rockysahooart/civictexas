@@ -41,9 +41,9 @@ export function StageTimeline({
                 <rect x="0.5" y="0.5" width="13" height="13" />
                 {reached && <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" strokeWidth="1.5" />}
               </svg>
-              <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-semibold")}>{s.label}</span>
+              <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-medium")}>{s.label}</span>
               {isCurrent ? (
-                <span className={cn("text-small", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
+                <span className={cn("text-body", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
               ) : (
                 <span className="sr-only">({state})</span>
               )}

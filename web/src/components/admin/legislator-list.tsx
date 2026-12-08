@@ -26,7 +26,7 @@ export function LegislatorList({ sponsors }: { sponsors: Sponsor[] }) {
           <dd>
             {g.names.length > 8 ? (
               <details>
-                <summary className="font-semibold">
+                <summary className="font-medium">
                   {g.names.slice(0, 5).join(", ")} and {g.names.length - 5} more
                 </summary>
                 <p className="mt-1">{g.names.join(", ")}</p>

@@ -121,20 +121,21 @@
   --font-nav: var(--font-mono-face, "IBM Plex Mono"), Menlo, Consolas, monospace;
 
   /*
-   * Type: four sizes and nothing else (docs/design-system.md "Type"). rem, so every size follows browser zoom
-   * and the reader's default text size; no viewport-based sizes. Hierarchy beyond these four comes from
-   * composition, spacing, alignment, column proportions and two weights (400, 600).
+   * Type: three sizes, two weights, and nothing else (docs/design-system.md "Type"). rem, so every size follows
+   * browser zoom and the reader's default text size; no viewport-based sizes. Hierarchy beyond these comes from
+   * scale contrast, composition, spacing, alignment and column spans; metadata is set apart by colour and place,
+   * never a smaller size.
    */
-  --font-size-display: 2.5rem; /* 40: page headlines, the lead story, bill identifiers, big figures */
-  --font-size-heading: 1.5rem; /* 24: section headings, secondary headlines, official captions */
-  --font-size-body: 1rem; /*      16: almost everything: reading text, controls, labels, story headlines in lists */
-  --font-size-small: 0.875rem; /* 14: metadata only (dates, counts, sources, status lines) and Help Mode slips */
-  /* Every line height is a whole number of the 4px baseline unit (--baseline): 44, 32, 24 and 20px. */
+  --font-size-display: 3.75rem; /* 60: page titles and the dominant editorial headline (the featured story) */
+  --font-size-heading: 1.5rem; /*  24: section headings, secondary bill headlines, official captions, identifiers */
+  --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  /* Every line height is a whole number of the 4px baseline unit (--baseline): 64, 32 and 24px. */
   --baseline: 0.25rem;
-  --line-height-display: 1.1;
+  --line-height-display: 1.0667;
   --line-height-heading: 1.3333;
   --line-height-body: 1.5;
-  --line-height-small: 1.4286;
   --tracking-display: -0.02em;
   --tracking-heading: -0.01em;
   --tracking-body: 0;
@@ -192,6 +193,11 @@
   --control-h: 3rem; /* 48 */
 }
 
+/* Below 768px a 60px title would push its longest word ("Legislature") past a 320px screen, so the display role
+   is set at 40px (44px lines) there; from 768px up it is 60px. */
+@media (max-width: 47.99rem) {
+  :root { --font-size-display: 2.5rem; --line-height-display: 1.1; }
+}
 @media (min-width: 48rem) {
   :root {
     --grid-cols: 8;
@@ -305,7 +311,7 @@
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-document: var(--font-document);
-  /* Tailwind's own size scale is cleared: text-display, text-heading, text-body and text-small are the only
+  /* Tailwind's own size scale is cleared: text-display, text-heading and text-body are the only
      size utilities, each with its line height and tracking. */
   --text-*: initial;
   --text-display: var(--font-size-display);
@@ -317,9 +323,8 @@
   --text-body: var(--font-size-body);
   --text-body--line-height: var(--line-height-body);
   --text-body--letter-spacing: var(--tracking-body);
-  --text-small: var(--font-size-small);
-  --text-small--line-height: var(--line-height-small);
-  --text-small--letter-spacing: var(--tracking-body);
+  --font-weight-normal: var(--font-weight-regular);
+  --font-weight-medium: 500;
 
   --radius-sm: 2px;
   --radius: 2px;
@@ -354,7 +359,7 @@
   h3,
   h4 {
     font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0;
     line-height: var(--line-height-body);
     text-wrap: balance;
@@ -376,7 +381,7 @@
   }
   strong,
   b {
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
   }
   a {
     color: inherit;
@@ -467,33 +472,38 @@
   .toc > li + li { margin-top: 0.75rem; }
 
   /*
-   * Type roles. Each uses one of the four sizes with its line height and tracking; weight is 400 or 600.
-   *   40 display: .type-display, .type-title, .type-identifier, .type-figure (one per page)
-   *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-headline-lead,
-   *               .type-headline, .wordmark
-   *   16 body:    everything else that is read or operated, labels included
-   *   14 small:   .meta (dates, counts, references) and Help Mode slips only
+   * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500.
+   *   60 display: .type-display, .type-title (page titles, one per page) and the featured story's headline
+   *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-identifier,
+   *               .type-figure, .type-headline, .type-headline-brief (from desktop), .wordmark
+   *   16 body:    everything else that is read or operated: reading text, metadata (.meta, in secondary ink),
+   *               labels, buttons, navigation and controls
    */
   .type-display,
-  .type-title,
+  .type-title {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+  }
   .type-identifier,
   .type-figure {
     font-family: var(--font-sans);
-    font-size: var(--font-size-display);
-    font-weight: 600;
-    line-height: var(--line-height-display);
-    letter-spacing: var(--tracking-display);
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
   }
   .type-display,
   .type-title { text-wrap: balance; }
   .type-identifier,
   .type-figure { font-variant-numeric: tabular-nums; }
-  .type-figure { line-height: 1; } /* a figure alone on its line */
   /* The official caption under the identifier: the Legislature's words, so serif. */
   .type-caption {
     font-family: var(--font-serif);
     font-size: var(--font-size-heading);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
     letter-spacing: 0;
     text-wrap: pretty;
@@ -502,14 +512,14 @@
   .type-official {
     font-family: var(--font-serif);
     font-size: var(--font-size-body);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
   /* Lead paragraph: reading size; set apart by its place and measure, not a fifth size. */
   .type-lede {
     font-size: var(--font-size-body);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
@@ -517,7 +527,7 @@
   .type-bill-number {
     font-family: var(--font-sans);
     font-size: var(--font-size-heading);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
   }
@@ -527,7 +537,7 @@
   .type-record {
     font-family: var(--font-sans);
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
@@ -544,15 +554,17 @@
   .wordmark {
     font-family: var(--font-sans);
     font-size: var(--font-size-heading);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
   }
 
-  /* Metadata (dates, counts, references): small, tabular figures. Sentence case. */
+  /* Metadata (dates, counts, references): reading size, set apart by secondary ink and its place, with tabular
+     figures. Sentence case. */
   .meta {
-    font-size: var(--font-size-small);
-    line-height: var(--line-height-small);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    color: var(--ink-muted);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
@@ -562,7 +574,7 @@
   .filing-label {
     font-family: var(--font-sans);
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -606,7 +618,7 @@
     border-radius: 0;
     padding: 0.5rem 1.25rem;
     font-size: var(--font-size-body);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
     text-decoration: none;
     background: var(--select);
@@ -725,8 +737,8 @@ html[data-help="on"] .help-off-only {
   background: var(--help-bg);
   color: var(--help-ink);
   padding: 0.75rem 1rem 0.875rem;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   max-width: var(--measure);
 }
 .help-note > * { margin: 0; }
@@ -737,9 +749,9 @@ html[data-help="on"] .help-off-only {
   outline-offset: -1px;
 }
 .help-note__kicker {
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
   color: var(--kraft);
 }
 .help-note[data-kind="status"] .help-note__kicker { color: var(--ink); }
@@ -747,9 +759,9 @@ html[data-help="on"] .help-off-only {
 .help-note[data-kind="missing"] .help-note__kicker { color: var(--ink-muted); }
 .help-note[data-kind="effective"] .help-note__kicker { color: var(--institutional-green); }
 .help-note[data-kind="proposed"] .help-note__kicker { color: var(--admin-red); }
-.help-note__title { font-weight: 600; line-height: var(--line-height-small); }
+.help-note__title { font-weight: var(--font-weight-medium); line-height: var(--line-height-body); }
 .help-note__source {
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-body);
   color: var(--ink);
 }
 .help-note__source a { color: inherit; }
@@ -846,8 +858,8 @@ body { container: page / inline-size; }
 .help-strip {
   background: var(--help-bg);
   border-bottom: 1px solid var(--folder-edge);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 /* A ruled index inside a section (Explore the record): rows carry their own rules. */
 .doc-section__body.doc-index > * + * { margin-top: 0; }
@@ -862,7 +874,7 @@ body { container: page / inline-size; }
   padding-top: 0.625rem;
   color: var(--ink);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
 }
 
@@ -894,7 +906,7 @@ body { container: page / inline-size; }
 .type-pillar {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -907,9 +919,9 @@ body { container: page / inline-size; }
   align-items: center;
   border: 1px solid var(--rule-dashed);
   padding: 0.1875rem 0.5rem;
-  font-size: var(--font-size-small);
-  font-weight: 400;
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
   text-wrap: balance;
 }
 
@@ -951,7 +963,7 @@ body { container: page / inline-size; }
 .type-headline {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -961,7 +973,7 @@ body { container: page / inline-size; }
 .type-headline-brief {
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
   letter-spacing: 0;
   text-wrap: pretty;
@@ -983,7 +995,7 @@ body { container: page / inline-size; }
 /* "For you": the one line that says why a story is in the reader's edition, labelled in words in secondary ink,
    so it never depends on color. */
 .for-you__label {
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   color: var(--kraft);
 }
 
@@ -994,7 +1006,7 @@ body { container: page / inline-size; }
   align-items: center;
   gap: 0.5rem;
   font-size: var(--font-size-body);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   list-style: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1036,7 +1048,7 @@ body { container: page / inline-size; }
   color: var(--ink-muted);
   font-family: var(--font-nav);
   font-size: var(--font-size-body);
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   letter-spacing: 0;
   text-decoration: none;
@@ -1047,7 +1059,7 @@ body { container: page / inline-size; }
   padding-bottom: calc(0.5rem + 1px);
   background: var(--paper);
   color: var(--cobalt);
-  font-weight: 600;
+  font-weight: var(--font-weight-regular); /* the open tab is marked by its shape and cobalt, not weight; Plex Mono is loaded at 400 only */
 }
 .folder-tab[aria-current="page"]::before,
 .folder-tab[aria-current="page"]::after {
@@ -1124,7 +1136,7 @@ body { container: page / inline-size; }
   min-height: 1.5rem;
   align-items: center;
   color: var(--link);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -1170,8 +1182,8 @@ body { container: page / inline-size; }
 .prefs__summary:hover .prefs__title { color: var(--link-hover); }
 .prefs__summary:focus-visible,
 .prefs__refine > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.prefs__title { font-size: var(--font-size-heading); font-weight: 600; line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
-.prefs__count { color: var(--ink-muted); font-size: var(--font-size-small); line-height: var(--line-height-small); font-variant-numeric: tabular-nums; }
+.prefs__title { font-size: var(--font-size-heading); font-weight: var(--font-weight-medium); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); }
+.prefs__count { color: var(--ink-muted); font-size: var(--font-size-body); line-height: var(--line-height-body); font-variant-numeric: tabular-nums; }
 .prefs__panel { padding-bottom: 1rem; }
 .prefs__options { margin-inline: -0.5rem; }
 .prefs__option {
@@ -1283,14 +1295,14 @@ body { container: page / inline-size; }
 @media (min-width: 64rem) {
   .edition__lead .type-headline-lead {
     font-size: var(--font-size-display);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-display);
     letter-spacing: var(--tracking-display);
   }
   .edition__brief .type-headline-brief,
   .story-columns .type-headline-brief {
     font-size: var(--font-size-heading);
-    font-weight: 400;
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
     letter-spacing: var(--tracking-heading);
     text-wrap: balance;
@@ -1364,7 +1376,7 @@ body { container: page / inline-size; }
    "Read bill" floats so More details sits on its line and, when opened, its contents run the full measure below both. */
 .story__body > * + *,
 .story__foot > * + * { margin-top: 0.75rem; }
-.story__label { font-weight: 600; }
+.story__label { font-weight: var(--font-weight-medium); }
 /* Who it is relevant to: one group a line, wrapped lines indented under their first, so each group reads as one. */
 .story__who li { padding-left: 1rem; text-indent: -1rem; }
 .story__source { display: none; }
@@ -1376,7 +1388,7 @@ body { container: page / inline-size; }
   min-height: 2.75rem;
   margin-right: 1.5rem;
   color: var(--link);
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -1469,7 +1481,7 @@ body { container: page / inline-size; }
   .story .story__more > summary {
     min-height: 2.5rem;
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     text-decoration: none;
   }
   .story .story__more > summary:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; }
@@ -1540,19 +1552,19 @@ body { container: page / inline-size; }
    italic, so the difference is visible at a glance and never carried by colour alone. */
 .cal__aside > * + * { margin-top: 1.5rem; }
 .cal-views ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; }
-.cal-views a { display: inline-flex; min-height: 1.5rem; align-items: center; }
-.cal-views a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration-thickness: 2px; }
+.cal-views a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.cal-views a[aria-current="page"] { color: var(--ink); font-weight: var(--font-weight-medium); text-decoration-thickness: 2px; }
 .cal-mine > * + * { margin-top: 0.5rem; }
 .cal-legend dl { margin-top: 0.5rem; }
 .cal-legend dl > div + div { margin-top: 0.5rem; }
-.cal-legend dt { font-weight: 600; }
+.cal-legend dt { font-weight: var(--font-weight-medium); }
 .cal__main { display: grid; row-gap: 3rem; align-content: start; min-width: 0; }
 .cal-events > li { padding-block: 1rem; border-top: 1px solid var(--rule); }
 .cal-events > li:first-child { border-top: 0; }
 .cal-event { display: grid; row-gap: 0.25rem; scroll-margin-top: calc(var(--masthead-h) + 1.5rem); }
 .cal-event__body > * + * { margin-top: 0.25rem; }
-.cal-certainty { font-weight: 600; }
-.cal-certainty--open { font-weight: 600; font-style: italic; }
+.cal-certainty { font-weight: var(--font-weight-medium); }
+.cal-certainty--open { font-weight: var(--font-weight-medium); font-style: italic; }
 .cal-event[data-certainty="expected"] time,
 .cal-event[data-certainty="conditional"] time { font-style: italic; }
 .cal-bills { margin-top: 0.5rem; max-width: var(--measure); }
@@ -1570,12 +1582,12 @@ body { container: page / inline-size; }
   .cal-event__when { display: grid; align-content: start; }
   .cal-table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1rem; }
   .cal-table caption { text-align: left; padding-bottom: 1rem; }
-  .cal-table th { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+  .cal-table th { text-align: left; font-weight: var(--font-weight-medium); padding-bottom: 0.5rem; }
   .cal-table abbr { text-decoration: none; }
   .cal-table td { vertical-align: top; height: 6rem; padding: 0.5rem 0.75rem 0.75rem 0; border-top: 1px solid var(--rule); }
   .cal-table td[aria-current="date"] { border-top: 2px solid var(--ink); }
-  .cal-table__day { display: block; font-weight: 600; }
-  .cal-table__event { display: block; margin-top: 0.25rem; font-size: var(--font-size-small); line-height: var(--line-height-small); color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; overflow-wrap: anywhere; }
+  .cal-table__day { display: block; font-weight: var(--font-weight-medium); }
+  .cal-table__event { display: block; margin-top: 0.25rem; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; overflow-wrap: anywhere; }
   .cal-table__event:hover { color: var(--link-hover); }
 }
 /* Ultrawide: the reading area has nine columns, so the date takes one. */

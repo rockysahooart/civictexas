@@ -273,7 +273,7 @@ function PossiblyRelated({ chosen }: { chosen: Choice[] }) {
       <ul className="space-y-2">
         {bills.slice(0, shown).map((b) => (
           <li key={`${b.session_id}-${b.identifier}`}>
-            <Link href={billHref(b)} className="toc-link font-semibold">
+            <Link href={billHref(b)} className="toc-link font-medium">
               {b.identifier}
             </Link>{" "}
             <span className="type-official text-body">{b.caption}</span>

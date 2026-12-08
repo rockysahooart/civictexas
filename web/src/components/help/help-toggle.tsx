@@ -56,7 +56,7 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
         aria-checked={on}
         onClick={toggle}
         data-cookie={HELP_COOKIE}
-        className="group inline-flex min-h-11 shrink-0 items-center gap-2 px-1 min-[25rem]:gap-2.5 text-body font-semibold whitespace-nowrap hover:underline"
+        className="group inline-flex min-h-11 shrink-0 items-center gap-2 px-1 min-[25rem]:gap-2.5 text-body font-medium whitespace-nowrap hover:underline"
       >
         Help Mode
         <span
@@ -67,7 +67,7 @@ export function HelpToggle({ initial }: { initial: HelpPreference }) {
         </span>
         {/* On the narrowest phones the word gives way so the switch stays on the wordmark's line; the knob's
             side still shows the state. */}
-        <span aria-hidden="true" className="hidden w-6 font-semibold text-ink-muted min-[25rem]:inline">
+        <span aria-hidden="true" className="hidden w-6 font-medium text-ink-muted min-[25rem]:inline">
           {on ? "On" : "Off"}
         </span>
       </button>

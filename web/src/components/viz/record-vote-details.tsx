@@ -52,7 +52,7 @@ export function RecordVoteDetails({
 
   return (
     <details onToggle={(e) => e.currentTarget.open && setOpened(true)}>
-      <summary className="min-h-11 py-2 text-body font-semibold">
+      <summary className="min-h-11 py-2 text-body font-medium">
         {listOk ? "Seat diagram and member votes" : "Member list as printed"}
         <span className="sr-only"> for {reference}</span>
       </summary>

@@ -119,7 +119,7 @@ function SubjectList({ subjects }: { subjects: string[] }) {
       </ul>
       {rest.length > 0 && (
         <details>
-          <summary className="min-h-11 py-2 text-body font-semibold">
+          <summary className="min-h-11 py-2 text-body font-medium">
             Show {rest.length} more subjects
           </summary>
           <ul className="measure flex flex-wrap gap-x-1.5 gap-y-2.5">
@@ -244,7 +244,7 @@ export default async function BillDetailPage({
       <header className="doc-section bill-header !mt-4">
         <div className="doc-section__head space-y-5">
           <p className="text-body text-ink-muted">
-            <span className="font-semibold text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
+            <span className="font-medium text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
           </p>
           {lead ? (
             <>
@@ -259,7 +259,7 @@ export default async function BillDetailPage({
             </>
           ) : (
             <>
-              <h1 className="type-identifier whitespace-nowrap">
+              <h1 className="type-title whitespace-nowrap tabular-nums">
                 {bill.identifier}
                 <span className="sr-only">, {bill.session_name}</span>
               </h1>
@@ -277,7 +277,7 @@ export default async function BillDetailPage({
         {/* Desktop: the facts of the record in a column beside the headline. Phones: straight after it, as before. */}
         <div className="bill-facts space-y-5 max-lg:mt-2">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-semibold">{STANDING_LABELS[guidance.standing]}</span>
+            <span className="font-medium">{STANDING_LABELS[guidance.standing]}</span>
             {lastSignificant && (
               <span className="text-ink-muted">
                 {/^filed$/i.test(lastSignificant.description.trim())
@@ -428,11 +428,11 @@ export default async function BillDetailPage({
           margin={
             <HelpNote id="guide.status">
               <p>
-                <span className="font-semibold">Where this stands:</span> {guidance.stage}. {guidance.stageExplanation}
+                <span className="font-medium">Where this stands:</span> {guidance.stage}. {guidance.stageExplanation}
               </p>
               {guidance.missing.length > 0 && (
                 <>
-                  <p className="font-semibold">Not in this record:</p>
+                  <p className="font-medium">Not in this record:</p>
                   <ul className="ml-4 list-disc">
                     {guidance.missing.map((m) => (
                       <li key={m}>{m}</li>
@@ -513,7 +513,7 @@ export default async function BillDetailPage({
           <ActivityTimeline actions={newestFirst.slice(0, VISIBLE_ACTIONS)} total={actions.length} />
           {actions.length > VISIBLE_ACTIONS && (
             <details>
-              <summary className="min-h-11 py-2 font-semibold">
+              <summary className="min-h-11 py-2 font-medium">
                 Show {actions.length - VISIBLE_ACTIONS} earlier actions
               </summary>
               <ActivityTimeline
@@ -583,7 +583,7 @@ export default async function BillDetailPage({
             <HelpNote id="viz.status">
               <p className="mt-1">
                 Current status:{" "}
-                <span className="font-semibold">
+                <span className="font-medium">
                   {STANDING_LABELS[guidance.standing]}
                 </span>
                 .
@@ -622,7 +622,7 @@ export default async function BillDetailPage({
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body">
                     <p>
                       Showing the{" "}
-                      <span className="font-semibold">
+                      <span className="font-medium">
                         {selected.description}
                       </span>{" "}
                       version.
@@ -734,8 +734,8 @@ export default async function BillDetailPage({
             <dl className="space-y-3">
               {statutes.map((c) => (
                 <div key={c.code} className="grid gap-x-6 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)]">
-                  <dt className="font-semibold">{c.code}</dt>
-                  <dd className="min-w-0 space-y-1 tabular-nums text-small [overflow-wrap:anywhere]">
+                  <dt className="font-medium">{c.code}</dt>
+                  <dd className="min-w-0 space-y-1 tabular-nums text-body [overflow-wrap:anywhere]">
                     <StatuteUnits verb="Amends" units={c.amended} />
                     <StatuteUnits verb="Repeals" units={c.repealed} />
                   </dd>
@@ -788,7 +788,7 @@ export default async function BillDetailPage({
                   key={f.version_code}
                   className="flex flex-wrap items-center gap-x-4 py-1.5 text-body"
                 >
-                  <span className="font-semibold">{f.description}</span>
+                  <span className="font-medium">{f.description}</span>
                   {!f.html_url && !f.pdf_url && (
                     <span className="text-ink-muted">
                       Listed in the official record, with no document link

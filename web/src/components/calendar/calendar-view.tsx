@@ -123,7 +123,7 @@ function EventItem({ event: e, today }: { event: CalendarEvent; today: string })
   return (
     <li id={e.id} className="cal-event" data-certainty={e.certainty}>
       <p className="cal-event__when">
-        <time dateTime={e.date} className="font-semibold tabular-nums">
+        <time dateTime={e.date} className="font-medium tabular-nums">
           {day(e.date, { month: "long", day: "numeric" })}
         </time>
         <span className="meta text-ink-muted">
@@ -155,7 +155,7 @@ function Bills({ bills }: { bills: CalendarEvent["bills"] }) {
     <ul className="cal-bills">
       {bills.map((b) => (
         <li key={b.key}>
-          <Link href={b.href} className="toc-link font-semibold whitespace-nowrap">
+          <Link href={b.href} className="toc-link font-medium whitespace-nowrap">
             {b.identifier}
           </Link>{" "}
           <span className="type-official">{b.caption}</span>

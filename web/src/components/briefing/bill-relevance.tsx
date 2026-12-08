@@ -52,7 +52,7 @@ export function BillRelevance({
               const r = reasonText(f);
               return (
                 <li key={f.choice.id}>
-                  <span className="font-semibold">{f.choice.label}: </span>
+                  <span className="font-medium">{f.choice.label}: </span>
                   {keepLastWordsTogether(r.text)}
                   {r.condition && <span className="block text-body text-ink-muted">Only if: {r.condition}</span>}
                   {r.source === "named" && <span className="block text-body text-ink-muted">The bill names “{r.label}”.</span>}

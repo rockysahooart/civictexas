@@ -32,7 +32,7 @@ export function SystemNotice({
   return (
     <div role={role ?? "note"} className={cn("measure space-y-1.5", TONES[tone], className)}>
       {kicker && <p className="text-body text-ink-muted">{kicker}</p>}
-      <p className="font-semibold">{title}</p>
+      <p className="font-medium">{title}</p>
       {children && <div className="space-y-2">{children}</div>}
     </div>
   );

@@ -83,7 +83,7 @@ export function StoryStatus({ bill }: { bill: EligibleBill }) {
   );
   return (
     <p className="story__status meta text-ink-muted">
-      <span className="story__id font-semibold whitespace-nowrap text-ink">{bill.identifier}</span>
+      <span className="story__id font-medium whitespace-nowrap text-ink">{bill.identifier}</span>
       {sep}
       <span className="text-ink">{STANDING_LABELS[standing]}</span>
       {facts.map((f, i) => (
@@ -181,11 +181,11 @@ export function Story({
               <div className="story__details space-y-4">
                 {groups.length > 0 && (
                   <div className="space-y-2">
-                    <p className="font-semibold">Who it’s relevant to, and what it would mean</p>
+                    <p className="font-medium">Who it’s relevant to, and what it would mean</p>
                     <ul className="space-y-2">
                       {groups.map((g, i) => (
                         <li key={`${g.group}-${i}`}>
-                          <span className="font-semibold">{g.group}:</span> <KeepTogether text={g.effect} />
+                          <span className="font-medium">{g.group}:</span> <KeepTogether text={g.effect} />
                         </li>
                       ))}
                     </ul>
@@ -214,14 +214,14 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
   const shown = compact ? evidence.slice(0, 1) : evidence.slice(0, 3);
   return (
     <div className="why-for-you measure space-y-2">
-      {more && <p className="font-semibold">Also relevant to you</p>}
+      {more && <p className="font-medium">Also relevant to you</p>}
       <ul className="space-y-2">
         {shown.map((e) => {
           const r = reasonText(e);
           return (
             <li key={e.choice.id}>
               {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
-              {more && <span className="font-semibold">As someone who {e.choice.phrase}: </span>}
+              {more && <span className="font-medium">As someone who {e.choice.phrase}: </span>}
               <KeepTogether text={r.text} />
               {r.condition && <span className="block text-body text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
               {r.source === "named" && (

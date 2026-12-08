@@ -10,20 +10,21 @@ export function PartyBreakdown({ seats, caption }: { seats: Seat[]; caption: str
   const columns = VOTE_CATEGORIES.filter((c) => rows.some((r) => r.counts[c.key] > 0));
   if (rows.length === 0) return null;
   return (
-    <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[18rem] border-collapse text-small">
+    // On a phone the table can be wider than the screen: the scroll region takes focus, so keyboard users can scroll it.
+    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+      <table className="w-full min-w-[18rem] border-collapse text-body">
         <caption className="filing-label pb-1 text-left text-ink-muted">{caption}</caption>
         <thead>
           <tr className="border-b border-ink text-left">
-            <th scope="col" className="py-1 pr-2 font-semibold">
+            <th scope="col" className="py-1 pr-2 font-medium">
               Party
             </th>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-semibold">
+              <th key={c.key} scope="col" className="py-1 pr-2 text-right font-medium">
                 {c.label}
               </th>
             ))}
-            <th scope="col" className="w-1/4 py-1 font-semibold">
+            <th scope="col" className="w-1/4 py-1 font-medium">
               <span className="sr-only">Share voting yea</span>
             </th>
           </tr>

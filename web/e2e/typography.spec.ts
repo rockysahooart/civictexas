@@ -85,12 +85,13 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
   await expect(about.getByRole("link", { name: "Rocky Sahoo" })).toHaveAttribute("href", "https://rockysahoo.space");
 });
 
-// Four sizes on every page (docs/design-system.md#type): display 40, heading 24, body 16, small 14. They are rem
-// tokens, so they follow the reader's browser text size: at a 20px root the same four appear scaled by 1.25.
-// Chart marks drawn in SVG viewBox units are graphics, not text styles, and are left out.
-const TYPE_SCALE = [40, 24, 16, 14];
-for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transparency", "/about", "/awaiting-impact-analysis"]) {
-  test(`${path}: text uses only the four sizes and two weights, and scales with the browser text size`, async ({ page }) => {
+// Three sizes on every page (docs/design-system.md#type): display 60, heading 24, body 16 (below 768px the display
+// role is set at 40, so a title's longest word fits a phone). They are rem tokens, so they follow the reader's
+// browser text size: at a 20px root the same sizes appear scaled by 1.25. Two weights: 400 and 500. Chart marks
+// drawn in SVG viewBox units are graphics, not text styles, and are left out.
+const TYPE_SCALE = [60, 24, 16];
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
+  test(`${path}: text uses only the three sizes and two weights, and scales with the browser text size`, async ({ page }) => {
     for (const root of [16, 20]) {
       await page.goto(path);
       if (root !== 16) await page.evaluate((r) => (document.documentElement.style.fontSize = `${r}px`), root);
@@ -111,8 +112,32 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/transpare
       });
       const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
-      for (const w of seen.weights) expect(["400", "600"], path).toContain(w);
+      for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
       expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
+      expect(seen.sizes, path).toContain(allowed[0]); // every page has its 60px title
     }
   });
 }
+
+test("phones: the display role steps down to 40px so titles fit; the rest of the scale is unchanged", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ["/", "/legislature", "/calendar"]) {
+    await page.goto(path);
+    const h1 = page.locator("main h1").first();
+    expect(await h1.evaluate((el) => getComputedStyle(el).fontSize)).toBe("40px");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+});
+
+test("the logo mark sits beside the wordmark and is the favicon", async ({ page, request }) => {
+  await page.goto("/");
+  const home = page.getByRole("link", { name: /^TexCivic\s*, home/ });
+  const mark = home.locator("svg");
+  await expect(mark).toHaveAttribute("aria-hidden", "true");
+  const box = (await mark.boundingBox())!;
+  expect(box.height).toBe(28);
+  expect(box.width).toBeGreaterThan(box.height);
+  const icon = await request.get("/icon.svg");
+  expect(icon.status()).toBe(200);
+  expect(await icon.text()).toContain("fill-rule=\"evenodd\"");
+});

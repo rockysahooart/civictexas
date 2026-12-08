@@ -28,7 +28,7 @@ export function CompositionComparison({ rows, prefix }: { rows: Row[]; prefix: s
         return (
           <div key={r.legislature + r.chamber} className="space-y-1">
             <p className="text-body">
-              <span className="font-semibold">{r.legislature}</span> · {r.chamber === "house" ? "House" : "Senate"}{" "}
+              <span className="font-medium">{r.legislature}</span> · {r.chamber === "house" ? "House" : "Senate"}{" "}
               <span className="meta text-ink-muted">({seats} seats)</span>
             </p>
             <svg viewBox="0 0 200 12" className="w-full" role="img" aria-label={label}>

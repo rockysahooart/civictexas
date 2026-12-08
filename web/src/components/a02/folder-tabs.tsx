@@ -49,8 +49,8 @@ export function FolderBar() {
     <div className="relative border-b border-tab-edge bg-folder md:hidden">
       <details ref={ref} className="group">
         <summary className="mx-auto flex min-h-11 max-w-[var(--page-max)] cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 px-[var(--page-inline)] [&::-webkit-details-marker]:hidden">
-          <span className={cn("text-body font-semibold text-ink", current && "folder-bar__current")}>{current ? current.label : "TexCivic"}</span>
-          <span className="flex items-center gap-1.5 text-body font-semibold">
+          <span className={cn("text-body text-ink", current && "folder-bar__current")}>{current ? current.label : "TexCivic"}</span>
+          <span className="flex items-center gap-1.5 text-body font-medium">
             Menu
             <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M3.5 5.5 7 9l3.5-3.5" />
@@ -68,7 +68,7 @@ export function FolderBar() {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "folder-bar__tab flex min-h-11 items-center text-body no-underline",
-                      active ? "font-semibold text-cobalt underline decoration-2 underline-offset-4" : "text-ink",
+                      active ? "text-cobalt underline decoration-2 underline-offset-4" : "text-ink",
                     )}
                   >
                     {f.label}
@@ -81,7 +81,7 @@ export function FolderBar() {
                 <Link
                   href={p.href}
                   aria-current={pathname === p.href ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center text-body text-ink no-underline", pathname === p.href ? "font-semibold underline decoration-2 underline-offset-4" : "font-semibold")}
+                  className={cn("flex min-h-11 items-center text-body text-ink no-underline", pathname === p.href ? "font-medium underline decoration-2 underline-offset-4" : "font-medium")}
                 >
                   {p.label}
                 </Link>

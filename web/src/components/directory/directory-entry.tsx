@@ -71,16 +71,16 @@ export function DirectoryEntry({
           </span>
         </h3>
         {selected && (
-          <span aria-hidden="true" className="ml-auto hidden self-center text-body font-semibold text-ink lg:block">
+          <span aria-hidden="true" className="ml-auto hidden self-center text-body font-medium text-ink lg:block">
             In preview →
           </span>
         )}
       </div>
-      {headline && <p className="text-body font-semibold">{keepLastWordsTogether(headline)}</p>}
+      {headline && <p className="text-body font-medium">{keepLastWordsTogether(headline)}</p>}
       <p className={cn("type-official lg:line-clamp-3", headline && "text-body text-ink-muted lg:line-clamp-2")}>
         {keepLastWordsTogether(bill.caption ?? "")}
       </p>
-      <p className="flex flex-wrap items-center gap-x-2 text-small text-ink-muted">
+      <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-muted">
         {bill.status !== "filed" && (
           <>
             <StatusStamp status={bill.status} />

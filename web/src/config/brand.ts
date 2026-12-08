@@ -4,7 +4,9 @@
 // The public name is TexCivic (that capitalization). Infrastructure keeps its
 // original identifiers (repository, Vercel and Supabase projects, database roles,
 // Python packages), which are not shown to readers as the product name.
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.NEXT_PUBLIC_SITE_HOST;
+/** The public site. NEXT_PUBLIC_SITE_URL overrides it (no trailing slash), for example on a staging copy. */
+const DEFAULT_SITE_URL = "https://texascivic.org";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL).replace(/\/+$/, "");
 
 export const BRAND = {
   name: "TexCivic",
@@ -12,8 +14,8 @@ export const BRAND = {
   tagline: "Texas legislation from the official record, in plain view.",
   description:
     "Follow bills in the Texas Legislature: what each bill says, where it stands, whether it became law and when it takes effect. Independent, nonpartisan and sourced from official records.",
-  /** Absolute origin used for canonical and social metadata. */
-  siteUrl: productionHost ? `https://${productionHost}` : "http://localhost:3000",
+  /** Absolute origin used for canonical and social metadata, the sitemap and robots.txt. */
+  siteUrl,
   repositoryUrl: "https://github.com/rockysahooart/civictexas",
   /** Public place to report a problem that isn't tied to one bill. */
   issuesUrl: "https://github.com/rockysahooart/civictexas/issues",

@@ -570,6 +570,9 @@
   .typewriter__rest {
     visibility: hidden;
   }
+  .typewriter__caret {
+    white-space: nowrap;
+  }
   .typewriter__cursor {
     position: relative;
   }

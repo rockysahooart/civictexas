@@ -593,6 +593,8 @@
   @keyframes typewriter-blink {
     50% { opacity: 0; }
   }
+  /* Paused by the reader: the sentence is held in full, with no cursor. */
+  .typewriter[data-paused] .typewriter__cursor { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .typewriter__live { display: none; }
     .typewriter__measure[data-still] { visibility: visible; }
@@ -926,6 +928,30 @@ body { container: page / inline-size; }
   line-height: var(--line-height-body);
 }
 
+/* The front page's introduction (components/edition/front-intro.tsx): the date, the headline and its caption in one
+   left-aligned column, ordered by scale and proximity: the date 16px over the headline, the caption 24px under it. */
+.front-intro > * { grid-column: 1 / -1; }
+.front-intro__date { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; }
+.front-intro__title { margin-top: 1rem; }
+.front-intro__caption { margin-top: 1.5rem; max-width: var(--measure); text-wrap: pretty; }
+@media (min-width: 64rem) { .front-intro__title { grid-column: 1 / span 8; } }
+/* Pause: a quiet text button on the date line, 44px tall on touch screens. Nothing moves with reduced motion or
+   without script, so it is not shown then. */
+.front-intro__pause {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.front-intro__pause:hover { color: var(--link-hover); }
+@media (max-width: 63.99rem) { .front-intro__pause { min-height: 2.75rem; } }
+@media (prefers-reduced-motion: reduce) { .front-intro__pause { display: none; } }
+@media (scripting: none) { .front-intro__pause { display: none; } }
+
 /* A page section heading (Sources, About, the Legislature's chambers, the home
    registers): Inter SemiBold 24 under a 2px ink rule. Part labels (.part-bar) are
    kept for tools and supporting material, where a quieter head is wanted. */
@@ -933,6 +959,8 @@ body { container: page / inline-size; }
   border-top: 2px solid var(--ink);
   padding-top: 0.75rem;
 }
+/* On the front page the sections are told apart by scale, space and alignment, not rules. */
+.doc-flow--edition .section-head { border-top: 0; padding-top: 0; }
 
 /* Case record sheet (27:4292), open: no box or card fill. A 2px ink rule opens
    the record and a 1px ink rule closes it; rows and cells are divided by
@@ -1146,7 +1174,6 @@ body { container: page / inline-size; }
    and tablets keep one column: the choices, then the bills. The same split (.split) sets the front page's later
    sections, so their headings and text share these column lines. */
 :root { --aside-span: 4; --main-start: 5; --results-cols: 8; }
-@media (min-width: 120rem) { :root { --aside-span: 3; --main-start: 4; --results-cols: 9; } }
 
 .explore { display: grid; row-gap: var(--space-section); }
 .explore__results { display: grid; row-gap: var(--space-section); align-content: start; min-width: 0; }
@@ -1282,90 +1309,39 @@ body { container: page / inline-size; }
 }
 
 /* ---- Stories in the reading area ----------------------------------------------------------------------------------
-   A section's stories (StoryGrid in components/edition/story.tsx) are set asymmetrically on the page's column lines:
-   the featured story at display size over the widest span with the next briefs under it, and later developments in a
-   narrow column beside (the rail). The reading area is 8 columns (9 from 1920):
-     1024-1599   featured 8 (its text in two columns of 4 from 1280), briefs under it two of 4; the rail below, two of 4
-     1600-1919   featured 5, briefs under it one of 5; the rail beside, 3
-     1920+       featured 6 (its text in columns of reading width), briefs under it two of 3; the rail beside, 3
-   Phones list the stories one under another; tablets set briefs two by two. */
+   A section's stories (StoryGrid in components/edition/story.tsx) in exactly two columns at every desktop width: the
+   reading area is 8 of the 12 columns (5-12), the first story spans all 8 and every other story 4, so every card edge
+   is a column line and the channels between cards are the grid's gutters. Wider screens bring wider gutters and more
+   space around the text, never more columns. Tablets set the stories two by two; phones one under another. */
 .edition { display: grid; row-gap: 2.5rem; }
 .edition__note { margin-top: -1rem; }
-.edition__stories {
-  --e-cols: 1;
-  --e-main: 1;
-  --e-brief-cols: 1;
-  --e-rail: 1;
-  --e-rail-cols: 1;
-  --e-gap: 2.5rem;
+.edition__stories { --e-gap: 2.5rem; display: grid; row-gap: var(--e-gap); }
+.edition__briefs {
   display: grid;
-  grid-template-columns: repeat(var(--e-cols), minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   column-gap: var(--grid-gap);
   row-gap: var(--e-gap);
   align-items: start;
 }
-.edition__main { grid-column: span var(--e-main); display: grid; row-gap: var(--e-gap); min-width: 0; }
-.edition__rail { grid-column: span var(--e-rail); min-width: 0; }
-.edition__briefs,
-.edition__rail > ul {
-  display: grid;
-  grid-template-columns: repeat(var(--e-brief-cols), minmax(0, 1fr));
-  column-gap: var(--grid-gap);
-  row-gap: var(--e-gap);
-  align-items: start;
-}
-.edition__rail > ul { grid-template-columns: repeat(var(--e-rail-cols), minmax(0, 1fr)); }
 .edition__lead,
 .edition__brief { min-width: 0; }
 @media (min-width: 48rem) {
-  .edition__stories { --e-cols: 2; --e-main: 2; --e-brief-cols: 2; --e-rail: 2; --e-rail-cols: 2; }
-}
-@media (min-width: 64rem) {
-  .edition__stories { --e-cols: var(--results-cols); --e-main: 8; --e-brief-cols: 2; --e-rail: 8; --e-rail-cols: 2; }
-}
-@media (min-width: 100rem) {
-  .edition__stories { --e-main: 5; --e-brief-cols: 1; --e-rail: 3; --e-rail-cols: 1; }
-}
-@media (min-width: 120rem) {
-  .edition__stories { --e-main: 6; --e-brief-cols: 2; --e-gap: 3rem; }
+  .edition__briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* The featured story's text in columns of reading width under its headline, when it has an explanation (deck): two
-   of 4 columns at 1280-1599 (featured 8), one column at 1600-1919 (featured 5, already reading width), two of 3 from
-   1920 and three of 2 from 2800 (featured 6). The explanation in the first; why it is relevant, its status and
-   details in the next. */
-@media (min-width: 80rem) {
+/* The featured story keeps two columns inside its card at every desktop width: the headline across, the explanation
+   (deck) in the first column and why it is relevant, its record and its actions in the second. The columns are a
+   gutter plus both paddings apart, so they line up with the text of the two cards under it. */
+@media (min-width: 64rem) {
   .edition__lead > .story:has(> .story__deck) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
     row-gap: var(--space-headline);
     align-items: start;
   }
   .edition__lead > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
-  .edition__lead > .story:has(> .story__deck) > .story__deck { grid-column: 1; max-width: none; }
+  .edition__lead > .story:has(> .story__deck) > .story__deck { grid-column: 1; }
   .edition__lead > .story:has(> .story__deck) > .story__body { grid-column: 2; }
-}
-@media (min-width: 100rem) and (max-width: 119.99rem) {
-  .edition__lead > .story:has(> .story__deck) { display: block; }
-  /* One column of text under the headline: the explanation ends on the same column line as the rest. */
-  .edition__lead > .story:has(> .story__deck) > .story__deck { max-width: var(--measure); }
-  .edition__lead > .story:has(> .story__deck) > * + * { margin-top: var(--space-line); }
-  .edition__lead > .story:has(> .story__deck) > :is(h2, h3, h4) + * { margin-top: var(--space-headline); }
-}
-@media (min-width: 175rem) {
-  .edition__lead > .story:has(> .story__deck) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .edition__lead > .story:has(> .story__deck) > .story__body {
-    grid-column: 2 / span 2;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    row-gap: var(--space-line);
-    align-items: start;
-  }
-  .edition__lead .story__body > * { margin-block: 0; }
-  .edition__lead .story__body > :first-child { grid-row: 1 / span 3; }
-  .edition__lead .story__body > :not(:first-child) { grid-column: 2; }
 }
 
 /* Negative space, from desktop up (phones keep their spacing). One scale of whole baseline units, each step
@@ -1424,22 +1400,27 @@ body { container: page / inline-size; }
    The sheet. Each story is set on a card a shade lighter than the page (--card, white on #FAFAF8), the width of its
    columns exactly: a card's edges are the column lines of the 12-column grid, and the channels of page between cards
    are the grid's own gutters, the same across and down (--grid-gap: 32px, 40px from 1920, 48px from 2560). No
-   borders, shadows or bars; 3px corners. Every card has the same padding (24px, 32px from 1920). Cards in a row share
-   a height, with their record and actions at the foot, on one line across the row.
+   borders, shadows or bars; 3px corners. Every card has the same padding (24px). Cards in a row share a height, with
+   their record and actions at the foot, on one line across the row.
 
    Inside, five sections, 16px apart (lines within a section 8px, a headline 12px over its text):
-     headline     24px (40px on the featured card), regular weight, ink
-     summary      16px reading text: the featured and standard cards; compact cards in the rail go without
-     relevance    why it is here, or who it is relevant to, on a tint (--surface-sunken) with 12/16px of padding:
-                  the one tonal change inside the card, for the part that is about the reader
-     record       the bill's number and standing, then each date on its own line, at 14px in secondary ink, and the
+     headline     24/32px, regular weight, ink, in every card
+     summary      16px reading text, held to the reading measure
+     relevance    why it is here, or who it is relevant to, on a light cobalt tint (--card-tint) with 12/16px of
+                  padding: the one tonal change inside the card, for the part that is about the reader
+     record       the bill's number and standing, then each date on its own line, at 16px in secondary ink, and the
                   official record on Texas Legislature Online as a tertiary link
      actions      "Read bill": a solid cobalt button, the only filled thing on the card. "More details": a text button
                   in ink with its chevron, cobalt on hover. Both 40px tall, on one line.
    Featured: the headline across the card, the summary in the first column and the rest in the next (gaps of a gutter
    plus both paddings, so its columns line up with the text of the cards under it). Standard: one column, the foot at
-   the bottom. Compact: the headline, relevance and foot. */
-:root { --card: var(--surface); --card-pad: 1.5rem; --card-section: 1rem; }
+   the bottom. */
+:root {
+  --card: var(--surface);
+  --card-tint: color-mix(in srgb, var(--cobalt) 7%, var(--surface));
+  --card-pad: 1.5rem;
+  --card-section: 1rem;
+}
 @media (max-width: 63.99rem) { .story__deck--card { display: none; } }
 @media (min-width: 64rem) {
   .edition__stories { --e-gap: var(--grid-gap); align-items: start; }
@@ -1451,8 +1432,7 @@ body { container: page / inline-size; }
     border-radius: var(--radius-lg);
     padding: var(--card-pad);
   }
-  .edition__briefs,
-  .edition__rail > ul { align-items: stretch; }
+  .edition__briefs { align-items: stretch; }
   .edition__brief,
   .story-columns > li { display: flex; }
   .edition__brief > .story,
@@ -1469,7 +1449,8 @@ body { container: page / inline-size; }
   .story-columns .story__foot { margin-top: auto; padding-top: var(--card-section); }
 
   .story__relevance {
-    background: var(--surface-sunken);
+    max-width: var(--measure-wide);
+    background: var(--card-tint);
     border-radius: var(--radius-sm);
     padding: 0.75rem 1rem;
   }
@@ -1510,22 +1491,47 @@ body { container: page / inline-size; }
 
   .edition__lead > .story:has(> .story__deck) { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
 }
-/* Where the featured card sets its text in columns, the columns' tops are level: no section margin over the second. */
-@media (min-width: 80rem) and (max-width: 99.99rem), (min-width: 120rem) {
+/* The featured card's two columns start level: no section margin over the second. */
+@media (min-width: 64rem) {
   .edition__lead > .story:has(> .story__deck) > .story__body { margin-top: 0; }
 }
-@media (min-width: 175rem) {
-  .edition__lead > .story:has(> .story__deck) > .story__body { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
-  .edition__lead > .story:has(> .story__deck) > .story__body > * + * { margin-top: 0; }
+
+/* Wider screens: more room, not more columns. From 2880px a standard card (4 columns) could hold two reading widths
+   side by side, so it takes the featured card's arrangement: the headline across, the explanation in the first
+   column, why it is relevant, its record and actions in the second, a gutter plus both paddings apart, so the halves
+   fall on the grid's column lines and line up with the featured card's. The featured card, twice as wide, sets its
+   second column's relevance and record side by side the same way. (A media query, not a container: the widths of
+   reading text are measured against the page, so cards must not become size containers.) */
+@media (min-width: 180rem) {
+  .edition__brief > .story:has(> .story__deck),
+  .story-columns > li > .story:has(> .story__deck) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: calc(var(--grid-gap) + 2 * var(--card-pad));
+    row-gap: var(--space-headline);
+  }
+  .edition__brief > .story:has(> .story__deck) > *,
+  .story-columns > li > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
+  .edition__brief > .story:has(> .story__deck) > .story__deck,
+  .story-columns > li > .story:has(> .story__deck) > .story__deck { grid-column: 1; align-self: start; }
+  .edition__brief > .story:has(> .story__deck) > .story__body,
+  .story-columns > li > .story:has(> .story__deck) > .story__body { grid-column: 2; margin-top: 0; }
+  .edition__lead > .story:has(> .story__deck) > .story__body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--grid-gap) + 2 * var(--card-pad));
+    align-items: start;
+  }
+  .edition__lead > .story:has(> .story__deck) > .story__body > * { margin-block: 0; }
 }
 
 /* Briefs elsewhere in the reading area (new bills for you, since your last visit): two to a row of 4 columns each,
-   three of 3 from 1920. */
+   at every width from tablets up, like the stories above. */
 .story-columns { display: grid; column-gap: var(--grid-gap); row-gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) { .story-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 120rem) { .story-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 3rem; } }
 
-/* "By topic": two themes a row of 4 columns in the reading area, three of 3 from 1920. */
+/* "By topic": two themes a row of 4 columns in the reading area, at every desktop width. */
 .themes {
   display: grid;
   column-gap: var(--grid-gap);
@@ -1533,7 +1539,6 @@ body { container: page / inline-size; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
 @media (min-width: 64rem) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 120rem) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* From desktop up, each theme is on the same sheet as the stories, a card the width of its columns, its headlines a
    table of contents. */
 @media (min-width: 64rem) {

@@ -17,9 +17,8 @@ import { PreferenceRail } from "./preference-rail";
 import { Story, StoryGrid, billHref } from "./story";
 
 const AWAITING_PATH = "/awaiting-impact-analysis";
-/** Stories shown in a section before "Show more": the featured story, four briefs under it and three in the rail. */
-const BRIEFS = 4;
-const RAIL = 3;
+/** Stories shown in a section before "Show more": the featured story and eight under it, two by two. */
+const SHOWN = 8;
 
 const lensKind = (c: Choice): "circumstances" | "professions" => (c.kind === "life" ? "circumstances" : "professions");
 
@@ -308,12 +307,11 @@ function EditionSection({
   const [all, setAll] = useState(false);
   // Every headline is the same size, so the strongest match leads: the featured card is set apart by its span.
   const [lead, ...rest] = matches;
-  const briefs = rest.slice(0, BRIEFS);
-  const rail = rest.slice(BRIEFS, BRIEFS + RAIL);
-  const more = rest.slice(BRIEFS + RAIL);
-  const item = (size: "brief" | "compact") => (m: EditionMatch) => ({
+  const shown = rest.slice(0, SHOWN);
+  const more = rest.slice(SHOWN);
+  const item = (m: EditionMatch) => ({
     key: `${m.bill.session_id}-${m.bill.identifier}`,
-    node: <Story bill={m.bill} evidence={m.evidence} size={size} note={note?.(m)} />,
+    node: <Story bill={m.bill} evidence={m.evidence} size="brief" note={note?.(m)} />,
   });
   return (
     <section aria-labelledby={`${id}-heading`} id={id} className="edition">
@@ -349,8 +347,7 @@ function EditionSection({
                 note={note?.(lead)}
               />
             }
-            briefs={[...briefs, ...(all ? more : [])].map(item("brief"))}
-            rail={rail.map(item("compact"))}
+            rest={[...shown, ...(all ? more : [])].map(item)}
           />
           {more.length > 0 && (
             <p>

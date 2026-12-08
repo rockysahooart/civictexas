@@ -14,7 +14,7 @@ const actionWords = (text: string) => text.replace(/^\d{1,2}\/\d{1,2}\/\d{4}\s+[
 export const billHref = (b: Pick<EligibleBill, "session_id" | "bill_type" | "bill_number">) =>
   `/bills/${b.session_id}/${billSlug(b.bill_type, b.bill_number)}`;
 
-export type StorySize = "lead" | "major" | "brief" | "compact";
+export type StorySize = "lead" | "major" | "brief";
 
 
 /**
@@ -129,9 +129,9 @@ export function Story({
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const href = billHref(bill);
   const id = `story-${bill.session_id}-${bill.identifier.replace(/\s/g, "")}`;
-  const brief = size === "brief" || size === "compact";
-  // Compact cards (the rail) go without the summary; a standard card has it from desktop up.
-  const deck = size !== "compact" && analysis.deck ? analysis.deck : null;
+  const brief = size === "brief";
+  // A standard card has the summary from desktop up; phones keep briefs to a headline and one explanation.
+  const deck = analysis.deck ?? null;
   const groups = analysis.affected;
   return (
     <article className={cn("story", `story--${size}`, "space-y-3", className)} aria-labelledby={id}>
@@ -240,43 +240,22 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 /**
- * A section's stories on the page's column lines (.edition__stories in globals.css): the featured story with the next
- * briefs under it in the widest span, and later developments in a narrow rail beside it. On phones and tablets the
- * rail follows the briefs, so reading order is the order of strength.
+ * A section's stories on the page's column lines (.edition__stories in globals.css): exactly two columns in the
+ * reading area at every desktop width, the first story across both and every other story in one. Wider screens give
+ * more room, not more columns. Phones list them one under another, in the order of strength.
  */
-export function StoryGrid({
-  lead,
-  briefs,
-  rail,
-}: {
-  lead: React.ReactNode;
-  briefs: { key: string; node: React.ReactNode }[];
-  rail: { key: string; node: React.ReactNode }[];
-}) {
+export function StoryGrid({ lead, rest }: { lead: React.ReactNode; rest: { key: string; node: React.ReactNode }[] }) {
   return (
     <div className="edition__stories">
-      <div className="edition__main">
-        <div className="edition__lead">{lead}</div>
-        {briefs.length > 0 && (
-          <ul className="edition__briefs">
-            {briefs.map((b) => (
-              <li key={b.key} className="edition__brief">
-                {b.node}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {rail.length > 0 && (
-        <div className="edition__rail">
-          <ul>
-            {rail.map((b) => (
-              <li key={b.key} className="edition__brief">
-                {b.node}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="edition__lead">{lead}</div>
+      {rest.length > 0 && (
+        <ul className="edition__briefs">
+          {rest.map((b) => (
+            <li key={b.key} className="edition__brief">
+              {b.node}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

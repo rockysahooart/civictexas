@@ -16,7 +16,16 @@ export function errorCode(error: unknown): string {
   return typeof code === "string" ? code : "UNKNOWN";
 }
 
+// Supabase's pooler (Supavisor) refuses a new client once its limit is reached, with SQLSTATE XX000 and
+// "(EMAXCONN) max client connections reached". It happens before any query runs, so retrying is safe.
+export function isSaturated(error: unknown): boolean {
+  const code = errorCode(error);
+  if (code === "53300") return true; // too many connections
+  const message = (error as { message?: unknown })?.message;
+  return code === "XX000" && typeof message === "string" && message.includes("EMAXCONN");
+}
+
 export function isUnavailable(error: unknown): boolean {
   const code = errorCode(error);
-  return UNAVAILABLE_CODES.has(code) || code.startsWith("08"); // class 08: connection exception
+  return UNAVAILABLE_CODES.has(code) || code.startsWith("08") || isSaturated(error); // class 08: connection exception
 }

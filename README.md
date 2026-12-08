@@ -363,7 +363,7 @@ The waitlist is published at https://rockysahooart.github.io/civictexas/ by the 
 
 ### Production
 
-The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. Summary generation is the only paid service, and it runs only when a maintainer starts it. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting. [docs/operations.md](docs/operations.md) covers the sync schedule, the watchdog and heartbeat, and what to do when data looks old.
+The app runs on Vercel from `main`, with its database on Supabase and the sync on GitHub Actions, all on free tiers. Summary generation is the only paid service, and it runs only when a maintainer starts it. [docs/deployment.md](docs/deployment.md) covers setup, credentials, rotation and troubleshooting. [docs/operations.md](docs/operations.md) covers the sync schedule, the watchdog and heartbeat, and what to do when data looks old. [docs/network-access.md](docs/network-access.md) records VPN, filtered-DNS and domain-reputation testing, and how to request a vendor recategorization.
 
 ## Credits
 

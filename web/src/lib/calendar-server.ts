@@ -49,10 +49,14 @@ export async function getCalendar(today: string): Promise<{ events: CalendarEven
         from bills b join bill_actions a on a.bill_id = b.id
         where b.status in ('signed', 'became_law_without_signature')
           and a.description ilike 'Effective%'`;
-      const notices = await tx<NoticeRow[]>`
-        select id, source_id, kind, session_id, chamber, body, meeting, starts_on::text, starts_at::text, time_note,
-               status, status_note, location, chair, agenda, bills, participation, documents, source_url
-        from calendar_events`;
+      // Until the calendar_events migration is applied, the calendar shows what it showed before, without error.
+      const [{ present }] = await tx<{ present: boolean }[]>`select to_regclass('public.calendar_events') is not null as present`;
+      const notices = present
+        ? await tx<NoticeRow[]>`
+            select id, source_id, kind, session_id, chamber, body, meeting, starts_on::text, starts_at::text, time_note,
+                   status, status_note, location, chair, agenda, bills, participation, documents, source_url
+            from calendar_events`
+        : [];
       // Every synced bill, so a bill a notice names links to its page here when there is one.
       const known = await tx<Pick<BillRow, "session_id" | "bill_type" | "bill_number" | "identifier" | "caption">[]>`
         select session_id, bill_type, bill_number, identifier, caption from bills`;

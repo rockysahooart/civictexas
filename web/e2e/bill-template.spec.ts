@@ -52,3 +52,66 @@ test("mobile: help slips sit under the heading of what they explain", async ({ p
   expect(note.y).toBeLessThan(body.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+// The headline is the page's title: it runs across the grid (capped on very wide screens so a line stays near 55
+// characters), balanced and never truncated, at 60/64 from tablet up. The deck under it keeps its reading width; the
+// identifier line, headline, deck and section navigation share one left edge; the facts box sits under the headline,
+// beside the deck. HB 1359 has one of the longer headlines (about 150 characters), HB 1051 the shortest (44).
+for (const width of [390, 768, 1024, 1280, 1440, 1920, 2560, 3440]) {
+  test(`bill headline across the grid at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const href of ["/bills/90R/HB1359", "/bills/90R/SB237", "/bills/90R/HB1051"]) {
+      await page.goto(href);
+      const h1 = page.locator("h1.bill-header__headline");
+      await expect(h1).toBeVisible();
+      const r = await page.evaluate(() => {
+        const rect = (el: Element | null) => el!.getBoundingClientRect();
+        const h = document.querySelector("h1")!;
+        const cs = getComputedStyle(h);
+        const main = document.querySelector("main")!;
+        const mcs = getComputedStyle(main);
+        const navFirst = document.querySelector('nav[aria-label="Sections of this record"] li a')!;
+        const deck = document.querySelector(".bill-header .type-lede");
+        return {
+          fontSize: cs.fontSize,
+          lineHeight: cs.lineHeight,
+          weight: cs.fontWeight,
+          wrap: cs.textWrap,
+          overflow: cs.textOverflow,
+          // Nothing hides part of it: no clipping, no line clamp, no ellipsis.
+          clipped: cs.overflow !== "visible" || cs.webkitLineClamp !== "none" || /…$/.test(h.innerText.trim()),
+          lines: Math.round(rect(h).height / parseFloat(cs.lineHeight)),
+          left: rect(h).left,
+          width: rect(h).width,
+          content: rect(main).width - parseFloat(mcs.paddingLeft) - parseFloat(mcs.paddingRight),
+          meta: rect(document.querySelector(".bill-header__title > p")).left,
+          deck: deck ? { left: rect(deck).left, width: rect(deck).width } : null,
+          nav: rect(navFirst).left,
+          headBottom: rect(h).bottom,
+          factsTop: rect(document.querySelector(".bill-facts")).top,
+          scroll: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      const at = `${href} at ${width}px`;
+      expect(r.fontSize, at).toBe(width < 768 ? "40px" : "60px");
+      expect(r.lineHeight, at).toBe(width < 768 ? "44px" : "64px");
+      expect(r.weight, at).toBe("500");
+      expect(r.wrap, at).toBe("balance");
+      expect(r.overflow, at).not.toBe("ellipsis");
+      expect(r.clipped, at).toBe(false);
+      expect(r.scroll, at).toBe(0);
+      for (const x of [r.meta, r.deck?.left ?? r.left, r.nav]) expect(Math.abs(x - r.left), at).toBeLessThanOrEqual(1);
+      expect(r.factsTop, at).toBeGreaterThan(r.headBottom);
+      if (width >= 1024) {
+        // Across the grid: all of it up to 2079px; from 2080px ten columns, from 2800px eight.
+        const share = width >= 2800 ? 8 / 12 : width >= 2080 ? 10 / 12 : 1;
+        expect(r.width / r.content, at).toBeGreaterThanOrEqual(share - 0.03);
+        expect(r.width / r.content, at).toBeLessThanOrEqual(share + 0.001);
+        // The deck keeps its reading width, narrower than the headline.
+        if (r.deck) expect(r.deck.width, at).toBeLessThan(r.width);
+      }
+      if (width >= 1440) expect(r.lines, at).toBeLessThanOrEqual(4);
+      if (width >= 1920) expect(r.lines, at).toBeLessThanOrEqual(3);
+    }
+  });
+}

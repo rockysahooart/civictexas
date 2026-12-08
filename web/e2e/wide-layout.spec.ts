@@ -100,7 +100,7 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
   test(`one 12-column grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter", "teacher"], remember: true })));
-    for (const path of ["/", "/bills/89R/HB2", "/transparency", "/about", "/calendar"]) {
+    for (const path of ["/", "/bills/89R/HB2", "/bills/90R/HB1359", "/transparency", "/about", "/calendar"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       if (path === "/") await expect(page.locator("#your-life .edition__lead")).toBeVisible();
       const r = await page.evaluate(() => {

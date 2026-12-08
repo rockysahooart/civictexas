@@ -169,6 +169,7 @@
   --span-6: calc(6 * var(--col) + 5 * var(--grid-gap));
   --span-7: calc(7 * var(--col) + 6 * var(--grid-gap));
   --span-8: calc(8 * var(--col) + 7 * var(--grid-gap));
+  --span-10: calc(10 * var(--col) + 9 * var(--grid-gap));
   --measure: 42rem;
   --measure-title: 37rem;
   --measure-wide: 48rem;
@@ -1557,22 +1558,30 @@ body { container: page / inline-size; }
 /* On desktop the date takes two columns of the page grid and its explanation starts on the next column line. */
 @media (min-width: 64rem) { .dates > div { grid-template-columns: var(--span-2) minmax(0, 1fr); column-gap: var(--grid-gap); } }
 
-/* Newspaper column grid for a bill page header (desktop and wider only; phones are unchanged): the headline and
-   its explanation in columns 1-8, the facts of the record (status, effective date, official caption and source) in a
-   column of their own at 9-12 under a 1px ink rule like a fact box, with the header's
-   Help Mode notes after them in the same column. The four questions below keep the shared template. */
+/* A bill page header. The headline is the page's title and runs across the whole grid (1-12), balanced, so a long
+   one sets in two to four lines on desktop rather than six or more in a narrow column; nothing truncates it. Under it,
+   in a row of their own (desktop and wider; phones read them in order): the deck at reading width in columns 1-8, and
+   the facts of the record (status, effective date, official caption and source) in 9-12 under a 1px ink rule like a
+   fact box, with the header's Help Mode notes after them in the same column. The identifier line, headline, deck and
+   the section navigation below share the left edge. The four questions keep the shared template. */
+.bill-header { row-gap: 1.25rem; }
 @media (min-width: 64rem) {
-  .bill-header > .doc-section__head { grid-column: 1 / span 8; grid-row: 1 / span 2; }
+  .bill-header > .bill-header__title { grid-column: 1 / -1; grid-row: 1; }
+  .bill-header > .doc-section__head { grid-column: 1 / span 8; grid-row: 2 / span 2; }
   .bill-header > .bill-facts {
     grid-column: 9 / span 4;
-    grid-row: 1;
+    grid-row: 2;
     align-self: start;
     border-top: 1px solid var(--ink);
     padding-top: 0.75rem;
   }
   .bill-header > .bill-facts > * + * { margin-top: 0.75rem; }
-  .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 2; position: static; padding-left: 0; }
+  .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 3; position: static; padding-left: 0; }
 }
+/* On very wide screens the whole grid would set a headline in one line of 90 or more characters, so from 2080px it
+   ends on a column line at about 1600-1960px, some 45-56 characters a line: two or three lines for most bills. */
+@media (min-width: 130rem) { .bill-header__headline { max-width: var(--span-10); } }
+@media (min-width: 175rem) { .bill-header__headline { max-width: var(--span-8); } }
 
 /* ---- Calendar (app/calendar, components/calendar/calendar-view.tsx) ----------------------------------------------
    Desktop: the next date (columns 1-8) beside the key that filters it (9-12); the month (1-8) beside the agenda

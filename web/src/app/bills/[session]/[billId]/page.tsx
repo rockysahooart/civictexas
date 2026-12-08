@@ -241,30 +241,33 @@ export default async function BillDetailPage({
 
       {/* The page leads with what could change, in plain language, then one line of status and the
           Legislature's own identifier and caption. Without a summary, the identifier and caption lead. */}
+      {/* The headline runs across the whole grid, so a long one sets in two to four lines; the deck under it keeps
+          the reading width, beside the facts of the record. */}
       <header className="doc-section bill-header !mt-4">
-        <div className="doc-section__head space-y-5">
+        <div className="bill-header__title space-y-5">
           <p className="text-body text-ink-muted">
             <span className="font-medium text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
           </p>
           {lead ? (
-            <>
-              <h1 className="type-display max-w-[var(--measure-title)]">
-                {keepLastWordsTogether(lead.headline)}
-                <span className="sr-only">
-                  {" "}
-                  ({bill.identifier}, {bill.session_name})
-                </span>
-              </h1>
-              {lead.deck && <p className="type-lede measure">{keepLastWordsTogether(lead.deck)}</p>}
-            </>
+            <h1 className="type-display bill-header__headline">
+              {keepLastWordsTogether(lead.headline)}
+              <span className="sr-only">
+                {" "}
+                ({bill.identifier}, {bill.session_name})
+              </span>
+            </h1>
           ) : (
-            <>
-              <h1 className="type-title whitespace-nowrap tabular-nums">
-                {bill.identifier}
-                <span className="sr-only">, {bill.session_name}</span>
-              </h1>
-              <p className="type-caption measure">{keepLastWordsTogether(citedAs ?? bill.caption ?? "")}</p>
-            </>
+            <h1 className="type-title whitespace-nowrap tabular-nums">
+              {bill.identifier}
+              <span className="sr-only">, {bill.session_name}</span>
+            </h1>
+          )}
+        </div>
+        <div className="doc-section__head space-y-5">
+          {lead ? (
+            lead.deck && <p className="type-lede measure">{keepLastWordsTogether(lead.deck)}</p>
+          ) : (
+            <p className="type-caption measure">{keepLastWordsTogether(citedAs ?? bill.caption ?? "")}</p>
           )}
           {lead && (
             <PersonalRelevance
@@ -275,7 +278,7 @@ export default async function BillDetailPage({
           )}
         </div>
         {/* Desktop: the facts of the record in a column beside the headline. Phones: straight after it, as before. */}
-        <div className="bill-facts space-y-5 max-lg:mt-2">
+        <div className="bill-facts space-y-5">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-medium">{STANDING_LABELS[guidance.standing]}</span>
             {lastSignificant && (

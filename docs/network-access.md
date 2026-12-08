@@ -28,7 +28,7 @@ the domain was registered. Rerun them after changes to DNS, Vercel settings or t
 
 | Check | Result |
 | --- | --- |
-| Registrar, nameservers | Name.com; `ns1.vercel-dns.com`, `ns2.vercel-dns.com`. Registered 2026-12-08 03:33 UTC. |
+| Registrar, nameservers | Bought through Vercel (WHOIS registrar: Name.com), auto-renewing; `ns1.vercel-dns.com`, `ns2.vercel-dns.com`. Registered 2026-12-08 03:33 UTC. |
 | Apex A records | 216.198.79.1, 216.198.79.65, 64.29.17.1, 64.29.17.65 (Vercel). No AAAA records (IPv4 only). |
 | www | Resolves to the same Vercel addresses. |
 | DNSSEC | Not enabled (no DS record). Optional; not required for access. |
@@ -39,7 +39,7 @@ the domain was registered. Rerun them after changes to DNS, Vercel settings or t
 | http → https | 308 Permanent Redirect. |
 | www → apex | 308 Permanent Redirect, path preserved. |
 | civictexas-seven.vercel.app | 307 Temporary Redirect to texascivic.org, path preserved. Certificate `*.vercel.app` (Google Trust Services). |
-| Mail records | None (no MX, SPF or DMARC). See "Recommended, needs the owner's approval". |
+| Mail records | No MX. SPF `v=spf1 -all` and DMARC `v=DMARC1; p=reject; adkim=s; aspf=s`, added during this audit (see below). |
 
 The `.org` zone caches a "domain does not exist" answer for one hour (SOA negative TTL 3600 s). A resolver that
 looked the domain up before its nameservers were live can therefore keep failing for up to an hour. That was the
@@ -215,18 +215,20 @@ involves:
      with a message, instead of a 500 error.
    - Unit tests are in `web/src/lib/lib.test.ts`.
 2. **`X-Robots-Tag: noindex` on the vercel.app host** (`web/next.config.ts`), as described above.
+3. **SPF and DMARC records**, added in Vercel → Domains → texascivic.org → DNS records with the owner's
+   approval. The domain sends no email, so these say so and stop others from sending mail that claims to be
+   from it. Some reputation services also count missing records against a domain. Both resolve at Vercel's
+   nameservers and at Cloudflare, Google and Quad9.
+   - `TXT` on `@`: `v=spf1 -all`
+   - `TXT` on `_dmarc`: `v=DMARC1; p=reject; adkim=s; aspf=s`
 
-Nothing was changed in Vercel, DNS or Supabase. No protection was turned off and no paid service was added.
+   Replace both records before the domain ever starts sending email, or that mail will be rejected.
+
+Nothing else was changed in Vercel or DNS, and nothing in Supabase. No protection was turned off and no paid
+service was added.
 
 ## Recommended, needs the owner's approval
 
-- **SPF and DMARC records.** The domain sends no email, so publishing that fact stops others from sending
-  mail that claims to be from it. Some reputation services also count missing records against a domain. In Vercel → Domains →
-  texascivic.org → DNS records, add:
-  - `TXT` on `@`: `v=spf1 -all`
-  - `TXT` on `_dmarc`: `v=DMARC1; p=reject; adkim=s; aspf=s`
-
-  Remove or replace both records before the domain ever starts sending email.
 - **Categorization requests** to the vendors above, so category-based policies allow the site sooner.
 - **The vercel.app fallback**, only if readers report a block.
 

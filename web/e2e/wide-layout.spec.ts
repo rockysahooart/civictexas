@@ -159,9 +159,10 @@ for (const width of [1440, 1920, 2560, 3440]) {
     await expect(page.locator("#your-life .edition__lead")).toBeVisible();
     const s = await page.evaluate(() => {
       const px = (el: Element | null, prop: "rowGap" | "columnGap" | "marginTop") => parseFloat(getComputedStyle(el!)[prop]);
-      const record = document.querySelector("#your-life .edition__briefs .story__record")!;
+      // Lines of one story: the relevance panel's label to its list, the --space-line step.
+      const who = document.querySelector("#texas .edition__briefs .story__who")!;
       return {
-        line: px(record.children[1], "marginTop"),
+        line: px(who.children[1], "marginTop"),
         heading: px(document.querySelector("#your-life"), "rowGap"),
         story: px(document.querySelector("#your-life .edition__briefs"), "rowGap"),
         across: px(document.querySelector("#your-life .edition__briefs"), "columnGap"),
@@ -217,8 +218,7 @@ for (const width of [1024, 1280, 1440, 1600, 1920, 2560, 3440]) {
       expect(c.surface).not.toBe(r.page);
       expect(c.shadow).toBe("none");
       expect(c.border).toBe("0px");
-      expect(c.radius).toBeGreaterThanOrEqual(2);
-      expect(c.radius).toBeLessThanOrEqual(4);
+      expect(c.radius).toBe(16);
     }
     // Exactly two columns of stories at every desktop width: the featured story across all 8 columns of the reading
     // area, every other story 4, starting on its first or fifth column.

@@ -7,7 +7,7 @@ import { FOLDERS, SUPPORTING, folderFor } from "@/config/folders";
 import { cn } from "@/lib/utils";
 
 /**
- * The core navigation: For you, All bills and Legislature as folder tabs on the
+ * The core navigation: For you, All bills, Legislature, Calendar and About as folder tabs on the
  * light-blue band, with rounded upper corners; the open tab is the page's paper
  * and curves into the page at its feet (.folder-tab in globals.css). IBM Plex
  * Mono, used nowhere else. From 768px.
@@ -77,7 +77,7 @@ export function FolderBar() {
               );
             })}
             {SUPPORTING.map((p) => (
-              <li key={p.href} className="[&:nth-child(5)]:mt-1 [&:nth-child(5)]:border-t [&:nth-child(5)]:border-rule [&:nth-child(5)]:pt-1">
+              <li key={p.href} className="[&:nth-child(6)]:mt-1 [&:nth-child(6)]:border-t [&:nth-child(6)]:border-rule [&:nth-child(6)]:pt-1">
                 <Link
                   href={p.href}
                   aria-current={pathname === p.href ? "page" : undefined}

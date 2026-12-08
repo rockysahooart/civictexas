@@ -27,6 +27,9 @@ export function statusLabel(status: string): string {
 }
 
 /** Plain-language note shown next to the status so it is never misread. */
+/** The explanation for a bill still in the Legislature; its status label already says "Proposed, not law". */
+export const PROPOSED_EXPLANATION = "This is proposed legislation. It is not law.";
+
 export function statusExplanation(status: string, billType: string): string {
   const isResolution = /R$/.test(billType) && billType !== "HJR" && billType !== "SJR";
   switch (status) {
@@ -52,7 +55,7 @@ export function statusExplanation(status: string, billType: string): string {
     case "unknown":
       return "We could not determine the status from the official history. Check the official record.";
     default:
-      return "This is proposed legislation. It is not law.";
+      return PROPOSED_EXPLANATION;
   }
 }
 

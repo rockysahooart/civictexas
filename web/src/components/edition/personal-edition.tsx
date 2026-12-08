@@ -4,7 +4,6 @@
 // life or work is ever sent.
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { COVERAGE } from "@/config/coverage";
 import { CHOICES, type Choice } from "@/lib/impact/choices";
 import { developmentsSince, matchChoices, newProposals, type EditionMatch } from "@/lib/impact/edition";
 import { possiblyRelated } from "@/lib/impact/lenses";
@@ -79,11 +78,11 @@ export function PersonalEdition({
           </h2>
           <p id="your-edition-lede" className="foryou-rail__lede" aria-live="polite">
             {none ? (
-              keepLastWordsTogether("Choose what applies to you. The bills relevant to you appear as you go.")
+              keepLastWordsTogether("Choose what applies to you.")
             ) : !data ? (
               "Finding the bills relevant to you…"
             ) : total === 0 ? (
-              keepLastWordsTogether("We’re still analyzing legislation relevant to what you chose.")
+              "Still analyzing bills for what you chose."
             ) : (
               <ResultsLink total={total} />
             )}
@@ -216,10 +215,10 @@ function Coverage({
       )}
       <p>
         {keepLastWordsTogether(
-          `So far we’ve analyzed ${analyzed.toLocaleString("en-US")} of the ${held.toLocaleString("en-US")} bills on this site (${COVERAGE.short}). A bill that isn’t listed may not be analyzed yet.`,
+          `${analyzed.toLocaleString("en-US")} of ${held.toLocaleString("en-US")} bills analyzed so far.`,
         )}{" "}
         <Link href={AWAITING_PATH} className="link whitespace-nowrap">
-          What “not yet analyzed” means
+          Not yet analyzed
         </Link>
         {lenses.length > 0 && (
           <>

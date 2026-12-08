@@ -20,8 +20,8 @@
   /* Text inks (Dec 8, 2026): one cool grey family at one saturation (hue 215, 12%), in three steps of lightness, so
      titles, reading text and metadata differ only in how dark they are. */
   --graphite-heading: #16191d; /* titles and headings, 16.9:1 */
-  --graphite: #3a414a; /* body copy: dark grey, not black, 9.9:1; 8.8:1 on light blue */
-  --graphite-muted: #535c6a; /* secondary text, 6.5:1; 5.7:1 on light blue */
+  --graphite: #515a67; /* body copy: medium grey, 6.7:1; 5.9:1 on light blue */
+  --graphite-muted: #5e6978; /* secondary text, a step lighter: 5.3:1; 4.7:1 on light blue */
   --admin-red: #9a2f22; /* stopped stamps and Help Mode kickers, 7.0:1 */
   --admin-red-deep: #7e3229; /* errors, 8.1:1 */
   --institutional-green: #2f5c40; /* enacted, 7.4:1 */
@@ -123,7 +123,10 @@
   --font-sans: var(--font-sans-face, "Inter"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-serif: var(--font-serif-face, "Source Serif 4"), Georgia, "Times New Roman", serif;
   --font-document: var(--font-serif);
-  /* IBM Plex Mono: the three core navigation tabs only (.folder-tab). Nothing else uses it. */
+  /* Page titles (one per page, the 60 display role): Helvetica Bold, from the reader's own system. Helvetica Neue on
+     Apple devices, Helvetica, then Arial; nothing is downloaded for it. */
+  --font-title: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* IBM Plex Mono: the five navigation tabs only (.folder-tab). Nothing else uses it. */
   --font-nav: var(--font-mono-face, "IBM Plex Mono"), Menlo, Consolas, monospace;
 
   /*
@@ -137,8 +140,8 @@
   --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  /* One exception the owner asked for (Dec 8, 2026): the front page's typed headline is set a step heavier. */
-  --font-weight-headline: 600;
+  /* Page titles only: Helvetica Bold (the owner's choice, Dec 8, 2026). */
+  --font-weight-title: 700;
   /* Every line height is a whole number of the 4px baseline unit (--baseline): exactly 64, 32 and 24px at a 16px
      root. The two larger ones are rem lengths, since 64/60 and 32/24 are not exact as ratios; reading text keeps the
      ratio 1.5, which is exact and passes to any child. All three scale with the reader's text size. */
@@ -146,7 +149,7 @@
   --line-height-display: 4rem;
   --line-height-heading: 2rem;
   --line-height-body: 1.5;
-  --tracking-display: -0.02em;
+  --tracking-display: -0.03em; /* Helvetica Bold titles, set tight */
   --tracking-heading: -0.01em;
   --tracking-body: 0;
 
@@ -338,10 +341,12 @@
   --font-weight-normal: var(--font-weight-regular);
   --font-weight-medium: 500;
 
-  --radius-sm: 2px;
-  --radius: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
+  /* Corners (December 8, 2026): soft and consistent. Fields 8px, tinted panels 10px, cards 16px; buttons are pills. */
+  --radius-sm: 0.625rem;
+  --radius: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
 }
 
 @layer base {
@@ -491,8 +496,9 @@
   .toc > li + li { margin-top: 0.75rem; }
 
   /*
-   * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500.
-   *   60 display: .type-display, .type-title (page titles only, one per page)
+   * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500, except
+   * the page title.
+   *   60 display: .type-display, .type-title (page titles only, one per page), in Helvetica Bold
    *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-identifier,
    *               .type-figure, .type-headline (every bill card's headline), .wordmark
    *   16 body:    everything else that is read or operated: reading text, metadata (.meta, in secondary ink),
@@ -500,9 +506,9 @@
    */
   .type-display,
   .type-title {
-    font-family: var(--font-sans);
+    font-family: var(--font-title);
     font-size: var(--font-size-display);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-title);
     line-height: var(--line-height-display);
     letter-spacing: var(--tracking-display);
   }
@@ -664,22 +670,22 @@
     max-width: var(--measure);
   }
 
-  /* Squared form controls with visible 3:1 borders and 44px touch height. */
+  /* Form controls with visible 3:1 borders, softly rounded, and a 44px touch height. */
   .control {
     min-height: 2.75rem;
     width: 100%;
     border: 1px solid var(--control-border);
-    border-radius: 0;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
     padding: 0.5rem 0.625rem 0.5rem 0.75rem;
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
   }
-  /* The search field: Figma's 48px field with a 2px ink rule. */
+  /* The search field: 48px tall, with the same 1px outline as every control. */
   .control-search {
     min-height: var(--control-h);
-    border: 2px solid var(--rule-strong);
+    border: 1px solid var(--control-border);
     padding-inline: 0.875rem;
   }
   .button {
@@ -689,7 +695,7 @@
     justify-content: center;
     gap: 0.5rem;
     border: 1px solid var(--select);
-    border-radius: 0;
+    border-radius: var(--radius-pill);
     padding: 0.5rem 1.25rem;
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-medium);
@@ -956,7 +962,7 @@ body { container: page / inline-size; }
    left-aligned column, ordered by scale and proximity: the date 16px over the headline, the caption 24px under it. */
 .front-intro > * { grid-column: 1 / -1; }
 .front-intro__date { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.5rem; }
-.front-intro__title { margin-top: 1rem; font-weight: var(--font-weight-headline); }
+.front-intro__title { margin-top: 1rem; }
 .front-intro__caption { margin-top: 1.5rem; max-width: var(--measure); text-wrap: pretty; }
 @media (min-width: 64rem) { .front-intro__title { grid-column: 1 / span 8; } }
 /* Pause: a quiet text button on the date line, 44px tall on touch screens. Nothing moves with reduced motion or
@@ -1137,7 +1143,7 @@ body { container: page / inline-size; }
   padding: 0.5rem 1.25rem;
   border-radius: 0.625rem 0.625rem 0 0;
   background: color-mix(in srgb, var(--cobalt) 7%, var(--light-blue));
-  color: var(--ink-muted);
+  color: var(--ink); /* body grey: secondary grey is under 4.5:1 on the closed tab's deeper fill */
   font-family: var(--font-nav);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
@@ -1217,8 +1223,8 @@ body { container: page / inline-size; }
    Clear all, Remember, the privacy line and the page's one statement of coverage. */
 .foryou-rail { display: grid; row-gap: 1.5rem; align-content: start; min-width: 0; }
 .foryou-rail__head { display: grid; row-gap: 0.5rem; } /* opened by the 2px rule of .section-head */
-/* Two lines kept for the line under the heading, whatever it says, so ticking never moves the options. */
-.foryou-rail__lede { min-height: 3em; max-width: var(--measure); font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
+/* One line kept for the line under the heading; every state of it fits one, so ticking never moves the options. */
+.foryou-rail__lede { min-height: 1.5em; max-width: var(--measure); font-size: var(--font-size-body); line-height: var(--line-height-body); text-wrap: pretty; }
 
 /* "View 214 relevant bills ↓": the count of what the choices find, as the way to it. A cobalt link in the body size,
    semibold, underlined; a 24px-tall target. */
@@ -1401,7 +1407,6 @@ body { container: page / inline-size; }
 .story__label { font-weight: var(--font-weight-medium); }
 /* Who it is relevant to: one group a line, wrapped lines indented under their first, so each group reads as one. */
 .story__who li { padding-left: 1rem; text-indent: -1rem; }
-.story__source { display: none; }
 .story__actions { display: flow-root; }
 .story__read {
   float: left;
@@ -1432,8 +1437,8 @@ body { container: page / inline-size; }
      summary      16px reading text, held to the reading measure
      relevance    why it is here, or who it is relevant to, on a light cobalt tint (--card-tint) with 12/16px of
                   padding: the one tonal change inside the card, for the part that is about the reader
-     record       the bill's number and standing, then each date on its own line, at 16px in secondary ink, and the
-                  official record on Texas Legislature Online as a tertiary link
+     record       the bill's number and standing, then the latest action (after filing) and when it would take
+                  effect, each on its own line, at 16px in secondary ink; the official record is under More details
      actions      "Read bill": a solid cobalt button, the only filled thing on the card. "More details": a text button
                   in ink with its chevron, cobalt on hover. Both 40px tall, on one line.
    Featured: the headline across the card, the summary in the first column and the rest in the next (gaps of a gutter
@@ -1445,7 +1450,6 @@ body { container: page / inline-size; }
   --card-pad: 1.5rem;
   --card-section: 1rem;
 }
-@media (max-width: 63.99rem) { .story__deck--card { display: none; } }
 @media (min-width: 64rem) {
   .edition__stories { --e-gap: var(--grid-gap); align-items: start; }
   .story-columns { row-gap: var(--grid-gap); }
@@ -1483,22 +1487,13 @@ body { container: page / inline-size; }
   /* The record: each fact its own line. */
   .story__status .story__fact { display: block; }
   .story__status .story__fact > .story__sep { display: none; }
-  .story__source { display: block; }
-  .story__source--details { display: none; }
-  .story__tertiary {
-    color: var(--ink-muted);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  .story__tertiary:hover { color: var(--link-hover); }
 
   /* Actions: one filled button, one text button. */
   .story__read {
     min-height: 2.5rem;
     margin-right: 1.5rem;
-    padding: 0 1rem;
-    border-radius: var(--radius-sm);
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
     background: var(--select);
     color: var(--ink-inverse);
     text-decoration: none;
@@ -1520,33 +1515,22 @@ body { container: page / inline-size; }
   .edition__lead > .story:has(> .story__deck) > .story__body { margin-top: 0; }
 }
 
-/* Wider screens: more room, not more columns. From 2880px a standard card (4 columns) could hold two reading widths
-   side by side, so it takes the featured card's arrangement: the headline across, the explanation in the first
-   column, why it is relevant, its record and actions in the second, a gutter plus both paddings apart, so the halves
-   fall on the grid's column lines and line up with the featured card's. The featured card, twice as wide, sets its
-   second column's relevance and record side by side the same way. (A media query, not a container: the widths of
+/* Wider screens: more room, not more columns. From 2880px a standard card (4 columns) has room for two columns: the
+   headline across, then why it is relevant beside its record and actions, a gutter plus both paddings apart, so the
+   halves fall on the grid's column lines and line up with the featured card's. The featured card, twice as wide, sets
+   its second column's relevance and record side by side the same way. (A media query, not a container: the widths of
    reading text are measured against the page, so cards must not become size containers.) */
 @media (min-width: 180rem) {
-  .edition__brief > .story:has(> .story__deck),
-  .story-columns > li > .story:has(> .story__deck) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    column-gap: calc(var(--grid-gap) + 2 * var(--card-pad));
-    row-gap: var(--space-headline);
-  }
-  .edition__brief > .story:has(> .story__deck) > *,
-  .story-columns > li > .story:has(> .story__deck) > * { grid-column: 1 / -1; margin-block: 0; }
-  .edition__brief > .story:has(> .story__deck) > .story__deck,
-  .story-columns > li > .story:has(> .story__deck) > .story__deck { grid-column: 1; align-self: start; }
-  .edition__brief > .story:has(> .story__deck) > .story__body,
-  .story-columns > li > .story:has(> .story__deck) > .story__body { grid-column: 2; margin-top: 0; }
+  .edition__brief > .story > .story__body,
+  .story-columns > li > .story > .story__body,
   .edition__lead > .story:has(> .story__deck) > .story__body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: calc(var(--grid-gap) + 2 * var(--card-pad));
     align-items: start;
   }
+  .edition__brief > .story > .story__body > *,
+  .story-columns > li > .story > .story__body > *,
   .edition__lead > .story:has(> .story__deck) > .story__body > * { margin-block: 0; }
 }
 

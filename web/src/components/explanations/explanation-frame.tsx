@@ -18,9 +18,8 @@ export function Attribution({
 }) {
   return (
     <p id={id} className="text-body text-ink-muted">
-      Summary of the {provenance.versionDescription} version, checked against the bill text
-      {provenance.reviewedAt ? ` on ${formatTimestampDate(provenance.reviewedAt)}` : ""}. If they differ, the bill
-      text is what counts.{" "}
+      Summary of the {provenance.versionDescription} version, checked against its text
+      {provenance.reviewedAt ? ` on ${formatTimestampDate(provenance.reviewedAt)}` : ""}.{" "}
       <Link href={SUMMARY_METHOD_HREF} className="link">
         How we write summaries
       </Link>

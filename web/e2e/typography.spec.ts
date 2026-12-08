@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 // Inter for everything, Source Serif 4 for the Legislature's own words (official
-// captions and bill text), and IBM Plex Mono for the four core navigation tabs
-// only. All are self-hosted and must actually load.
+// captions and bill text), IBM Plex Mono for the core navigation tabs only, and the
+// reader's system Helvetica, bold, for the page title. The first three are
+// self-hosted and must actually load; Helvetica is never downloaded.
 const NAV = ".folder-tab, .folder-bar__current, .folder-bar__tab";
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about"]) {
   test(`${path}: only the brand faces load and are applied`, async ({ page }) => {
@@ -24,13 +25,13 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
       return {
         loaded,
         body: family(document.body),
-        h1: family(document.querySelector("main :is(.type-display, .type-title, .type-pillar)")),
+        h1: family(document.querySelector("main :is(.type-display, .type-title)")),
         meta: family(document.querySelector(".meta, .type-label")),
         official: family(document.querySelector(".type-caption, .type-official")),
         families: [
           ...new Set(
             [...document.querySelectorAll("body *")]
-              .filter((el) => !el.closest(nav))
+              .filter((el) => !el.closest(nav) && !el.closest(".type-display, .type-title"))
               .map((el) => getComputedStyle(el).fontFamily.split(",")[0].trim()),
           ),
         ],
@@ -40,7 +41,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
     // next/font/local names the faces after their variables: "sans" and "serif".
     expect(result.loaded.some((f) => /sans/i.test(f))).toBe(true);
     expect(result.body).toMatch(/sans/i);
-    if (result.h1) expect(result.h1).toMatch(/sans/i);
+    if (result.h1) expect(result.h1).toMatch(/^"?Helvetica Neue"?, Helvetica, Arial/);
     if (result.meta) expect(result.meta).toMatch(/sans/i);
     if (result.official) {
       expect(result.official).toMatch(/serif/i);
@@ -108,8 +109,8 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
           const cs = getComputedStyle(el);
           if (cs.display === "none") continue;
           sizes.add(cs.fontSize);
-          // The front page's typed headline is the one line set in SemiBold (600); it is checked on its own below.
-          if (!el.closest("#front")) weights.add(cs.fontWeight);
+          // The page title is the one line set in Helvetica Bold (700); it is checked on its own below.
+          if (!el.closest(".type-display, .type-title")) weights.add(cs.fontWeight);
           if (cs.fontSize === display && !el.closest("h1")) large.push(`${el.tagName}.${el.className}`);
         }
         return { sizes: [...sizes], weights: [...weights], large };
@@ -117,7 +118,7 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
       const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
       for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
-      if (path === "/") expect(await page.locator("#front").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("600");
+      expect(await page.locator("main h1").first().evaluate((el) => getComputedStyle(el).fontWeight), path).toBe("700");
       expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
       expect(seen.sizes, path).toContain(allowed[0]); // every page has its 60px title
       expect(seen.large, `${path}: 60px is for the page title only`).toEqual([]);
@@ -187,7 +188,7 @@ test("the logo mark sits beside the wordmark and is the favicon", async ({ page,
 // body copy is dark grey, not black; secondary text is lighter. A heading may carry a deliberate colour of its own (a
 // link's cobalt, a status, a muted label), but never the body grey, and reading text is never set in the heading ink.
 const HEADING_INK = "rgb(22, 25, 29)"; // --ink-heading, #16191d
-const BODY_INK = "rgb(58, 65, 74)"; // --ink, #3a414a
+const BODY_INK = "rgb(81, 90, 103)"; // --ink, #515a67
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
   test(`${path}: titles and headers are near-black, body copy dark grey`, async ({ page }) => {
     await page.goto(path);

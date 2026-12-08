@@ -1,13 +1,13 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 // The hierarchy of actions on a story card and the table-of-contents links (docs/design-system.md "Story cards" and
-// "Links"). On desktop: one primary action, "Read bill", a solid cobalt button; "More details" a text button in ink;
-// the official record a tertiary link in secondary ink; the bill's number a fact, not a second link to the same page. Lists of bills read as a table of contents: ink at rest, cobalt and
+// "Links"). On desktop: one primary action, "Read bill", a solid cobalt pill; "More details" a text button in ink;
+// the official record inside More details; the bill's number a fact, not a second link to the same page. Lists of bills read as a table of contents: ink at rest, cobalt and
 // underlined on hover and keyboard focus, and a faint underline where there is no hover.
 
 const COBALT = "rgb(37, 79, 160)";
-const INK = "rgb(58, 65, 74)"; // --ink, body copy (#3a414a)
-const MUTED = "rgb(83, 92, 106)"; // --ink-muted (#535c6a)
+const INK = "rgb(81, 90, 103)"; // --ink, body copy (#515a67)
+const MUTED = "rgb(94, 105, 120)"; // --ink-muted (#5e6978)
 
 const style = (l: Locator) =>
   l.evaluate((el) => {
@@ -39,9 +39,10 @@ test("every story card has one primary action, Read bill, and no second link to 
     const [r, d] = await Promise.all([read.boundingBox(), summary.boundingBox()]);
     expect(d!.x).toBeGreaterThan(r!.x + r!.width);
     expect(Math.abs(d!.y - r!.y)).toBeLessThanOrEqual(1);
-    // The official record, once, as a tertiary link in the card's record.
-    await expect(story.locator('a[rel="external"]:visible')).toHaveCount(1);
-    await expect(story.locator('.story__record a[rel="external"]')).toHaveAttribute("href", /capitol\.texas\.gov/);
+    // The official record, once, inside More details; the card's own record has no links.
+    await expect(story.locator('a[rel="external"]:visible')).toHaveCount(0);
+    await expect(story.locator('.story__record a')).toHaveCount(0);
+    await expect(story.locator('.story__details a[rel="external"]')).toHaveAttribute("href", /capitol\.texas\.gov/);
   }
   const first = stories.first();
   const read = first.getByRole("link", { name: /^Read bill/ });
@@ -52,11 +53,11 @@ test("every story card has one primary action, Read bill, and no second link to 
   expect(button.bg).toBe(COBALT);
   expect(button.color).toBe("rgb(250, 250, 248)");
   expect(button.height).toBeGreaterThanOrEqual(40);
-  expect(button.radius).toBeLessThanOrEqual(4);
+  expect(button.radius).toBeGreaterThanOrEqual(button.height / 2); // a pill
   const more = first.locator("details.story__more > summary");
   expect(await more.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect((await style(more)).color).toBe(INK);
-  expect((await style(first.locator(".story__record a[rel=external]"))).color).toBe(MUTED);
+  expect((await style(first.locator(".story__status .story__fact").first())).color).toBe(MUTED);
   // The part about the reader sits on a tint; the card itself does not.
   const tint = await first.locator(".story__relevance").evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(tint).not.toBe(await first.evaluate((el) => getComputedStyle(el).backgroundColor));
@@ -77,7 +78,7 @@ test("phones keep the open list: Read bill as a text link, and the official reco
   expect(await read.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect((await style(read)).color).toBe(COBALT);
   expect(await read.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
-  await expect(story.locator(".story__record a[rel=external]")).toBeHidden();
+  await expect(story.locator(".story__record a")).toHaveCount(0);
   await story.locator("details.story__more > summary").click();
   await expect(story.locator('.story__details a[rel="external"]')).toBeVisible();
 });

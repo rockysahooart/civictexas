@@ -51,9 +51,6 @@ export function StageTimeline({
           );
         })}
       </ol>
-      <figcaption className="text-body text-ink-muted">
-        Bills can stall, be sent back or die at any stage; most never reach the end.
-      </figcaption>
     </figure>
   );
 }

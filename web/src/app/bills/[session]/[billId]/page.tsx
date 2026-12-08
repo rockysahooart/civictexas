@@ -49,7 +49,7 @@ import {
 import { participationGuidance, texasToday } from "@/lib/participation";
 import { parseBillSlug } from "@/lib/search-params";
 import { shortTitle, statuteReferences } from "@/lib/statutes";
-import { billStepIndex, statusExplanation } from "@/lib/status";
+import { PROPOSED_EXPLANATION, billStepIndex, statusExplanation } from "@/lib/status";
 import { keepLastWordsTogether } from "@/lib/typography";
 import { headlineOf } from "@/lib/impact/edition";
 import { ReportForm } from "./report-form";
@@ -397,8 +397,8 @@ export default async function BillDetailPage({
               <PopulationImpactsView summary={impactSummary} />
               <p className="measure text-body text-ink-muted">
                 {guidance.standing === "enacted"
-                  ? "Whether it applies to you depends on your situation and the law’s exact text. This isn’t legal advice."
-                  : "This is a proposal. It changes nothing unless it becomes law, and its text may change first. This isn’t legal advice."}
+                  ? "Whether it applies depends on your situation. This isn’t legal advice."
+                  : "A proposal changes nothing unless it becomes law. This isn’t legal advice."}
               </p>
             </>
           ) : (
@@ -453,7 +453,10 @@ export default async function BillDetailPage({
                 <span className="font-normal text-ink-muted"> · as of {formatDate(bill.status_date)}</span>
               )}
             </p>
-            <p>{statusExplanation(bill.status, bill.bill_type)}</p>
+            {/* "Proposed, not law" is the heading already; other standings explain themselves here. */}
+            {statusExplanation(bill.status, bill.bill_type) !== PROPOSED_EXPLANATION && (
+              <p>{statusExplanation(bill.status, bill.bill_type)}</p>
+            )}
             {isBillLike && (
               <p>
                 {guidance.standing === "enacted" && effectiveText ? (

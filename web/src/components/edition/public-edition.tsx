@@ -25,7 +25,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           What’s happening in Texas
         </h2>
         <p className="measure text-ink-muted">
-          {keepLastWordsTogether("The bills we’ve analyzed that are relevant to the most people. Everyone sees this list.")}
+          {keepLastWordsTogether("Analyzed bills relevant to the most people.")}
         </p>
       </div>
       {/* The featured story across both columns, then the rest two by two (StoryGrid): nine, so the rows fill. */}
@@ -105,7 +105,7 @@ export function TakingEffectSection({
           Dates ahead
         </h2>
         <p className="text-ink-muted">
-          {keepLastWordsTogether("From the Legislature’s official record. A bill’s date counts only if it passes.")}
+          {keepLastWordsTogether("A bill’s date applies only if it passes.")}
         </p>
         <p>
           <Link href="/calendar" className="link">

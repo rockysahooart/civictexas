@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { PersonalEdition } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
+import { TypewriterHeadline } from "@/components/edition/typewriter-headline";
 import { DataUnavailable } from "@/components/notices";
 import { DataUnavailableError } from "@/lib/db";
 import { getEdition, getLawsTakingEffect } from "@/lib/impact/server";
 import { keepLastWordsTogether } from "@/lib/typography";
 
 export const dynamic = "force-dynamic";
+
+/** The front page headline's sentences, typed in turn. The second is the still headline: what screen readers hear
+ *  and what readers who prefer reduced motion see. */
+const HEADLINES = [
+  "What could change for you in Texas?",
+  "Explore legislation relevant to your life.",
+  "Know what’s being proposed on your behalf.",
+] as const;
 
 /** Today in Texas, as YYYY-MM-DD: official dates are Texas dates. */
 const texasToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
@@ -37,8 +46,9 @@ export default async function Home() {
     <div className="doc-flow doc-flow--edition">
       <section aria-labelledby="front" className="grid-page gap-y-5">
         <p className="col-span-full text-body text-ink-muted tabular-nums">{texasDateline()}</p>
+        {/* One h1: the sentences are typed in turn in a box held to the tallest; screen readers hear the still one. */}
         <h1 id="front" className="type-display col-span-full lg:col-span-8">
-          {keepLastWordsTogether("What bills in the Texas Legislature could mean for you")}
+          <TypewriterHeadline phrases={HEADLINES} still={1} />
         </h1>
         {/* Phones and tablets: the standfirst under the headline, as before. */}
         <p className="type-lede col-span-full max-w-[var(--measure)] lg:hidden">

@@ -552,6 +552,52 @@
     hyphens: manual;
   }
 
+  /*
+   * The front page headline, typed one sentence at a time (components/edition/typewriter-headline.tsx). Every
+   * sentence and the one being typed share one grid cell: the invisible ones hold the box at the tallest, and the
+   * typed one is laid out in full with its untyped rest invisible, so lines never rewrap as it types. The cursor is a
+   * thin rule in secondary ink, drawn outside the line so it takes no width; it is solid while typing and deleting and
+   * blinks (on and off, no fade) only while a sentence is held or the line is empty. With reduced motion the still
+   * sentence is shown, with no cursor.
+   */
+  .typewriter {
+    display: grid;
+  }
+  .typewriter > * {
+    grid-area: 1 / 1;
+  }
+  .typewriter__measure,
+  .typewriter__rest {
+    visibility: hidden;
+  }
+  .typewriter__cursor {
+    position: relative;
+  }
+  .typewriter__cursor::after {
+    content: "";
+    position: absolute;
+    /* From just above the capitals (Inter's ascender is 0.97em above the baseline) to just below the baseline. */
+    top: 0.12em;
+    height: 0.98em;
+    inset-inline-start: 0.04em;
+    border-inline-start: 0.125rem solid var(--ink-muted);
+  }
+  @media (scripting: none) {
+    .typewriter__cursor { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .typewriter:is([data-phase="holding"], [data-phase="resting"]) .typewriter__cursor::after {
+      animation: typewriter-blink 1.1s step-end infinite;
+    }
+  }
+  @keyframes typewriter-blink {
+    50% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typewriter__live { display: none; }
+    .typewriter__measure[data-still] { visibility: visible; }
+  }
+
   /* A02 wordmark. */
   .wordmark {
     font-family: var(--font-sans);

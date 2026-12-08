@@ -19,7 +19,7 @@ export type StorySize = "lead" | "major" | "brief";
 
 /**
  * Who a story is relevant to, as the summary names them: the first few groups, one to a line (a group's own name may
- * hold commas, so they are never run together in a sentence), and how many more there are under More details.
+ * hold commas, so they are never run together in a sentence), and how many more there are (listed under More details).
  */
 function RelevantTo({ groups, max }: { groups: { group: string }[]; max: number }) {
   const shown = groups.slice(0, max);
@@ -36,7 +36,7 @@ function RelevantTo({ groups, max }: { groups: { group: string }[]; max: number 
       </ul>
       {more > 0 && (
         <p className="text-ink-muted">
-          And {more} more {more === 1 ? "group" : "groups"}, under More details
+          And {more} more
         </p>
       )}
     </div>
@@ -44,8 +44,8 @@ function RelevantTo({ groups, max }: { groups: { group: string }[]; max: number 
 }
 
 /**
- * The legislative record, consolidated: the bill's number and its standing, then the latest official action and, for
- * a proposal, when it would take effect. On phones one line, run together with dots; from desktop each fact is its
+ * The legislative record, consolidated: the bill's number and its standing, then the latest official action (left out
+ * while filing is the only one: "Proposed, not law" already says it) and, for a proposal, when it would take effect. On phones one line, run together with dots; from desktop each fact is its
  * own line. The number is a fact, not a link: "Read bill" goes to the same page.
  */
 export function StoryStatus({ bill }: { bill: EligibleBill }) {
@@ -54,14 +54,10 @@ export function StoryStatus({ bill }: { bill: EligibleBill }) {
   const when = keyDate(bill.analysis.effective);
   const action = bill.last_action_text && bill.last_action_date ? actionWords(bill.last_action_text) : null;
   const facts: React.ReactNode[] = [
-    action ? (
+    action && !/^filed$/i.test(action) ? (
       <>
-        {/^filed$/i.test(action) ? "Filed" : action}
-        {/^filed$/i.test(action) ? " " : ", "}
-        {formatDate(bill.last_action_date)}
+        {action}, {formatDate(bill.last_action_date)}
       </>
-    ) : bill.filed_date ? (
-      <>Filed {formatDate(bill.filed_date)}</>
     ) : null,
     when && proposal
       ? when.kind === "election"
@@ -99,11 +95,11 @@ const sourceLink = (bill: EligibleBill, className: string) => (
 /**
  * One bill as an editorial card, in the order a reader needs it:
  *   headline       what could change: 24px in every card; featured, standard and compact differ by span and sections
- *   summary        the plain-language explanation (featured and standard cards; compact cards in the rail go
- *                  without, and phones keep briefs to a headline and one explanation)
+ *   summary        the plain-language explanation, on the featured card only; a standard card's headline already
+ *                  says what the bill would do, and the bill's page has the rest
  *   relevance      why it is in the reader's edition, when they chose something, or else who it is relevant to,
  *                  set apart on a tint from desktop up
- *   record         the bill's number, standing and dates, and (from desktop) the official record as a tertiary link
+ *   record         the bill's number, standing and dates (the official record is under More details)
  *   actions        "Read bill", the one primary action (the bill's page), then "More details" (every group and what
  *                  it would mean, and the official title)
  * Every sentence is the reviewed summary's own text; the official caption is the Legislature's, in the serif.
@@ -130,8 +126,8 @@ export function Story({
   const href = billHref(bill);
   const id = `story-${bill.session_id}-${bill.identifier.replace(/\s/g, "")}`;
   const brief = size === "brief";
-  // A standard card has the summary from desktop up; phones keep briefs to a headline and one explanation.
-  const deck = analysis.deck ?? null;
+  // Only the featured card carries the summary; a standard card is its headline, relevance, record and actions.
+  const deck = brief ? null : (analysis.deck ?? null);
   const groups = analysis.affected;
   return (
     <article className={cn("story", `story--${size}`, "space-y-3", className)} aria-labelledby={id}>
@@ -142,7 +138,7 @@ export function Story({
         </Link>
       </H>
       {deck && (
-        <p className={cn("story__deck measure text-body", size === "brief" && "story__deck--card")}>
+        <p className="story__deck measure text-body">
           <KeepTogether text={deck} />
         </p>
       )}
@@ -162,7 +158,6 @@ export function Story({
         <div className="story__foot">
           <div className="story__record">
             <StoryStatus bill={bill} />
-            <p className="story__source meta">{sourceLink(bill, "story__tertiary")}</p>
           </div>
           <div className="story__actions">
             <Link href={href} className="story__read">
@@ -191,8 +186,7 @@ export function Story({
                     <span className="text-ink">Official title:</span>{" "}
                     <span className="type-official text-body text-ink"><KeepTogether text={bill.caption} /></span>
                   </p>
-                  {/* Phones keep the official record here; from desktop it is in the card's record. */}
-                  <p className="story__source--details">{sourceLink(bill, "link text-ink")}</p>
+                  <p>{sourceLink(bill, "link text-ink")}</p>
                 </div>
               </div>
             </details>

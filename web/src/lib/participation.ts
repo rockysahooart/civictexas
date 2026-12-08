@@ -130,7 +130,7 @@ function findRepresentatives(context: string): ParticipationItem {
   return {
     key: "representatives",
     title: "Find who represents you",
-    body: `Each Texan is represented by one state representative and one state senator. Enter your address to find yours and their Capitol office contact details. ${context}`,
+    body: `Look up your state representative and senator by address. ${context}`,
     links: [OFFICIAL.whoRepresentsMe],
     helpId: "involve.representatives",
   };
@@ -145,7 +145,7 @@ function contactAuthors(sponsors: PersonLike[], chamber: Chamber, role: "author"
   return {
     key: `contact-${role}`,
     title: `Contact the ${noun}`,
-    body: `The official record lists ${names} as the bill's ${noun} in the ${CHAMBER[chamber]}. Their offices' contact details are in the official member directory.`,
+    body: `${names} (${CHAMBER[chamber]}), as listed in the official record.`,
     links: [directory],
     helpId: "involve.contacting",
   };
@@ -155,7 +155,7 @@ function followItem(officialUrl: string): ParticipationItem {
   return {
     key: "follow",
     title: "Follow what happens next",
-    body: "The official bill page shows every action as it is recorded. Texas Legislature Online can email you when this bill is posted for a committee hearing or a floor calendar (requires signing up for an account).",
+    body: "Texas Legislature Online can email you when this bill is set for a hearing or a floor vote (free account).",
     links: [{ label: "Official bill page", href: officialUrl }, OFFICIAL.billAlerts],
     helpId: "involve.following",
   };
@@ -164,12 +164,12 @@ function followItem(officialUrl: string): ParticipationItem {
 function hearingItem(chamber: Chamber, committee: CommitteeLike | null, upcoming: string | null): ParticipationItem {
   const where = committee ? `the ${CHAMBER[chamber]} ${committee.name} committee` : `a ${CHAMBER[chamber]} committee`;
   const lead = upcoming
-    ? `The official history lists a public hearing on this bill in ${where} on ${formatDay(upcoming)}. Hearing schedules can change, so check the official notice for the time and place.`
-    : `Committees hear testimony at public hearings. A hearing is announced in an official notice before it happens; nothing in this record lists an upcoming hearing for this bill.`;
+    ? `The official history lists a hearing in ${where} on ${formatDay(upcoming)}. Check the notice for the time and place.`
+    : `Committees take public testimony at hearings; nothing in this record lists an upcoming hearing for this bill.`;
   const how =
     chamber === "house"
-      ? " To testify at a House hearing, register as a witness at the kiosks in the Capitol Extension when you arrive. For bills on a House hearing notice you can also send a written comment online."
-      : " To testify at a Senate hearing, check the hearing notice and ask the committee clerk how to register.";
+      ? " At a House hearing, register as a witness at the Capitol Extension kiosks, or comment online."
+      : " For a Senate hearing, ask the committee clerk how to register.";
   return {
     key: "hearing",
     title: upcoming ? "Attend or testify at the listed hearing" : "Testify at a committee hearing",
@@ -186,7 +186,7 @@ function committeeItem(chamber: Chamber, committee: CommitteeLike): Participatio
   return {
     key: "committee",
     title: `Contact the ${committee.name} committee`,
-    body: `The bill was referred to the ${CHAMBER[chamber]} ${committee.name} committee, which decides whether to hold a hearing and whether to send it to the full ${CHAMBER[chamber]}. The committee's official page lists its members and its clerk.`,
+    body: `It decides whether to hear the bill and send it to the full ${CHAMBER[chamber]}. Its page lists members and the clerk.`,
     links: [chamber === "house" ? OFFICIAL.houseCommittees : OFFICIAL.senateCommittees],
     helpId: "involve.committees",
   };
@@ -196,7 +196,7 @@ function rulemakingItem(now: boolean): ParticipationItem {
   return {
     key: "rulemaking",
     title: now ? "Comment on agency rules that carry out the law" : "Comment on agency rules, if it becomes law",
-    body: `Some laws direct a state agency to adopt rules that fill in details. Agencies publish proposed rules in the Texas Register, where each proposal explains how to comment before it is adopted.${now ? " Whether this law calls for rules depends on its text; we don't track agency rulemaking." : ""}`,
+    body: `Some laws have an agency write rules. Proposed rules appear in the Texas Register with how to comment.${now ? " We don't track agency rulemaking." : ""}`,
     links: [OFFICIAL.texasRegister, OFFICIAL.rulemaking],
     helpId: "involve.rulemaking",
   };
@@ -347,7 +347,7 @@ export function participationGuidance(input: ParticipationInput): Participation 
     later.push({
       key: "second-chamber",
       title: `Weigh in when it reaches the ${CHAMBER[other(origin)]}`,
-      body: `If the ${CHAMBER[origin]} passes it, the bill goes to a ${CHAMBER[other(origin)]} committee, with another chance for public hearings and testimony.`,
+      body: `If the ${CHAMBER[origin]} passes it, a ${CHAMBER[other(origin)]} committee can hold hearings too.`,
       links: [other(origin) === "house" ? OFFICIAL.houseMeetings : OFFICIAL.senateMeetings],
       helpId: "involve.hearings",
     });
@@ -357,7 +357,7 @@ export function participationGuidance(input: ParticipationInput): Participation 
 
   let lede: string;
   if (sessionNotStarted) {
-    lede = `This bill was filed before the ${sessionPhrase(input.sessionName)} convenes on ${formatDay(input.sessionStart!)}. Committees can hear it only after the session starts and it is referred to one, so for now you can reach out to legislators and follow it.`;
+    lede = `Filed before the ${sessionPhrase(input.sessionName)} convenes on ${formatDay(input.sessionStart!)}. Until then no committee can hear it.`;
   } else if (upcoming) {
     lede = "The official history lists an upcoming public hearing, the main point where the public can speak on a bill.";
   } else if (committee) {
@@ -383,8 +383,8 @@ export function participationGuidance(input: ParticipationInput): Participation 
       key: "governor",
       title: nowAvailable ? "Share your view with the Governor" : "Share your view with the Governor, if it passes",
       body: nowAvailable
-        ? "The Governor's office accepts opinions on legislation through its official contact form and opinion line. Information you submit may be subject to public disclosure, as the office notes."
-        : "If both chambers pass the same text, the bill goes to the Governor, who can sign it, veto it, or let it become law without a signature. The Governor's office accepts opinions through its official contact page.",
+        ? "The Governor's office takes opinions through its contact form and opinion line. What you send may be made public."
+        : "If both chambers pass the same text, the Governor can sign it, veto it or let it become law unsigned.",
       links: [OFFICIAL.governorContact],
       helpId: "involve.governor",
     };

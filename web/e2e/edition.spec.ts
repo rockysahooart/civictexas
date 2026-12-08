@@ -50,7 +50,7 @@ async function refinement(page: Page, label: string) {
 }
 
 const lede = (page: Page) => page.locator("#your-edition-lede");
-const EMPTY_LEDE = "Choose what applies to you. The bills relevant to you appear as you go.";
+const EMPTY_LEDE = "Choose what applies to you.";
 
 async function ready(page: Page) {
   await expect(chooser(page).getByRole("checkbox").first()).toBeAttached();
@@ -85,8 +85,8 @@ test.describe("first visit", () => {
     // Texas legislation is in the reading area from the start, ready to be explored.
     await expect(page.locator("#for-you-results #texas")).toHaveCount(1);
     // The page's one statement of coverage is under the choices, and nowhere else on the page.
-    await expect(page.locator(".prefs__coverage")).toContainText(/So far we’ve analyzed [\d,]+ of the [\d,]+ bills on this site/);
-    await expect(page.getByText(/analyzed so far|we’ve analyzed \d+ of/)).toHaveCount(1);
+    await expect(page.locator(".prefs__coverage")).toContainText(/[\d,]+ of [\d,]+ bills analyzed so\sfar\./);
+    await expect(page.getByText(/analyzed so\sfar|we’ve analyzed \d+ of/)).toHaveCount(1);
     // Laws taking effect: dates from the official record only; proposals' dates are marked "if passed".
     await expect(page.locator("#taking-effect")).toContainText(/If passed|No new laws are set to take effect soon/);
   });

@@ -17,15 +17,13 @@ import "./globals.css";
 // Font License; no request leaves the site). Inter is the system face: wordmark,
 // headlines, body, navigation, controls, labels, identifiers, dates and figures.
 // Source Serif 4 sets only the Legislature's own words: official captions, the
-// official bill text and passages quoted from it. IBM Plex Mono is used for one thing only: the three core
-// navigation tabs (For you, All bills, Legislature).
+// official bill text and passages quoted from it. IBM Plex Mono is used for one thing only: the five
+// navigation tabs (For you, All bills, Legislature, Calendar, About). Page titles use the reader's own Helvetica.
 const sans = localFont({
   src: [
     { path: "../fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/inter-latin-400-italic.woff2", weight: "400", style: "italic" },
     { path: "../fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-    // SemiBold for one line only: the front page's typed headline (.front-intro__title).
-    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
   ],
   display: "swap",
   variable: "--font-sans-face",

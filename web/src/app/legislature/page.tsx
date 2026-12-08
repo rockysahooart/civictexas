@@ -92,8 +92,7 @@ export default async function LegislaturePage({
         }
         meta={
           <p className="measure">
-            Party and district come from Open States, not the official bill records. If they differ, the official
-            record is right.{" "}
+            Party and district come from Open States, not the official record.{" "}
             <Link href={`${TRANSPARENCY.path}#sources`} className="link">
               About sources
             </Link>

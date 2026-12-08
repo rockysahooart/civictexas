@@ -12,7 +12,7 @@ const TABS = [
   ["Official record", "record"],
 ] as const;
 
-const INK = "rgb(58, 65, 74)"; // --ink, body copy (#3a414a)
+const INK = "rgb(81, 90, 103)"; // --ink, body copy (#515a67)
 
 for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
   test(`section index at ${width}px`, async ({ page }) => {

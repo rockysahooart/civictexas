@@ -29,10 +29,10 @@ describe("typography", () => {
     for (const f of fontFiles) expect(f).toMatch(/^(inter|source-serif-4|ibm-plex-mono)-latin-/);
   });
 
-  it("names no typeface other than Inter and Source Serif 4", () => {
+  it("names no typeface other than Inter, Source Serif 4 and the system Helvetica for page titles", () => {
     for (const { path, text } of sources) {
       // CSS declarations and custom properties that hold a font stack.
-      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|serif|document|nav)):\s*([^;]+);/g)) {
+      for (const m of text.matchAll(/(?:font-family|--font-(?:sans|serif|document|nav|title)):\s*([^;]+);/g)) {
         for (const part of m[1].split(/,(?![^(]*\))/).map((p) => p.trim())) {
           const named = part.replace(/^var\(--font-[\w-]+,\s*"([^"]+)"\)$/, "$1").replace(/^"|"$/g, "");
           if (ALLOWED_FAMILIES.includes(named)) continue;
@@ -62,19 +62,20 @@ describe("typography", () => {
     }
   });
 
-  // Two weights: regular (400) for reading, medium (500) for titles, labels and emphasis, both tokens. One exception,
-  // the owner's: the front page's typed headline in SemiBold (600), through its own token and nowhere else.
-  it("uses weights 400 and 500 only, through the weight tokens, and 600 only for the front page headline", () => {
+  // Two weights: regular (400) for reading, medium (500) for labels and emphasis, both tokens. One exception, the
+  // owner's: page titles in Helvetica Bold (700), through their own token, on the display role and nowhere else.
+  it("uses weights 400 and 500 only, through the weight tokens, and 700 only for page titles", () => {
     const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
     expect(css).toContain("--font-weight-regular: 400;");
     expect(css).toContain("--font-weight-medium: 500;");
-    expect(css).toContain("--font-weight-headline: 600;");
-    expect([...css.matchAll(/var\(--font-weight-headline\)/g)]).toHaveLength(1);
-    expect(css).toMatch(/\.front-intro__title \{[^}]*font-weight: var\(--font-weight-headline\)/);
+    expect(css).toContain("--font-weight-title: 700;");
+    expect([...css.matchAll(/var\(--font-weight-title\)/g)]).toHaveLength(1);
+    expect(css).toMatch(/\.type-display,\s*\.type-title \{[^}]*font-family: var\(--font-title\);[^}]*font-weight: var\(--font-weight-title\)/);
+    expect([...css.matchAll(/var\(--font-title\)/g)]).toHaveLength(1);
     for (const { path, text } of sources) {
       if (path.endsWith("opengraph-image.tsx")) continue; // a generated PNG, not interface text
       expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|semibold|bold|extrabold|black)\b/);
-      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|headline)\)$/);
+      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|title)\)$/);
       for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect([400, 500], path).toContain(Number(m[1]));
     }
   });

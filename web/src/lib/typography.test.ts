@@ -62,15 +62,19 @@ describe("typography", () => {
     }
   });
 
-  // Two weights: regular (400) for reading, medium (500) for titles, labels and emphasis, both tokens.
-  it("uses weights 400 and 500 only, through the weight tokens", () => {
+  // Two weights: regular (400) for reading, medium (500) for titles, labels and emphasis, both tokens. One exception,
+  // the owner's: the front page's typed headline in SemiBold (600), through its own token and nowhere else.
+  it("uses weights 400 and 500 only, through the weight tokens, and 600 only for the front page headline", () => {
     const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
     expect(css).toContain("--font-weight-regular: 400;");
     expect(css).toContain("--font-weight-medium: 500;");
+    expect(css).toContain("--font-weight-headline: 600;");
+    expect([...css.matchAll(/var\(--font-weight-headline\)/g)]).toHaveLength(1);
+    expect(css).toMatch(/\.front-intro__title \{[^}]*font-weight: var\(--font-weight-headline\)/);
     for (const { path, text } of sources) {
       if (path.endsWith("opengraph-image.tsx")) continue; // a generated PNG, not interface text
       expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|semibold|bold|extrabold|black)\b/);
-      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium)\)$/);
+      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|headline)\)$/);
       for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect([400, 500], path).toContain(Number(m[1]));
     }
   });

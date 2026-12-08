@@ -4,7 +4,7 @@
 
 ### A02 at a glance
 
-- **Palette (Editorial Cobalt, December 2026):** paper `#FAFAF8`, light blue `#E6EDF9` (folder band, selected fills), cobalt `#254FA0` (navigation, links, focus, selection), primary text `#242E3B`, secondary text `#505D70`. See [Color](#color). Links in running text are cobalt, underlined; links that are the item in a list of bills are ink until hover or focus (see [Links](#links-december-2026)).
+- **Palette (Editorial Cobalt, December 2026):** paper `#FAFAF8`, light blue `#E6EDF9` (folder band, selected fills), cobalt `#254FA0` (navigation, links, focus, selection), text in one cool grey family at one saturation: titles and headers `#16191D`, body copy `#3A414A` (dark grey, not black), secondary text `#535C6A`; strong rules and control outlines `#242E3B`. See [Color](#color). Links in running text are cobalt, underlined; links that are the item in a list of bills are ink until hover or focus (see [Links](#links-december-2026)).
 - **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. The TexCivic mark (`LogoMark`, 28px tall, in ink: a T whose bar springs into a capitol arch over three columns, closed by a C; also the favicon, `app/icon.svg`), the wordmark (Inter Medium 24); on wide screens the freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
 - **Folders (primary navigation, `config/folders.ts`):** folder tabs on the light-blue band from 768px: For you, All bills, Legislature (no letters), set in IBM Plex Mono 16, the only place that face is used. Chrome-like shape: rounded upper corners (10px); closed tabs a shade deeper than the band, label in secondary text; the open tab is the page's own paper and runs into the page through concave curves at its feet, its label cobalt. No border, shadow, gradient or icon. Below 768px a manila folder bar (the current page's name + "Menu") opens the same list, with Sources and transparency and About. Tabs are 44px tall.
 - **Page title (`PageHeader`):** the headline and a 16px lede up to 45rem, 12px apart. No kicker by default: the folder tab already says where you are, so a kicker only repeated the title.
@@ -32,8 +32,12 @@ Tokens live in [`web/src/app/globals.css`](../web/src/app/globals.css). Componen
 | Paper | `#FAFAF8` | Page background and the open folder tab (`--paper`) |
 | Light blue | `#E6EDF9` | Folder band, chosen options, selected rows, text selection (`--light-blue`, `--folder`, `--select-soft`). 1.13:1 against paper, so it is never the only sign of a state |
 | Cobalt | `#254FA0` | Navigation, links, focus ring, primary buttons, checkboxes and selected controls (`--cobalt`, `--link`, `--focus`, `--select`). 7.4:1 on paper, 6.6:1 on light blue; white on cobalt 7.8:1. Hover deepens to `#1B3B7A` (10.3:1) |
-| Primary text | `#242E3B` | Text and strong rules (`--ink`). 13.1:1 on paper, 11.7:1 on light blue |
-| Secondary text | `#505D70` | Metadata, closed tabs, secondary lines (`--ink-muted`). 6.4:1 on paper, 5.7:1 on light blue, 5.1:1 on a closed tab |
+| Heading text | `#16191D` | Titles and headers: h1–h6, the display and heading type roles, anything at the 24 or 60 size (`--ink-heading`). 16.9:1 on paper |
+| Body text | `#3A414A` | Body copy, dark grey rather than black (`--ink`). 9.9:1 on paper, 8.8:1 on light blue |
+| Secondary text | `#535C6A` | Metadata, closed tabs, secondary lines (`--ink-muted`). 6.5:1 on paper, 5.7:1 on light blue |
+| Strong rules | `#242E3B` | Section rules and control outlines (`--rule-strong`, `--control-border`). 13.1:1 on paper |
+
+The three text inks (December 8, 2026) share one hue (215°) and one saturation (12%) and differ only in lightness, so titles, reading text and metadata are set apart by how dark they are. Headings take `--ink-heading` in the base layer, so a link's cobalt, a status colour or a muted label inside a heading still wins; `.toc-link` inherits the colour of what it sits in. `e2e/typography.spec.ts` checks every page: the `h1` is near-black, no heading is in the body grey, and no paragraph is in the heading ink.
 | Administrative red | kept | Help Mode margin rule, stopped-status stamps |
 | Institutional green | kept | Enacted stamps |
 
@@ -70,7 +74,7 @@ Official PDFs keep their own typography (they are shown in the browser's PDF vie
 
 Below 768px the display role steps down to 40px so a title's longest word ("Legislature") fits a 320px screen; it is the same role and token, and from 768px up the scale is exactly 60 / 24 / 16.
 
-**Weights** are tokens too: `--font-weight-regular` (400) for reading and headlines, `--font-weight-medium` (500) for page titles, labels, identifiers and the few places emphasis carries meaning. No 600 or 700; Inter is loaded at 400 and 500 only, Source Serif 4 and IBM Plex Mono at 400 only (the open folder tab is marked by its shape and cobalt, not weight).
+**Weights** are tokens too: `--font-weight-regular` (400) for reading and headlines, `--font-weight-medium` (500) for page titles, labels, identifiers and the few places emphasis carries meaning. One exception, the owner's (December 8, 2026): the front page's typed headline is set in Inter SemiBold (`--font-weight-headline`, 600), and Inter 600 is loaded for it alone; tests allow that token only on `.front-intro__title`. No other 600 or 700; Inter is otherwise used at 400 and 500, Source Serif 4 and IBM Plex Mono at 400 only (the open folder tab is marked by its shape and cobalt, not weight).
 
 **Hierarchy** comes from the contrast between 60, 24 and 16 and from composition, not more styles: one 60px title per page and nothing else at 60; 24px section headings (medium) and every bill card's headline (regular), told apart by weight and place; column spans and position (the featured story across both columns of stories, every other story in one); proximity and negative space (the spacing scale in "Negative space"); and colour (secondary ink for metadata and supporting text). Bold is never a substitute for a level. Headlines use `text-wrap: balance`; long words break rather than overflow at 200% text. Chart marks drawn in SVG viewBox units (seat numbers) and the generated social image are graphics, not text styles.
 

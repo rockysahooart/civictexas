@@ -4,7 +4,7 @@
 
 ### A02 at a glance
 
-- **Palette (Editorial Cobalt, December 2026):** paper `#FAFAF8`, light blue `#E6EDF9` (folder band, selected fills), cobalt `#254FA0` (navigation, links, focus, selection), primary text `#242E3B`, secondary text `#505D70`. See [Color](#color). Links are cobalt, underlined.
+- **Palette (Editorial Cobalt, December 2026):** paper `#FAFAF8`, light blue `#E6EDF9` (folder band, selected fills), cobalt `#254FA0` (navigation, links, focus, selection), primary text `#242E3B`, secondary text `#505D70`. See [Color](#color). Links in running text are cobalt, underlined; links that are the item in a list of bills are ink until hover or focus (see [Links](#links-december-2026)).
 - **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. A 12px red square, the wordmark (Inter SemiBold 24) and an "Independent · Nonpartisan" capital label; on wide screens the freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
 - **Folders (primary navigation, `config/folders.ts`):** folder tabs on the light-blue band from 768px: For you, All bills, Legislature (no letters), set in IBM Plex Mono 16, the only place that face is used. Chrome-like shape: rounded upper corners (10px); closed tabs a shade deeper than the band, label in secondary text; the open tab is the page's own paper and runs into the page through concave curves at its feet, its label cobalt and semibold. No border, shadow, gradient or icon. Below 768px a manila folder bar (the current page's name + "Menu") opens the same list, with Sources and transparency and About. Tabs are 44px tall.
 - **Page title (`PageHeader`):** the headline and a 16px lede up to 45rem, 12px apart. No kicker by default: the folder tab already says where you are, so a kicker only repeated the title.
@@ -378,22 +378,43 @@ One grid, stated once in `globals.css`, in the anatomy most grid guides describe
 
 ### Negative space (December 2026)
 
-Space is the structure; there are no rules, boxes or fills between stories. From 1024 up, one scale of whole baseline units, each step further apart than the last, so space alone says what belongs together (phones keep their spacing):
+From 1024 up, one scale of whole baseline units, each step further apart than the last, so space alone says what belongs together (phones keep their spacing):
 
 | Step | Space | Token |
 | --- | --- | --- |
-| Lines of one story: its explanation, why it is here, its status, Details | 8px | `--space-line` |
+| Lines within one section of a card (the record's lines, a group list) | 8px | `--space-line` |
 | A headline to its text | 12px | `--space-headline` |
-| A section's heading to its stories | 32px | `--space-heading` |
-| Story to story, in a row or a column | 40px (48px from 1920) | `--e-gap` |
+| A section's heading to its story cards | 24px | `--space-heading` |
+| Card to card, across and down: the grid's gutter | 32px (40px from 1920, 48px from 2560) | `--e-gap` = `--grid-gap` |
 | Section to section, and the For you module to what follows | 72px (96px from 1920) | `--space-group` |
 
-- Every column of stories uses the page gutter (`--grid-gap`), and every story spans whole columns of the same width: briefs, the rail, "New bills for you" and "By topic" all take the same span at a given width.
-- Stories in a row share their headlines' top line. The rail beside the featured story shares its first baseline (`align-items: baseline`), so the 40px and 24px headlines read as one line across the page.
-- The featured story is one unit over its span: its headline across the span, its text in reading-width columns under it, ending on the same column line (1600–1919: one column of 4, leaving the fifth as deliberate space).
-- On desktop, Details keeps a 24px target, so it sits with its status line instead of floating below it. Phones keep the 44px target.
+- The featured story is one unit over its span: its headline across the span, its text in reading-width columns under it (1600–1919: one column of 4, leaving the fifth as deliberate space).
+- On desktop, Details keeps a 24px target, so it sits beside Read bill instead of floating below. Phones keep the 44px target.
 - The sidebar's 2px rule and the reading area's first section rule start on the same line, and their headings share a baseline.
-- `e2e/wide-layout.spec.ts` checks the order of the scale, that each step is a whole baseline unit, and the shared baseline at 1440–3440.
+- `e2e/wide-layout.spec.ts` checks the order of the scale, that each step is a whole baseline unit and that the gutter is the same across and down, at 1440–3440.
+
+### Story cards (December 2026)
+
+From 1024 up, every story in the reading area (featured, briefs, the rail, "New bills for you", "Since your last visit") and every "By topic" theme is set on a card: the grid made visible, not a container added to it. Phones and tablets keep the open list.
+
+- **Surface:** `--card` (white, `--surface`) on the paper `#FAFAF8`: a shade lighter, like a sheet laid on the page. No borders, shadows, gradients or accent bars; 3px corners (`--radius-lg`).
+- **On the grid:** a card is exactly the width of its columns, so its edges are column lines and the channels of paper between cards are the gutter, the same across and down. Cards in a row share a height, with their facts and actions on one line at the foot. From 1600 the rail's first card starts level with the featured card.
+- **Padding:** the same on every card (24px, 32px from 1920), so text starts the same distance inside every column line. The featured card's text columns are a gutter plus both paddings apart, so they line up with the text of the cards under it.
+- **Anatomy:** five sections, 16px apart (`--card-section`); lines within a section 8px, a headline 12px over its text.
+  1. **Headline**: 40px on the featured card, 24px otherwise, regular weight, ink; cobalt and underlined on hover and focus.
+  2. **Summary**: the plain-language explanation at 16px (featured and standard cards; compact cards go without, and phones keep briefs to a headline and one explanation).
+  3. **Relevance**: what it means for you (when the reader chose something), or who it is relevant to, one group a line with wrapped lines indented under their first, never run together with semicolons, then "And N more groups, under More details". Set on a tint (`--surface-sunken`, 12/16px padding, 2px corners): the one tonal change inside the card, for the part about the reader.
+  4. **Legislative record**: at 14px in secondary ink, the bill's number (semibold, ink) and standing, then each date on its own line (the latest official action; when it would take effect or go to voters, if passed), then the official record on Texas Legislature Online as a tertiary link. Phones keep the record on one line run together with dots, and the official record under More details.
+  5. **Actions**: **Read bill** (the bill's page), a solid cobalt button 40px tall with 2px corners, the only filled thing on the card; then **More details**, a text button in ink with its chevron (every group and what it would mean, and the official title). Opened, its contents run the card's measure under both. The bill's number is a fact, not a link; the headline is the only other link to the bill's page. Phones keep Read bill as a cobalt text link, with 44px targets.
+- **Formats:** featured (the headline across the card; the summary in the first column, relevance, record and actions in the next; at 1600–1919 one column; from 2800 summary, relevance and record-with-actions in three), standard (one column, the record and actions at the foot, level across the row) and compact (the rail: headline, relevance, record and actions). They differ in span, headline size and whether there is a summary, never in surface, padding or the actions.
+- `e2e/wide-layout.spec.ts` checks every card's edges against the column lines, the shared padding, the surface and that there are no borders or shadows, at 1024–3440. `e2e/actions.spec.ts` checks the actions, the tint and the phone fallback.
+
+### Links (December 2026)
+
+- **In running text** (`.link`): cobalt and underlined, for discoverability.
+- **As the item in a list of bills** (`.toc-link`): "By topic", the calendar's bills, laws taking effect, bills awaiting analysis and possibly related bills read like a newspaper's table of contents. Primary ink at rest; cobalt and underlined on hover and keyboard focus. Where there is no hover (touch screens), a faint cobalt underline stays so they still read as links. Headlines in a list are 12px apart (`.toc`), so each is its own target. Category headings are semibold over the regular-weight links, and bill counts stay in secondary ink.
+- **Story headlines** (`.story__link`) are ink, and cobalt and underlined on hover and focus.
+- No buttons, arrows, icons or borders on individual links.
 
 ### Development grid overlay
 

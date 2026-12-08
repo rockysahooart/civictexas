@@ -15,7 +15,10 @@ import { Story, StoryGrid, billHref } from "./story";
 export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
   const stories = publicStories(bills, 8);
   const [lead, ...rest] = stories;
-  const item = (b: EligibleBill) => ({ key: `${b.session_id}-${b.identifier}`, node: <Story bill={b} size="brief" /> });
+  const item = (size: "brief" | "compact") => (b: EligibleBill) => ({
+    key: `${b.session_id}-${b.identifier}`,
+    node: <Story bill={b} size={size} />,
+  });
   const themes = themesOf(bills.filter((b) => standingOf(b) !== "stopped")).filter((t) => t.total > 0);
   if (!lead) return null;
   return (
@@ -29,7 +32,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
         </p>
       </div>
       {/* The featured story, briefs under it and a rail beside (StoryGrid). */}
-      <StoryGrid lead={<Story bill={lead} size="lead" />} briefs={rest.slice(0, 4).map(item)} rail={rest.slice(4).map(item)} />
+      <StoryGrid lead={<Story bill={lead} size="lead" />} briefs={rest.slice(0, 4).map(item("brief"))} rail={rest.slice(4).map(item("compact"))} />
 
       <div className="space-y-6">
         <h3 className="type-section">By topic</h3>
@@ -42,10 +45,10 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
                   · {t.total} {t.total === 1 ? "bill" : "bills"}
                 </span>
               </h4>
-              <ul className="space-y-2">
+              <ul className="toc">
                 {t.matches.slice(0, 3).map((m) => (
                   <li key={`${m.bill.session_id}-${m.bill.identifier}`}>
-                    <Link href={billHref(m.bill)} className="link">
+                    <Link href={billHref(m.bill)} className="toc-link">
                       <KeepTogether text={m.bill.analysis.headline} />
                     </Link>
                   </li>
@@ -120,7 +123,7 @@ export function TakingEffectSection({
               <li key={`${l.session_id}-${l.identifier}`} className="grid gap-x-6 sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[var(--span-2)_minmax(0,1fr)] lg:gap-x-[var(--grid-gap)]">
                 <span className="font-semibold tabular-nums">{formatDate(l.date)}</span>
                 <span>
-                  <Link href={billHref(l)} className="link font-semibold">
+                  <Link href={billHref(l)} className="toc-link font-semibold">
                     {l.identifier}
                   </Link>{" "}
                   takes effect: <span className="type-official">{l.caption}</span>

@@ -134,6 +134,8 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
         const chars: number[] = [];
         for (const el of main.querySelectorAll(".measure, .type-lede, h1")) {
           if (!shown(el)) continue;
+          // Inside a story card or a By topic card the card's edges are the column lines; its text is padded in.
+          if (el.closest(".edition__lead > .story, .edition__brief > .story, .story-columns .story, .theme")) continue;
           const max = parseFloat(getComputedStyle(el).maxWidth);
           const b = el.getBoundingClientRect();
           if (!max || Math.abs(b.width - max) > 1) continue;
@@ -152,43 +154,79 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
 }
 
 // Negative space as structure (docs/design-system.md "Negative space"): from desktop up, each step of the spacing
-// scale is further apart than the last, in whole 4px baseline units, so space alone says what belongs together; and
-// the rail beside the featured story shares its first baseline.
+// scale is further apart than the last, in whole 4px baseline units, so space alone says what belongs together. The
+// space between story cards is the grid's own gutter, the same across and down.
 for (const width of [1440, 1920, 2560, 3440]) {
-  test(`negative space at ${width}px: story lines < heading to stories < story to story < section to section`, async ({ page }) => {
+  test(`negative space at ${width}px: story lines < heading to stories < story to story (the gutter) < section to section`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/");
     await expect(page.locator("#your-life .edition__lead")).toBeVisible();
     const s = await page.evaluate(() => {
-      const px = (el: Element | null, prop: "rowGap" | "marginTop") => parseFloat(getComputedStyle(el!)[prop]);
-      const brief = document.querySelector("#your-life .edition__briefs .story__body")!;
+      const px = (el: Element | null, prop: "rowGap" | "columnGap" | "marginTop") => parseFloat(getComputedStyle(el!)[prop]);
+      const record = document.querySelector("#your-life .edition__briefs .story__record")!;
       return {
-        line: px(brief.children[1], "marginTop"),
+        line: px(record.children[1], "marginTop"),
         heading: px(document.querySelector("#your-life"), "rowGap"),
         story: px(document.querySelector("#your-life .edition__briefs"), "rowGap"),
+        across: px(document.querySelector("#your-life .edition__stories"), "columnGap"),
         group: px(document.querySelector(".explore__results"), "rowGap"),
       };
     });
     expect(s.line).toBeLessThan(s.heading);
     expect(s.heading).toBeLessThan(s.story);
+    expect(s.story).toBe(s.across);
     expect(s.story).toBeLessThan(s.group);
     for (const v of Object.values(s)) expect(v % 4, JSON.stringify(s)).toBe(0);
+  });
+}
 
-    // From 1600 the rail sits beside the featured story: their first lines share a baseline.
-    if (width >= 1600) {
-      const [lead, rail] = await page.evaluate(() =>
-        ["#your-life .edition__lead h3", "#your-life .edition__rail h3"].map((sel) => {
-          const h = document.querySelector(sel)!;
-          const probe = document.createElement("span");
-          probe.style.cssText = "display:inline-block;width:0;height:0";
-          h.querySelector("a")!.prepend(probe);
-          const y = probe.getBoundingClientRect().bottom;
-          probe.remove();
-          return y;
+// Story cards are the grid made visible: every card's edges are column lines of the reading area, every card has
+// the same padding, and from 1600 the rail's first card starts level with the featured card.
+for (const width of [1024, 1440, 1600, 1920, 2560, 3440]) {
+  test(`story cards on the column lines at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
+    await page.goto("/");
+    await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+    const r = await page.evaluate((w) => {
+      const results = document.querySelector(".explore__results")!.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(document.querySelector("#your-life .edition__stories")!).columnGap);
+      const n = w >= 1920 ? 9 : 8;
+      const col = (results.width - (n - 1) * gap) / n;
+      const cards = [...document.querySelectorAll("#your-life .edition__lead > .story, #your-life .edition__brief > .story")];
+      return {
+        cards: cards.map((c) => {
+          const b = c.getBoundingClientRect();
+          const cs = getComputedStyle(c);
+          return {
+            start: (b.left - results.left) / (col + gap),
+            span: (b.width + gap) / (col + gap),
+            pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft],
+            surface: cs.backgroundColor,
+            shadow: cs.boxShadow,
+            border: cs.borderTopWidth,
+            radius: parseFloat(cs.borderTopLeftRadius),
+          };
         }),
-      );
-      expect(Math.abs(lead - rail)).toBeLessThanOrEqual(1);
+        page: getComputedStyle(document.body).backgroundColor,
+        lead: document.querySelector("#your-life .edition__lead > .story")!.getBoundingClientRect().top,
+        rail: document.querySelector("#your-life .edition__rail .story")?.getBoundingClientRect().top ?? null,
+      };
+    }, width);
+    expect(r.cards.length).toBeGreaterThan(3);
+    const pad = r.cards[0].pad;
+    for (const c of r.cards) {
+      const tol = 1 / 40; // under a pixel, in columns
+      expect(Math.abs(c.start - Math.round(c.start)), JSON.stringify(c)).toBeLessThan(tol);
+      expect(Math.abs(c.span - Math.round(c.span)), JSON.stringify(c)).toBeLessThan(tol);
+      expect(c.pad).toEqual(pad);
+      expect(c.surface).not.toBe(r.page);
+      expect(c.shadow).toBe("none");
+      expect(c.border).toBe("0px");
+      expect(c.radius).toBeGreaterThanOrEqual(2);
+      expect(c.radius).toBeLessThanOrEqual(4);
     }
+    if (width >= 1600) expect(Math.abs(r.lead - r.rail!)).toBeLessThanOrEqual(1);
   });
 }

@@ -442,6 +442,30 @@
     text-decoration-thickness: 2px;
   }
 
+  /* Links that are the item itself, in a list of bills read like a newspaper's table of contents (By topic, the
+     calendar, laws taking effect, bills awaiting analysis): primary ink at rest, cobalt and underlined on hover and
+     keyboard focus. Where there is no hover (touch screens), a faint cobalt underline stays, so they still read as
+     links. Links inside running text keep .link. */
+  .toc-link {
+    color: var(--ink);
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .toc-link:hover,
+  .toc-link:focus-visible {
+    color: var(--link);
+    text-decoration-line: underline;
+  }
+  @media (hover: none) {
+    .toc-link {
+      text-decoration-line: underline;
+      text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent);
+    }
+  }
+  /* One headline after another: 12px apart, the space under a headline, so each is its own target. */
+  .toc > li + li { margin-top: 0.75rem; }
+
   /*
    * Type roles. Each uses one of the four sizes with its line height and tracking; weight is 400 or 600.
    *   40 display: .type-display, .type-title, .type-identifier, .type-figure (one per page)
@@ -951,6 +975,7 @@ body { container: page / inline-size; }
 }
 .story__link:hover,
 .story__link:focus-visible {
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.12em;
@@ -1313,13 +1338,13 @@ body { container: page / inline-size; }
    further apart than the last, so space alone says what belongs together:
      8px   lines of one story: its explanation, why it is here, its status, Details (--space-line)
      12px  a headline to its text (--space-headline)
-     32px  a section's heading to its stories (--space-heading)
-     40px  story to story, in a row or a column (--e-gap; 48px from 1920)
+     24px  a section's heading to its stories (--space-heading)
+     32px  story to story, in a row or a column: the grid's gutter (--e-gap = --grid-gap; 40px from 1920, 48px from 2560)
      72px  section to section, and the For you module to what follows (--space-group; 96px from 1920)
    Stories in a row share their headlines' top line; a rail beside the featured story shares its first baseline, so
    the columns read as one page. Details keeps a 24px target here, so it sits with its status line instead of
    floating below it; phones keep the 44px target. */
-:root { --space-headline: 0.75rem; --space-heading: 2rem; }
+:root { --space-headline: 0.75rem; --space-heading: 1.5rem; }
 @media (min-width: 64rem) {
   .story > *,
   .story__body > * { margin-block: 0; }
@@ -1331,9 +1356,135 @@ body { container: page / inline-size; }
   .edition__note { margin-top: calc(var(--space-line) - var(--space-heading)); }
   .explore__results { row-gap: var(--space-group); }
   .doc-flow--edition > * + * { margin-top: var(--space-group); }
-  .edition__stories { align-items: baseline; }
 }
 @media (min-width: 120rem) { :root { --space-group: 6rem; } }
+
+/* A story's sections at every width. Phones keep the open list they had: the record on one line run together with
+   dots, "Read bill" as a cobalt text link with "More details" beside it, and the official record under More details.
+   "Read bill" floats so More details sits on its line and, when opened, its contents run the full measure below both. */
+.story__body > * + *,
+.story__foot > * + * { margin-top: 0.75rem; }
+.story__label { font-weight: 600; }
+/* Who it is relevant to: one group a line, wrapped lines indented under their first, so each group reads as one. */
+.story__who li { padding-left: 1rem; text-indent: -1rem; }
+.story__source { display: none; }
+.story__actions { display: flow-root; }
+.story__read {
+  float: left;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: 1.5rem;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.story__read:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
+.story__more > summary { vertical-align: top; }
+.story__details { clear: left; padding-top: 0.25rem; padding-bottom: 0.5rem; }
+
+/* Stories as editorial cards, from desktop up.
+
+   The sheet. Each story is set on a card a shade lighter than the page (--card, white on #FAFAF8), the width of its
+   columns exactly: a card's edges are the column lines of the 12-column grid, and the channels of page between cards
+   are the grid's own gutters, the same across and down (--grid-gap: 32px, 40px from 1920, 48px from 2560). No
+   borders, shadows or bars; 3px corners. Every card has the same padding (24px, 32px from 1920). Cards in a row share
+   a height, with their record and actions at the foot, on one line across the row.
+
+   Inside, five sections, 16px apart (lines within a section 8px, a headline 12px over its text):
+     headline     24px (40px on the featured card), regular weight, ink
+     summary      16px reading text: the featured and standard cards; compact cards in the rail go without
+     relevance    why it is here, or who it is relevant to, on a tint (--surface-sunken) with 12/16px of padding:
+                  the one tonal change inside the card, for the part that is about the reader
+     record       the bill's number and standing, then each date on its own line, at 14px in secondary ink, and the
+                  official record on Texas Legislature Online as a tertiary link
+     actions      "Read bill": a solid cobalt button, the only filled thing on the card. "More details": a text button
+                  in ink with its chevron, cobalt on hover. Both 40px tall, on one line.
+   Featured: the headline across the card, the summary in the first column and the rest in the next (gaps of a gutter
+   plus both paddings, so its columns line up with the text of the cards under it). Standard: one column, the foot at
+   the bottom. Compact: the headline, relevance and foot. */
+:root { --card: var(--surface); --card-pad: 1.5rem; --card-section: 1rem; }
+@media (min-width: 120rem) { :root { --card-pad: 2rem; } }
+@media (max-width: 63.99rem) { .story__deck--card { display: none; } }
+@media (min-width: 64rem) {
+  .edition__stories { --e-gap: var(--grid-gap); align-items: start; }
+  .story-columns { row-gap: var(--grid-gap); }
+  .edition__lead > .story,
+  .edition__brief > .story,
+  .story-columns > li > .story {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: var(--card-pad);
+  }
+  .edition__briefs,
+  .edition__rail > ul { align-items: stretch; }
+  .edition__brief,
+  .story-columns > li { display: flex; }
+  .edition__brief > .story,
+  .story-columns > li > .story { flex: 1; display: flex; flex-direction: column; }
+  .edition__brief > .story > .story__body,
+  .story-columns > li > .story > .story__body { flex: 1; display: flex; flex-direction: column; }
+
+  /* Sections 16px apart; lines within one 8px. */
+  .story > .story__body,
+  .story__body > * + *,
+  .story__foot > * + * { margin-top: var(--card-section); }
+  .story__record > * + * { margin-top: var(--space-line); }
+  .edition__brief .story__foot,
+  .story-columns .story__foot { margin-top: auto; padding-top: var(--card-section); }
+
+  .story__relevance {
+    background: var(--surface-sunken);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+  }
+  .story__who > * + * { margin-top: var(--space-line); }
+
+  /* The record: each fact its own line. */
+  .story__status .story__fact { display: block; }
+  .story__status .story__fact > .story__sep { display: none; }
+  .story__source { display: block; }
+  .story__source--details { display: none; }
+  .story__tertiary {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .story__tertiary:hover { color: var(--link-hover); }
+
+  /* Actions: one filled button, one text button. */
+  .story__read {
+    min-height: 2.5rem;
+    margin-right: 1.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--select);
+    color: var(--ink-inverse);
+    text-decoration: none;
+  }
+  .story__read:hover { background: var(--cobalt-deep); color: var(--ink-inverse); }
+  .story .story__more > summary {
+    min-height: 2.5rem;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .story .story__more > summary:hover { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; }
+  .story__details { padding-top: var(--card-section); }
+
+  .edition__lead > .story:has(> .story__deck) { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
+}
+/* Where the featured card sets its text in columns, the columns' tops are level: no section margin over the second. */
+@media (min-width: 80rem) and (max-width: 99.99rem), (min-width: 120rem) {
+  .edition__lead > .story:has(> .story__deck) > .story__body { margin-top: 0; }
+}
+@media (min-width: 175rem) {
+  .edition__lead > .story:has(> .story__deck) > .story__body { column-gap: calc(var(--grid-gap) + 2 * var(--card-pad)); }
+  .edition__lead > .story:has(> .story__deck) > .story__body > * + * { margin-top: 0; }
+}
 
 /* Briefs elsewhere in the reading area (new bills for you, since your last visit): two to a row of 4 columns each,
    three of 3 from 1920. */
@@ -1350,7 +1501,13 @@ body { container: page / inline-size; }
 }
 @media (min-width: 64rem) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 120rem) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.theme > * + * { margin-top: 0.5rem; }
+/* From desktop up, each theme is on the same sheet as the stories, a card the width of its columns, its headlines a
+   table of contents. */
+@media (min-width: 64rem) {
+  .themes { row-gap: var(--grid-gap); }
+  .theme { background: var(--card); border-radius: var(--radius-lg); padding: var(--card-pad); }
+}
+.theme > * + * { margin-top: 0.75rem; }
 
 /* Dates ahead: a date column and what happens then. */
 .dates { display: grid; row-gap: 1.25rem; }

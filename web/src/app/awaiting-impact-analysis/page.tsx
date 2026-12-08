@@ -166,7 +166,7 @@ export default async function AwaitingPage() {
                   key={`${b.session_id}-${b.identifier}`}
                   className="grid gap-x-[var(--grid-gap)] gap-y-1 border-b border-rule py-3 md:grid-cols-[minmax(7rem,9rem)_minmax(0,1fr)_minmax(10rem,14rem)]"
                 >
-                  <Link href={`/bills/${b.session_id}/${billSlug(b.bill_type, b.bill_number)}`} className="type-bill-number link">
+                  <Link href={`/bills/${b.session_id}/${billSlug(b.bill_type, b.bill_number)}`} className="type-bill-number toc-link">
                     {b.identifier}
                     <span className="sr-only">, {b.session_id} session</span>
                   </Link>

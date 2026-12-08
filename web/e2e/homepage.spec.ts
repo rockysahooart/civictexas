@@ -33,7 +33,7 @@ test("hierarchy: a story leads with what could change, then who, then status and
       headline: y("h3"),
       who: y(".story__who, .why-for-you"),
       status: y(".story__status"),
-      // The official title and Texas Legislature Online link are under "Details".
+      // The official title is under "More details".
       source: y("details.disclosure"),
     };
   });

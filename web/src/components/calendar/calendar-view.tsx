@@ -155,7 +155,7 @@ function Bills({ bills }: { bills: CalendarEvent["bills"] }) {
     <ul className="cal-bills">
       {bills.map((b) => (
         <li key={b.key}>
-          <Link href={b.href} className="link font-semibold whitespace-nowrap">
+          <Link href={b.href} className="toc-link font-semibold whitespace-nowrap">
             {b.identifier}
           </Link>{" "}
           <span className="type-official">{b.caption}</span>

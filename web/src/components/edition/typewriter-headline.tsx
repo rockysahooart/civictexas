@@ -77,6 +77,11 @@ export function TypewriterHeadline({
   }, [lengths, paused]);
 
   const line = lines[state.phrase] ?? [];
+  // The cursor is kept on the line of the character before it: alone at the end of a finished sentence, an empty
+  // inline box may wrap to a line of its own, below the headline. After a space it may start the next line.
+  const typed = line.slice(0, state.shown);
+  const last = typed.at(-1);
+  const glued = last !== undefined && !/\s/.test(last) ? last : null;
   return (
     <>
       <span className="sr-only">{keepLastWordsTogether(phrases[still] ?? "")}</span>
@@ -87,8 +92,11 @@ export function TypewriterHeadline({
           </span>
         ))}
         <span className="typewriter__live">
-          {line.slice(0, state.shown).join("")}
-          <span className="typewriter__cursor" />
+          {(glued ? typed.slice(0, -1) : typed).join("")}
+          <span className="typewriter__caret">
+            {glued}
+            <span className="typewriter__cursor" />
+          </span>
           <span className="typewriter__rest">{line.slice(state.shown).join("")}</span>
         </span>
       </span>

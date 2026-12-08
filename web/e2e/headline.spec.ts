@@ -16,9 +16,17 @@ async function open(page: Page, width: number) {
 
 const live = (page: Page) =>
   page.locator(".typewriter__live").evaluate((el) => ({
-    typed: el.firstChild?.nodeType === 3 ? el.firstChild.textContent ?? "" : "",
+    typed: (el.textContent ?? "").slice(0, (el.textContent ?? "").length - (el.querySelector(".typewriter__rest")?.textContent ?? "").length),
     full: el.textContent ?? "",
     phase: (el.parentElement as HTMLElement).dataset.phase,
+    // The cursor's line, against the headline's box: it never drops below the sentence onto the caption.
+    cursorInside: (() => {
+      const c = el.querySelector(".typewriter__cursor")!.getBoundingClientRect();
+      const b = (el.parentElement as HTMLElement).getBoundingClientRect();
+      // An empty inline box is the font's content height, a little taller than the line, so compare its middle.
+      const middle = (c.top + c.bottom) / 2;
+      return middle > b.top && middle < b.bottom;
+    })(),
   }));
 
 test("one h1, with one stable accessible headline", async ({ page }) => {
@@ -52,6 +60,7 @@ for (const width of [390, 768, 1440, 3440]) {
       expect(SENTENCES).toContain(full);
       // Typed from the left: what shows is always the start of the sentence.
       expect(full.startsWith(norm(s.typed))).toBe(true);
+      expect(s.cursorInside, `cursor at ${t}ms, ${s.phase}`).toBe(true);
       if (s.phase === "holding") held.add(full);
       if (s.phase === "resting") {
         expect(s.typed).toBe("");

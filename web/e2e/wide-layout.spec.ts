@@ -125,7 +125,7 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
         const off: string[] = [];
         const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
         const shown = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== "hidden";
-        for (const el of document.querySelectorAll(".explore__side, .explore__results, .edition__lead, .edition__brief, .cal-event")) {
+        for (const el of document.querySelectorAll(".explore__side, .explore__results, .edition__lead, .edition__brief, .calx__next, .calx__filters, .calx__month, .calx__agenda, .calx__key")) {
           if (!shown(el)) continue;
           const b = el.getBoundingClientRect();
           if (!on(b.left) || !on(b.right)) off.push(`${name(el)} ${Math.round(b.left)}-${Math.round(b.right)}`);

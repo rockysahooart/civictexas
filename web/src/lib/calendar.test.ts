@@ -3,6 +3,14 @@ import {
   addDays,
   byMonth,
   calendarBill,
+  capBills,
+  clockTime,
+  noticeEvents,
+  rulesDeadlineEvents,
+  shortTitle,
+  tierOf,
+  withoutNoticedHearings,
+  type NoticeRow,
   forBills,
   hearingEvents,
   isoFromLong,
@@ -122,5 +130,112 @@ describe("calendar dates", () => {
     expect(weeks[0].slice(0, 6)).toEqual([null, null, null, null, null, "2027-01-01"]); // January 1, 2027 is a Friday
     expect(weeks.flat().filter(Boolean)).toHaveLength(31);
     expect(weeks.every((w) => w.length === 7)).toBe(true);
+  });
+});
+
+describe("rules deadlines", () => {
+  it("count the last session's rules days from a new session's start, as tentative", () => {
+    const events = rulesDeadlineEvents({ id: "90R", name: "90th Legislature, Regular Session", session_type: "regular", start_date: "2027-01-12", end_date: null });
+    const at = (id: string) => events.find((e) => e.id === `90R-rules-${id}`)!;
+    // 2025 check: day 1 was January 14, so day 122 was May 15 and day 139 June 1, as the 2025 deadline calendar dates them.
+    const in2025 = rulesDeadlineEvents({ id: "x", name: "x", session_type: "regular", start_date: "2025-01-14", end_date: null });
+    expect(in2025.find((e) => e.id === "x-rules-house-second")!.date).toBe("2025-05-15");
+    expect(in2025.find((e) => e.id === "x-rules-house-committees")!.date).toBe("2025-05-12");
+    expect(in2025.find((e) => e.id === "x-rules-conference")!.date).toBe("2025-06-01");
+    expect(at("house-second")).toMatchObject({ date: "2027-05-13", certainty: "tentative", kind: "deadline" });
+    expect(at("conference").date).toBe("2027-05-30");
+    expect(at("house-second").sourceUrl).toMatch(/^https:\/\/www\.lrl\.texas\.gov\//);
+  });
+
+  it("stop once a session has recorded its end, and never apply to special sessions", () => {
+    expect(rulesDeadlineEvents({ id: "89R", name: "x", session_type: "regular", start_date: "2025-01-14", end_date: "2025-06-02" })).toEqual([]);
+    expect(rulesDeadlineEvents({ id: "892", name: "x", session_type: "special", start_date: "2025-08-15", end_date: null })).toEqual([]);
+  });
+});
+
+describe("posted notices", () => {
+  const row = (over: Partial<NoticeRow>): NoticeRow => ({
+    id: "tlo-89R-C4502026091510001",
+    source_id: "tlo_committee_notices",
+    kind: "hearing",
+    session_id: "89R",
+    chamber: "house",
+    body: "House Committee on State Affairs",
+    meeting: "Public hearing",
+    starts_on: "2026-09-15",
+    starts_at: "10:00:00",
+    time_note: null,
+    status: "scheduled",
+    status_note: null,
+    location: "JHR 140",
+    chair: "Rep. Ken King",
+    agenda: ["The committee will hear testimony on HB 4."],
+    bills: [{ session_id: "89R", identifier: "HB 4" }],
+    participation: [{ text: "Register as a witness", url: "https://example.test/hwrs" }],
+    documents: [],
+    source_url: "https://capitol.texas.gov/tlodocs/89R/schedules/html/C4502026091510001.HTM",
+    ...over,
+  });
+  const resolve = (session: string, identifier: string) => bill(identifier, session);
+
+  it("become dated, sourced events with their time, place, status and bills", () => {
+    const [e] = noticeEvents([row({})], resolve);
+    expect(e).toMatchObject({
+      date: "2026-09-15",
+      kind: "hearing",
+      certainty: "official",
+      title: "Public hearing: House Committee on State Affairs",
+      time: "10:00 a.m.",
+      location: "JHR 140",
+      sourceUrl: "https://capitol.texas.gov/tlodocs/89R/schedules/html/C4502026091510001.HTM",
+    });
+    expect(e.bills.map((b) => b.key)).toEqual(["89R-HB 4"]);
+    expect(shortTitle(e)).toBe("House State Affairs");
+  });
+
+  it("keep cancellations, and make conditional and tentative Sunset dates say so", () => {
+    expect(noticeEvents([row({ status: "cancelled" })], resolve)[0]).toMatchObject({ status: "cancelled", certainty: "official" });
+    const sunset = noticeEvents(
+      [row({ id: "sunset-2026-12-16", source_id: "tx_sunset", kind: "sunset", body: "Sunset Advisory Commission", meeting: "Continued meeting, only if needed", status: "conditional", bills: [] })],
+      resolve,
+    )[0];
+    expect(sunset).toMatchObject({ certainty: "conditional", title: "Sunset Commission: continued meeting, only if needed" });
+    expect(shortTitle(sunset)).toBe("Continued meeting, only if needed");
+    expect(tierOf(sunset.certainty)).toBe("conditional");
+    expect(noticeEvents([row({ status: "tentative", kind: "sunset" })], resolve)[0].certainty).toBe("tentative");
+    expect(noticeEvents([row({ kind: "effective" })], resolve)).toEqual([]);
+  });
+
+  it("replace a meeting known only from bill histories by its posted notice", () => {
+    const notices = noticeEvents([row({ starts_on: "2025-04-29" })], resolve);
+    const histories = hearingEvents([
+      { date: "2025-04-29", chamber: "house", committee: "State Affairs", meeting: "public hearing", bill: bill("HB 4", "89R") },
+      { date: "2025-04-29", chamber: "senate", committee: null, meeting: "public hearing", bill: bill("HB 4", "89R") },
+      { date: "2025-04-30", chamber: "house", committee: "State Affairs", meeting: "public hearing", bill: bill("HB 4", "89R") },
+    ]);
+    expect(withoutNoticedHearings(histories, notices).map((h) => `${h.date} ${h.id.split("-")[4]}`)).toEqual(["2025-04-29 senate", "2025-04-30 house"]);
+  });
+
+  it("read times in Texas words", () => {
+    expect([clockTime("09:00:00"), clockTime("12:30:00"), clockTime("00:05:00"), clockTime("17:00:00")]).toEqual(["9:00 a.m.", "12:30 p.m.", "12:05 a.m.", "5:00 p.m."]);
+  });
+});
+
+describe("laws from reports", () => {
+  it("count a law reported and synced once, and link the report", () => {
+    const [e] = lawEvents([
+      { date: "2027-01-01", bill: bill("SB 2774", "89R"), sourceUrl: "ftp://ftp.legis.state.tx.us/bills/89R/reports/signedbygov.htm" },
+      { date: "2027-01-01", bill: bill("SB 2774", "89R") },
+    ]);
+    expect(e.bills).toHaveLength(1);
+    expect(e.sourceUrl).toMatch(/signedbygov/);
+  });
+
+  it("send at most so many bills, keeping the total", () => {
+    const many = lawEvents(Array.from({ length: 70 }, (_, i) => ({ date: "2025-09-01", bill: bill(`HB ${i + 1}`, "89R") })));
+    const [capped] = capBills(many, 60);
+    expect(capped.bills).toHaveLength(60);
+    expect(capped.billsTotal).toBe(70);
+    expect(capped.title).toBe("70 new laws take effect");
   });
 });

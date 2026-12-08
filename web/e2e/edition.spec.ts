@@ -59,7 +59,7 @@ async function ready(page: Page) {
 test.describe("first visit", () => {
   test("shows Texas bills at once beside four areas of broad choices, with nothing chosen", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("What bills in the Texas Legislature could mean for you");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/^Explore legislation relevant to your\slife\.$/);
     await expect(page.locator("#texas article").first()).toBeVisible();
     await expect(page.locator("#your-edition-heading")).toHaveText("For you");
     await expect(lede(page)).toHaveText(EMPTY_LEDE);

@@ -106,15 +106,27 @@ export function CalendarView({
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const open = events.find((e) => e.id === hash) ?? null;
   const dialog = useRef<HTMLDialogElement>(null);
+  /* A close event is queued and arrives after the dialog is hidden, by when the address may already name a date again.
+     So the address is cleared as a close begins (Escape's cancel, the Close form's submit), each close begun here is
+     marked, and the close event clears the address only for a close nothing here saw begin. */
+  const closing = useRef(false);
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    if (!open && d.open) {
+      closing.current = true;
+      d.close();
+    }
   }, [open]);
   const show = (id: string) => setHash(id);
-  const closed = () => {
+  const dismiss = () => {
+    closing.current = true;
     if (readHash()) setHash(null);
+  };
+  const closed = () => {
+    if (closing.current) closing.current = false;
+    else if (readHash()) setHash(null);
   };
 
   const total = agenda.length;
@@ -240,7 +252,7 @@ export function CalendarView({
         {sources}
       </div>
 
-      <dialog ref={dialog} className="cal-dialog" aria-labelledby="cal-dialog-title" onClose={closed}>
+      <dialog ref={dialog} className="cal-dialog" aria-labelledby="cal-dialog-title" onCancel={dismiss} onSubmit={dismiss} onClose={closed}>
         {open && <EventDetails event={open} today={today} forYou={personal.get(open.id)} />}
       </dialog>
     </div>

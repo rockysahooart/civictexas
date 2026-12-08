@@ -87,17 +87,19 @@ test("brand name, wordmark, credit and social metadata", async ({ page, request 
 });
 
 // Three sizes on every page (docs/design-system.md#type): display 60, heading 24, body 16 (below 768px the display
-// role is set at 40, so a title's longest word fits a phone). They are rem tokens, so they follow the reader's
+// role is set at 40, so a title's longest word fits a phone; from 1440px at 72). They are rem tokens, so they follow the reader's
 // browser text size: at a 20px root the same sizes appear scaled by 1.25. Two weights: 400 and 500. Chart marks
 // drawn in SVG viewBox units are graphics, not text styles, and are left out.
 const TYPE_SCALE = [60, 24, 16];
+const displayAt = (width: number) => (width < 768 ? 40 : width < 1440 ? 60 : 72);
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
   test(`${path}: text uses only the three sizes and two weights, and scales with the browser text size`, async ({ page }) => {
     for (const root of [16, 20]) {
       await page.goto(path);
       if (root !== 16) await page.evaluate((r) => (document.documentElement.style.fontSize = `${r}px`), root);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
-      const display = `${(60 * root) / 16}px`;
+      const scale = [displayAt(page.viewportSize()!.width), ...TYPE_SCALE.slice(1)];
+      const display = `${(scale[0] * root) / 16}px`;
       const seen = await page.evaluate((display) => {
         const sizes = new Set<string>();
         const weights = new Set<string>();
@@ -115,13 +117,13 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
         }
         return { sizes: [...sizes], weights: [...weights], large };
       }, display);
-      const allowed = TYPE_SCALE.map((px) => `${(px * root) / 16}px`);
+      const allowed = scale.map((px) => `${(px * root) / 16}px`);
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
       for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
       expect(await page.locator("main h1").first().evaluate((el) => getComputedStyle(el).fontWeight), path).toBe("700");
       expect(seen.sizes, path).toContain(allowed[2]); // reading size is present
-      expect(seen.sizes, path).toContain(allowed[0]); // every page has its 60px title
-      expect(seen.large, `${path}: 60px is for the page title only`).toEqual([]);
+      expect(seen.sizes, path).toContain(allowed[0]); // every page has its display-size title
+      expect(seen.large, `${path}: the display size is for the page title only`).toEqual([]);
     }
   });
 }
@@ -192,6 +194,8 @@ const BODY_INK = "rgb(81, 90, 103)"; // --ink, #515a67
 for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
   test(`${path}: titles and headers are near-black, body copy dark grey`, async ({ page }) => {
     await page.goto(path);
+    // Pages stream in behind a "Loading…" status; read the colours once the page title has arrived.
+    await page.locator("main h1").first().waitFor();
     const r = await page.evaluate(() => {
       const own = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
       const color = (el: Element) => getComputedStyle(el).color;

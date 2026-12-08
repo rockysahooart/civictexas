@@ -123,7 +123,7 @@
   --font-sans: var(--font-sans-face, "Inter"), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-serif: var(--font-serif-face, "Source Serif 4"), Georgia, "Times New Roman", serif;
   --font-document: var(--font-serif);
-  /* Page titles (one per page, the 60 display role): Helvetica Bold, from the reader's own system. Helvetica Neue on
+  /* Page titles (one per page, the display role): Helvetica Bold, from the reader's own system. Helvetica Neue on
      Apple devices, Helvetica, then Arial; nothing is downloaded for it. */
   --font-title: "Helvetica Neue", Helvetica, Arial, sans-serif;
   /* IBM Plex Mono: the five navigation tabs only (.folder-tab). Nothing else uses it. */
@@ -135,14 +135,14 @@
    * scale contrast, composition, spacing, alignment and column spans; metadata is set apart by colour and place,
    * never a smaller size.
    */
-  --font-size-display: 3.75rem; /* 60: page titles only */
+  --font-size-display: 3.75rem; /* 60 (72 from 1440px, 40 on phones): page titles only */
   --font-size-heading: 1.5rem; /*  24: section headings, every bill card headline, official captions, identifiers */
   --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   /* Page titles only: Helvetica Bold (the owner's choice, Dec 8, 2026). */
   --font-weight-title: 700;
-  /* Every line height is a whole number of the 4px baseline unit (--baseline): exactly 64, 32 and 24px at a 16px
+  /* Every line height is a whole number of the 4px baseline unit (--baseline): exactly 64 (76 at 72), 32 and 24px at a 16px
      root. The two larger ones are rem lengths, since 64/60 and 32/24 are not exact as ratios; reading text keeps the
      ratio 1.5, which is exact and passes to any child. All three scale with the reader's text size. */
   --baseline: 0.25rem;
@@ -207,8 +207,9 @@
   --control-h: 3rem; /* 48 */
 }
 
-/* Below 768px a 60px title would push its longest word ("Legislature") past a 320px screen, so the display role
-   is set at 40px (44px lines) there; from 768px up it is 60px. */
+/* The display role is one size per width: 40/44 on phones (below 768px a 60px title would push its longest word,
+   "Legislature", past a 320px screen), 60/64 on tablets and smaller laptops, 72/76 from 1440px (the owner's choice, Dec 8, 2026). Bill headlines are
+   sentences and keep 60/64 there (see .bill-header__headline). */
 @media (max-width: 47.99rem) {
   :root { --font-size-display: 2.5rem; --line-height-display: 2.75rem; }
 }
@@ -262,9 +263,13 @@
 /* Beyond A02's 1440 frame the outer margin grows with the screen (64px at 1440,
    88 at 1920, 120 from 2560) instead of the content being boxed in the middle. */
 @media (min-width: 90rem) {
-  :root { --page-inline: min(7.5rem, calc(4rem + (100vw - 90rem) * 0.05)); }
+  :root {
+    --page-inline: min(7.5rem, calc(4rem + (100vw - 90rem) * 0.05));
+    --font-size-display: 4.5rem; /* 72 */
+    --line-height-display: 4.75rem; /* 76 */
+  }
 }
-/* Ultrawide (1920+): the same 12 columns with 40px gutters; 48px from 2560. Type keeps its four sizes; the columns
+/* Ultrawide (1920+): the same 12 columns with 40px gutters; 48px from 2560. Type keeps its three sizes; the columns
    widen and reading text takes fewer of them. */
 @media (min-width: 120rem) {
   :root {
@@ -498,7 +503,7 @@
   /*
    * Type roles. Each uses one of the three sizes with its line height and tracking; weight is 400 or 500, except
    * the page title.
-   *   60 display: .type-display, .type-title (page titles only, one per page), in Helvetica Bold
+   *   60/72 display: .type-display, .type-title (page titles only, one per page), in Helvetica Bold
    *   24 heading: .type-caption (serif), .type-pillar, .type-section, .type-bill-number, .type-identifier,
    *               .type-figure, .type-headline (every bill card's headline), .wordmark
    *   16 body:    everything else that is read or operated: reading text, metadata (.meta, in secondary ink),
@@ -1582,6 +1587,9 @@ body { container: page / inline-size; }
   .bill-header > .bill-facts > * + * { margin-top: 0.75rem; }
   .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 3; position: static; padding-left: 0; }
 }
+/* A bill's headline is a sentence of up to about 210 characters, so it keeps the 60/64 display size from 1440px, where
+   other page titles rise to 72/76: at 72 one in eleven would run to five or six lines (the owner's choice, Dec 8, 2026). */
+@media (min-width: 90rem) { .bill-header__headline { --font-size-display: 3.75rem; --line-height-display: 4rem; } }
 /* On very wide screens the whole grid would set a headline in one line of 90 or more characters, so from 2080px it
    ends on a column line at about 1600-1960px, some 45-56 characters a line: two or three lines for most bills. */
 @media (min-width: 130rem) { .bill-header__headline { max-width: var(--span-10); } }

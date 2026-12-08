@@ -91,8 +91,10 @@ describe("typography", () => {
     expect(css).not.toContain("--font-size-small");
     // 60/64, 24/32, 16/24 exactly: the larger two as rem lengths, since 64/60 and 32/24 are not exact ratios.
     expect(css).toContain("--line-height-display: 4rem;");
-    // 72/76 from 1440px, still one display role, set in the same media query as the wide page margins.
+    // 72/76 from 1440px, still one display role, set in the same media query as the wide page margins. Bill headlines, sentences of up to
+    // about 210 characters, keep 60/64 there through the same tokens.
     expect(css).toMatch(/@media \(min-width: 90rem\) \{\s*:root \{[^}]*--font-size-display: 4\.5rem;[^}]*--line-height-display: 4\.75rem;/);
+    expect(css).toMatch(/@media \(min-width: 90rem\) \{ \.bill-header__headline \{ --font-size-display: 3\.75rem; --line-height-display: 4rem; \} \}/);
     expect(css).toContain("--line-height-heading: 2rem;");
     expect(css).toContain("--line-height-body: 1.5;");
     // Every bill card's headline is one role; there is no featured or brief headline size to override it.

@@ -208,8 +208,8 @@
 }
 
 /* The display role is one size per width: 40/44 on phones (below 768px a 60px title would push its longest word,
-   "Legislature", past a 320px screen), 60/64 on tablets and smaller laptops, 72/76 from 1440px, where the longest bill
-   headline still sets in four lines (the owner's choice, Dec 8, 2026). */
+   "Legislature", past a 320px screen), 60/64 on tablets and smaller laptops, 72/76 from 1440px (the owner's choice, Dec 8, 2026). Bill headlines are
+   sentences and keep 60/64 there (see .bill-header__headline). */
 @media (max-width: 47.99rem) {
   :root { --font-size-display: 2.5rem; --line-height-display: 2.75rem; }
 }
@@ -1587,6 +1587,9 @@ body { container: page / inline-size; }
   .bill-header > .bill-facts > * + * { margin-top: 0.75rem; }
   .bill-header > .doc-section__margin { grid-column: 9 / span 4; grid-row: 3; position: static; padding-left: 0; }
 }
+/* A bill's headline is a sentence of up to about 210 characters, so it keeps the 60/64 display size from 1440px, where
+   other page titles rise to 72/76: at 72 one in eleven would run to five or six lines (the owner's choice, Dec 8, 2026). */
+@media (min-width: 90rem) { .bill-header__headline { --font-size-display: 3.75rem; --line-height-display: 4rem; } }
 /* On very wide screens the whole grid would set a headline in one line of 90 or more characters, so from 2080px it
    ends on a column line at about 1600-1960px, some 45-56 characters a line: two or three lines for most bills. */
 @media (min-width: 130rem) { .bill-header__headline { max-width: var(--span-10); } }

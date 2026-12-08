@@ -56,6 +56,17 @@ def main(argv=None) -> int:
     r.add_argument("--limit", type=int, default=500, help="maximum versions to check this run")
     r.add_argument("--dry-run", action="store_true", help="fetch and extract, but write nothing")
     r.add_argument("-v", "--verbose", action="store_true")
+    c = sub.add_parser("calendar", help="committee meeting notices, Sunset Commission meetings and laws' effective dates")
+    c.add_argument("--sources", default="notices,sunset,laws",
+                   help="comma-separated: notices (TLO), sunset (Sunset Commission), laws (TLC session reports)")
+    c.add_argument("--law-sessions", default="89R 892 90R",
+                   help="space-separated TLC session codes whose enacted laws' effective dates to read")
+    c.add_argument("--law-hours", type=float, default=20,
+                   help="laws: skip if read within this many hours (the reports change about daily); 0 always reads")
+    c.add_argument("--history", metavar="LEGISLATURE",
+                   help="notices: also read each committee's meeting list for this Legislature, e.g. 89")
+    c.add_argument("--since", help="with --history: only meetings on or after this date (YYYY-MM-DD)")
+    c.add_argument("-v", "--verbose", action="store_true")
     w = sub.add_parser("watchdog", help="report data freshness and whether a catch-up sync or alert is needed")
     w.add_argument("--sessions", required=True, help="space-separated session codes, e.g. \"90R\"")
     w.add_argument("--simulate-hours-since-success", type=float, default=None,
@@ -71,6 +82,8 @@ def main(argv=None) -> int:
         return _watchdog(args, config)
     if args.command == "enrich":
         return _enrich(args, config)
+    if args.command == "calendar":
+        return _calendar(args, config)
     fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
                       timeout=config.request_timeout_seconds)
     provider = TlcFtpProvider(fetcher, base_url=config.tlc_ftp_base)
@@ -126,6 +139,43 @@ def main(argv=None) -> int:
     for error in result.errors:
         print(f"  error: {error}", file=sys.stderr)
     return 0 if result.status in ("succeeded", "partial") else 1
+
+
+def _calendar(args, config) -> int:
+    from datetime import date
+    from . import calendar_sources as cal
+
+    fetcher = Fetcher(min_interval=config.request_interval_seconds, max_retries=config.max_retries,
+                      timeout=config.request_timeout_seconds)
+    wanted = {s.strip() for s in args.sources.split(",") if s.strip()}
+    today = cal.texas_today()
+    failed = 0
+    with db.connect(config.database_url) as conn:
+        jobs = []
+        if "notices" in wanted:
+            since = date.fromisoformat(args.since) if args.since else None
+            jobs.append(("committee notices", lambda: cal.sync_notices(conn, fetcher, today, args.history, since)))
+        if "sunset" in wanted:
+            jobs.append(("Sunset Commission", lambda: cal.sync_sunset(conn, fetcher, today)))
+        if "laws" in wanted:
+            if args.law_hours and cal.laws_checked_recently(conn, args.law_hours):
+                print(f"laws' effective dates: read within {args.law_hours:g} hours; skipped")
+            else:
+                jobs.append(("laws' effective dates", lambda: cal.sync_laws(conn, fetcher, args.law_sessions.split())))
+        for name, job in jobs:
+            try:
+                r = job()
+            except Exception as error:  # one source failing doesn't stop the others
+                conn.rollback()
+                failed += 1
+                print(f"{name}: failed ({type(error).__name__}: {error})", file=sys.stderr)
+                continue
+            print(f"{name}: {r.status} - {r.seen} seen, {r.changed} changed, {len(r.errors)} errors"
+                  + (f"; {r.notes}" if r.notes else ""))
+            for error in r.errors[:10]:
+                print(f"  error: {error}", file=sys.stderr)
+    print(f"{fetcher.request_count} requests")
+    return 1 if failed else 0
 
 
 def _recover(args, config, provider, fetcher) -> int:

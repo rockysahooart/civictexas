@@ -51,6 +51,12 @@ Checked: 2026-11-26. Items marked "verified 2026-11-26 (direct)" were confirmed 
 - Member-level names appear where the journal lists them. Senate journals often list only non-yea members, and viva voce votes have no names (per the scraper's handling). Treat any parsed floor vote as derived data.
 - Pages: https://journals.house.texas.gov/ , https://journals.senate.texas.gov/ , https://raw.githubusercontent.com/openstates/openstates-scrapers/main/scrapers/tx/votes.py
 
+### Calendar sources
+
+Committee meeting notices (Texas Legislature Online), the Sunset Advisory Commission's meetings page and the
+Council's enacted-law reports feed the Calendar. Their formats, what each date's certainty means and the December
+2026 coverage audit are in [calendar.md](calendar.md).
+
 ### 3. Open States API v3
 - Requires an API key from https://open.pluralpolicy.com/accounts/profile/ (registration not done for this check).
 - Endpoints: /jurisdictions, /people, /people.geo, /bills (search, by ocd-bill id, or by jurisdiction/session/id), /committees and /events. There is no standalone votes endpoint. Votes come through the bills `include` options: sponsorships, abstracts, other_titles, other_identifiers, actions, sources, documents, versions, votes and related_bills.

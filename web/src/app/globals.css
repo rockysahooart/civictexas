@@ -1546,52 +1546,156 @@ body { container: page / inline-size; }
 }
 
 /* ---- Calendar (app/calendar, components/calendar/calendar-view.tsx) ----------------------------------------------
-   The .split grid: views, "Only bills relevant to you", the legend and sources in the sidebar; the dates in the
-   reading area. A date sits in a two-column gutter (the same --span-2 as "Dates ahead" on the front page) with
-   what happens beside it. How certain a date is, is said in words; a date that could still move is also set in
-   italic, so the difference is visible at a glance and never carried by colour alone. */
-.cal__aside > * + * { margin-top: 1.5rem; }
+   Desktop: the next date (columns 1-8) beside the key that filters it (9-12); the month (1-8) beside the agenda
+   (9-12), which runs on past the month; then how certain dates are, and where they come from (1-8). Tablets stack
+   them; phones read the next date, the key, the agenda and the notes (the month grid is for wider screens).
+   Event types each have one restrained tint with a darker ink of the same hue (7.8:1 or better on the tint) and an
+   edge of 3:1 or better against paper. The type's name is always printed on the event, so colour is never the only
+   cue; tentative dates have a dashed edge, conditional ones dotted, and cancelled ones are struck through and say so.
+   Cobalt stays the interface's: links, focus, the pressed key and the For you mark. */
+:root {
+  --ev-hearing-bg: #dcecec;   --ev-hearing-ink: #17494a;   --ev-hearing-edge: #3f8789;
+  --ev-sunset-bg: #f5e3d6;    --ev-sunset-ink: #6e3315;    --ev-sunset-edge: #b8693a;
+  --ev-deadline-bg: #f3e9cc;  --ev-deadline-ink: #584008;  --ev-deadline-edge: #a98323;
+  --ev-effective-bg: #e3ebd6; --ev-effective-ink: #334b1c; --ev-effective-edge: #738f4a;
+  --ev-session-bg: #e8eaee;   --ev-session-ink: #333b47;   --ev-session-edge: #7d8796;
+  --ev-election-bg: #ebe2ee;  --ev-election-ink: #523559;  --ev-election-edge: #94709c;
+}
+[data-kind="hearing"] { --ev-bg: var(--ev-hearing-bg); --ev-ink: var(--ev-hearing-ink); --ev-edge: var(--ev-hearing-edge); }
+[data-kind="sunset"] { --ev-bg: var(--ev-sunset-bg); --ev-ink: var(--ev-sunset-ink); --ev-edge: var(--ev-sunset-edge); }
+[data-kind="deadline"] { --ev-bg: var(--ev-deadline-bg); --ev-ink: var(--ev-deadline-ink); --ev-edge: var(--ev-deadline-edge); }
+[data-kind="effective"] { --ev-bg: var(--ev-effective-bg); --ev-ink: var(--ev-effective-ink); --ev-edge: var(--ev-effective-edge); }
+[data-kind="session"] { --ev-bg: var(--ev-session-bg); --ev-ink: var(--ev-session-ink); --ev-edge: var(--ev-session-edge); }
+[data-kind="election"] { --ev-bg: var(--ev-election-bg); --ev-ink: var(--ev-election-ink); --ev-edge: var(--ev-election-edge); }
+
+.calx { display: grid; row-gap: var(--space-section); align-items: start; }
+.calx > * { min-width: 0; }
+@media (min-width: 64rem) {
+  .calx { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--grid-gap); }
+  .calx__next { grid-column: 1 / span 8; grid-row: 1; }
+  .calx__filters { grid-column: 9 / -1; grid-row: 1; }
+  .calx__month { grid-column: 1 / span 8; grid-row: 2; }
+  .calx__agenda { grid-column: 9 / -1; grid-row: 2 / span 2; }
+  .calx__key { grid-column: 1 / span 8; grid-row: 3; }
+}
+
+/* An event: its tint, ink and edge; how sure it is; whether it was cancelled. */
+.ev { background: var(--ev-bg); color: var(--ev-ink); border: 1px solid var(--ev-edge); }
+.ev[data-tier="tentative"] { border-style: dashed; }
+.ev[data-tier="conditional"] { border-style: dotted; border-width: 2px; }
+.ev[data-status="cancelled"] { background: var(--paper); border-style: dashed; color: var(--ink-muted); }
+.ev[data-status="cancelled"] :is(.cal-item__title, .cal-chip__title, .cal-next__title) { text-decoration: line-through; text-decoration-thickness: 1px; }
+.cal-labels { display: flex; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.125rem; font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.cal-type { font-weight: var(--font-weight-medium); }
+.cal-status { font-style: italic; }
+.ev[data-status="cancelled"] .cal-status { font-style: normal; font-weight: var(--font-weight-medium); color: var(--ink); }
+.cal-labels > * + *::before { content: "·"; margin-right: 0.5rem; font-style: normal; font-weight: var(--font-weight-regular); }
+.cal-foryou { color: var(--link); font-weight: var(--font-weight-medium); }
+.cal-foryou::after { content: ""; }
+
+/* The next date. */
+.calx__next > * + * { margin-top: 0.75rem; }
+.calx__none { max-width: var(--measure); text-wrap: pretty; }
+.cal-next { display: grid; row-gap: 1.5rem; }
+.cal-next__lead { padding: 1.5rem; display: grid; row-gap: 0.5rem; justify-items: start; }
+.cal-next__date { font-weight: var(--font-weight-medium); }
+.cal-next__title { color: inherit; max-width: var(--measure-title); text-wrap: balance; }
+.cal-next__lead .meta { color: inherit; }
+.cal-next__actions { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; margin-top: 0.25rem; }
+.cal-next__after ol { display: grid; row-gap: 0.5rem; margin-top: 0.5rem; }
+@media (min-width: 48rem) {
+  .cal-next { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--grid-gap); align-items: start; }
+}
+
+/* The key: each type a toggle that shows or hides it everywhere. Pressed is filled with light blue and outlined in
+   cobalt (the interface's selection); a hidden type shows an empty swatch and a struck-through name. */
+.calx__filters { display: grid; row-gap: 1.5rem; }
+.cal-key { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cal-key legend { padding: 0; margin-bottom: 0.5rem; }
+.cal-key ul { display: grid; row-gap: 0.25rem; }
+.cal-key__type { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.75rem; width: 100%;
+  min-height: 2.75rem; padding: 0.25rem 0.75rem; text-align: left; border: 1px solid transparent; border-radius: 0.25rem; cursor: pointer; }
+.cal-key__type[aria-pressed="true"] { background: var(--select-soft); border-color: var(--select); }
+.cal-key__type[aria-pressed="false"] .cal-key__label { text-decoration: line-through; color: var(--ink-muted); }
+.cal-key__type:hover { border-color: var(--link-hover); }
+.cal-swatch { width: 1rem; height: 1rem; background: var(--ev-bg); border: 1px solid var(--ev-edge); }
+.cal-key__type[aria-pressed="false"] .cal-swatch { background: transparent; border-style: dashed; }
+.cal-key__all { margin-top: 0.5rem; min-height: 1.5rem; }
+.cal-mine > * + * { margin-top: 0.5rem; }
+@media (max-width: 63.99rem) {
+  .cal-key ul { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); column-gap: var(--grid-gap); }
+}
+
+/* The agenda: the date, the labels and the title, each event a button that opens its details. */
+.calx__agenda-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; row-gap: 0.5rem; }
 .cal-views ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; }
 .cal-views a { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .cal-views a[aria-current="page"] { color: var(--ink); font-weight: var(--font-weight-medium); text-decoration-thickness: 2px; }
-.cal-mine > * + * { margin-top: 0.5rem; }
-.cal-legend dl { margin-top: 0.5rem; }
-.cal-legend dl > div + div { margin-top: 0.5rem; }
-.cal-legend dt { font-weight: var(--font-weight-medium); }
-.cal__main { display: grid; row-gap: 3rem; align-content: start; min-width: 0; }
-.cal-events > li { padding-block: 1rem; border-top: 1px solid var(--rule); }
-.cal-events > li:first-child { border-top: 0; }
-.cal-event { display: grid; row-gap: 0.25rem; scroll-margin-top: calc(var(--masthead-h) + 1.5rem); }
-.cal-event__body > * + * { margin-top: 0.25rem; }
-.cal-certainty { font-weight: var(--font-weight-medium); }
-.cal-certainty--open { font-weight: var(--font-weight-medium); font-style: italic; }
-.cal-event[data-certainty="expected"] time,
-.cal-event[data-certainty="conditional"] time { font-style: italic; }
-.cal-bills { margin-top: 0.5rem; max-width: var(--measure); }
-.cal-bills > li + li { margin-top: 0.25rem; }
-.cal-more > summary { display: inline-flex; min-height: 1.5rem; align-items: center; cursor: pointer; }
-.cal-grid__nav { display: flex; justify-content: space-between; gap: 1.5rem; }
+.cal-agenda-month { margin-top: 1.5rem; }
+.cal-agenda-month__name { margin-bottom: 0.5rem; }
+.cal-agenda { display: grid; row-gap: 0.5rem; }
+.cal-item { display: grid; row-gap: 0.25rem; width: 100%; padding: 0.75rem 1rem; text-align: left; cursor: pointer; }
+.cal-item__date { color: inherit; }
+.cal-item__title { font-weight: var(--font-weight-medium); text-wrap: pretty; }
+.cal-item:hover .cal-item__title { text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* The month: a table, from tablets up. Each day lists its events as small buttons in the same colours. */
+.cal-grid__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; row-gap: 0.5rem; }
+.cal-grid__nav { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; }
+.cal-grid__nav a { display: inline-flex; min-height: 1.5rem; align-items: center; column-gap: 0.25rem; }
+.cal-grid__empty { margin-top: 0.75rem; max-width: var(--measure); text-wrap: pretty; }
 .cal-table { display: none; }
-@media (min-width: 64rem) {
-  .cal { grid-template-rows: auto 1fr; }
-  .cal__main { grid-row: 1 / span 2; }
-  .cal__key { grid-row: 2; margin-top: 1.5rem; }
-}
 @media (min-width: 48rem) {
-  .cal-event { grid-template-columns: var(--span-2) minmax(0, 1fr); column-gap: var(--grid-gap); }
-  .cal-event__when { display: grid; align-content: start; }
   .cal-table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1rem; }
-  .cal-table caption { text-align: left; padding-bottom: 1rem; }
   .cal-table th { text-align: left; font-weight: var(--font-weight-medium); padding-bottom: 0.5rem; }
   .cal-table abbr { text-decoration: none; }
-  .cal-table td { vertical-align: top; height: 6rem; padding: 0.5rem 0.75rem 0.75rem 0; border-top: 1px solid var(--rule); }
+  .cal-table td { vertical-align: top; height: 7rem; padding: 0.5rem 0.25rem 0.75rem 0; border-top: 1px solid var(--rule); }
+  .cal-table td[data-past] .cal-table__day { color: var(--ink-muted); font-weight: var(--font-weight-regular); }
   .cal-table td[aria-current="date"] { border-top: 2px solid var(--ink); }
   .cal-table__day { display: block; font-weight: var(--font-weight-medium); }
-  .cal-table__event { display: block; margin-top: 0.25rem; font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; overflow-wrap: anywhere; }
-  .cal-table__event:hover { color: var(--link-hover); }
+  .cal-table__today { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); }
+  .cal-chip { display: grid; width: 100%; margin-top: 0.25rem; padding: 0.25rem 0.375rem; text-align: left; cursor: pointer;
+    font-size: var(--font-size-body); line-height: var(--line-height-body); overflow-wrap: anywhere; }
+  /* A day is narrow: type, status and For you stack, one to a line, rather than wrapping after a separator. */
+  .cal-chip .cal-labels { display: grid; }
+  .cal-chip .cal-labels > * + *::before { content: none; }
+  .cal-chip:hover .cal-chip__title { text-decoration: underline; text-underline-offset: 0.15em; }
 }
-/* Ultrawide: the reading area has nine columns, so the date takes one. */
-@media (min-width: 120rem) { .cal-event { grid-template-columns: var(--col) minmax(0, 1fr); } }
+
+/* Details: a dialog over the page, the same for the grid, the agenda and the next date. */
+.cal-dialog { margin: auto; width: min(100vw - 2rem, var(--span-8, 48rem)); max-width: 48rem; max-height: calc(100dvh - 2rem); padding: 0;
+  border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); }
+.cal-dialog::backdrop { background: rgb(36 46 59 / 0.45); }
+.cal-dialog__body { display: grid; row-gap: 1rem; padding: 1.5rem; }
+.cal-dialog__top { display: flex; justify-content: space-between; align-items: start; column-gap: 1rem; }
+.cal-dialog__close { min-height: 1.5rem; }
+.cal-dialog h2 { text-wrap: balance; }
+.cal-facts { display: grid; row-gap: 0.5rem; }
+.cal-facts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: 1rem; }
+.cal-facts dt { font-weight: var(--font-weight-medium); }
+.cal-dialog__note { font-weight: var(--font-weight-medium); max-width: var(--measure); text-wrap: pretty; }
+.cal-dialog__section > * + * { margin-top: 0.5rem; }
+.cal-dialog__section ul { display: grid; row-gap: 0.375rem; }
+.cal-dialog__agenda > * + * { margin-top: 0.5rem; }
+.cal-dialog__agenda p, .cal-take-part li { text-wrap: pretty; }
+.cal-bills { max-width: var(--measure); }
+@media (max-width: 47.99rem) { .cal-facts > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* How certain, and where dates come from. */
+.calx__key { display: grid; row-gap: var(--space-section); }
+.cal-certainty-key dl { display: grid; row-gap: 0.75rem; margin-top: 0.5rem; }
+.cal-certainty-key dt { display: flex; align-items: center; column-gap: 0.5rem; font-weight: var(--font-weight-medium); }
+.cal-certainty-key dd { max-width: var(--measure); text-wrap: pretty; }
+.cal-tier-sample { width: 1.5rem; height: 1rem; border: 1px solid var(--ink-muted); background: var(--surface-sunken); }
+[data-tier="tentative"] > dt .cal-tier-sample { border-style: dashed; }
+[data-tier="conditional"] > dt .cal-tier-sample { border-style: dotted; border-width: 2px; }
+[data-tier="cancelled"] > dt .cal-tier-sample { border-style: dashed; background: var(--paper); }
+.cal-sources > * + * { margin-top: 0.5rem; }
+.cal-sources ul { display: grid; row-gap: 0.375rem; max-width: var(--measure); }
+.cal-sources p { max-width: var(--measure); }
+@media (min-width: 80rem) {
+  .calx__key { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--grid-gap); }
+}
 
 /* ---- Development grid overlay (components/dev/grid-overlay.tsx; never in a production build) ----------------------
    The page's own columns, from the same tokens, over everything, and the 4px baseline with every sixth line (24px)

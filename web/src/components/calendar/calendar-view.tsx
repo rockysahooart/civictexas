@@ -1,55 +1,163 @@
 "use client";
-// The calendar's reading area and its sidebar (the .split grid): the views and "Only bills relevant to you" above the
-// legend and sources, beside the dates (on phones the legend and sources follow the dates). Narrowing uses what the visitor chose on For you, matched in this browser
-// against the same published data the front page uses; nothing is sent. Dates that apply to everyone stay.
+// The calendar: the next date first, then a month at a glance beside a chronological agenda, both filtered by the same
+// key of event types and both opening the same details for an event. Each type has its own restrained colour, and its
+// name is always printed with it; confirmed, tentative, conditional, cancelled and rescheduled are said in words.
+// "For you" uses what the visitor chose on the front page, matched in this browser against the same published data
+// (lib/calendar-personal.ts); nothing is sent. Dates that apply to everyone stay when the calendar is narrowed.
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { byMonth, certaintyLabel, forBills, monthName, monthWeeks, type CalendarEvent } from "@/lib/calendar";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  EVENT_TYPES,
+  STATUS_LABELS,
+  TIERS,
+  certaintyLabel,
+  monthName,
+  monthOf,
+  monthWeeks,
+  shortTitle,
+  tierLabel,
+  tierOf,
+  typeOf,
+  type CalendarEvent,
+  type EventKind,
+} from "@/lib/calendar";
+import { appliesToEveryone, forYou, type ForYou } from "@/lib/calendar-personal";
 import { useEditionPrefs } from "@/lib/edition-preferences";
 import { matchChoices } from "@/lib/impact/edition";
 import { useEdition } from "@/lib/impact/use-edition";
 import { keepLastWordsTogether } from "@/lib/typography";
 
-export type CalendarMode = "upcoming" | "past" | "month";
-type MonthNav = { month: string; name: string; prev: { href: string; label: string }; next: { href: string; label: string } };
+export type AgendaView = "upcoming" | "past";
+type MonthNav = { month: string; prev: string; next: string };
 
-const day = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
-/** Bills listed in full under a date; more go in a "Show all" disclosure. */
-const SHOWN = 5;
+const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+const longDay = (iso: string) => day(iso, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+
+/** Bills listed under an event before "Show all". */
+const SHOWN = 8;
 
 export function CalendarView({
   events,
-  mode,
   today,
+  view,
   month,
-  nav,
   legend,
   sources,
 }: {
+  /** Everything from today on, the month shown, and (for the past view) what came before. */
   events: CalendarEvent[];
-  mode: CalendarMode;
   today: string;
-  month?: MonthNav;
-  nav: React.ReactNode;
+  view: AgendaView;
+  month: MonthNav;
   legend: React.ReactNode;
   sources: React.ReactNode;
 }) {
+  /* ---- What the visitor chose, and what it finds -------------------------------------------------------------- */
   const { prefs, hydrated } = useEditionPrefs();
   const choices = useMemo(() => (hydrated ? prefs.choices : []), [hydrated, prefs.choices]);
+  const { state } = useEdition(choices.length > 0);
+  const billKeys = useMemo(
+    () => (choices.length > 0 && state.status === "ready" ? new Set(matchChoices(state.data.bills, choices).map((m) => `${m.bill.session_id}-${m.bill.identifier}`)) : null),
+    [choices, state],
+  );
+  const personal = useMemo(() => {
+    const out = new Map<string, ForYou>();
+    if (choices.length === 0) return out;
+    for (const e of events) {
+      const f = forYou(e, choices, billKeys);
+      if (f) out.set(e.id, f);
+    }
+    return out;
+  }, [events, choices, billKeys]);
+
+  /* ---- Filters: event types, and only what's relevant to you -------------------------------------------------- */
+  const [hidden, setHidden] = useState<ReadonlySet<EventKind>>(new Set());
   const [mine, setMine] = useState(false);
   const narrowing = mine && choices.length > 0;
-  const { state } = useEdition(narrowing);
-  const keys = useMemo(
-    () => (narrowing && state.status === "ready" ? new Set(matchChoices(state.data.bills, choices).map((m) => `${m.bill.session_id}-${m.bill.identifier}`)) : null),
-    [narrowing, state, choices],
+  const visible = useCallback(
+    (e: CalendarEvent) => !hidden.has(e.kind) && (!narrowing || appliesToEveryone(e) || personal.has(e.id)),
+    [hidden, narrowing, personal],
   );
-  const shown = keys ? forBills(events, keys) : events;
-  const withBills = events.some((e) => e.bills.length > 0);
+  const toggleType = (k: EventKind) =>
+    setHidden((h) => {
+      const next = new Set(h);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
 
+  const upcoming = useMemo(() => events.filter((e) => e.date >= today), [events, today]);
+  const shown = useMemo(() => events.filter(visible), [events, visible]);
+  const agenda = useMemo(
+    () => (view === "past" ? shown.filter((e) => e.date < today).reverse() : shown.filter((e) => e.date >= today)),
+    [shown, view, today],
+  );
+  const next = useMemo(() => shown.filter((e) => e.date >= today && e.status !== "cancelled"), [shown, today]);
+  const counts = useMemo(() => {
+    const c = new Map<EventKind, number>();
+    for (const e of upcoming) if (!narrowing || appliesToEveryone(e) || personal.has(e.id)) c.set(e.kind, (c.get(e.kind) ?? 0) + 1);
+    return c;
+  }, [upcoming, narrowing, personal]);
+
+  /* ---- Details: one dialog for the grid and the agenda. Its address is the event's (#id), so a date can be linked
+     to and the back button isn't needed to close it; the hash is the state. */
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const open = events.find((e) => e.id === hash) ?? null;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  const show = (id: string) => setHash(id);
+  const closed = () => {
+    if (readHash()) setHash(null);
+  };
+
+  const total = agenda.length;
   return (
-    <div className="split cal">
-      <div className="split__aside cal__aside">
-        {nav}
+    <div className="calx">
+      <section className="calx__next" aria-labelledby="cal-next">
+        <h2 id="cal-next" className="type-label text-ink-muted">
+          {narrowing ? "Next for you" : "Next on the calendar"}
+        </h2>
+        {next.length === 0 ? (
+          <p className="calx__none">
+            {keepLastWordsTogether(
+              hidden.size > 0 || narrowing ? "Nothing ahead matches these filters." : "Nothing ahead is on the record yet. Dates appear here as soon as they are posted.",
+            )}
+          </p>
+        ) : (
+          <NextEvent event={next[0]} after={next.slice(1, 4)} today={today} personal={personal} onOpen={show} />
+        )}
+      </section>
+
+      <div className="calx__filters">
+        <fieldset className="cal-key">
+          <legend className="type-subsection">Show</legend>
+          <ul>
+            {EVENT_TYPES.map((t) => (
+              <li key={t.id}>
+                <button type="button" className="cal-key__type" data-kind={t.id} aria-pressed={!hidden.has(t.id)} onClick={() => toggleType(t.id)}>
+                  <span className="cal-swatch" aria-hidden="true" />
+                  <span className="cal-key__label">{t.label}</span>
+                  <span className="meta text-ink-muted tabular-nums">
+                    {counts.get(t.id) ?? 0}
+                    <span className="sr-only"> upcoming</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {hidden.size > 0 && (
+            <button type="button" className="link cal-key__all" onClick={() => setHidden(new Set())}>
+              Show every type
+            </button>
+          )}
+        </fieldset>
         <div className="cal-mine">
           <label className="flex min-h-6 cursor-pointer items-start gap-2">
             <input
@@ -59,109 +167,200 @@ export function CalendarView({
               disabled={hydrated && choices.length === 0}
               className="mt-1 size-4 accent-[var(--select)]"
             />
-            <span>Only bills relevant to you</span>
+            <span>Only what’s relevant to you</span>
           </label>
-          <p className="text-ink-muted">
+          <p className="meta text-ink-muted">
             {choices.length > 0 ? (
-              keepLastWordsTogether("Uses what you chose on For you, in this browser. Dates that apply to everyone stay.")
+              keepLastWordsTogether(
+                "Dates marked For you have a bill relevant to what you chose on For you, or an agenda that mentions it. Session dates and deadlines apply to everyone and stay.",
+              )
             ) : (
               <>
-                {keepLastWordsTogether("Choose what applies to you on For you, and this can narrow the calendar to those bills.")}{" "}
+                {keepLastWordsTogether("Choose what applies to you on For you, and dates relevant to you are marked here.")}{" "}
                 <Link href="/#your-edition" className="link">
                   Choose on For you
                 </Link>
               </>
             )}
           </p>
-          <p role="status" className="sr-only">
-            {narrowing ? (state.status === "ready" ? "Showing dates for bills relevant to you" : state.status === "error" ? "Couldn’t load your bills" : "Finding your bills") : ""}
-          </p>
-          {narrowing && state.status === "error" && <p>{keepLastWordsTogether("We couldn’t load the bills to match. Every date is shown.")}</p>}
+          {choices.length > 0 && state.status === "error" && (
+            <p className="meta">{keepLastWordsTogether("We couldn’t load the bills to match, so only agendas are checked.")}</p>
+          )}
         </div>
+        <p role="status" className="sr-only">
+          {`${plural(total, "date", "dates")} ${view === "past" ? "before today" : "from today"}`}
+          {narrowing ? ", relevant to you" : ""}
+        </p>
       </div>
 
-      <div className="split__main cal__main">
-        {month && <MonthGrid month={month} events={shown} today={today} />}
-        {shown.length === 0 ? (
-          <p className="pt-3">
-            {mode === "month"
-              ? `Nothing on the calendar in ${month?.name}.`
-              : mode === "past"
-                ? "No earlier dates on the calendar."
-                : "Nothing upcoming on the calendar yet."}
-          </p>
+      <section className="calx__month" aria-labelledby="cal-month">
+        <MonthGrid month={month} events={shown.filter((e) => monthOf(e.date) === month.month)} today={today} personal={personal} onOpen={show} next={next[0]} />
+      </section>
+
+      <section className="calx__agenda" aria-labelledby="cal-agenda">
+        <div className="calx__agenda-head">
+          <h2 id="cal-agenda" className="type-section">
+            {view === "past" ? "Earlier" : "Coming up"}
+          </h2>
+          <nav aria-label="Agenda" className="cal-views">
+            <ul>
+              <li>
+                <Link href={`/calendar?month=${month.month}`} className="link" aria-current={view === "upcoming" ? "page" : undefined}>
+                  Coming up
+                </Link>
+              </li>
+              <li>
+                <Link href={`/calendar?view=past&month=${month.month}`} className="link" aria-current={view === "past" ? "page" : undefined}>
+                  Earlier
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        {agenda.length === 0 ? (
+          <p>{view === "past" ? "No earlier dates match these filters." : "No dates ahead match these filters."}</p>
         ) : (
-          byMonth(shown).map((g) => (
-            <section key={g.month} aria-labelledby={`cal-${g.month}`} className="cal-month-list">
-              <h2 id={`cal-${g.month}`} className="section-head type-section">
-                {month ? `Every date in ${monthName(g.month)}` : monthName(g.month)}
-              </h2>
-              <ol className="cal-events">
+          groupByMonth(agenda).map((g) => (
+            <div key={g.month} className="cal-agenda-month">
+              <h3 className="cal-agenda-month__name type-subsection">{monthName(g.month)}</h3>
+              <ol className="cal-agenda">
                 {g.events.map((e) => (
-                  <EventItem key={e.id} event={e} today={today} />
+                  <li key={e.id}>
+                    <AgendaItem event={e} today={today} forYou={personal.get(e.id)} onOpen={show} />
+                  </li>
                 ))}
               </ol>
-            </section>
+            </div>
           ))
         )}
-        {keys && withBills && !shown.some((e) => e.bills.length > 0) && (
-          <p className="text-ink-muted">{keepLastWordsTogether("None of these dates belong to bills relevant to your choices yet.")}</p>
-        )}
-      </div>
+      </section>
 
-      {/* The legend and sources: beside the dates from desktops up, after them on phones. */}
-      <div className="split__aside cal__aside cal__key">
+      <div className="calx__key">
         {legend}
         {sources}
       </div>
+
+      <dialog ref={dialog} className="cal-dialog" aria-labelledby="cal-dialog-title" onClose={closed}>
+        {open && <EventDetails event={open} today={today} forYou={personal.get(open.id)} />}
+      </dialog>
     </div>
   );
 }
 
-function EventItem({ event: e, today }: { event: CalendarEvent; today: string }) {
-  const settled = e.certainty === "official" || e.certainty === "law";
+const HASH_EVENT = "calendar-hash";
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  window.addEventListener(HASH_EVENT, onChange);
+  return () => {
+    window.removeEventListener("hashchange", onChange);
+    window.removeEventListener(HASH_EVENT, onChange);
+  };
+}
+const readHash = () => decodeURIComponent(window.location.hash.slice(1));
+function setHash(id: string | null) {
+  const url = window.location.pathname + window.location.search + (id ? `#${encodeURIComponent(id)}` : "");
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event(HASH_EVENT));
+}
+
+function groupByMonth(events: CalendarEvent[]) {
+  const out: { month: string; events: CalendarEvent[] }[] = [];
+  for (const e of events) {
+    const m = monthOf(e.date);
+    if (out.at(-1)?.month === m) out.at(-1)!.events.push(e);
+    else out.push({ month: m, events: [e] });
+  }
+  return out;
+}
+
+/* ---- Pieces --------------------------------------------------------------------------------------------------- */
+
+/** Type, then any status or condition, in words: "Committee · Cancelled", "Deadline · Tentative". */
+function Labels({ event: e, forYou: f }: { event: CalendarEvent; forYou?: ForYou }) {
+  const tier = tierOf(e.certainty);
   return (
-    <li id={e.id} className="cal-event" data-certainty={e.certainty}>
-      <p className="cal-event__when">
-        <time dateTime={e.date} className="font-medium tabular-nums">
-          {day(e.date, { month: "long", day: "numeric" })}
-        </time>
-        <span className="meta text-ink-muted">
-          {" "}
-          {day(e.date, { weekday: "long" })}
-          {e.date === today ? " · Today" : ""}
-        </span>
-      </p>
-      <div className="cal-event__body">
-        <p className="meta">
-          <span className={settled ? "cal-certainty" : "cal-certainty cal-certainty--open"}>{certaintyLabel(e.certainty)}</span>
-          <span className="text-ink-muted"> · {e.source}</span>
-        </p>
-        <h3 className="type-subsection">{keepLastWordsTogether(e.title)}</h3>
-        {e.text && <p className="measure text-ink-muted">{keepLastWordsTogether(e.text)}</p>}
-        {e.bills.length > 0 && (e.bills.length <= SHOWN ? <Bills bills={e.bills} /> : (
-          <details className="cal-more">
-            <summary className="link">Show the {e.bills.length.toLocaleString("en-US")} bills</summary>
-            <Bills bills={e.bills} />
-          </details>
-        ))}
-      </div>
-    </li>
+    <span className="cal-labels">
+      <span className="cal-type">{typeOf(e.kind).short}</span>
+      {e.status && <span className="cal-status">{STATUS_LABELS[e.status]}</span>}
+      {tier !== "confirmed" && <span className="cal-status">{e.certainty === "expected" ? "Expected" : tierLabel(tier)}</span>}
+      {f && <span className="cal-foryou">For you</span>}
+    </span>
   );
 }
 
-function Bills({ bills }: { bills: CalendarEvent["bills"] }) {
+const when = (e: CalendarEvent) => [e.time && `${e.time}${e.timeNote ? ` ${e.timeNote}` : ""}`, e.location].filter(Boolean).join(" · ");
+
+function NextEvent({
+  event: e,
+  after,
+  today,
+  personal,
+  onOpen,
+}: {
+  event: CalendarEvent;
+  after: CalendarEvent[];
+  today: string;
+  personal: Map<string, ForYou>;
+  onOpen: (id: string) => void;
+}) {
+  const take = e.participation?.find((p) => p.url);
   return (
-    <ul className="cal-bills">
-      {bills.map((b) => (
-        <li key={b.key}>
-          <Link href={b.href} className="toc-link font-medium whitespace-nowrap">
-            {b.identifier}
-          </Link>{" "}
-          <span className="type-official">{b.caption}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="cal-next" data-kind={e.kind} data-tier={tierOf(e.certainty)} data-status={e.status}>
+      <div className="cal-next__lead ev" data-kind={e.kind} data-tier={tierOf(e.certainty)} data-status={e.status}>
+        <p className="cal-next__date">
+          <time dateTime={e.date}>{longDay(e.date)}</time>
+          {e.date === today && <span> · Today</span>}
+        </p>
+        <Labels event={e} forYou={personal.get(e.id)} />
+        <h3 className="type-section cal-next__title">{keepLastWordsTogether(e.title)}</h3>
+        {when(e) && <p className="meta">{when(e)}</p>}
+        {e.statusNote && e.status !== "revised" && <p className="meta">{e.statusNote}</p>}
+        <p className="cal-next__actions">
+          <button type="button" className="link" onClick={() => onOpen(e.id)}>
+            Details, agenda and sources<span className="sr-only"> for {e.title}</span>
+          </button>
+          {take && (
+            <a href={take.url} className="link" rel="external">
+              {take.label ?? "How to take part"}
+            </a>
+          )}
+        </p>
+      </div>
+      {after.length > 0 && (
+        <div className="cal-next__after">
+          <h3 className="type-label text-ink-muted">After that</h3>
+          <ol>
+            {after.map((a) => (
+              <li key={a.id}>
+                <AgendaItem event={a} today={today} forYou={personal.get(a.id)} onOpen={onOpen} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AgendaItem({ event: e, today, forYou: f, onOpen }: { event: CalendarEvent; today: string; forYou?: ForYou; onOpen: (id: string) => void }) {
+  return (
+    <button
+      type="button"
+      className="cal-item ev"
+      data-kind={e.kind}
+      data-tier={tierOf(e.certainty)}
+      data-status={e.status}
+      onClick={() => onOpen(e.id)}
+      aria-haspopup="dialog"
+    >
+      <span className="cal-item__date meta tabular-nums">
+        <time dateTime={e.date}>{day(e.date, { weekday: "short", month: "short", day: "numeric" })}</time>
+        {e.date === today && " · Today"}
+        {e.time && ` · ${e.time}`}
+      </span>
+      <Labels event={e} forYou={f} />
+      <span className="cal-item__title">{keepLastWordsTogether(e.title)}</span>
+    </button>
   );
 }
 
@@ -175,24 +374,59 @@ const WEEKDAYS = [
   ["Sat", "Saturday"],
 ];
 
-/** A month at a glance, from tablets up; phones read the list under it. Each date links to its entry in the list. */
-function MonthGrid({ month, events, today }: { month: MonthNav; events: CalendarEvent[]; today: string }) {
+/** A month at a glance, from tablets up; phones read the agenda. Each event opens its details. */
+function MonthGrid({
+  month,
+  events,
+  today,
+  personal,
+  onOpen,
+  next,
+}: {
+  month: MonthNav;
+  events: CalendarEvent[];
+  today: string;
+  personal: Map<string, ForYou>;
+  onOpen: (id: string) => void;
+  next?: CalendarEvent;
+}) {
   const on = new Map<string, CalendarEvent[]>();
   for (const e of events) on.set(e.date, [...(on.get(e.date) ?? []), e]);
+  const name = monthName(month.month);
   return (
     <div className="cal-grid">
-      <div className="cal-grid__nav">
-        <Link href={month.prev.href} className="link">
-          <span aria-hidden="true">← </span>
-          {month.prev.label}
-        </Link>
-        <Link href={month.next.href} className="link">
-          {month.next.label}
-          <span aria-hidden="true"> →</span>
-        </Link>
+      <div className="cal-grid__head">
+        <h2 id="cal-month" className="type-section">
+          {name}
+        </h2>
+        <nav aria-label="Months" className="cal-grid__nav">
+          <Link href={`/calendar?month=${month.prev}`} className="link">
+            <span aria-hidden="true">←</span>
+            {monthName(month.prev)}
+          </Link>
+          {month.month !== monthOf(today) && (
+            <Link href="/calendar" className="link">
+              This month
+            </Link>
+          )}
+          <Link href={`/calendar?month=${month.next}`} className="link">
+            {monthName(month.next)}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </nav>
       </div>
+      {events.length === 0 && (
+        <p className="cal-grid__empty">
+          {keepLastWordsTogether(`Nothing on the record in ${name} for the types shown.`)}{" "}
+          {next && monthOf(next.date) !== month.month && (
+            <Link href={`/calendar?month=${monthOf(next.date)}#${encodeURIComponent(next.id)}`} className="link">
+              Next: {day(next.date, { month: "long", day: "numeric" })}, {next.title}
+            </Link>
+          )}
+        </p>
+      )}
       <table className="cal-table">
-        <caption className="type-section">{month.name}</caption>
+        <caption className="sr-only">{name}: each day and what happens on it</caption>
         <thead>
           <tr>
             {WEEKDAYS.map(([short, long]) => (
@@ -207,13 +441,26 @@ function MonthGrid({ month, events, today }: { month: MonthNav; events: Calendar
             <tr key={i}>
               {week.map((d, j) =>
                 d ? (
-                  <td key={d} aria-current={d === today ? "date" : undefined}>
-                    <span className="cal-table__day tabular-nums">{Number(d.slice(8))}</span>
+                  <td key={d} aria-current={d === today ? "date" : undefined} data-past={d < today ? "" : undefined}>
+                    <span className="cal-table__day tabular-nums">
+                      {Number(d.slice(8))}
+                      <span className="sr-only"> {day(d, { weekday: "long", month: "long" })}</span>
+                      {d === today && <span className="cal-table__today"> Today</span>}
+                    </span>
                     {(on.get(d) ?? []).map((e) => (
-                      <a key={e.id} href={`#${e.id}`} className="cal-table__event">
-                        {e.certainty === "expected" || e.certainty === "conditional" ? <span className="cal-certainty--open">{certaintyLabel(e.certainty)}: </span> : null}
-                        {e.title}
-                      </a>
+                      <button
+                        key={e.id}
+                        type="button"
+                        className="cal-chip ev"
+                        data-kind={e.kind}
+                        data-tier={tierOf(e.certainty)}
+                        data-status={e.status}
+                        onClick={() => onOpen(e.id)}
+                        aria-haspopup="dialog"
+                      >
+                        <Labels event={e} forYou={personal.get(e.id)} />
+                        <span className="cal-chip__title">{shortTitle(e)}</span>
+                      </button>
                     ))}
                   </td>
                 ) : (
@@ -224,6 +471,170 @@ function MonthGrid({ month, events, today }: { month: MonthNav; events: Calendar
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; today: string; forYou?: ForYou }) {
+  const tier = tierOf(e.certainty);
+  const tierText = TIERS.find((t) => t.id === tier)!.text;
+  const [allBills, setAllBills] = useState(false);
+  const bills = allBills ? e.bills : e.bills.slice(0, SHOWN);
+  const total = e.billsTotal ?? e.bills.length;
+  return (
+    <div className="cal-dialog__body">
+      <div className="cal-dialog__top">
+        <Labels event={e} forYou={f} />
+        <form method="dialog">
+          <button type="submit" className="cal-dialog__close link">
+            Close
+          </button>
+        </form>
+      </div>
+      <h2 id="cal-dialog-title" className="type-section">
+        {keepLastWordsTogether(e.title)}
+      </h2>
+      <dl className="cal-facts">
+        <div>
+          <dt>When</dt>
+          <dd>
+            <time dateTime={e.date}>{longDay(e.date)}</time>
+            {e.time && `, ${e.time}`}
+            {e.timeNote && ` ${e.timeNote}`}
+            {e.date === today && " (today)"}
+          </dd>
+        </div>
+        {e.location && (
+          <div>
+            <dt>Where</dt>
+            <dd>{e.location}</dd>
+          </div>
+        )}
+        {e.chair && (
+          <div>
+            <dt>Chair</dt>
+            <dd>{e.chair}</dd>
+          </div>
+        )}
+        <div>
+          <dt>How certain</dt>
+          <dd>
+            {e.status === "cancelled" ? "Cancelled. " : e.status === "rescheduled" ? "Rescheduled. " : ""}
+            {tierLabel(tier)}
+            {certaintyLabel(e.certainty).toLowerCase() !== tierLabel(tier).toLowerCase() && ` (${certaintyLabel(e.certainty).toLowerCase()})`}:{" "}
+            {keepLastWordsTogether(tierText)}
+          </dd>
+        </div>
+      </dl>
+      {e.statusNote && e.status !== "revised" && <p className="cal-dialog__note">{keepLastWordsTogether(e.statusNote)}</p>}
+      {e.status === "revised" && <p className="meta text-ink-muted">{keepLastWordsTogether("The committee revised this notice after first posting it. This is the latest version.")}</p>}
+      {e.text && <p className="measure">{keepLastWordsTogether(e.text)}</p>}
+
+      {f && (
+        <section aria-labelledby="cal-dialog-foryou" className="cal-dialog__section">
+          <h3 id="cal-dialog-foryou" className="type-label">
+            Why it’s marked For you
+          </h3>
+          <ul>
+            {f.bills.length > 0 && <li>{keepLastWordsTogether(`${f.bills.join(", ")} ${f.bills.length === 1 ? "is" : "are"} relevant to what you chose on For you.`)}</li>}
+            {f.mentions.map((m) => (
+              <li key={m.phrase}>
+                For someone who {m.phrase}: the agenda mentions “{m.word}”.
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {e.agenda && e.agenda.length > 0 && (
+        <section aria-labelledby="cal-dialog-agenda" className="cal-dialog__section">
+          <h3 id="cal-dialog-agenda" className="type-label">
+            Agenda, from the notice
+          </h3>
+          <div className="cal-dialog__agenda measure">
+            {e.agenda.map((a, i) => (
+              <p key={i}>{keepLastWordsTogether(a)}</p>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {total > 0 && (
+        <section aria-labelledby="cal-dialog-bills" className="cal-dialog__section">
+          <h3 id="cal-dialog-bills" className="type-label">
+            {plural(total, "bill", "bills")}
+          </h3>
+          <ul className="cal-bills">
+            {bills.map((b) => (
+              <li key={b.key}>
+                <Link href={b.href} className="toc-link font-medium whitespace-nowrap" rel={b.external ? "external" : undefined}>
+                  {b.identifier}
+                </Link>
+                {b.external && <span className="meta text-ink-muted"> (official record)</span>}{" "}
+                {b.caption && <span className="type-official">{b.caption}</span>}
+              </li>
+            ))}
+          </ul>
+          {e.bills.length > SHOWN && !allBills && (
+            <button type="button" className="link" onClick={() => setAllBills(true)}>
+              Show all {e.bills.length.toLocaleString("en-US")}
+            </button>
+          )}
+          {e.billsTotal && (allBills || e.bills.length <= SHOWN) && e.sourceUrl && (
+            <p className="meta">
+              <a href={e.sourceUrl} className="link" rel="external">
+                {`All ${e.billsTotal.toLocaleString("en-US")} on the official report`}
+              </a>
+            </p>
+          )}
+        </section>
+      )}
+
+      {e.participation && e.participation.length > 0 && (
+        <section aria-labelledby="cal-dialog-take-part" className="cal-dialog__section">
+          <h3 id="cal-dialog-take-part" className="type-label">
+            How to take part
+          </h3>
+          <ul className="cal-take-part measure">
+            {e.participation.map((p, i) => (
+              <li key={i}>
+                {p.text && <span>{keepLastWordsTogether(p.text)}{p.url ? ": " : ""}</span>}
+                {p.url && (
+                  <a href={p.url} className="link" rel="external">
+                    {p.label ?? p.url}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="cal-dialog-sources" className="cal-dialog__section">
+        <h3 id="cal-dialog-sources" className="type-label">
+          Sources
+        </h3>
+        <ul className="meta">
+          {e.sourceUrl ? (
+            <li>
+              <a href={e.sourceUrl} className="link" rel="external">
+                {e.source}
+              </a>
+            </li>
+          ) : (
+            <li>{e.source}</li>
+          )}
+          {(e.documents ?? [])
+            .filter((d) => d.url !== e.sourceUrl)
+            .map((d) => (
+              <li key={d.url}>
+                <a href={d.url} className="link" rel="external">
+                  {d.label}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </section>
     </div>
   );
 }

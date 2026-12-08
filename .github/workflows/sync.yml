@@ -19,6 +19,9 @@ name: Sync legislative data
 # Open States member-level floor votes are NOT imported automatically: a December 2026 check against the House
 # Journal found garbled voter names, missing absences and a misfiled vote (see
 # docs/data-sources.md). Run `enrich --votes` by hand only for review.
+# Then the calendar's own sources (docs/calendar.md): posted committee meeting notices from Texas Legislature
+# Online, the Sunset Commission's meetings page and, once a day, the Legislative Council's reports of enacted laws
+# and their effective dates. A failure there never affects the legislative records.
 
 on:
   schedule:
@@ -105,3 +108,10 @@ jobs:
               sync_then_follow_up "$session" --mode incremental
             done
           fi
+      - name: Calendar sources
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          INGEST_REQUEST_INTERVAL_SECONDS: "1.0"
+        run: python -m civictexas_ingest calendar || echo "calendar sources failed (legislative data unaffected)"

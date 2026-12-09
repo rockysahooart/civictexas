@@ -44,14 +44,14 @@ export function DirectoryEntry({
       )}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
-        <h3 className="flex items-baseline gap-x-2">
+        <h3 className="flex items-baseline gap-x-2 font-normal">
           <Link
             href={href}
             data-preview-href={previewHref}
             data-preview-label={bill.identifier}
             aria-current={selected ? "true" : undefined}
             className={cn(
-              "entry-link type-bill-number underline decoration-1 underline-offset-4",
+              "entry-link type-bill-number font-normal underline decoration-1 underline-offset-4",
               selected
                 ? "decoration-rule lg:no-underline"
                 : "decoration-rule group-hover:decoration-ink",

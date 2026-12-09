@@ -79,6 +79,39 @@ describe("typography", () => {
     }
   });
 
+  // Heading weights follow the outline (docs/design-system.md, "Heading weights"): primary section headings medium,
+  // secondary headings regular, a heading under a secondary one medium again. The role classes carry the weight; a
+  // heading's weight never changes with state (open, expanded, selected), so the outline reads the same at rest.
+  it("sets heading weights by role, never by state", () => {
+    const css = readFileSync(join(SRC, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const weightOf = (selector: RegExp) => {
+      const rule = css.match(new RegExp(`${selector.source}\\s*\\{[^}]*?font-weight:\\s*var\\(--font-weight-(\\w+)\\)`));
+      return rule?.[1];
+    };
+    expect(weightOf(/\.type-section,\s*\.type-bill-number/)).toBe("medium");
+    expect(weightOf(/\.type-pillar/)).toBe("medium");
+    expect(weightOf(/\.type-identifier,\s*\.type-figure/)).toBe("medium");
+    expect(weightOf(/\.type-subsection,\s*\.type-record/)).toBe("regular");
+    expect(weightOf(/\.discover__cat-head/)).toBe("regular");
+    expect(weightOf(/\.discover__cat-title/)).toBe("regular");
+    // No rule changes a weight on an expanded, selected, current or open state.
+    for (const m of css.matchAll(/([^{}]+)\{[^}]*font-weight[^}]*\}/g)) {
+      expect(m[1], m[1].trim()).not.toMatch(/aria-expanded|aria-selected|\[open\]|data-open/);
+    }
+    // Headings in components: the 24px role used as a secondary heading is regular, the 16px role used one level
+    // further down is medium.
+    const read = (path: string) => readFileSync(join(SRC, path), "utf8");
+    expect(read("components/edition/public-edition.tsx")).toContain('<h3 className="type-section font-normal">By topic</h3>');
+    expect(read("components/edition/public-edition.tsx")).toContain('<h4 className="type-subsection font-medium">');
+    expect(read("components/directory/record-preview.tsx")).toContain('<h3 id="preview-meaning" className="type-section font-normal">');
+    expect(read("components/calendar/calendar-view.tsx")).toContain('<h3 className="type-section cal-next__title font-normal">');
+    for (const path of ["components/directory/directory-entry.tsx", "components/directory/impact-directory.tsx"]) {
+      expect(read(path), path).toContain('<h3 className="flex items-baseline gap-x-2 font-normal">');
+      expect(read(path), path).toMatch(/type-bill-number font-normal/);
+    }
+    expect(read("components/calendar/calendar-view.tsx")).not.toMatch(/<h3[^>]*className="type-label(?![^"]*font-normal)/);
+  });
+
   // Three sizes, each a token in rem so text follows the reader's browser setting: display 60px (40px below
   // 768px, so a title's longest word fits a phone; 72px from 1440px), heading 24px, body 16px. Line height and tracking come from the
   // same tokens. Nothing else sets a size.

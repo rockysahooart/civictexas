@@ -103,7 +103,7 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
           className="record-sheet__row"
         >
           <div className="record-sheet__cell gap-3 py-6">
-            <h3 id="preview-meaning" className="type-section">
+            <h3 id="preview-meaning" className="type-section font-normal">
               Summary
             </h3>
             <p className="measure">{overview}</p>

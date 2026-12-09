@@ -101,10 +101,11 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
 
   return (
     <>
-      <div className="grid-page">
+      {/* Directly under Filter and sort: the two ways to narrow the list are one group of ruled rows. */}
+      <div className="grid-page -mt-[var(--space-group)]">
         <section
           aria-labelledby="impact-heading"
-          className="directory-controls section-head col-span-full !pt-1"
+          className="directory-controls col-span-full border-y border-rule"
         >
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">

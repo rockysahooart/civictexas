@@ -172,3 +172,52 @@ test.describe("stage timeline", () => {
     expect(cursor).toBe("auto");
   });
 });
+
+// From desktop up the directory reads in one narrow column: search, Filter and sort and Find bills by who they're
+// relevant to take columns 1–5, like the list under them; each bill is a card (white, 16px corners), the one in the
+// preview has a 2px cobalt edge, and the preview beside it (columns 6–12) is a card too. Phones keep the ruled list.
+for (const width of [1024, 1440, 1920, 2560, 3440]) {
+  test(`/bills at ${width}px: narrow controls over a list of cards, beside a preview card`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/bills");
+    await expect(page.locator("a.entry-link").first()).toBeVisible();
+    const r = await page.evaluate(() => {
+      const box = (el: Element | null) => el!.getBoundingClientRect();
+      const cards = [...document.querySelectorAll(".bill-index > li")];
+      const card = (el: Element) => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, edge: cs.boxShadow }; };
+      return {
+        form: box(document.querySelector('form[role="search"]')),
+        impact: box(document.querySelector("#impact-heading")!.closest("section")),
+        list: box(document.querySelector(".bill-index")),
+        preview: box(document.querySelector('[aria-label="Record preview"]')),
+        cards: cards.map(card),
+        selected: cards.findIndex((el) => el.hasAttribute("data-selected")),
+        previewCard: card(document.querySelector(".record-card")!),
+        gap: cards.length > 1 ? box(cards[1]).top - box(cards[0]).bottom : 0,
+        scroll: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    const at = `at ${width}px`;
+    // The controls end where the list ends: five of the twelve columns.
+    expect(Math.abs(r.form.right - r.list.right), at).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.impact.right - r.list.right), at).toBeLessThanOrEqual(1);
+    expect(r.list.width / (r.preview.right - r.list.left), at).toBeLessThan(0.45);
+    expect(r.preview.left, at).toBeGreaterThan(r.list.right);
+    for (const c of [...r.cards, r.previewCard]) {
+      expect(c.bg, at).toBe("rgb(255, 255, 255)");
+      expect(c.radius, at).toBe("16px");
+    }
+    expect(r.gap, at).toBe(12);
+    expect(r.selected, at).toBe(0);
+    expect(r.cards[0].edge, at).toMatch(/rgb\(\d+, \d+, \d+\) 0px 0px 0px 2px inset/);
+    expect(r.scroll, at).toBe(0);
+  });
+}
+
+test("/bills at 390px: phones keep the ruled list", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/bills");
+  await expect(page.locator("a.entry-link").first()).toBeVisible();
+  const bg = await page.locator(".bill-index > li").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe("rgba(0, 0, 0, 0)");
+});

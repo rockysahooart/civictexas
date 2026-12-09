@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // A02 · Public Records Office sets the page frame: 64px margins at 1440, 20px at
-// 390; the search request sheet spans columns 1–8; the help rail starts level
+// 390; the search request sheet spans columns 1–5, the same as the list of bills; the help rail starts level
 // with the title; Help Mode adds only its strip and never moves the results.
 
 const box = async (page: import("@playwright/test").Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
@@ -16,12 +16,12 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   const sheet = await box(page, 'form[role="search"]');
   const field = await box(page, "#q");
   const button = await box(page, 'form[role="search"] button[type="submit"]');
-  // Columns 1–8 of 1312px with 32px gutters end at 64 + 864. The search request
+  // Columns 1–5 of 1312px with 32px gutters end at 64 + 528. The search request
   // is open (no box), so the field and button sit on the column edges.
   expect(sheet.x).toBe(64);
-  expect(Math.round(sheet.x + sheet.width)).toBe(928);
+  expect(Math.round(sheet.x + sheet.width)).toBe(592);
   expect(field.x).toBe(64);
-  expect(Math.round(button.x + button.width)).toBe(928);
+  expect(Math.round(button.x + button.width)).toBe(592);
   expect(field.height).toBeGreaterThanOrEqual(48);
   const off = await box(page, "#results-heading");
 
@@ -38,11 +38,11 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
   expect(Math.abs(rail.y - (await box(page, "main header")).y)).toBeLessThanOrEqual(16);
 });
 
-test("directory rows: one rule under each row; the search request is open, with no box or extra rules", async ({ page }) => {
+test("directory: the search request is open, with no box; its two disclosures are hairline rows; bills are cards", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills");
   const details = page.locator("details").filter({ hasText: "Filter and sort" });
-  expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+  expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
   const form = await page.locator('form[role="search"]').evaluate((el) => {
     const cs = getComputedStyle(el);
     return [cs.borderTopWidth, cs.borderBottomWidth, cs.backgroundColor];
@@ -50,7 +50,7 @@ test("directory rows: one rule under each row; the search request is open, with 
   expect(form).toEqual(["0px", "0px", "rgba(0, 0, 0, 0)"]);
   const row = page.locator("ol > li").first();
   const pad = await row.evaluate((el) => getComputedStyle(el).paddingTop);
-  expect(pad).toBe("16px"); // --space-row, on the 4px baseline
+  expect(pad).toBe("20px"); // a card's padding, on the 4px baseline
 });
 
 for (const [width, margin] of [

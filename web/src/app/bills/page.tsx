@@ -204,7 +204,7 @@ export default async function BillsPage({
               open={
                 active.length > 0 || filters.sort !== defaultSort(filters.q)
               }
-              className="group"
+              className="group border-t border-rule"
             >
               <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
                 <span>

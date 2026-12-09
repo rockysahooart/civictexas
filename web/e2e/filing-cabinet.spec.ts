@@ -3,7 +3,7 @@ import { axeViolations } from "./helpers";
 
 // The filing cabinet above the front page's headline (components/edition/filing-cabinet.tsx, lib/filing-cabinet.ts).
 // It replaced the full-screen entry loader (the owner's choice, Dec 9, 2026): it is part of the introduction, plays
-// its 5 s take once and stops at rest, and nothing covers any page.
+// its 5 s take on loop, each lap ending at rest as it began, and nothing covers any page.
 const CABINET = ".front-intro [data-filing-cabinet]";
 const PARTS = [".tca-cam", ".tca-d1", ".tca-d2", ".tca-d3", ".tca-d4", ".tca-fa", ".tca-fb", ".tca-marker"];
 
@@ -15,9 +15,9 @@ const restPose = (page: Page) =>
   });
 const REST = { drawers: [-12, -12, -12, -12], marker: -6.5 };
 
-/** Every animation in the cabinet run to its last frame. */
+/** Every animation in the cabinet held at the start of a lap, the rest pose. */
 const toRest = (page: Page) =>
-  page.locator(CABINET).evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => a.finish()));
+  page.locator(CABINET).evaluate((el) => el.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = 0; }));
 
 test("no page is covered by a loader; the cabinet is drawn only in the front page's introduction", async ({ page }) => {
   for (const path of ["/", "/bills", "/bills/89R/HB2", "/calendar", "/about"]) {
@@ -63,7 +63,7 @@ test("decoration: hidden from assistive technology, no text, nothing that takes 
   expect(await axeViolations(page)).toEqual([]);
 });
 
-test("full motion: one 5 s take, once, and every part keeps its last frame, at rest", async ({ page }) => {
+test("full motion: a 5 s take on loop, each lap ending at rest as it began", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const motion = await page.locator(CABINET).evaluate((el, parts) => {
@@ -74,25 +74,32 @@ test("full motion: one 5 s take, once, and every part keeps its last frame, at r
     return Object.fromEntries(parts.map((p) => [p, anim(p)]));
   }, PARTS);
   expect(motion).toEqual({
-    ".tca-cam": "tca-camera 5s 1 both",
-    ".tca-d1": "tca-d1 5s 1 both",
-    ".tca-d2": "tca-d2 5s 1 both",
-    ".tca-d3": "tca-d3 5s 1 both",
-    ".tca-d4": "tca-d4 5s 1 both",
-    ".tca-fa": "tca-fa 5s 1 both",
-    ".tca-fb": "tca-fb 5s 1 both",
-    ".tca-marker": "tca-marker 5s 1 both",
+    ".tca-cam": "tca-camera 5s infinite none",
+    ".tca-d1": "tca-d1 5s infinite none",
+    ".tca-d2": "tca-d2 5s infinite none",
+    ".tca-d3": "tca-d3 5s infinite none",
+    ".tca-d4": "tca-d4 5s infinite none",
+    ".tca-fa": "tca-fa 5s infinite none",
+    ".tca-fb": "tca-fb 5s infinite none",
+    ".tca-marker": "tca-marker 5s infinite none",
   });
-  // It ends on its own, about 5 s after it starts, and stays at rest: nothing in it runs after that.
-  const ended = await page.locator(CABINET).evaluate(async (el) => {
-    const started = performance.now();
-    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished));
-    return { took: performance.now() - started, running: el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length };
-  });
-  expect(ended.took).toBeLessThan(5_500);
-  expect(ended.running).toBe(0);
-  // The rest pose, the same one reduced motion draws: every drawer shut, the marker at B.
+  // It keeps playing: every part repeats without end, and is still running after a full lap.
+  await page.waitForTimeout(5_500);
+  const laps = await page.locator(CABINET).evaluate((el) =>
+    el.getAnimations({ subtree: true }).map((a) => ({ iterations: a.effect!.getComputedTiming().iterations, state: a.playState })),
+  );
+  expect(laps).toHaveLength(PARTS.length);
+  for (const lap of laps) expect(lap).toEqual({ iterations: Infinity, state: "running" });
+  // Each lap starts and ends in the rest pose, the same one reduced motion draws: every drawer shut, the marker at B.
+  // (The folders end in other drawers than they start in, inside them and out of sight, so the next lap shows no jump.)
+  const at = (t: number) =>
+    page.locator(CABINET).evaluate((el, t) => el.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = t; }), t);
+  await at(0);
   expect(await restPose(page)).toEqual(REST);
+  await at(4_999.9);
+  const end = await restPose(page);
+  end.drawers.forEach((d) => expect(d).toBeCloseTo(-12, 1));
+  expect(end.marker).toBeCloseTo(REST.marker, 1);
 });
 
 test("reduced motion: the cabinet is drawn at rest and nothing moves", async ({ page }) => {
@@ -109,7 +116,7 @@ test("the introduction's pause control holds the cabinet with the headline", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Pause the animation" }).click();
   const states = await page.locator(CABINET).evaluate((el) => [...new Set(el.getAnimations({ subtree: true }).map((a) => a.playState))]);
-  expect(states.every((s) => s === "paused" || s === "finished")).toBe(true);
+  expect(states).toEqual(["paused"]);
   await page.getByRole("button", { name: "Play the animation" }).click();
   const after = await page.locator(CABINET).evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.playState));
   expect(after).not.toContain("paused");

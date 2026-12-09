@@ -2,9 +2,10 @@
    The filing cabinet (filing-cabinet.tsx), above the front page's headline
    Archival Machine v1.0.0 from the TexCivic loading study (Concept 01), adapted to the site. Until Dec 9, 2026 it was
    a full-screen entry loader; it is now part of the introduction (the owner's choice), with the same look and take:
-   - The take: 5 s, once (lib/filing-cabinet.ts CABINET_TAKE_MS). The mechanism and the camera share one clock: the
-     camera goes from isometric to the top view and back, the cabinet files both folders, and every part keeps its
-     last frame (fill both), so it stops at rest.
+   - The take: 5 s, on loop (lib/filing-cabinet.ts CABINET_TAKE_MS; the owner's choice, Dec 9, 2026). The mechanism
+     and the camera share one clock: the camera goes from isometric to the top view and back, and the cabinet files
+     both folders. The take ends as it starts, isometric with every drawer shut and both folders inside, so each lap
+     follows the last without a jump. The introduction's pause control holds it.
    - Size: the introduction sets --tca-scale (globals.css, .front-intro__cabinet), applied through zoom so it stays
      sharp and takes its real room in the layout. 1 is the package's size.
    - The cabinet alone (the owner's choice, Dec 9, 2026): no status lines, no caption, and the package's track and
@@ -18,7 +19,7 @@
 .tca {
   /* Materials. Faces are shaded per material, with no lights: front = base, top = lighter, side = darker. */
   --tca-ease: cubic-bezier(.65, 0, .35, 1);   /* symmetric ease-in-out: mechanical, no overshoot */
-  --tca-cycle: 5s;                            /* the take: mechanism and camera, once each */
+  --tca-cycle: 5s;                            /* the take: mechanism and camera, one lap each */
   --tca-iso: rotateX(-24deg) rotateY(-36deg) scale3d(1, 1, 1);
   --tca-top: rotateX(-90deg) rotateY(0deg) scale3d(1.42, 1.42, 1.42);
 
@@ -37,7 +38,7 @@
   position: absolute; left: 180px; top: 158px; width: 0; height: 0;
   transform-style: preserve-3d;
   transform: var(--tca-iso);
-  animation: tca-camera var(--tca-cycle) var(--tca-ease) 1 both;
+  animation: tca-camera var(--tca-cycle) var(--tca-ease) infinite;
 }
 
 /* Opens isometric → eases to a closer top view → holds → returns. */
@@ -96,13 +97,13 @@
 .tca-tab    { left: 6px; top: -6px; width: 16px; height: 6px; border-radius: 2px 2px 0 0; background: var(--f); }
 
 /* Rest poses (used as-is when motion is reduced) + loops */
-.tca-d1 { transform: translate3d(0, -43.5px, -12px); animation: tca-d1 var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-d2 { transform: translate3d(0, -6.5px, -12px);  animation: tca-d2 var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-d3 { transform: translate3d(0, 30.5px, -12px);  animation: tca-d3 var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-d4 { transform: translate3d(0, 67.5px, -12px);  animation: tca-d4 var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-fa { transform: translate3d(0, -3.5px, 10px);   animation: tca-fa var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-fb { transform: translate3d(0, 33.5px, 10px);   animation: tca-fb var(--tca-cycle) var(--tca-ease) 1 both; }
-.tca-marker { transform: translate3d(54px, -6.5px, 22px); animation: tca-marker var(--tca-cycle) var(--tca-ease) 1 both; }
+.tca-d1 { transform: translate3d(0, -43.5px, -12px); animation: tca-d1 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d2 { transform: translate3d(0, -6.5px, -12px);  animation: tca-d2 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d3 { transform: translate3d(0, 30.5px, -12px);  animation: tca-d3 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d4 { transform: translate3d(0, 67.5px, -12px);  animation: tca-d4 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-fa { transform: translate3d(0, -3.5px, 10px);   animation: tca-fa var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-fb { transform: translate3d(0, 33.5px, 10px);   animation: tca-fb var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-marker { transform: translate3d(54px, -6.5px, 22px); animation: tca-marker var(--tca-cycle) var(--tca-ease) infinite; }
 
 /* Drawers: closed z = -12 px, open z = +32 px (44 px travel) */
 @keyframes tca-d1 { 0%, 72% { transform: translate3d(0, -43.5px, -12px); } 80%, 90% { transform: translate3d(0, -43.5px, 32px); } 98%, 100% { transform: translate3d(0, -43.5px, -12px); } }
@@ -116,7 +117,7 @@
 @keyframes tca-marker { 0%, 20% { transform: translate3d(54px, -6.5px, 22px); } 26%, 50% { transform: translate3d(54px, 67.5px, 22px); } 54%, 70% { transform: translate3d(54px, 30.5px, 22px); } 74%, 94% { transform: translate3d(54px, -43.5px, 22px); } 100% { transform: translate3d(54px, -6.5px, 22px); } }
 
 /* ---- Reduced motion ------------------------------------------------------
-   Nothing moves: the cabinet is drawn at rest, as the take ends (isometric, every drawer shut, the marker at B). */
+   Nothing moves: the cabinet is drawn at rest, as the take starts and ends (isometric, every drawer shut, the marker at B). */
 @media (prefers-reduced-motion: reduce) {
   .tca .tca-cam, .tca .tca-cam div { animation: none; }
 }

@@ -6,7 +6,7 @@
 // place.
 // The headline loops for longer than 5 s, so the reader can pause it (WCAG 2.2.2): a small icon button at the end of
 // the date line, before the headline in reading and tab order, named for what it does ("Pause the animation", "Play
-// the animation"). It holds the cabinet too, if its take is still playing. With reduced motion or without script
+// the animation"). It holds the cabinet's looping take too. With reduced motion or without script
 // nothing moves, so the control is not shown.
 import { useState } from "react";
 import { keepLastWordsTogether } from "@/lib/typography";

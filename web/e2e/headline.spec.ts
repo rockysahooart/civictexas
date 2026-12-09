@@ -179,7 +179,8 @@ test("with reduced motion there is nothing to pause, so no control", async ({ pa
 });
 
 // The introduction is one left-aligned column: the date, the cabinet, the headline, then its caption directly under
-// it, at every width; the front page's sections are opened by space, not rules.
+// it, at every width; from 1024px that column is one block centred in the page (the owner's choice, Dec 9, 2026). The
+// front page's sections are opened by space, not rules.
 for (const width of [390, 768, 1280, 1920, 3440]) {
   test(`the introduction reads date, headline, caption on one left edge at ${width}px`, async ({ page }) => {
     await open(page, width);
@@ -193,6 +194,13 @@ for (const width of [390, 768, 1280, 1920, 3440]) {
     expect(title.y).toBeGreaterThan(date.y + date.height - 1);
     expect(cap.y).toBeGreaterThan(title.y + title.height - 1);
     expect(cap.y - (title.y + title.height)).toBeLessThanOrEqual(32);
+    if (width >= 1024) {
+      // Centred: as much room on its left as on its right, with the headline filling its width.
+      const inner = (await page.locator(".front-intro__inner").boundingBox())!;
+      expect(Math.abs(inner.x - (width - inner.x - inner.width))).toBeLessThanOrEqual(1);
+      expect(inner.x).toBeGreaterThan(100);
+      expect(Math.abs(title.x - inner.x)).toBeLessThanOrEqual(1);
+    }
     for (const id of ["#your-edition-heading", "#texas-heading"]) {
       const rule = await page.locator(id).evaluate((el) => getComputedStyle(el.closest(".section-head") ?? el).borderTopWidth);
       expect(rule, id).toBe("0px");

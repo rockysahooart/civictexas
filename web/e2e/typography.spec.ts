@@ -100,6 +100,9 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const scale = [displayAt(page.viewportSize()!.width), ...TYPE_SCALE.slice(1)];
       const display = `${(scale[0] * root) / 16}px`;
+      // The front page's typed headline is the one title set larger: the display size enlarged by 25% from tablets
+      // (the owner's choice, Dec 9, 2026). On phones it keeps the display size.
+      const front = path === "/" && page.viewportSize()!.width >= 768 ? `${(scale[0] * 1.25 * root) / 16}px` : null;
       const seen = await page.evaluate((display) => {
         const sizes = new Set<string>();
         const weights = new Set<string>();
@@ -118,6 +121,10 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
         return { sizes: [...sizes], weights: [...weights], large };
       }, display);
       const allowed = scale.map((px) => `${(px * root) / 16}px`);
+      if (front) {
+        expect(await page.locator("#front").evaluate((el) => getComputedStyle(el).fontSize)).toBe(front);
+        allowed[0] = front;
+      }
       for (const s of seen.sizes) expect(allowed, `${path} at a ${root}px root`).toContain(s);
       for (const w of seen.weights) expect(["400", "500"], path).toContain(w);
       expect(await page.locator("main h1").first().evaluate((el) => getComputedStyle(el).fontWeight), path).toBe("700");

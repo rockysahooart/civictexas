@@ -4,171 +4,267 @@ import { AREAS as AREA_DEFS } from "../src/lib/impact/areas";
 import prefs from "../src/lib/impact/preferences.json";
 import taxonomy from "../src/lib/impact/taxonomy.json";
 
-// The reader's own edition on the front page. Read-only against the public record: choices live in the browser,
-// and the only data request (/api/edition) carries no parameters.
+// The front page's For you, as one component (components/edition/discovery.tsx): an introduction with one action,
+// then four categories, one open at a time; tick what applies and the bills it finds appear under the circumstances in
+// the same panel (beside them from desktop up). No submit, no separate results section, no jump. Read-only against
+// the public record: choices live in the browser, and the only data request (/api/edition) carries no parameters.
 const KEY = "texcivic.edition.v2";
 const RETIRED = "texcivic.edition.v1";
 
-// The choices: a sidebar of four areas, "Home & family", "Health & wellbeing", "Money & everyday life" and "Work &
-// business", each a disclosure of six to eight broad choices (the first open on arrival), with a field's jobs or the
-// regions as a smaller disclosure under their choice. No tabs, tray or submit; the bills beside them change as you
-// tick. Nothing is ticked on arrival, and choices are kept only if "Remember on this device" is ticked. What is
-// stored is always the granular options a broad choice stands for (lib/impact/areas.ts).
 const AREAS = AREA_DEFS.map((a) => a.title);
 const BROAD = AREA_DEFS.flatMap((a) => a.options);
-const WORK_IDS = new Set((prefs.industries as { id: string; occupations?: { id: string }[] }[]).flatMap((i) => [i.id, ...(i.occupations ?? []).map((o) => o.id)]));
-const chooser = (page: Page) => page.locator("#edition-chooser");
-const areaOf = (page: Page, title: string) => chooser(page).locator(".prefs__area").filter({ has: page.locator(".prefs__title", { hasText: title }) });
-/** The choice boxes only, not "Remember on this device". */
-const boxes = (page: Page) => chooser(page).locator(".prefs__area").getByRole("checkbox");
-const RENT = "Renting, or without stable housing";
+const RENT = "I rent, or lack stable housing";
+const CHILDREN = "I’m raising children or expecting";
 
-/** Open an area's disclosure, if it is closed. */
+const discover = (page: Page) => page.locator("#your-edition");
+const toggleOf = (page: Page, title: string) => discover(page).getByRole("button", { name: new RegExp(`^${title.replace("&", "\\&")}`) });
+/** The choice boxes only, not "Remember on this device". */
+const boxes = (page: Page) => discover(page).locator(".discover__options").getByRole("checkbox");
+/** The bills on show: the open category's, or with none open, everything chosen together. */
+const results = (page: Page) => discover(page).locator("[data-results]");
+const previews = (page: Page) => results(page).locator(".preview");
+const countOf = async (page: Page) => Number((await results(page).locator("h3, h4").first().innerText()).replace(/\D/g, ""));
+
 async function openArea(page: Page, title: string) {
-  const d = areaOf(page, title);
-  if (!(await d.evaluate((el) => (el as HTMLDetailsElement).open))) await d.locator("summary.prefs__summary").click();
-  await expect(d).toHaveAttribute("open", "");
+  const t = toggleOf(page, title);
+  if ((await t.getAttribute("aria-expanded")) !== "true") await t.click();
+  await expect(t).toHaveAttribute("aria-expanded", "true");
 }
 
-/** A broad choice's checkbox, its area opened first. */
+async function closeAll(page: Page) {
+  for (const title of AREAS) {
+    const t = toggleOf(page, title);
+    if ((await t.getAttribute("aria-expanded")) === "true") await t.click();
+  }
+  await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
+}
+
+/** A circumstance's checkbox, its category opened first. */
 async function choice(page: Page, label: string) {
   const area = AREA_DEFS.find((a) => a.options.some((o) => o.label === label));
-  if (!area) throw new Error(`No choice named ${label}`);
+  if (!area) throw new Error(`No circumstance named ${label}`);
   await openArea(page, area.title);
-  return chooser(page).getByRole("checkbox", { name: label, exact: true });
+  return discover(page).getByRole("checkbox", { name: label, exact: true });
 }
-
-/** A refinement's checkbox (a job, a region), its area and disclosure opened first. */
-async function refinement(page: Page, label: string) {
-  const o = BROAD.find((x) => x.refinements.some((r) => r.label === label));
-  const area = AREA_DEFS.find((a) => a.options.includes(o!));
-  if (!o || !area) throw new Error(`No refinement named ${label}`);
-  await openArea(page, area.title);
-  const refine = areaOf(page, area.title).locator(".prefs__refine").filter({ has: page.getByText(`in ${o.label.toLowerCase()}`) });
-  if (!(await refine.evaluate((el) => (el as HTMLDetailsElement).open))) await refine.locator("summary").click();
-  return refine.getByRole("checkbox", { name: label, exact: true });
-}
-
-const lede = (page: Page) => page.locator("#your-edition-lede");
-const EMPTY_LEDE = "Choose what applies to you.";
 
 async function ready(page: Page) {
-  await expect(chooser(page).getByRole("checkbox").first()).toBeAttached();
+  await expect(boxes(page).first()).toBeAttached();
+  await expect(results(page).locator("h3, h4").first()).not.toHaveText("Your bills");
 }
 
 test.describe("first visit", () => {
-  test("shows Texas bills at once beside four areas of broad choices, with nothing chosen", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [430, 932], [768, 1024], [1440, 900], [1920, 1080]] as const) {
+    test(`at ${width}×${height} the first screen is the headline, one sentence and one action`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/^Explore legislation relevant to your\slife\.$/);
+      const cta = page.getByRole("link", { name: "Find bills for you" });
+      await expect(cta).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(".front-intro__caption")).toBeInViewport();
+      // Nothing competes with it: no category, circumstance, statistic or story in the first screen.
+      await expect(page.locator("#your-edition-heading")).not.toBeInViewport();
+      await expect(boxes(page).first()).not.toBeInViewport();
+      await expect(page.locator("#texas")).not.toBeInViewport();
+      await expect(page.getByText(/analyzed so\sfar/)).not.toBeInViewport();
+      // At most one action in the introduction, besides pausing the headline.
+      await expect(page.locator(".front-intro").getByRole("link")).toHaveCount(1);
+    });
+  }
+
+  test("four categories, the first open, all 28 circumstances, nothing chosen, nothing to submit", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(/^Explore legislation relevant to your\slife\.$/);
-    await expect(page.locator("#texas article").first()).toBeVisible();
-    await expect(page.locator("#your-edition-heading")).toHaveText("For you");
-    await expect(lede(page)).toHaveText(EMPTY_LEDE);
-    // Four areas, each a disclosure of six to eight broad choices; the first is open on arrival.
-    await expect(chooser(page).locator(".prefs__area")).toHaveCount(4);
-    await expect(chooser(page).locator(".prefs__title")).toHaveText(AREAS);
-    await expect(chooser(page).locator(".prefs__area[open]")).toHaveCount(1);
-    await expect(areaOf(page, AREAS[0])).toHaveAttribute("open", "");
+    await ready(page);
+    await expect(discover(page).locator(".discover__toggle")).toHaveCount(4);
+    await expect(discover(page).locator(".discover__cat-title")).toHaveText(AREAS);
+    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(1);
+    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "true");
+    expect(BROAD).toHaveLength(28);
     for (const a of AREA_DEFS) {
-      const n = await areaOf(page, a.title).locator(".prefs__panel > .prefs__options > li > label.prefs__option").count();
-      expect(n, a.title).toBe(a.options.length);
-      expect(n, a.title).toBeGreaterThanOrEqual(6);
-      expect(n, a.title).toBeLessThanOrEqual(8);
+      await openArea(page, a.title);
+      for (const o of a.options) await expect(discover(page).getByRole("checkbox", { name: o.label, exact: true }), o.label).toBeVisible();
+      // One category open at a time.
+      await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(1);
     }
-    // The open area's choices are in plain sight, each a checkbox and its words.
-    for (const o of AREA_DEFS[0].options) await expect(chooser(page).getByRole("checkbox", { name: o.label, exact: true })).toBeVisible();
-    // Nothing is ticked or remembered, and there is nothing to submit.
     await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
     await expect(page.getByLabel("Remember on this device")).not.toBeChecked();
-    await expect(chooser(page).getByRole("tab")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Done|Save|Apply|Show results|Change your interests/ })).toHaveCount(0);
-    await expect(page.locator("#your-life, #your-work, #new-proposals, #since-last-visit")).toHaveCount(0);
-    // Texas legislation is in the reading area from the start, ready to be explored.
-    await expect(page.locator("#for-you-results #texas")).toHaveCount(1);
-    // The page's one statement of coverage is under the choices, and nowhere else on the page.
-    await expect(page.locator(".prefs__coverage")).toContainText(/[\d,]+ of [\d,]+ bills analyzed so\sfar\./);
-    await expect(page.getByText(/analyzed so\sfar|we’ve analyzed \d+ of/)).toHaveCount(1);
-    // Laws taking effect: dates from the official record only; proposals' dates are marked "if passed".
+    await expect(page.getByRole("button", { name: /Done|Save|Apply|Show results|View \d/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /relevant bills/ })).toHaveCount(0);
+    await expect(page.locator("#new-proposals, #since-last-visit")).toHaveCount(0);
+    // With nothing chosen, the open category shows its bills in general, and says so.
+    await expect(results(page).locator("h4")).toHaveText(/^Bills on work & business$/);
+    await expect(results(page)).toContainText("Choose what applies to narrow these.");
+    await expect(previews(page)).toHaveCount(4);
+    // Coverage is one disclosure away, and stated once.
+    await page.getByText("About these results").click();
+    await expect(page.locator(".prefs__coverage")).toContainText(/[\d,]+ of [\d,]+ bills are analyzed so\sfar\./);
+    await expect(page.getByText(/analyzed so\sfar/)).toHaveCount(1);
+    await expect(page.locator("#texas article").first()).toBeVisible();
     await expect(page.locator("#taking-effect")).toContainText(/If passed|No new laws are set to take effect soon/);
   });
 
   test("choices made before this version, kept without asking, are removed and not restored", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), RETIRED);
     await page.goto("/");
-    await expect(boxes(page).first()).toBeAttached();
+    await ready(page);
     await expect(await choice(page, RENT)).not.toBeChecked();
     expect(await page.evaluate((k) => localStorage.getItem(k), RETIRED)).toBeNull();
   });
 });
 
-test.describe("personalization", () => {
-  test("the count is a link to the bills: it follows the choices, never moves the page itself, and takes you there", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+test.describe("discovery", () => {
+  test("the action opens the first category, brings it into view and moves focus to it, without changing the address", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await ready(page);
-    const cta = lede(page).getByRole("link");
-    await expect(cta).toHaveCount(0);
-    const rent = await choice(page, RENT);
-    const medicare = await choice(page, "Medicare");
-    // Bring both choices into view first, so Playwright never has to scroll to reach one: any movement is the page's.
-    await medicare.scrollIntoViewIfNeeded();
-    await expect(rent).toBeInViewport({ ratio: 1 });
-    await expect(medicare).toBeInViewport({ ratio: 1 });
-    const y = await page.evaluate(() => scrollY);
-    await rent.check();
-    await expect(cta).toHaveText(/^View \d[\d,]* relevant bills? ↓$/);
-    const count = async () => Number((await cta.innerText()).replace(/\D/g, ""));
-    const one = await count();
-    // Ticking never scrolls the page.
-    expect(await page.evaluate(() => scrollY)).toBe(y);
-    await medicare.check();
-    await expect.poll(count).toBeGreaterThanOrEqual(one);
-    expect(await page.evaluate(() => scrollY)).toBe(y);
-    // The arrow is decoration: the link's name is the words.
-    await expect(page.getByRole("link", { name: /^View \d[\d,]* relevant bills$/ })).toBeVisible();
-    // By keyboard: Enter scrolls to the first section of results and moves focus there.
-    await cta.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#your-life-heading")).toBeInViewport();
-    await expect(page.locator("#your-life-heading")).toBeFocused();
-    expect(page.url()).not.toContain("#");
+    await toggleOf(page, AREAS[0]).click(); // closed
+    await page.evaluate(() => scrollTo(0, 0));
+    const url = page.url();
+    await page.getByRole("link", { name: "Find bills for you" }).click();
+    await expect(page.locator("#your-edition-heading")).toBeFocused();
+    await expect(page.locator("#your-edition-heading")).toBeInViewport();
+    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "true");
+    await expect(boxes(page).first()).toBeInViewport();
+    expect(page.url()).toBe(url);
   });
 
-  test("with reduced motion, the link jumps to the bills without animating", async ({ page }) => {
+  test("with reduced motion, the action moves to the categories without animating", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await ready(page);
-    await (await choice(page, RENT)).check();
-    const cta = lede(page).getByRole("link");
-    await expect(cta).toBeVisible();
-    await cta.click();
-    // No smooth scroll: the heading is in view straight away.
-    expect(await page.locator("#your-life-heading").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
+    await page.getByRole("link", { name: "Find bills for you" }).click();
+    expect(await page.locator("#your-edition-heading").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
   });
 
-  test("choosing updates the page without a reload, a form or a change of address", async ({ page }) => {
+  test("on a phone, ticking shows the first relevant bill under the circumstances, with no scroll and no jump", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await ready(page);
+    await page.getByRole("link", { name: "Find bills for you" }).click();
+    const rent = discover(page).getByRole("checkbox", { name: RENT, exact: true });
+    await expect(rent).toBeInViewport({ ratio: 1 });
+    const y = await page.evaluate(() => scrollY);
+    const at = (await rent.locator("xpath=..").boundingBox())!;
+    await rent.check();
+    await expect(results(page).locator("h4")).toHaveText(/^\d[\d,]* bills?$/);
+    await expect(results(page)).toContainText(`For: ${RENT}`);
+    // The first bill is on screen, and nothing moved: the page, the box and focus stay where they were.
+    await expect(previews(page).first().locator(".preview__link")).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    expect((await rent.locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
+    await expect(rent).toBeFocused();
+    // The bills sit in the same panel, between the circumstances and the next category.
+    const lastOption = (await discover(page).locator(".discover__panel:not([hidden]) .discover__option").last().boundingBox())!;
+    const list = (await results(page).boundingBox())!;
+    const next = (await toggleOf(page, AREAS[1]).boundingBox())!;
+    expect(list.y).toBeGreaterThanOrEqual(lastOption.y + lastOption.height - 1);
+    expect(next.y).toBeGreaterThanOrEqual(list.y + list.height - 1);
+  });
+
+  test("changing the choices updates the bills at once, says what produced them, and announces it", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await expect(results(page).locator("h4")).toHaveText(/^\d[\d,]* bills?$/);
+    const one = await countOf(page);
+    await expect(page.locator("#your-edition [role=status]").last()).toHaveText(new RegExp(`^${one} bills? for what you chose in Home and family\\.$`));
+    await (await choice(page, CHILDREN)).check();
+    await expect.poll(() => countOf(page)).toBeGreaterThan(one);
+    await expect(results(page)).toContainText(`For: ${RENT} · ${CHILDREN}`);
+    await expect(page.locator("#your-edition [role=status]").last()).toContainText("for what you chose in Home and family.");
+    // Each bill says which circumstance put it there.
+    for (const p of await previews(page).all()) await expect(p.locator(".preview__for")).toHaveText(/^As someone who (rents|is without stable housing|is raising children|is expecting or a new parent):$/);
+    await (await choice(page, CHILDREN)).uncheck();
+    await expect.poll(() => countOf(page)).toBe(one);
+  });
+
+  test("choices persist when a category closes; with every category closed, everything chosen is listed together", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await (await choice(page, "I have Medicare")).check();
+    // Opening Health & wellbeing closed Home & family, which still says what was chosen there.
+    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "false");
+    await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
+    await closeAll(page);
+    await expect(results(page)).toHaveAttribute("data-results", "all");
+    await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
+    await openArea(page, "Home & family");
+    await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
+  });
+
+  test("Show more reveals six more in place and moves focus to the first new bill", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await expect(previews(page)).toHaveCount(4);
+    const y = await page.evaluate(() => scrollY);
+    await results(page).getByRole("button", { name: /^Show 6 more/ }).click();
+    await expect(previews(page)).toHaveCount(10);
+    await expect(previews(page).nth(4).locator(".preview__link")).toBeFocused();
+    // The list grew in place: the button's bills are still the ones on screen, with no jump elsewhere on the page.
+    await expect(previews(page).nth(4)).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(y);
+  });
+
+  test("a preview is the bill's headline, one reason and its standing, and all of it opens the bill", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    const p = previews(page).first();
+    await expect(p.locator("h5")).not.toHaveText(/^Relating to/);
+    await expect(p.locator(".preview__why")).toContainText(/^As someone who \w/);
+    await expect(p.locator(".preview__status")).toHaveText(/^(HB|SB|HJR|SJR|HCR|SCR) \d+ · (Proposed, not law|Passed the Legislature, not law yet|Became law|Did not become law|Needs voter approval to take effect|Resolution adopted, not a law|Status not known)$/);
+    await expect(p.getByRole("link")).toHaveCount(1);
+    // A click on the reason, away from the headline, opens the bill too.
+    const href = await p.locator(".preview__link").getAttribute("href");
+    await p.scrollIntoViewIfNeeded();
+    const status = (await p.locator(".preview__status").boundingBox())!;
+    await page.mouse.click(status.x + 4, status.y + status.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
+  test("Back from a bill restores the open category, the choices, the bills shown, the place on the page and focus", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await ready(page);
+    await (await choice(page, CHILDREN)).check();
+    await results(page).getByRole("button", { name: /^Show 6 more/ }).click();
+    const target = previews(page).nth(4);
+    const bill = await target.getAttribute("data-bill");
+    await target.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => scrollY);
+    await target.locator(".preview__link").click();
+    await expect(page).toHaveURL(/\/bills\//);
+    await page.goBack();
+    await expect(previews(page)).toHaveCount(10);
+    await expect(page.locator(`[data-bill="${bill}"] .preview__link`)).toBeFocused();
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(2);
+    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
+    await expect(discover(page).getByRole("checkbox", { name: CHILDREN, exact: true })).toBeChecked();
+  });
+
+  test("choosing updates the page without a reload, a form or a change of address, and nothing chosen is sent", async ({ page }) => {
     const requests: Request[] = [];
     page.on("request", (r) => requests.push(r));
     await page.goto("/");
     await ready(page);
     const url = page.url();
     await (await choice(page, RENT)).check();
-    await expect(lede(page).getByRole("link")).toHaveText(/^View \d[\d,]* relevant bills? ↓$/);
-    await expect(page.locator("#your-life")).toBeVisible();
-    // The ticked box is the record of the choice; Clear all counts them.
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
-    await (await choice(page, "Raising children or expecting")).check();
+    await (await choice(page, CHILDREN)).check();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
     expect(page.url()).toBe(url);
-    // Not remembered unless asked: nothing is kept on the device, and a reload starts with nothing ticked.
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
-    // Privacy: no request says what was chosen.
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/renter|parent/);
     for (const r of requests) {
       expect(r.url(), r.url()).not.toMatch(/renter|parent|choices/);
       expect(r.postData() ?? "").not.toMatch(/renter|parent/);
       if (r.url().includes("/api/")) expect(new URL(r.url()).search).toBe("");
     }
     await page.reload();
-    await expect(boxes(page).first()).toBeAttached();
+    await ready(page);
     await expect(await choice(page, RENT)).not.toBeChecked();
   });
 
@@ -177,110 +273,96 @@ test.describe("personalization", () => {
     await ready(page);
     await (await choice(page, RENT)).check();
     await page.getByLabel("Remember on this device").check();
-    // A broad choice is stored as the granular options it stands for.
     const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
     expect(stored.remember).toBe(true);
     expect([...stored.choices].sort()).toEqual(["renter", "unhoused"]);
     await page.reload();
     await expect(await choice(page, RENT)).toBeChecked();
     await expect(page.getByLabel("Remember on this device")).toBeChecked();
-    await expect(page.locator("#your-life")).toBeVisible();
+    await expect(results(page)).toContainText(`For: ${RENT}`);
   });
 
-  test("overlapping choices list each bill once, with every reason", async ({ page }) => {
+  test("overlapping choices list each bill once", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["homeowner", "older", "taxes"], remember: true })), KEY);
     await page.goto("/");
-    await expect(page.locator("#your-life article").first()).toBeVisible();
-    const more = page.locator("#your-life").getByRole("button", { name: /^Show \d+ more$/ });
-    if (await more.count()) await more.click();
-    const ids = await page.locator("#your-life article").evaluateAll((els) => els.map((e) => e.getAttribute("aria-labelledby")));
+    await ready(page);
+    await closeAll(page);
+    const more = results(page).getByRole("button", { name: /^Show 6 more/ });
+    for (let i = 0; i < 4 && (await more.count()); i++) await more.click();
+    const ids = await previews(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-bill")));
+    expect(ids.length).toBeGreaterThan(3);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  test("an occupation inherits its field, and the page says which group the bill named", async ({ page }) => {
+  test("a returning visitor's job opens Work & business, with the field and the job ticked", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["healthcare.nurse"], remember: true })), KEY);
     await page.goto("/");
-    const work = page.locator("#your-work");
-    await expect(work.locator("article").first()).toBeVisible();
-    await expect(work.locator(".why-for-you").first()).toContainText("What this means for you");
-    // The job's box is ticked, in its field's disclosure in Work & business, and the closed area says so.
-    await expect(areaOf(page, "Work & business").locator(".prefs__summary .prefs__count")).toHaveText("1 chosen");
-    await expect(await refinement(page, "Nurse")).toBeChecked();
-    await expect(chooser(page).getByRole("checkbox", { name: "Health care", exact: true })).not.toBeChecked();
-    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(1);
+    await expect(toggleOf(page, "Work & business")).toHaveAttribute("aria-expanded", "true");
+    await expect(toggleOf(page, "Work & business")).toContainText("1 chosen");
+    await expect(discover(page).getByRole("checkbox", { name: "I work in health care", exact: true })).toBeChecked();
+    await expect(discover(page).getByRole("checkbox", { name: "Nurse", exact: true })).toBeChecked();
+    await expect(results(page)).toContainText("For: I work in health care (nurse)");
+    await expect(previews(page).first().locator(".preview__for")).toHaveText(/^As someone who (is a nurse|works in health care):$/);
   });
 
-  test("every broad choice either shows cited stories or says plainly that nothing is analyzed yet", async ({ page }) => {
+  test("every circumstance either finds bills with a reason and a standing, or says plainly nothing is analyzed yet", async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto("/");
     await ready(page);
-    const all = BROAD.map((o) => ({ name: o.label, section: o.ids.some((id) => WORK_IDS.has(id)) ? "#your-work" : "#your-life" }));
-    expect(all.length).toBeGreaterThanOrEqual(24);
-    for (const { name, section } of all) {
-      await (await choice(page, name)).check();
-      await expect(page.locator(section), name).toBeVisible();
-      const heading = await page.locator(`${section}-heading`).innerText();
-      const n = Number(heading.match(/(\d+)\s*bills?$/)?.[1] ?? 0);
+    for (const o of BROAD) {
+      await (await choice(page, o.label)).check();
+      await expect(results(page), o.label).toContainText(`For: ${o.label}`);
+      const n = await countOf(page);
       if (n === 0) {
-        // Never "nothing affects you": the page says the analysis isn't done, and points to the public edition.
-        await expect(page.locator(section), name).toContainText("We’re still analyzing legislation relevant to your circumstances.");
-        await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
+        await expect(results(page), o.label).toContainText("We haven’t analyzed a bill on this yet.");
+        await expect(results(page).getByRole("link", { name: "Bills not yet analyzed" })).toBeVisible();
       } else {
-        // The count in the heading is exactly the number of stories the section can show.
-        const more = page.locator(section).getByRole("button", { name: /^Show \d+ more$/ });
-        if (await more.count()) await more.click();
-        await expect(page.locator(`${section} article`), name).toHaveCount(n);
-        const first = page.locator(`${section} article`).first();
-        await expect(first.locator(".why-for-you"), name).toBeVisible();
-        await expect(first, name).toContainText("Who it’s relevant to");
-        await expect(first.locator('a[rel="external"]').first(), name).toHaveAttribute("href", /capitol\.texas\.gov|^https?:/);
-        if (n < 3) await expect(page.locator(`${section} a[href="#texas"]`), name).toBeVisible();
+        await expect(previews(page), o.label).toHaveCount(Math.min(4, n));
+        const first = previews(page).first();
+        await expect(first.locator(".preview__for"), o.label).toHaveText(/^As someone who /);
+        await expect(first.locator(".preview__link"), o.label).toHaveAttribute("href", /^\/bills\/\w+\/\w+$/);
+        await expect(first.locator(".preview__status"), o.label).toContainText(/ · /);
       }
-      // The public edition stays on the page whatever is chosen.
-      await expect(page.locator("#texas article").first(), name).toBeVisible();
-      await page.getByRole("button", { name: "Clear all" }).click();
+      await page.getByRole("button", { name: /^Clear all/ }).click();
     }
   });
 
-  test("possibly related bills are listed apart from the edition and never described as affecting anyone", async ({ page }) => {
+  test("possibly related bills are one disclosure away, apart from the matches, and never described as affecting anyone", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["driver"], remember: true })), KEY);
     await page.goto("/");
+    await ready(page);
+    await page.getByText("About these results").click();
     await page.getByRole("button", { name: "Related bills not yet analyzed" }).click();
     const related = page.getByRole("region", { name: /Possibly related/ });
     await expect(related).toContainText("we can’t yet say whether or how they relate to you");
-    await expect(related.locator("article")).toHaveCount(0);
     const shown = await related.locator("li a").allInnerTexts();
-    const edition = new Set(await page.locator("#your-life article .story__status .story__id").allInnerTexts());
-    for (const id of shown) expect(edition.has(id)).toBe(false);
+    const matched = new Set((await previews(page).locator(".preview__status .text-ink").allInnerTexts()));
+    for (const id of shown) expect(matched.has(id)).toBe(false);
   });
 });
 
 // The 23 categories of personal and professional life in the impact taxonomy. Each is reached through one or more
-// choices; chosen together, a category must show at least three bills, each with its evidence.
+// choices; chosen together, a category must find at least three bills, each with its reason.
 type Opt = { id: string; lens: string | null };
 const categories = [
-  ...taxonomy.lenses.circumstances.map((l) => ({ kind: "life", lens: l, ids: (prefs.facets as { options: Opt[] }[]).flatMap((f) => f.options).filter((o) => o.lens === l.id).map((o) => o.id) })),
-  ...taxonomy.lenses.professions.map((l) => ({ kind: "work", lens: l, ids: (prefs.industries as Opt[]).filter((o) => o.lens === l.id).map((o) => o.id) })),
+  ...taxonomy.lenses.circumstances.map((l) => ({ lens: l, ids: (prefs.facets as { options: Opt[] }[]).flatMap((f) => f.options).filter((o) => o.lens === l.id).map((o) => o.id) })),
+  ...taxonomy.lenses.professions.map((l) => ({ lens: l, ids: (prefs.industries as Opt[]).filter((o) => o.lens === l.id).map((o) => o.id) })),
 ];
 
-test("all 23 categories have a choice, and each shows at least three bills with who and how", async ({ page }) => {
+test("all 23 categories have a choice, and each finds at least three bills with a reason", async ({ page }) => {
   test.setTimeout(240_000);
   expect(categories).toHaveLength(23);
-  for (const { kind, lens, ids } of categories) {
+  for (const { lens, ids } of categories) {
     expect(ids.length, lens.label).toBeGreaterThan(0);
     await page.goto("/");
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ choices: ids, remember: true })]);
     await page.reload();
-    const section = kind === "life" ? "#your-life" : "#your-work";
-    await expect(page.locator(`${section} article`).first(), lens.label).toBeVisible();
-    const more = page.locator(section).getByRole("button", { name: /^Show \d+ more$/ });
-    if (await more.count()) await more.click();
-    const stories = page.locator(`${section} article`);
-    expect(await stories.count(), lens.label).toBeGreaterThanOrEqual(3);
-    for (const story of (await stories.all()).slice(0, 3)) {
-      await expect(story.locator(".why-for-you").first(), lens.label).toBeVisible();
-      await expect(story, lens.label).toContainText("Who it’s relevant to");
-      await expect(story.locator('a[rel="external"]').first(), lens.label).toHaveAttribute("href", /^https?:/);
+    await ready(page);
+    await closeAll(page);
+    expect(await countOf(page), lens.label).toBeGreaterThanOrEqual(3);
+    for (const p of (await previews(page).all()).slice(0, 3)) {
+      await expect(p.locator(".preview__for"), lens.label).toHaveText(/^As someone who /);
+      await expect(p.locator(".preview__link"), lens.label).toHaveAttribute("href", /^\/bills\//);
     }
   }
 });
@@ -297,20 +379,15 @@ test.describe("returning visitor", () => {
       KEY,
     );
     await page.goto("/");
-    // Remembered choices are ticked where they were left; the options stay open, with nothing folded away.
-    await expect(await choice(page, "A child in K–12 school")).toBeChecked();
-    await expect(await choice(page, "Raising children or expecting")).toBeChecked();
-    await expect(chooser(page)).toBeVisible();
+    await expect(await choice(page, "My child is in K–12 school")).toBeChecked();
+    await expect(await choice(page, CHILDREN)).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Done|Save|Apply/ })).toHaveCount(0);
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
-    // Today's visit is recorded for next time; a reload keeps this visit's "since".
     const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
     expect(stored.lastVisit).not.toBe("2026-11-01");
     await page.reload();
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
-    // Unticking edits the choices in place.
-    await (await choice(page, "Raising children or expecting")).uncheck();
+    await (await choice(page, CHILDREN)).uncheck();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
     expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!).choices).toEqual(["k12"]);
   });
@@ -327,16 +404,13 @@ test.describe("returning visitor", () => {
     await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await expect(await choice(page, RENT)).toBeChecked();
-    await page.getByRole("button", { name: "Clear all" }).click();
+    await page.getByRole("button", { name: /^Clear all/ }).click();
     await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
-    await expect(await choice(page, RENT)).not.toBeChecked();
-    await expect(lede(page)).toHaveText(EMPTY_LEDE);
-    await expect(page.locator("#your-life")).toHaveCount(0);
+    await expect(results(page).locator("h4")).toHaveText(/^Bills on /);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 
   test("a stale or tampered stored value can't select anything unknown, and isn't restored unless remembered", async ({ page }) => {
-    // Seeded once: an init script runs again on reload, and the reload below must read the tampered value.
     await page.addInitScript((k) => {
       if (sessionStorage.getItem("seeded")) return;
       sessionStorage.setItem("seeded", "1");
@@ -347,73 +421,86 @@ test.describe("returning visitor", () => {
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
     await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: "x" })), KEY);
     await page.reload();
-    await expect(boxes(page).first()).toBeAttached();
+    await ready(page);
     await expect(await choice(page, RENT)).not.toBeChecked();
   });
 });
 
-test("network failure: an error with Try again, and the retry succeeds", async ({ page }) => {
+test("loading and network failure: a status line, then an error with Try again; the choices stay; the retry succeeds", async ({ page }) => {
   let fail = true;
   await page.route("**/api/edition", (route) => (fail ? route.abort() : route.continue()));
   await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
   await page.goto("/");
-  await expect(page.getByRole("alert").filter({ hasText: "The bills couldn’t be loaded" })).toBeVisible();
-  // The public edition is server-rendered and still there.
+  await expect(results(page).getByRole("alert")).toContainText("The bills couldn’t be loaded. Your choices are still here.");
+  await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
   await expect(page.locator("#texas article").first()).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator("#your-life")).toBeVisible();
+  await expect(previews(page).first()).toBeVisible();
 });
 
-test("keyboard: Tab moves from box to box in reading order, Space ticks, and nothing moves", async ({ page }) => {
+test("keyboard: a category is a button, Tab moves from box to box, Space ticks, and nothing moves", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  const rent = await choice(page, RENT);
-  await rent.focus();
+  await toggleOf(page, "Home & family").focus();
+  await page.keyboard.press("Enter");
+  await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  const rent = discover(page).getByRole("checkbox", { name: RENT, exact: true });
+  await expect(rent).toBeFocused();
   const before = await page.evaluate(() => scrollY);
-  const box = (await chooser(page).locator("label.prefs__option").first().boundingBox())!;
+  const box = (await rent.locator("xpath=..").boundingBox())!;
   await page.keyboard.press("Space");
   await expect(rent).toBeChecked();
-  await expect(page.locator("#your-life")).toBeVisible();
-  // Focus stays on the box, the page doesn't scroll and the box doesn't move.
   await expect(rent).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBe(before);
-  expect((await chooser(page).locator("label.prefs__option").first().boundingBox())!.y).toBeCloseTo(box.y, 0);
+  expect((await rent.locator("xpath=..").boundingBox())!.y).toBeCloseTo(box.y, 0);
   await page.keyboard.press("Tab");
-  const own = await choice(page, "Owning a home");
+  const own = discover(page).getByRole("checkbox", { name: "I own a home", exact: true });
   await expect(own).toBeFocused();
-  // The focused box shows a focus ring.
-  const ring = await own.evaluate((el) => getComputedStyle(el).outlineStyle);
-  expect(ring).toBe("solid");
+  expect(await own.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+});
+
+test("a chosen circumstance is marked by its tick, a fill and its weight, not colour alone", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const label = (await choice(page, RENT)).locator("xpath=..");
+  const other = discover(page).getByRole("checkbox", { name: "I own a home", exact: true }).locator("xpath=..");
+  await (await choice(page, RENT)).check();
+  const style = (el: typeof label) => el.evaluate((e) => [getComputedStyle(e).fontWeight, getComputedStyle(e).backgroundColor]);
+  const [w1, bg1] = await style(label);
+  const [w2, bg2] = await style(other);
+  expect(Number(w1)).toBeGreaterThan(Number(w2));
+  expect(bg1).not.toBe(bg2);
 });
 
 test.describe("layout", () => {
-  for (const [width, height, span] of [[1440, 900, 4], [1920, 1080, 4], [2560, 1440, 4], [3440, 1440, 4]] as const) {
-    test(`at ${width}×${height} the choices are a ${span}-column sidebar beside the bills, in one page scroll`, async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
+    test(`at ${width}×${height} the circumstances and their bills are side by side, as one component, in one page scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
       await page.goto("/");
-      await expect(page.locator("#your-life article").first()).toBeVisible();
-      const side = (await page.locator(".explore__side").boundingBox())!;
-      const results = (await page.locator(".explore__results").boundingBox())!;
-      const explore = (await page.locator(".explore").boundingBox())!;
-      // Side by side, both in view: the sidebar on the left edge, the reading area beside it to the right edge.
-      expect(Math.round(side.x)).toBe(Math.round(explore.x));
-      expect(results.x).toBeGreaterThan(side.x + side.width);
-      expect(Math.round(results.x + results.width)).toBe(Math.round(explore.x + explore.width));
-      expect(Math.abs(results.y - side.y)).toBeLessThanOrEqual(1);
-      // Spans of the 12-column grid: 4 + 8 at every width, so the stories' two columns are 4 each.
-      const ratio = (results.width + 1) / (side.width + 1);
+      await expect(previews(page).first()).toBeVisible();
+      const head = (await discover(page).locator(".discover__cat-head").first().boundingBox())!;
+      const body = (await discover(page).locator(".discover__body").boundingBox())!;
+      const list = (await results(page).boundingBox())!;
+      expect(Math.round(head.x)).toBe(Math.round(body.x));
+      expect(list.x).toBeGreaterThan(head.x + head.width);
+      expect(Math.round(list.x + list.width)).toBe(Math.round(body.x + body.width));
+      expect(Math.abs(list.y - head.y)).toBeLessThanOrEqual(1);
+      const ratio = (list.width + 1) / (head.width + 1);
       expect(ratio).toBeGreaterThan(1.8);
       expect(ratio).toBeLessThan(2.3);
-      // One natural page scroll: nothing scrolls on its own, and the sidebar sticks only when it fits the window.
-      for (const sel of ["#your-edition", "#edition-chooser", ".explore__results"]) {
+      // The categories below the open one keep their own spacing, however tall the bills beside them.
+      const heads = await discover(page).locator(".discover__cat-head").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      for (const h of heads) expect(h).toBeLessThan(80);
+      for (const sel of ["#your-edition", ".discover__body", "[data-results]"]) {
         expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).overflowY), sel).toBe("visible");
       }
-      const [position, h] = await page.locator(".explore__side").evaluate((el) => [getComputedStyle(el).position, el.getBoundingClientRect().height]);
-      if (position === "sticky") expect(h as number).toBeLessThanOrEqual(height);
-      // Ticking changes the bills in place: the box stays put and keeps focus, and the page doesn't move.
-      const own = await choice(page, "Owning a home");
+      const own = await choice(page, "I own a home");
+      await own.scrollIntoViewIfNeeded();
       const at = (await own.locator("xpath=..").boundingBox())!;
       const y = await page.evaluate(() => scrollY);
       await own.check();
@@ -425,61 +512,66 @@ test.describe("layout", () => {
     });
   }
 
-  test("on a phone the choices come first as one plain list, and one tap reaches the bills", async ({ page }) => {
+  test("on a phone every circumstance is a full-width row at least 44px tall, with no box around it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
-    await page.goto("/");
-    await expect(page.locator("#your-life article").first()).toBeVisible();
-    const side = (await page.locator(".explore__side").boundingBox())!;
-    const results = (await page.locator(".explore__results").boundingBox())!;
-    expect(results.y).toBeGreaterThan(side.y + side.height - 1);
-    // One choice a line, every one the column's width, no box around it.
-    const rows = chooser(page).locator(".prefs__area[open] .prefs__panel > .prefs__options > li > label.prefs__option");
-    const widths = new Set(await rows.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width))));
-    expect(widths.size).toBe(1);
-    expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await page.getByRole("link", { name: /^View \d[\d,]* relevant bills?$/ }).click();
-    await expect(page.locator("#your-life-heading")).toBeInViewport();
-  });
-
-  test("a field's jobs and the regions are refinements, under their choice", async ({ page }) => {
     await page.goto("/");
     await ready(page);
-    const nurse = await refinement(page, "Nurse");
-    await nurse.check();
-    await expect(areaOf(page, "Work & business").locator(".prefs__summary .prefs__count")).toHaveText("1 chosen");
-    // Unticking the field clears its jobs too.
-    const field = await choice(page, "Health care");
+    const rows = discover(page).locator(".discover__panel:not([hidden]) .discover__options > ul > li > label.discover__option");
+    const sizes = await rows.evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().width), e.getBoundingClientRect().height]));
+    expect(new Set(sizes.map((s) => s[0])).size).toBe(1);
+    for (const [, h] of sizes) expect(h).toBeGreaterThanOrEqual(44);
+    for (const t of await discover(page).locator(".discover__toggle").all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await rows.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test("a field's jobs and the regions appear under their ticked circumstance, not in a second accordion", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await expect(discover(page).locator(".discover__panel details")).toHaveCount(0);
+    const field = await choice(page, "I work in health care");
+    await expect(discover(page).getByRole("checkbox", { name: "Nurse", exact: true })).toHaveCount(0);
     await field.check();
+    await expect(discover(page).getByRole("group", { name: "Narrow to your job (optional)" })).toBeVisible();
+    const nurse = discover(page).getByRole("checkbox", { name: "Nurse", exact: true });
+    await nurse.check();
+    await expect(toggleOf(page, "Work & business")).toContainText("1 chosen");
+    await expect(field).toBeChecked();
     await field.uncheck();
-    await expect(nurse).not.toBeChecked();
+    await expect(nurse).toHaveCount(0);
     await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
   });
 });
 
 test.describe("status accuracy", () => {
-  test("proposals are never presented as law, and dates say they apply only if passed", async ({ page }) => {
+  test("proposals are never presented as law", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["homeowner", "k12", "small_business"], remember: true })), KEY);
     await page.goto("/");
-    await expect(page.locator("#your-life article").first()).toBeVisible();
-    const lines = await page.locator("article .story__status").allInnerTexts();
-    expect(lines.length).toBeGreaterThan(0);
-    for (const text of lines) {
+    await ready(page);
+    await closeAll(page);
+    const more = results(page).getByRole("button", { name: /^Show 6 more/ });
+    for (let i = 0; i < 3 && (await more.count()); i++) await more.click();
+    const lines = await previews(page).locator(".preview__status").allInnerTexts();
+    expect(lines.length).toBeGreaterThan(3);
+    for (const text of lines) expect(text).not.toMatch(/·\s*Law$/);
+    // The story cards keep their dates' conditions.
+    for (const text of await page.locator("article .story__status").allInnerTexts()) {
       if (/Would take effect/.test(text)) expect(text).toMatch(/if passed/);
       if (/Would go to voters/.test(text)) expect(text).toMatch(/if the Legislature passes it/);
-      if (/FILED|REFERRED|IN COMMITTEE/i.test(text)) expect(text).toMatch(/not law/);
     }
   });
 });
 
-for (const width of [390, 1440, 2560, 3440]) {
-  test(`edition layout at ${width}px: no overflow, no axe violations`, async ({ page }) => {
+for (const width of [390, 768, 1440, 2560, 3440]) {
+  test(`For you at ${width}px: no overflow, no axe violations`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "healthcare"], remember: true })), KEY);
     await page.goto("/");
-    await expect(page.locator("#your-work article").first()).toBeVisible();
+    await expect(previews(page).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await axeViolations(page)).toEqual([]);
+    await closeAll(page);
+    await expect(previews(page).first()).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
   });
 }

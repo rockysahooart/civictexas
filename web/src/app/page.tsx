@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PersonalEdition } from "@/components/edition/personal-edition";
+import { Discovery } from "@/components/edition/discovery";
+import { PersonalLater } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
 import { FrontIntro } from "@/components/edition/front-intro";
 import { DataUnavailable } from "@/components/notices";
@@ -49,18 +50,17 @@ export default async function Home() {
         phrases={HEADLINES}
         still={1}
         caption="Plain-language summaries of Texas bills, checked against each bill’s text."
-        more="Tell us what applies to you, and this page shows the bills relevant to your life and work."
       />
 
       {!data ? (
         <DataUnavailable />
       ) : (
         <>
-          {/* The choices in a sidebar and the bills they find beside them; the shared edition follows the personal
-              results in the same reading area. */}
-          <PersonalEdition held={data.edition.total} analyzed={data.edition.bills.length}>
-            <PublicEdition bills={data.edition.bills} />
-          </PersonalEdition>
+          {/* Open a category, tick what applies, read the bills it finds: one component (discovery.tsx). The shared
+              edition follows, the same for every reader. */}
+          <Discovery held={data.edition.total} analyzed={data.edition.bills.length} />
+          <PersonalLater />
+          <PublicEdition bills={data.edition.bills} />
           <TakingEffectSection
             laws={data.laws}
             bills={data.edition.bills}

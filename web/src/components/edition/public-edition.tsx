@@ -19,8 +19,8 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
   const themes = themesOf(bills.filter((b) => standingOf(b) !== "stopped")).filter((t) => t.total > 0);
   if (!lead) return null;
   return (
-    <section aria-labelledby="texas-heading" id="texas" className="edition">
-      <div className="space-y-2">
+    <section aria-labelledby="texas-heading" id="texas" className="split">
+      <div className="split__aside">
         <h2 id="texas-heading" className="section-head type-pillar">
           What’s happening in Texas
         </h2>
@@ -28,6 +28,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
           {keepLastWordsTogether("Analyzed bills relevant to the most people.")}
         </p>
       </div>
+      <div className="split__main edition">
       {/* The featured story across both columns, then the rest two by two (StoryGrid): nine, so the rows fill. */}
       <StoryGrid lead={<Story bill={lead} size="lead" />} rest={rest.map(item)} />
 
@@ -54,6 +55,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </section>
   );

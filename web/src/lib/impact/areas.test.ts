@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREAS, areaIds, chosenCount, isChosen, toggleOption } from "./areas";
+import { AREAS, areaIds, chosenCount, isChosen, isOn, shownCount, toggleOption, toggleShown } from "./areas";
 import { CHOICES } from "./choices";
 
 describe("personalization areas", () => {
@@ -56,5 +56,18 @@ describe("personalization areas", () => {
     expect(chosenCount(money, new Set(["rural", "border", "taxes"]))).toBe(2);
     const work = AREAS.find((a) => a.id === "work")!;
     expect(chosenCount(work, new Set(["healthcare.nurse", "finance.insurance_agent", "technology"]))).toBe(3);
+  });
+
+  it("show a field ticked when only one of its jobs is chosen, and untick both together", () => {
+    const work = AREAS.find((a) => a.id === "work")!;
+    const health = work.options.find((o) => o.key === "health-care")!;
+    expect(isOn(health, new Set(["healthcare.nurse"]))).toBe(true);
+    expect(shownCount(work, new Set(["healthcare.nurse", "technology"]))).toBe(2);
+    expect(toggleShown(health, ["healthcare.nurse", "renter"])).toEqual(["renter"]);
+    expect(toggleShown(health, ["renter"]).sort()).toEqual(["healthcare", "renter"]);
+  });
+
+  it("label every circumstance in the first person", () => {
+    for (const o of AREAS.flatMap((a) => a.options)) expect(o.label, o.key).toMatch(/^(I|I’m|My) /);
   });
 });

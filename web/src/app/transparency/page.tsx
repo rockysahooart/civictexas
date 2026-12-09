@@ -486,8 +486,9 @@ export default async function TransparencyPage() {
         <ul className="ml-5 list-disc space-y-2">
           <li>No account is needed, and there are no advertising, analytics or tracking scripts.</li>
           <li>
-            One cookie remembers whether Help Mode is on. Your last bill search is kept in this browser tab so the
-            &ldquo;Back to results&rdquo; link works; it is cleared when the tab closes.
+            One cookie remembers whether Help Mode is on. Another notes that you have seen the opening animation, so it
+            plays only on the first page you open; it is deleted when you close the browser. Your last bill search is
+            kept in this browser tab so the &ldquo;Back to results&rdquo; link works; it is cleared when the tab closes.
           </li>
           <li>
             When you send a report, we store what you wrote and a code derived from your network address that changes

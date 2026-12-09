@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Entry loader (components/entry/entry-loader.tsx): the archival filing cabinet
+   Archival Machine v1.0.0 from the TexCivic loading study (Concept 01), adapted to the site:
+   - Type: the body face (Inter, not the package's display and code faces) at the body size, sentence case, no
+     tracking: three sizes, two weights, and the tab face stays on the tabs. The drawer labels are empty card
+     holders, since 6 px letters would be a fourth size.
+   - Colour: cobalt is for interface only, so the cabinet is graphite steel and the folders are the light blue of
+     the folder tabs. Cobalt marks only what is active: the rail marker, the drawer readout and the sweep. The glass
+     edges are ink, and the blurred floor shadow is left out (no shadows).
+   - Place: a full-window cover over the server-rendered page, from the first paint. body is a size container, and
+     so the containing block for fixed elements; the cover is sticky at the top of body instead, with a negative
+     margin as tall as itself, so it takes no room in the page and nothing moves when it goes.
+   Pure CSS 3D with an orthographic camera (no perspective). Every selector starts with .tca.
+   ========================================================================== */
+
+.tca-entry {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+  height: 100vh;
+  height: 100dvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--paper);
+  /* The limit, kept without script: gone after one 8 s mechanism cycle (lib/entry-loader.ts ENTRY_LOADER_MAX_MS). */
+  animation: tca-entry-limit 0s linear 8s forwards;
+}
+@keyframes tca-entry-limit { to { opacity: 0; visibility: hidden; } }
+.tca-entry[data-entry-loader="leaving"] { opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
+
+.tca {
+  /* Materials. Faces are shaded per material, with no lights: front = base, top = lighter, side = darker. */
+  --tca-ease: cubic-bezier(.65, 0, .35, 1);   /* symmetric ease-in-out: mechanical, no overshoot */
+  --tca-cycle: 8s;                            /* mechanism loop */
+  --tca-camera: 16s;                          /* camera loop = 2 × mechanism, keeps them in phase */
+  --tca-messages: 12s;                        /* 4 status messages × 3 s */
+  --tca-iso: rotateX(-24deg) rotateY(-36deg) scale3d(1, 1, 1);
+  --tca-top: rotateX(-90deg) rotateY(0deg) scale3d(1.42, 1.42, 1.42);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 360px;
+  color: var(--ink-muted);
+}
+
+/* ---- Stage + camera ---------------------------------------------------- */
+.tca-stage { position: relative; flex-shrink: 0; width: 360px; height: 312px; }
+.tca-cam {
+  position: absolute; left: 180px; top: 158px; width: 0; height: 0;
+  transform-style: preserve-3d;
+  transform: var(--tca-iso);
+  animation: tca-camera var(--tca-camera) var(--tca-ease) infinite;
+}
+
+/* Opens isometric → eases to a closer top view → holds → returns. */
+@keyframes tca-camera {
+  0%, 30%  { transform: var(--tca-iso); }
+  45%, 80% { transform: var(--tca-top); }
+  95%, 100%{ transform: var(--tca-iso); }
+}
+
+/* ---- Box primitive -----------------------------------------------------
+   A <div> carrying --w / --h / --d is a box centred on its own origin.
+   Child <i> elements are its faces: .fr front, .bk back, .tp top, .bt bottom,
+   .rt right, .lf left. Only faces the camera can see are emitted.          */
+.tca-cam div { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.tca-cam i   { position: absolute; display: block; box-sizing: border-box; background: var(--f); }
+.tca-cam b   { position: absolute; display: block; box-sizing: border-box; }
+.tca-cam i.fr, .tca-cam i.bk { width: var(--w); height: var(--h); left: calc(var(--w) / -2); top: calc(var(--h) / -2); }
+.tca-cam i.fr { transform: translateZ(calc(var(--d) / 2)); }
+.tca-cam i.bk { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+.tca-cam i.tp, .tca-cam i.bt { width: var(--w); height: var(--d); left: calc(var(--w) / -2); top: calc(var(--d) / -2); background: var(--t); }
+.tca-cam i.tp { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.tca-cam i.bt { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+.tca-cam i.rt, .tca-cam i.lf { width: var(--d); height: var(--h); left: calc(var(--d) / -2); top: calc(var(--h) / -2); background: var(--s); }
+.tca-cam i.rt { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.tca-cam i.lf { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+
+/* Matte materials: --f front, --t top (lit), --s side (shaded). Steel is the graphite body ink; the folders are the
+   light blue and edge of the navigation's folder tabs. */
+.tca-m-steel  { --f: #515a67; --t: #6b7482; --s: #414852; }
+.tca-m-ink    { --f: #242e3b; --t: #3a4555; --s: #1a222c; }
+.tca-m-cobalt { --f: #254fa0; --t: #4a6db5; --s: #1b3c7c; }
+.tca-m-folder { --f: #e6edf9; --t: #f3f6fc; --s: #c3d1ea; }
+.tca-cam i.tca-interior { background: #1a222c; }
+.tca-cam i.tca-files { background-image: repeating-linear-gradient(180deg, #e6edf9 0 5px, #c3d1ea 5px 6px); }
+
+/* ---- Enclosure: stationary 190 px glass cube --------------------------- */
+.tca-cube { --w: 190px; --h: 190px; --d: 190px; }
+.tca-cam .tca-cube i { background: rgba(230, 237, 249, .12); border: 1px solid rgba(36, 46, 59, .3); }
+.tca-cam .tca-cube i.bk, .tca-cam .tca-cube i.lf { background: rgba(230, 237, 249, .6); border-color: rgba(36, 46, 59, .14); }
+.tca-cam .tca-cube i.bt {
+  background-color: #e6edf9;
+  background-image: linear-gradient(rgba(36, 46, 59, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(36, 46, 59, .06) 1px, transparent 1px);
+  background-size: 19px 19px; border-color: rgba(36, 46, 59, .2);
+}
+
+/* ---- Cabinet ----------------------------------------------------------- */
+.tca-body   { --w: 100px; --h: 150px; --d: 96px; transform: translate3d(0, 12px, -15px); }
+.tca-plinth { --w: 104px; --h: 8px;   --d: 100px; transform: translate3d(0, 91px, -15px); }
+.tca-rail   { --w: 3px;   --h: 150px; --d: 3px;   transform: translate3d(52px, 12px, 22px); }
+.tca-drawer { --w: 96px;  --h: 35px;  --d: 90px; }
+.tca-folder { --w: 64px;  --h: 26px;  --d: 3px; }
+.tca-marker { --w: 6px;   --h: 12px;  --d: 9px; }
+
+.tca-label  { left: 50%; top: 16%; width: 22px; height: 10px; margin-left: -11px; border: 1px solid rgba(250, 250, 248, .7); }
+.tca-handle { left: 50%; top: 58%; width: 22px; height: 4px; margin-left: -11px; border-radius: 2px; background: rgba(250, 250, 248, .85); }
+.tca-tab    { left: 6px; top: -6px; width: 16px; height: 6px; border-radius: 2px 2px 0 0; background: var(--f); }
+
+/* Rest poses (used as-is when motion is reduced) + loops */
+.tca-d1 { transform: translate3d(0, -43.5px, -12px); animation: tca-d1 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d2 { transform: translate3d(0, -6.5px, -12px);  animation: tca-d2 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d3 { transform: translate3d(0, 30.5px, -12px);  animation: tca-d3 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-d4 { transform: translate3d(0, 67.5px, -12px);  animation: tca-d4 var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-fa { transform: translate3d(0, -3.5px, 10px);   animation: tca-fa var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-fb { transform: translate3d(0, 33.5px, 10px);   animation: tca-fb var(--tca-cycle) var(--tca-ease) infinite; }
+.tca-marker { transform: translate3d(54px, -6.5px, 22px); animation: tca-marker var(--tca-cycle) var(--tca-ease) infinite; }
+
+/* Drawers: closed z = -12 px, open z = +32 px (44 px travel) */
+@keyframes tca-d1 { 0%, 72% { transform: translate3d(0, -43.5px, -12px); } 80%, 90% { transform: translate3d(0, -43.5px, 32px); } 98%, 100% { transform: translate3d(0, -43.5px, -12px); } }
+@keyframes tca-d2 { 0% { transform: translate3d(0, -6.5px, -12px); } 8%, 20% { transform: translate3d(0, -6.5px, 32px); } 28%, 100% { transform: translate3d(0, -6.5px, -12px); } }
+@keyframes tca-d3 { 0%, 50% { transform: translate3d(0, 30.5px, -12px); } 58%, 70% { transform: translate3d(0, 30.5px, 32px); } 78%, 100% { transform: translate3d(0, 30.5px, -12px); } }
+@keyframes tca-d4 { 0%, 22% { transform: translate3d(0, 67.5px, -12px); } 30%, 44% { transform: translate3d(0, 67.5px, 32px); } 52%, 100% { transform: translate3d(0, 67.5px, -12px); } }
+/* Folder A: drawer B → drawer D.  Folder B: drawer C → drawer A.
+   Each folder jumps back to its start only while hidden inside a closed drawer. */
+@keyframes tca-fa { 0% { transform: translate3d(0, -3.5px, 10px); } 8%, 10% { transform: translate3d(0, -3.5px, 54px); } 20%, 30% { transform: translate3d(0, -70px, 54px); } 42%, 44% { transform: translate3d(0, 70.5px, 54px); } 52%, 100% { transform: translate3d(0, 70.5px, 10px); } }
+@keyframes tca-fb { 0%, 50% { transform: translate3d(0, 33.5px, 10px); } 58%, 60% { transform: translate3d(0, 33.5px, 54px); } 70%, 78% { transform: translate3d(0, -70px, 54px); } 88%, 90% { transform: translate3d(0, -40.5px, 54px); } 98%, 100% { transform: translate3d(0, -40.5px, 10px); } }
+@keyframes tca-marker { 0%, 20% { transform: translate3d(54px, -6.5px, 22px); } 26%, 50% { transform: translate3d(54px, 67.5px, 22px); } 54%, 70% { transform: translate3d(54px, 30.5px, 22px); } 74%, 94% { transform: translate3d(54px, -43.5px, 22px); } 100% { transform: translate3d(54px, -6.5px, 22px); } }
+
+/* ---- Loading indicator: status line, track, active-drawer readout ------------------------------------------------ */
+.tca-ind  { width: 288px; margin-top: 10px; font-size: var(--font-size-body); line-height: var(--line-height-body); font-weight: var(--font-weight-regular); }
+.tca-ind b { display: block; }
+.tca-msgs { position: relative; height: 1.5em; text-align: center; }
+.tca-msg  { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; opacity: 0; animation: tca-msg var(--tca-messages) var(--tca-ease) infinite; }
+.tca-msg:nth-child(2) { animation-delay: calc(var(--tca-messages) * -.75); }
+.tca-msg:nth-child(3) { animation-delay: calc(var(--tca-messages) * -.5); }
+.tca-msg:nth-child(4) { animation-delay: calc(var(--tca-messages) * -.25); }
+@keyframes tca-msg  { 0% { opacity: 0; transform: translateY(5px); } 3%, 22% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes tca-fade { 0% { opacity: 0; } 3%, 22% { opacity: 1; } 25%, 100% { opacity: 0; } }
+
+/* Segmented track: 17 × 12 px segments on a 14 px pitch; a 3-segment window ticks across */
+.tca-track { position: relative; width: 238px; height: 6px; margin: 12px auto 0; overflow: hidden;
+             background: repeating-linear-gradient(90deg, var(--light-blue) 0 12px, transparent 12px 14px); }
+.tca-sweep { position: absolute; left: 0; top: 0; width: 42px; height: 6px;
+             background: repeating-linear-gradient(90deg, var(--cobalt) 0 12px, transparent 12px 14px);
+             animation: tca-sweep 2.8s steps(20) infinite; }
+@keyframes tca-sweep { 0% { transform: translateX(-42px); } 100% { transform: translateX(238px); } }
+
+/* Active-drawer readout, A–D, in step with the side-rail marker */
+.tca-cap  { display: flex; justify-content: space-between; align-items: center; width: 238px; margin: 8px auto 0; white-space: nowrap; }
+.tca-dots { display: flex; gap: 4px; }
+.tca-dots b { width: 8px; height: 8px; border: 1px solid var(--cobalt); animation: var(--tca-cycle) linear infinite; }
+.tca-dots b:nth-child(1) { animation-name: tca-k1; }
+.tca-dots b:nth-child(2) { animation-name: tca-k2; }
+.tca-dots b:nth-child(3) { animation-name: tca-k3; }
+.tca-dots b:nth-child(4) { animation-name: tca-k4; }
+@keyframes tca-k1 { 0%, 72% { background: transparent; } 74%, 96% { background: #254fa0; } 98%, 100% { background: transparent; } }
+@keyframes tca-k2 { 0%, 22% { background: #254fa0; } 24%, 96% { background: transparent; } 98%, 100% { background: #254fa0; } }
+@keyframes tca-k3 { 0%, 50% { background: transparent; } 52%, 72% { background: #254fa0; } 74%, 100% { background: transparent; } }
+@keyframes tca-k4 { 0%, 22% { background: transparent; } 24%, 50% { background: #254fa0; } 52%, 100% { background: transparent; } }
+
+/* ---- Reduced motion ------------------------------------------------------
+   Camera and mechanism hold their rest pose (isometric, every drawer shut, the marker at B); the status line
+   cross-fades in place; the track breathes instead of sweeping; the cover goes without a fade.               */
+@keyframes tca-breathe { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tca .tca-cam, .tca .tca-cam div, .tca .tca-sweep, .tca .tca-dots b { animation: none; }
+  .tca .tca-dots b:nth-child(2) { background: #254fa0; }
+  .tca .tca-msg   { animation-name: tca-fade; }
+  .tca .tca-track { animation: tca-breathe 2.4s ease-in-out infinite; }
+  .tca-entry[data-entry-loader="leaving"] { transition: none; }
+}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TIMING } from "../src/lib/typewriter";
 
 // The front page headline types three sentences in turn (components/edition/typewriter-headline.tsx). The box is held
 // to the tallest sentence, so nothing on the page moves; screen readers hear one stable headline; reduced motion shows
@@ -189,13 +190,29 @@ test("“you” is set in cobalt as it is typed, and “your” is not", async (
     probe.remove();
     return c;
   });
-  // Through a full lap, the marked spans are the word "you", in cobalt, typed a letter at a time.
+  // Through a full lap, the marked spans are the word "you", in cobalt, typed a letter at a time. Each reading is taken
+  // once React has rendered the step, and all in one task, so it never mixes one render's spans with the next's:
+  //  - React renders a timer's update in a task of its own, posted by its scheduler, which Playwright's clock doesn't
+  //    run. One message on a fresh MessageChannel is queued behind it, so awaiting it lets that render land first.
+  //  - Finding the spans and reading them in separate calls (a locator's evaluateAll) let a render fall in between:
+  //    replaced spans kept their old letters beside the new ones ("yoou", "yu").
+  // Steps are TIMING.delete (35 ms), the shortest state, so no state is stepped over; at 100 ms the 70 ms state with
+  // only "y" typed was sometimes skipped.
   const seen = new Set<string>();
-  for (let t = 0; t < 24_000; t += 100) {
-    await page.clock.runFor(100);
-    const marks = await page.locator(".typewriter__live .typewriter__you").evaluateAll((els) =>
-      els.map((el) => ({ text: el.textContent ?? "", color: getComputedStyle(el).color, hidden: !!el.closest(".typewriter__rest") })),
-    );
+  for (let t = 0; t < 24_000; t += TIMING.delete) {
+    await page.clock.runFor(TIMING.delete);
+    const marks = await page.locator(".typewriter__live").evaluate(async (live) => {
+      await new Promise<void>((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => resolve();
+        channel.port2.postMessage(null);
+      });
+      return [...live.querySelectorAll(".typewriter__you")].map((el) => ({
+        text: el.textContent ?? "",
+        color: getComputedStyle(el).color,
+        hidden: !!el.closest(".typewriter__rest"),
+      }));
+    });
     // The typed part and the invisible rest together spell "you", once, when the first sentence is on screen.
     if (marks.length) expect(marks.map((m) => m.text).join("")).toBe("you");
     for (const m of marks) expect(m.color).toBe(cobalt);

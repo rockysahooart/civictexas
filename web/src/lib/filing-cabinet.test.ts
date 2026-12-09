@@ -31,14 +31,14 @@ describe("filing cabinet: part of the front page's introduction, not a loader", 
   });
 });
 
-describe("filing cabinet: one 5 s take, then at rest", () => {
-  it("plays for 5 s, the mechanism and the camera once each on one clock, keeping their last frame", () => {
+describe("filing cabinet: a 5 s take on loop", () => {
+  it("repeats a 5 s lap, the mechanism and the camera on one clock", () => {
     expect(CABINET_TAKE_MS).toBe(5000);
     expect(css).toMatch(/--tca-cycle: 5s;/);
-    expect(css).not.toMatch(/infinite/);
-    expect(css).toMatch(/animation: tca-camera var\(--tca-cycle\) var\(--tca-ease\) 1 both;/);
+    expect(css).not.toMatch(/ 1 both/);
+    expect(css).toMatch(/animation: tca-camera var\(--tca-cycle\) var\(--tca-ease\) infinite;/);
     for (const part of ["d1", "d2", "d3", "d4", "fa", "fb", "marker"])
-      expect(css).toMatch(new RegExp(`animation: tca-${part} var\\(--tca-cycle\\) var\\(--tca-ease\\) 1 both;`));
+      expect(css).toMatch(new RegExp(`animation: tca-${part} var\\(--tca-cycle\\) var\\(--tca-ease\\) infinite;`));
     // The cabinet alone: the package's track and drawer readout are removed.
     expect(css).not.toMatch(/tca-ind|tca-track|tca-sweep|tca-dots/);
     expect(component).not.toMatch(/tca-ind|tca-track|tca-sweep|tca-dots/);

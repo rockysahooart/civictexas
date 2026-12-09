@@ -127,6 +127,9 @@ describe("typography", () => {
     // about 210 characters, keep 60/64 there through the same tokens.
     expect(css).toMatch(/@media \(min-width: 90rem\) \{\s*:root \{[^}]*--font-size-display: 4\.5rem;[^}]*--line-height-display: 4\.75rem;/);
     expect(css).toMatch(/@media \(min-width: 90rem\) \{ \.bill-header__headline \{ --font-size-display: 3\.75rem; --line-height-display: 4rem; \} \}/);
+    // The front page's typed headline is the one title set larger: the display size enlarged by 25% from tablets.
+    expect(css).toMatch(/\.front-intro__title \{ --font-size-display: 4\.6875rem; --line-height-display: 5rem;/);
+    expect(css).toMatch(/\.front-intro__title \{ --font-size-display: 5\.625rem; --line-height-display: 5\.9375rem; \}/);
     expect(css).toContain("--line-height-heading: 2rem;");
     expect(css).toContain("--line-height-body: 1.5;");
     // Every bill card's headline is one role; there is no featured or brief headline size to override it.

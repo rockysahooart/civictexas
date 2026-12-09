@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // The front page: the introduction, For you (categories and circumstances, the bills they find beside them from
 // desktop up), "What's happening in Texas", then the dates ahead and search one step down. Phones and tablets keep
-// one left edge; from 1024 every section shares two: the categories' and the reading area's.
+// one left edge; from 1024 every section after the introduction shares two, the categories' and the reading area's,
+// and the introduction is one block centred in the page (the owner's choice, Dec 9, 2026; headline.spec.ts).
 const SIDE = ["#front", "#your-edition-heading", ".discover__cat-head", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
 const READING = ["#texas .split__main", ".discover__results"];
 
@@ -12,8 +13,9 @@ for (const width of [390, 768, 1280, 1920]) {
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
     const x = async (s: string) => Math.round((await page.locator(s).first().boundingBox())!.x);
-    const left = await x(SIDE[0]);
-    for (const s of SIDE) expect(await x(s), s).toBe(left);
+    const side = width >= 1024 ? SIDE.slice(1) : SIDE;
+    const left = await x(side[0]);
+    for (const s of side) expect(await x(s), s).toBe(left);
     const reading = width >= 1024 ? await x("#taking-effect .split__main") : left;
     if (width >= 1024) expect(reading).toBeGreaterThan(left);
     for (const s of READING) expect(await x(s), s).toBe(reading);

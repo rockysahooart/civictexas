@@ -1,12 +1,13 @@
 // The archival filing cabinet (Archival Machine v1.0.0, from the TexCivic loading study), drawn above the front
 // page's headline (components/edition/front-intro.tsx; lib/filing-cabinet.ts). It replaced the full-screen entry
 // loader (the owner's choice, Dec 9, 2026): the same cabinet, the same 5 s take, now part of the introduction.
-//  - It plays the take once on arrival and stops on its last frame, the cabinet at rest (the owner's choice). The
+//  - It plays the take on loop (the owner's choice, Dec 9, 2026); each lap ends as it starts, at rest. The
 //    animation is CSS only (filing-cabinet.css), so it needs no script and plays in the server's HTML.
 //  - It is the cabinet alone: the package's track and drawer readout under it were removed (the owner's choice).
 //  - It is decoration: aria-hidden, with no text, no role and nothing that takes focus. The headline is what is read.
 //  - With reduced motion it is drawn at rest and nothing moves.
-//  - The introduction's pause control holds it, with the headline, until the reader plays them again.
+//  - It moves for longer than 5 s, so the introduction's pause control holds it, with the headline, until the reader
+//    plays them again (WCAG 2.2.2).
 import "./filing-cabinet.css";
 
 /** A drawer of the cabinet, labelled A–D from the top (the labels are empty card holders, as on a real cabinet). */

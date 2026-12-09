@@ -8,7 +8,7 @@
 - **Header:** paper, 1px ink rule; 67px on phones, 70px from 1280px; sticky. The TexCivic mark (`LogoMark`, 28px tall, in ink: a T whose bar springs into a capitol arch over three columns, closed by a C; also the favicon, `app/icon.svg`), the wordmark (Inter Medium 24); on wide screens the freshness chip (1px ink box, green square, red when a check is overdue); the Help Mode switch on every width.
 - **Folders (primary navigation, `config/folders.ts`):** folder tabs on the light-blue band from 768px: For you, All bills, Legislature, Calendar and About (no letters; Sources and transparency opens under About), set in IBM Plex Mono 16, the only place that face is used. Chrome-like shape: rounded upper corners (10px); closed tabs a shade deeper than the band, label in secondary text; the open tab is the page's own paper and runs into the page through concave curves at its feet, its label cobalt. No border, shadow, gradient or icon. Below 768px a manila folder bar (the current page's name + "Menu") opens the same list, then Sources and transparency. Tabs are 44px tall.
 - **Page title (`PageHeader`):** the headline and a 16px lede up to 45rem, 12px apart. No kicker by default: the folder tab already says where you are, so a kicker only repeated the title.
-- **Section heading (`.section-head` + `.type-section`):** Inter Medium 24 under a 2px ink rule. Heads page sections: home registers, Legislature chambers, About and Sources sections.
+- **Section heading (`.section-head` + `.type-section`):** Inter 24 under a 1px hairline (`--rule`; a 2px ink rule until the December 9, 2026 density pass). Heads page sections: home registers, Legislature chambers, About sections. `.section-head--plain` drops the hairline where a page has more sections than five dividers can carry (Sources and transparency).
 - **Part label (`.part-bar`):** a 16px medium label under a 2px ink rule, no fill (it was a black bar). Heads tools and supporting material: "Search request", "Part E · Explore the record".
 - **Case record sheet (`.record-sheet`), open:** no box or card fill. A 2px ink rule opens it and a 1px ink rule closes it; rows and cells are divided by filing-gray hairlines; text sits on the column edge; each cell a capital label over its value. Used for a bill's identity, its status row and the directory preview. Never a box inside it.
 - **Ledger register (`LaneList`/`LaneRow`, `[data-register]`):** the same shape as a directory entry. Under its section heading, each entry closes on a hairline: underlined bill number (Inter Medium 24) and session in 200px; the official caption in Source Serif 4 16/1.5; stamp and last action in 260px. Columns are aligned by whitespace, not divided by rules. Phones stack the columns.
@@ -120,7 +120,7 @@ shown, grouped by code, and placed in "What does it mean?" beside the explanatio
 - Help slips cite outside authorities only, with the date they were checked against them. Slips describing the site itself carry no citation. Help never narrows a reading column in a section already narrower than the page; it sits above the content at full measure instead. `e2e/homepage.spec.ts` checks that every module's edges line up.
 - Outside the navigation tabs there is no monospace. Identifiers, dates, counts, codes, labels and section numbers are Inter (tabular figures where numbers line up). Sentences, captions and status explanations are Inter, even when they contain a date.
 - Help Mode margin notes get their own column only while Help Mode is on (`.help-columns`); with it off, content keeps the section's full width.
-- Figures (`Figure`) hold the title rule, graphic, key, readout and caption to one width (`max-w-3xl`).
+- Figures (`Figure`) hold the title, graphic, key, readout and caption to one width (`max-w-3xl`). No title or caption rule since the density pass: the title, space and the caption's secondary ink frame the figure. The seat readout is a sunken tint panel from 640px (phones keep its top rule, because it sticks over the figure).
 - Long reference lists show the first few items and fold the rest into a disclosure (`StatuteUnits`, subject lists).
 - Hierarchy is set by type, scale, whitespace and alignment. Sections are separated by whitespace. A 1px ink rule opens an index or figure, and 1px hairlines (`--rule`) separate entries. No cards and no nested boxes.
 - Removed in this pass and not to be reintroduced: uppercase tracked eyebrow labels, section codes (A, B, 01…), figure numbers, navigation codes, red-bar callouts for ordinary information.
@@ -134,14 +134,15 @@ All in `web/src/components/admin/` unless noted.
 | `SiteNav` | Primary navigation: text links, current page in ink with a 2px rule beneath. Replaces the former folder tabs |
 | `PageHeader` | The page title (one `h1`), an optional lead and compact metadata. `display` for the homepage only |
 | `MetaList` | Label–value pairs as a ruled index; stacks on phones |
-| `RecordPanel` | One independently expandable part of "Explore the record" (`<details>` with an `h3`); links to its id open it (`OpenOnHash`) |
+| `RecordPanel` | One independently expandable part of the official record (`<details>` with an `h3`); links to its id open it (`OpenOnHash`). No rule between parts: the 56px rows and their + / − marks set them apart |
+| `More` (`components/more.tsx`) | The one progressive-disclosure pattern: "Read more", "Show 7 more groups". A native `<details>` whose toggle moves to the end of what it revealed and says "Show less". See [Information density](#information-density-december-2026) |
 | `FilingLabel` | Small sans label for a field or group; sentence case |
-| `FolderSection` | A major section: 2px ink rule, section-scale `h2` (or `subsection` in directories), optional aside link |
+| `FolderSection` | A major section: a 1px hairline, section-scale `h2` (or `subsection` in directories), optional aside link |
 | `FolderTabs` | Primary navigation as folder tabs; marks the current section |
 | `StatusStamp` | Rubber-stamp status in Inter Medium capitals (a stamp is the one place capitals are used); tone from the verified status only |
 | `IndexRow` | One bill in a list: identifier, stamp, caption, official filing date, latest action. The whole entry is one link (`.entry-link`): click anywhere, one tab stop, focus ring around the entry, hover darkens the entry's bottom rule and the identifier underline. No card background or border |
 | `StageTimeline` | Where a bill stands: a thin line with milestone dots and labels underneath, as an information graphic, not a stepper. Solid dot and ink line for reached stages, hollow dot and muted line for future ones, a slow pulse on the current stage of a bill still moving (none with reduced motion), a stopped-tone dot and "Stopped here" for vetoes. No boxes, hover or pointer. A screen-reader sentence states the current stage; the caption says progress is not guaranteed |
-| `ParticipationList` | "How can you get involved?": a lede, then ruled rows under "Open now" and "If it advances" (or "What comes next" when nothing more can happen). Each row is a title in the first column and a sentence with plain links to official sites in the second, on thin rules, with no cards, buttons or promotional calls to action. Future steps are set with a muted title. Links send no referrer. Built only by `participationGuidance()` (`web/src/lib/participation.ts`) |
+| `ParticipationList` | "How can you get involved?": a lede, then rows under "What you can do now"; "If the bill moves forward" follows one step away as a `More` continuation (or "What comes next" when nothing more can happen). Each row is a title in the first column and a sentence with plain links to official sites in the second, on thin rules, with no cards, buttons or promotional calls to action. Future steps are set with a muted title. Links send no referrer. Built only by `participationGuidance()` (`web/src/lib/participation.ts`) |
 | `DossierNav` | Sticky in-page index of a bill's sections |
 | `ActivityTimeline` | Official actions, worded exactly as the history records them |
 | `VersionNav` | Switches bill text versions without losing your place |
@@ -246,6 +247,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 - `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
 - `wide-layout.spec.ts` and `section-index.spec.ts`: the wide editorial frame from 1280 to 3440px, and the sticky bill section index (see below).
 - `headline-keywords.spec.ts`: the cobalt keywords in a bill page's headline (see "Keywords in the bill headline").
+- `density.spec.ts`: at most five dividers a page, the More pattern (toggle at the end once open, hash links open a section), and what each page keeps in view (see "Information density").
 - `wrapping.spec.ts`: no single-word last lines on any page template at 390, 768, 1440 and 1920px (see the permanent rule below).
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 - `filing-cabinet.spec.ts`: the filing cabinet in the front page's introduction (see "Filing cabinet" below): no page is covered, the introduction's order, the take and its rest frame, reduced motion, pausing, no layout shift, and its size, place and fit at ten sizes from 320×568 to 3440×1440, sampled through the whole take.
@@ -264,14 +266,14 @@ The tests use your installed Chrome (`channel: "chrome"`), so no browser downloa
 
 Every bill page uses one composition, whatever its status, summary or length (`components/bill/doc-section.tsx`, `.doc-*` in `globals.css`). **The four questions are the page's spine.**
 
-- **Identity (A02 case record sheet):** the breadcrumb ("← All bills" or "Back to your results"), then one sheet: a facts row (Session · Measure · Filed · Text version), then the identifier (`.type-identifier`, 24px; the display-size page title when the bill has no summary yet) beside the official caption (Source Serif 4, 24px, with a stated short title first when the text has one) and the source line. The identifier and caption sit side by side from 1440px and stack below. With Help Mode on, the caption slip and the "Official record" slip sit in the margin.
+- **Identity (A02 case record sheet):** the breadcrumb ("← All bills" or "Back to your results"), then one sheet: a facts row (Session · Measure · Filed · Text version), then the identifier (`.type-identifier`, 24px; the display-size page title when the bill has no summary yet) beside the official caption (Source Serif 4, 24px, with a stated short title first when the text has one) and the source line. The identifier and caption sit side by side from 1440px and stack below. With Help Mode on, the caption slip and the "Official record" slip sit in the margin. When a summary leads the page, the official caption and short title sit behind "Official caption" (`More`), with the Texas Legislature Online link beside it in view; without a summary the caption is the lede, as before.
 - **Section index (`DossierNav`):** A02 segmented tabs, A–E, sticky under the header, anchored to the four questions and the record. It scrolls sideways on phones.
 - **The main sections, in order:** What it would do · Who it’s relevant to · Where it stands · What you can do · Official record.
   - Each has a plain heading (`.type-pillar`, 24px medium) and no letter or number. The header leads with the summary's plain-language headline when there is one, with the identifier, measure and session in one line above it.
   - All four share one left edge (column 1) and the same space above (72 → 88 → 112px) and below the heading (24 → 32px), so the rhythm is identical on every bill.
   - No cards, accent bars, dividers, icons or containers distinguish them: scale, whitespace and alignment do.
 - **Part B status row:** a record sheet with the large stamp, upright, then the "As of" date, the explanation, the "In effect?" answer (its label green once enacted, red when it did not become law; no box), the stage checkboxes (`StageTimeline`: a 14px ink box crossed once reached, Inter 16; the current stage is medium and says so) and the latest official action at reading size.
-- **Part E Explore the record:** deliberately quieter. A part bar heads it; legislative history (A02 history table), authors, votes, bill text (segmented version tabs), fiscal notes and sources (definition rows) are each a disclosure. Supporting information stays progressively disclosed.
+- **Part E Official record:** deliberately quieter. A hairline heads it, and no rule divides its parts; legislative history (A02 history table), authors, votes, bill text (segmented version tabs), fiscal notes and sources (definition rows) are each a disclosure. Supporting information stays progressively disclosed.
 
 ## Help Mode (Figma: Help Mode v1, pages 07 and 09)
 
@@ -476,3 +478,32 @@ The archival filing cabinet (Archival Machine v1.0.0, Concept 01 of the loading 
 - **Accessibility.** It is decoration: `aria-hidden`, with no role and nothing that takes focus; the headline is what is read.
 - **Reduced motion.** It is drawn at rest, as the take ends, and nothing in it moves.
 - **Adapted to the system.** The drawer labels are empty card holders, not 6 px letters. The cabinet is graphite steel and the folders are the light blue of the folder tabs. Cobalt marks only what is active: the rail marker. The glass edges are ink, and the package's blurred floor shadow is left out.
+
+## Information density (December 2026)
+
+On December 9, 2026 the owner asked for an application-wide density pass, mobile first: less to process at once, the same depth. Every heading, paragraph, label, metadata field and instruction on every page was checked against one question: does the reader need it before deciding what to do next? What they need stays in view: concise summaries, personal relevance, legislative status, primary actions, and every legal qualification ("not law", "if passed", "not legal advice", "our reading"). Supporting explanations, legislative history, technical detail and secondary lists move one deliberate step away. Nothing was deleted except sentences that repeated what the page already showed.
+
+**The pattern (`More`, `components/more.tsx`, `.more` in `globals.css`).** One pattern for every disclosure added in this pass, so readers learn it once.
+
+- A native `<details class="disclosure more">`. It works without script, find-in-page opens it, and a link to anything inside opens it (`OpenOnHash`; a link to a section heading also opens that section's "Read more").
+- Closed, the toggle is a quiet underlined text button with the chevron, at 16px, sitting where the visible text ends. It says what it reveals: "Read more", "Show 16 more", "Show 7 more groups", "Official caption", "If the bill moves forward (5 steps)".
+- Open, the rest follows in place and the toggle moves to its end and says "Show less" (or "Show fewer groups", "Hide the official caption"), so expanding reads as a continuation and nothing jumps over a control. Browsers that can't lay out `<details>` as flex keep the toggle above the text, which still works.
+- Never nested, no accordions of accordions, no new navigation. Lists split at three items (`FIRST` in `summary-view.tsx`).
+
+**Dividers.** At most five quiet dividers a page (horizontal rules at least 40% of the main column's width, outside tables, figures and controls). Section heads are 1px hairlines; record parts, figures and the Legislature's limits have none; transparency's fourteen sections are opened by space alone. `e2e/density.spec.ts` counts them at 390 and 1440px. The front page's introduction and For you are owned by their own specs and are not counted.
+
+**What moved, page by page.**
+
+| Page | In view | One step away |
+| --- | --- | --- |
+| Bill (`/bills/[session]/[id]`) | Headline, deck, personal relevance, standing and latest action, effective date with "only if it becomes law", the link to Texas Legislature Online; the first three main changes and three affected groups; what you can do now | The official caption and short title ("Official caption"); the other main changes; the other affected groups; fields of work it names; later participation steps ("If the bill moves forward (n steps)"). The record's intro sentence was cut (its parts name themselves), and the no-summary note is one paragraph |
+| All bills (`/bills`) | Title, one-line lead, coverage and last check, search, results | Unchanged disclosures (Filter and sort, Find bills by who they're relevant to). The lead no longer repeats what the search box says |
+| Front page (`/`, below For you) | The featured story and four more | The other four stories ("Show 4 more bills"); the By topic lists ("Show n topics") |
+| Legislature (`/legislature`) | Lead, one line of record facts (Legislature, last check, Open States as the source of party), counts, seat figures | Member lists (as before). The boxed "Not included" notice became one plain sentence; the record facts merged into the header note |
+| Calendar (`/calendar`) | Lead (one sentence), next date, filters, month, agenda, certainty key | Where the dates come from (after one sentence that every date links its source) |
+| Sources and transparency (`/transparency`) | Each section's first paragraph or first items, including every limit (summaries can be wrong; mistakes are possible; not legal advice) | The rest of each section ("Read more"); on phones and tablets, the contents ("On this page (14 sections)") |
+| Bills not yet analyzed | Counts by reason, what an analyzed bill has (with why), what is summarized | The per-interest tables ("Show the count for each interest"); the lead is two sentences |
+| About, not found | Unchanged copy; About's section heads are hairlines | — |
+
+**Fixed in passing.** `.keep-together` now resets `text-indent`: as an inline block it inherited the story list's −1rem hanging indent, which pulled the last two words of a group back over the words before them.
+

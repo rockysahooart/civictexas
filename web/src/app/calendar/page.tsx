@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
+import { More } from "@/components/more";
 import { CalendarView, type AgendaView } from "@/components/calendar/calendar-view";
 import { DataUnavailable } from "@/components/notices";
 import { CERTAINTY, EVENT_TYPES, TIERS, capBills, monthOf, shiftMonth } from "@/lib/calendar";
@@ -69,7 +70,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <PageHeader
         title="Calendar"
         lead={keepLastWordsTogether(
-          "Committee meetings, Sunset Commission hearings, deadlines and the days laws take effect, from official notices and records. Each date says how certain it is, and how you can take part.",
+          "Committee meetings, Sunset Commission hearings, deadlines and the days laws take effect, from official notices and records.",
         )}
       />
       <CalendarView
@@ -103,6 +104,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         sources={
           <div className="cal-sources">
             <h2 className="type-subsection font-medium">Where the dates come from</h2>
+            <p className="text-ink-muted">
+              {keepLastWordsTogether("Every date comes from an official notice or record, and its details link to that source.")}
+            </p>
+            <More label="Read more" className="text-ink-muted">
             <ul className="text-ink-muted">
               {EVENT_TYPES.map((t) => (
                 <li key={t.id}>
@@ -118,6 +123,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 Sources and methods
               </Link>
             </p>
+            </More>
           </div>
         }
       />

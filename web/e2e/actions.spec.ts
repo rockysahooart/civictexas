@@ -20,6 +20,8 @@ test("every story card has one primary action, Read bill, and no second link to 
   await page.goto("/");
   const stories = page.locator("#texas article.story");
   await expect(stories.first()).toBeVisible();
+  // Four stories follow "Show 4 more bills"; open them so every card is checked.
+  await page.locator("#texas .edition__more > summary").click();
   const n = await stories.count();
   expect(n).toBeGreaterThan(3);
   for (let i = 0; i < n; i++) {
@@ -94,6 +96,8 @@ test("who a story is relevant to: one group a line, never run together with semi
 test("By topic reads as a table of contents: ink at rest, cobalt and underlined on hover and focus", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  // The topics are one step away under "By topic" (components/more.tsx).
+  await page.locator("#texas details.more:has(.themes) > summary").click();
   const link = page.locator(".themes .toc-link").first();
   await link.scrollIntoViewIfNeeded();
   expect(await style(link)).toEqual({ color: INK, line: "none" });
@@ -117,6 +121,7 @@ test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("table-of-contents links keep an underline, since there is no hover", async ({ page }) => {
     await page.goto("/");
+    await page.locator("#texas details.more:has(.themes) > summary").click();
     const link = page.locator(".themes .toc-link").first();
     await link.scrollIntoViewIfNeeded();
     expect((await style(link)).line).toBe("underline");

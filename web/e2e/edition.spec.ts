@@ -49,9 +49,12 @@ async function choice(page: Page, label: string) {
   return discover(page).getByRole("checkbox", { name: label, exact: true });
 }
 
+/** Every choice box, in open and closed categories alike (a role query skips the hidden ones). */
+const allBoxes = (page: Page) => discover(page).locator(".discover__options input[type=checkbox]");
+
 /** The choices are restored and the bills loaded. */
 async function ready(page: Page) {
-  await expect(boxes(page).first()).toBeAttached();
+  await expect(allBoxes(page).first()).toBeAttached();
   await expect(discover(page)).toHaveAttribute("data-state", "ready");
 }
 
@@ -66,7 +69,7 @@ test.describe("first visit", () => {
       await expect(page.locator(".front-intro__caption")).toBeInViewport();
       // Nothing competes with it: no category, circumstance, statistic or story in the first screen.
       await expect(page.locator("#your-edition-heading")).not.toBeInViewport();
-      await expect(boxes(page).first()).not.toBeInViewport();
+      await expect(allBoxes(page).first()).not.toBeInViewport();
       await expect(page.locator("#texas")).not.toBeInViewport();
       await expect(page.getByText(/analyzed so\sfar/)).not.toBeInViewport();
       // At most one action in the introduction, besides pausing the animation; the privacy line is in the caption.
@@ -83,7 +86,7 @@ test.describe("first visit", () => {
     await expect(discover(page).locator(".discover__cat-title")).toHaveText(AREAS);
     // Every category is closed on arrival.
     await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
-    await expect(boxes(page).first()).toBeHidden();
+    await expect(allBoxes(page).first()).toBeHidden();
     expect(BROAD).toHaveLength(28);
     for (const [i, a] of AREA_DEFS.entries()) {
       await openArea(page, a.title);
@@ -419,7 +422,7 @@ test.describe("returning visitor", () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await expect(await choice(page, RENT)).toBeChecked();
     await page.getByRole("button", { name: /^Clear all/ }).click();
-    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
+    await expect(allBoxes(page).and(page.locator(":checked"))).toHaveCount(0);
     await expect(results(page)).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
@@ -446,7 +449,7 @@ test("loading and network failure: a status line, then an error with Try again; 
   await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
   await page.goto("/");
   await expect(results(page).getByRole("alert")).toContainText("The bills couldn’t be loaded. Your choices are still here.");
-  await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
+  await expect(await choice(page, RENT)).toBeChecked();
   await expect(page.locator("#texas article").first()).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();

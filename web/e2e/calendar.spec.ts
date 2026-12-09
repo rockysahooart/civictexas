@@ -111,19 +111,71 @@ test("a posted meeting links its notice and says how to take part", async ({ pag
 
 test("tentative, conditional and cancelled dates differ by more than colour", async ({ page }) => {
   await page.goto("/calendar?view=past");
-  const styleOf = (sel: string) =>
-    page.locator(sel).first().evaluate((el) => ({ border: getComputedStyle(el).borderLeftStyle, label: el.querySelector(".cal-labels")?.textContent ?? "" }));
-  const tentative = page.locator('.cal-item[data-tier="tentative"]');
-  if (await tentative.count()) expect(await styleOf('.cal-item[data-tier="tentative"]')).toMatchObject({ border: "dashed", label: expect.stringMatching(/Tentative|Expected/) });
-  const conditional = page.locator('.cal-item[data-tier="conditional"]');
-  if (await conditional.count()) expect(await styleOf('.cal-item[data-tier="conditional"]')).toMatchObject({ border: "dotted", label: expect.stringContaining("Conditional") });
+  const labelOf = (sel: string) => page.locator(sel).first().evaluate((el) => el.querySelector(".cal-labels")?.textContent ?? "");
+  // The condition is said in words; no edge, tint or box carries it.
+  if (await page.locator('.cal-item[data-tier="tentative"]').count()) expect(await labelOf('.cal-item[data-tier="tentative"]')).toMatch(/Tentative|Expected/);
+  if (await page.locator('.cal-item[data-tier="conditional"]').count()) expect(await labelOf('.cal-item[data-tier="conditional"]')).toContain("Conditional");
   const cancelled = page.locator('.cal-item[data-status="cancelled"]');
   if (await cancelled.count()) {
-    expect((await styleOf('.cal-item[data-status="cancelled"]')).label).toContain("Cancelled");
+    expect(await labelOf('.cal-item[data-status="cancelled"]')).toContain("Cancelled");
     await expect(cancelled.first().locator(".cal-item__title")).toHaveCSS("text-decoration-line", "line-through");
   }
-  const confirmed = page.locator('.cal-item[data-tier="confirmed"]:not([data-status])');
-  if (await confirmed.count()) expect((await styleOf('.cal-item[data-tier="confirmed"]:not([data-status])')).border).toBe("solid");
+  for (const item of await page.locator(".cal-item").all()) {
+    const s = await item.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { border: cs.borderLeftStyle === "none" ? "0px" : cs.borderLeftWidth, bg: cs.backgroundColor, type: el.querySelector(".cal-type")?.textContent ?? "" };
+    });
+    expect(s.border).toBe("0px");
+    expect(s.bg).toBe("rgba(0, 0, 0, 0)");
+    expect(s.type).not.toBe("");
+  }
+});
+
+// Events are a coloured dot beside a one-line title in ink, like a desk calendar: the title is cut with an ellipsis, the
+// dot is 6-8px and round, and the type is printed (agenda, key) or read out (month) beside it.
+test("events are a dot and a one-line title; the key uses the same dots", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/calendar");
+  const item = page.locator(".calx__agenda .cal-item").first();
+  await expect(item).toBeVisible();
+  const r = await item.evaluate((el) => {
+    const dot = getComputedStyle(el.querySelector(".cal-dot")!);
+    const title = getComputedStyle(el.querySelector(".cal-item__title")!);
+    return { w: dot.width, h: dot.height, radius: dot.borderRadius, ws: title.whiteSpace, overflow: title.textOverflow, color: title.color };
+  });
+  expect(parseFloat(r.w)).toBeGreaterThanOrEqual(6);
+  expect(parseFloat(r.w)).toBeLessThanOrEqual(8);
+  expect(r.h).toBe(r.w);
+  expect(r.radius).toBe("50%");
+  expect(r.ws).toBe("nowrap");
+  expect(r.overflow).toBe("ellipsis");
+  expect(r.color).toBe("rgb(22, 25, 29)");
+  // The key: a dot per type; a hidden type keeps an empty ring and a struck-through name.
+  const key = page.locator(".cal-key__type").first();
+  await expect(key.locator(".cal-dot")).toHaveCount(1);
+  await key.click();
+  await expect(key).toHaveAttribute("aria-pressed", "false");
+  expect(await key.locator(".cal-dot").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  await expect(key.locator(".cal-key__label")).toHaveCSS("text-decoration-line", "line-through");
+});
+
+test("pointing at or focusing an event shows it in full; Escape hides that", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/calendar");
+  const item = page.locator(".calx__agenda .cal-item").first();
+  const peek = item.locator(".cal-peek");
+  await expect(peek).toBeHidden();
+  await item.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(peek).toBeVisible();
+  const norm = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();
+  expect(norm(await peek.locator(".cal-peek__title").textContent())).toBe(norm(await item.locator(".cal-item__title").textContent()));
+  await page.keyboard.press("Escape");
+  await expect(peek).toBeHidden();
+  await page.mouse.move(10, 10);
+  await item.hover();
+  await expect(peek).toBeVisible();
 });
 
 test("the month pages between months and points to the next date when it is empty", async ({ page }) => {

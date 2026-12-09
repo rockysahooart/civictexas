@@ -83,10 +83,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <dl>
               {TIERS.map((t) => (
                 <div key={t.id} data-tier={t.id}>
-                  <dt>
-                    <span className="cal-tier-sample" aria-hidden="true" />
-                    {t.label}
-                  </dt>
+                  <dt>{t.label}</dt>
                   <dd className="text-ink-muted">
                     {keepLastWordsTogether(
                       CERTAINTY.filter((c) => c.tier === t.id)
@@ -97,10 +94,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 </div>
               ))}
               <div data-tier="cancelled">
-                <dt>
-                  <span className="cal-tier-sample" aria-hidden="true" />
-                  Cancelled or rescheduled
-                </dt>
+                <dt>Cancelled or rescheduled</dt>
                 <dd className="text-ink-muted">{keepLastWordsTogether("As the meeting’s own notice says. A cancelled meeting stays on the calendar, struck through, so you know not to go.")}</dd>
               </div>
             </dl>

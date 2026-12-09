@@ -1,0 +1,2334 @@
+{
+ "90R/HB101": {
+  "headline": "This bill would require Texas to give Medicaid (\"medical assistance\") to everyone who applies and for whom federal matching funds are available under the federal Patient Protection and Affordable Care Act",
+  "keywords": ["Medicaid"]
+ },
+ "90R/HB104": {
+  "headline": "This bill would expand an existing Texas law that protects people who break into a car to rescue someone in danger",
+  "keywords": ["car", "rescue"]
+ },
+ "90R/HB105": {
+  "headline": "This bill would add new exceptions to rules that say a female patient being transported must have a female attendant with her",
+  "keywords": ["attendant"]
+ },
+ "90R/HB106": {
+  "headline": "This bill would change who counts as owning a property for a tax exemption in Section 11.22 of the Tax Code",
+  "keywords": ["tax", "exemption"]
+ },
+ "90R/HB108": {
+  "headline": "This bill would require the Public Utility Commission of Texas to study certain electric utility monopolies",
+  "keywords": ["monopolies"]
+ },
+ "90R/HB111": {
+  "headline": "This bill would bar state and local government bodies from making deals to build border barriers on state park land",
+  "keywords": ["border", "barriers"]
+ },
+ "90R/HB112": {
+  "headline": "This bill would set up a supplemental retirement program within the Teacher Retirement System of Texas (TRS) for certain licensed peace officers",
+  "keywords": ["supplemental", "retirement"]
+ },
+ "90R/HB114": {
+  "headline": "This bill would change how Texas law defines two terms used in a tax break for \"farm products in the hands of the producer.\"",
+  "keywords": ["farm", "products"]
+ },
+ "90R/HB115": {
+  "headline": "This bill would bar managed care plans, such as HMO and PPO plans, from penalizing patients because a referral came from an out-of-network primary care provider",
+  "keywords": ["referral", "out-of-network"]
+ },
+ "90R/HB116": {
+  "headline": "This bill would require electric utilities to give public school districts and some other local governments a discount on electric bills",
+  "keywords": ["electric", "discount"]
+ },
+ "90R/HB125": {
+  "headline": "This bill would let public retirement systems in Texas choose to pay a one-time death benefit",
+  "keywords": ["death", "benefit"]
+ },
+ "90R/HB126": {
+  "headline": "This bill would repeal a long list of Texas laws, including Chapter 245 of the Health and Safety Code (the \"Texas Abortion Facility Reporting and Licensing Act\") and Chapter 33 of the Family Code",
+  "keywords": ["repeal", "Abortion"]
+ },
+ "90R/HB127": {
+  "headline": "This bill would change what voter registrars must say when they reject a voter registration application",
+  "keywords": ["reject", "registration"]
+ },
+ "90R/HB129": {
+  "headline": "This bill would let city-owned water or sewer utilities offer programs that help some customers pay their bills",
+  "keywords": ["water", "sewer"]
+ },
+ "90R/HB130": {
+  "headline": "This bill would have the Texas Veterans Commission set up a grant program for veterans treatment court programs",
+  "keywords": ["treatment", "court"]
+ },
+ "90R/HB131": {
+  "headline": "This bill would create a new sales and use tax break for veterans with a 100 percent disability rating",
+  "keywords": ["veterans", "disability"]
+ },
+ "90R/HB134": {
+  "headline": "This bill would let certain honorably retired peace officers who live in Texas get a free state parklands passport",
+  "keywords": ["parklands", "passport"]
+ },
+ "90R/HB139": {
+  "headline": "This bill would cap the nonfuel rate that some electric utilities may charge homes",
+  "keywords": ["cap", "nonfuel"]
+ },
+ "90R/HB142": {
+  "headline": "This bill would add new information to a property tax database described in Section 26.17, Tax Code",
+  "keywords": ["database"]
+ },
+ "90R/HB144": {
+  "headline": "This bill would set up a temporary group called the \"Commission to Study Measures to Abolish Ad Valorem Taxes.\"",
+  "keywords": ["Abolish"]
+ },
+ "90R/HB147": {
+  "headline": "This bill would create a new state grant program for community health clinics",
+  "keywords": ["clinics"]
+ },
+ "90R/HB148": {
+  "headline": "This bill would change how Texas traffic law treats people riding bicycles at stop signs and red lights",
+  "keywords": ["bicycles"]
+ },
+ "90R/HB150": {
+  "headline": "This bill would let people fill out a voter registration application online, through the official state website",
+  "keywords": ["registration", "online"]
+ },
+ "90R/HB155": {
+  "headline": "This bill would give automatic yearly cost-of-living raises to certain benefits paid by the Teacher Retirement System of Texas (TRS)",
+  "keywords": ["cost-of-living", "raises"]
+ },
+ "90R/HB156": {
+  "headline": "This bill would change who can join a veterans treatment court program",
+  "keywords": ["treatment", "court"]
+ },
+ "90R/HB158": {
+  "headline": "This bill would require the Commission on Jail Standards to set minimum standards for how county jails treat pregnant and postpartum prisoners",
+  "keywords": ["pregnant", "postpartum"]
+ },
+ "90R/HB170": {
+  "headline": "This bill would change a Texas vehicle registration rule",
+  "keywords": ["vehicle", "registration"]
+ },
+ "90R/HB175": {
+  "headline": "This bill would require \"the board\" to approve one single common course numbering system for Texas public colleges and universities",
+  "keywords": ["course", "numbering"]
+ },
+ "90R/HB179": {
+  "headline": "This bill would give Texas state employees up to 20 hours of paid leave each state fiscal year for prenatal care",
+  "keywords": ["leave", "prenatal"]
+ },
+ "90R/HB184": {
+  "headline": "This bill would bar the Public Utility Commission of Texas from approving any 765-kilovolt power line until it first does a study",
+  "keywords": ["power", "line"]
+ },
+ "90R/HB195": {
+  "headline": "This bill would set up an \"express lane\" option for Medicaid and the child health plan program (often called CHIP)",
+  "keywords": ["express", "lane"]
+ },
+ "90R/HB197": {
+  "headline": "This bill would let Texas cities set up rent control for people 75 years of age or older",
+  "keywords": ["rent", "control"]
+ },
+ "90R/HB203": {
+  "headline": "This bill would make personal information about people who report for jury duty confidential",
+  "keywords": ["jury", "confidential"]
+ },
+ "90R/HB207": {
+  "headline": "This bill would change how Texas taxing units figure their \"voter-approval tax rate.\"",
+  "keywords": ["voter-approval"]
+ },
+ "90R/HB208": {
+  "headline": "This bill would change who collects a patient's share of the bill for emergency care",
+  "keywords": ["emergency", "care"]
+ },
+ "90R/HB209": {
+  "headline": "This bill would require the Health and Human Services Commission to run a statewide program for people who are deaf-blind",
+  "keywords": ["deaf-blind"]
+ },
+ "90R/HB213": {
+  "headline": "This bill would add a new rule to the Education Code about athletic scholarships",
+  "keywords": ["athletic", "scholarships"]
+ },
+ "90R/HB220": {
+  "headline": "This bill would let the Railroad Commission of Texas fine a propane \"distribution system retailer\" that breaks Utilities Code Chapter 141 or its rules",
+  "keywords": ["fine", "propane"]
+ },
+ "90R/HB224": {
+  "headline": "This bill would treat some former service members as honorably discharged under Texas law",
+  "keywords": ["honorably", "discharged"]
+ },
+ "90R/HB227": {
+  "headline": "This bill would require Texas public school districts to report yearly data on certain discipline and police actions against students",
+  "keywords": ["discipline", "police"]
+ },
+ "90R/HB230": {
+  "headline": "This bill would let some employers get back part of the state sales and use taxes they paid if they hire apprentices",
+  "keywords": ["apprentices"]
+ },
+ "90R/HB232": {
+  "headline": "This bill would change the rules for when group health plans must cover in vitro fertilization (IVF)",
+  "keywords": ["fertilization"]
+ },
+ "90R/HB235": {
+  "headline": "This bill would require the Texas Interagency Council for the Homeless to study the housing needs of youth leaving foster care or the juvenile justice system",
+  "keywords": ["housing", "foster"]
+ },
+ "90R/HB240": {
+  "headline": "This bill would change the rules for setting water or sewer rates when a utility buys another water or sewer system",
+  "keywords": ["water", "rates"]
+ },
+ "90R/HB243": {
+  "headline": "This bill would change Texas rules for child-care facilities and registered family homes",
+  "keywords": ["child-care"]
+ },
+ "90R/HB244": {
+  "headline": "This bill would change what the state's child health plan covers",
+  "keywords": ["child", "health"]
+ },
+ "90R/HB247": {
+  "headline": "This bill would add automatic yearly raises for inflation, called cost-of-living adjustments, to certain benefits paid by the Teacher Retirement System of Texas",
+  "keywords": ["cost-of-living", "adjustments"]
+ },
+ "90R/HB248": {
+  "headline": "This bill would require social media platforms to attach \"provenance data\" to certain photo, video, and audio files",
+  "keywords": ["provenance", "data"]
+ },
+ "90R/HB250": {
+  "headline": "This bill would require many health plans in Texas to cover a hair prosthesis for people treated for breast cancer",
+  "keywords": ["hair", "prosthesis"]
+ },
+ "90R/HB251": {
+  "headline": "This bill would require Texas Medicaid to pay health care providers for multisystemic therapy services",
+  "keywords": ["multisystemic", "therapy"]
+ },
+ "90R/HB252": {
+  "headline": "This bill would create the \"Texas Agricultural Right to Repair Act.\"",
+  "keywords": ["Agricultural", "Repair"]
+ },
+ "90R/HB256": {
+  "headline": "This bill would let a Texas city take away signs that are put on city road right-of-way without the city's permission",
+  "keywords": ["signs", "right-of-way"]
+ },
+ "90R/HB257": {
+  "headline": "This bill would require an outside auditor to review Operation Lone Star and other border security programs every two years, starting in 2028",
+  "keywords": ["auditor", "border"]
+ },
+ "90R/HB262": {
+  "headline": "This bill would change how the Railroad Commission of Texas regulates certain commercial sites that dispose of oil and gas waste",
+  "keywords": ["oil", "waste"]
+ },
+ "90R/HB264": {
+  "headline": "This bill would add a new rule to the Insurance Code about birth control devices",
+  "keywords": ["birth", "control"]
+ },
+ "90R/HB265": {
+  "headline": "This bill would create a new state license for businesses that give swim lessons to young children",
+  "keywords": ["swim", "lessons"]
+ },
+ "90R/HB266": {
+  "headline": "This bill would ban putting biosolids on farm and ranch land in Texas",
+  "keywords": ["ban", "biosolids"]
+ },
+ "90R/HB267": {
+  "headline": "This bill would require the state to make training resources for school leaders about bilingual education and dual language immersion programs",
+  "keywords": ["bilingual", "education"]
+ },
+ "90R/HB268": {
+  "headline": "This bill would change how Texas public schools teach \"digital citizenship.\"",
+  "keywords": ["digital", "citizenship"]
+ },
+ "90R/HB276": {
+  "headline": "This bill would let Texas brewers and brewpubs ship beer and other malt beverages straight to buyers' homes",
+  "keywords": ["ship", "beer"]
+ },
+ "90R/HB280": {
+  "headline": "This bill would bar covered retailers from using a \"dynamic pricing model\" that uses a customer's personal information to charge that customer a unique, higher price",
+  "keywords": ["dynamic", "pricing"]
+ },
+ "90R/HB283": {
+  "headline": "This bill would let certain election workers carry a concealed handgun at a polling place",
+  "keywords": ["concealed", "handgun"]
+ },
+ "90R/HB287": {
+  "headline": "This bill would let some adult special education students have an \"educational representative\" make school decisions for them",
+  "keywords": ["educational", "representative"]
+ },
+ "90R/HB293": {
+  "headline": "This bill would bar the state from making deals to use state park land for border security building projects",
+  "keywords": ["park", "border"]
+ },
+ "90R/HB296": {
+  "headline": "This bill would help pay tuition and required fees for recent high school graduates at two-year public colleges",
+  "keywords": ["tuition", "two-year"]
+ },
+ "90R/HB299": {
+  "headline": "This bill would change which counties are covered by Chapter 388 of the Local Government Code",
+  "keywords": []
+ },
+ "90R/HB304": {
+  "headline": "This bill would let any qualified voter in Texas vote early by mail",
+  "keywords": ["early", "mail"]
+ },
+ "90R/HB308": {
+  "headline": "This bill would bar government bodies in Texas from making anyone install or use an \"intelligent speed assistance device\" on a motor vehicle",
+  "keywords": ["speed", "assistance"]
+ },
+ "90R/HB322": {
+  "headline": "This bill would change how local property tax payments and late charges work",
+  "keywords": ["tax", "payments"]
+ },
+ "90R/HB325": {
+  "headline": "This bill would change the local sales tax that Texas cities may use to fix streets",
+  "keywords": ["sales", "streets"]
+ },
+ "90R/HB328": {
+  "headline": "This bill would stop consumer reporting agencies from putting \"medically necessary debt\" on consumer reports, such as credit reports",
+  "keywords": ["medically", "debt"]
+ },
+ "90R/HB332": {
+  "headline": "This bill would send some extra state money into a fund meant for property tax relief",
+  "keywords": ["tax", "relief"]
+ },
+ "90R/HB333": {
+  "headline": "This bill aims to improve health career classes and dual credit programs in Texas public schools",
+  "keywords": ["health", "career"]
+ },
+ "90R/HB334": {
+  "headline": "This bill would have the Texas Education Agency set up a pilot program for adult education",
+  "keywords": ["adult", "education"]
+ },
+ "90R/HB336": {
+  "headline": "This bill would require people selling homes or vacant land meant for homes to give buyers a written notice in some cases",
+  "keywords": ["selling", "notice"]
+ },
+ "90R/HB337": {
+  "headline": "This bill would let a person who is not yet registered to vote register at the polling place and vote that same day",
+  "keywords": ["same", "day"]
+ },
+ "90R/HB339": {
+  "headline": "This bill would add to the training that people must complete to get certain Texas educator certificates",
+  "keywords": ["training", "educator"]
+ },
+ "90R/HB340": {
+  "headline": "This bill would change a Texas rule on class sign-up for students in military-related programs at colleges",
+  "keywords": ["sign-up", "military-related"]
+ },
+ "90R/HB345": {
+  "headline": "This bill would require Texas colleges and universities to plan for the safety of people with disabilities during emergencies",
+  "keywords": ["disabilities", "emergencies"]
+ },
+ "90R/HB349": {
+  "headline": "This bill would have the Texas Workforce Commission set up a geothermal energy workforce education and training initiative",
+  "keywords": ["geothermal", "energy"]
+ },
+ "90R/HB352": {
+  "headline": "This bill would require the Texas Board of Nursing and the Health and Human Services Commission to write a plan for moving the nurse aide certification program to the board",
+  "keywords": ["nurse", "aide"]
+ },
+ "90R/HB358": {
+  "headline": "This bill would repeal Section 51.3525 of the Education Code",
+  "keywords": ["repeal"]
+ },
+ "90R/HB361": {
+  "headline": "This bill would extend a special temporary way of funding special education in Texas public schools by one more school year",
+  "keywords": ["special", "education"]
+ },
+ "90R/HB371": {
+  "headline": "This bill would require a local government to adopt two budgets when it adopts a property tax rate above its voter-approval tax rate",
+  "keywords": ["budgets"]
+ },
+ "90R/HB378": {
+  "headline": "This bill would create a pilot program to give grants that pay for treatment for veterans with post-traumatic stress disorder (PTSD)",
+  "keywords": ["post-traumatic", "stress"]
+ },
+ "90R/HB379": {
+  "headline": "This bill would require each senior retirement community to adopt and carry out an emergency plan for power outages",
+  "keywords": ["power", "outages"]
+ },
+ "90R/HB386": {
+  "headline": "This bill would require many health insurance plans to cover treatment for \"pediatric neuroinflammatory disorder.\"",
+  "keywords": ["pediatric", "neuroinflammatory"]
+ },
+ "90R/HB389": {
+  "headline": "This bill would require the state to give Medicaid to certain women of reproductive age",
+  "keywords": ["Medicaid", "women"]
+ },
+ "90R/HB395": {
+  "headline": "This bill would change when a Texas licensing authority may deny, refuse to renew, suspend or revoke an occupational license because of a criminal conviction",
+  "keywords": ["occupational", "license"]
+ },
+ "90R/HB396": {
+  "headline": "This bill would give tenants more warning before an eviction case",
+  "keywords": ["tenants", "eviction"]
+ },
+ "90R/HB403": {
+  "headline": "This bill would make some police and law enforcement records easier to get under the Texas public information law",
+  "keywords": ["police", "records"]
+ },
+ "90R/HB406": {
+  "headline": "This bill would let people say on voter registration forms and on driver's license or ID card applications that they served in the military",
+  "keywords": ["military"]
+ },
+ "90R/HB413": {
+  "headline": "This bill would let Texas public colleges and universities offer more free classes to senior citizens",
+  "keywords": ["classes", "senior"]
+ },
+ "90R/HB416": {
+  "headline": "This bill would bar Texas state agencies from using artificial intelligence (AI) systems to make job decisions about workers",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/HB418": {
+  "headline": "This bill would let more people file complaints with the Texas Higher Education Coordinating Board Office of the Ombudsman",
+  "keywords": ["complaints", "Ombudsman"]
+ },
+ "90R/HB420": {
+  "headline": "This bill would create a \"family health aide program.\"",
+  "keywords": ["health", "aide"]
+ },
+ "90R/HB426": {
+  "headline": "This bill would require certain Texas public schools to offer a halal food option at breakfast and lunch when asked",
+  "keywords": ["halal", "food"]
+ },
+ "90R/HB430": {
+  "headline": "This bill would create a new benefit program for long-serving emergency medical services (EMS) workers",
+  "keywords": ["benefit", "emergency"]
+ },
+ "90R/HB434": {
+  "headline": "This bill would study the housing needs of senior citizens who are lesbian, gay, bisexual, transgender, queer, or questioning",
+  "keywords": ["housing", "senior"]
+ },
+ "90R/HB440": {
+  "headline": "This bill would let a \"homeless individual\" get a certified copy of their birth record for free",
+  "keywords": ["birth", "record"]
+ },
+ "90R/HB441": {
+  "headline": "This bill would add artificial intelligence (AI) system usage to what Texas public schools teach",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/HB442": {
+  "headline": "This bill would add a new section to the Government Code about sharing \"interferometric data.\"",
+  "keywords": ["interferometric"]
+ },
+ "90R/HB446": {
+  "headline": "This bill would change who gets a hiring preference for Texas state agency jobs",
+  "keywords": ["hiring", "preference"]
+ },
+ "90R/HB447": {
+  "headline": "This bill would require early voting clerks to tell the Health and Human Services Commission when a mail ballot application lists the address of a long-term care facility",
+  "keywords": ["mail", "long-term"]
+ },
+ "90R/HB450": {
+  "headline": "This bill would bar health benefit plan issuers from requiring preauthorization for certain services they already must cover under the Insurance Code",
+  "keywords": ["preauthorization"]
+ },
+ "90R/HB451": {
+  "headline": "This bill would widen a Texas labeling law that now covers only shrimp so it covers all fish and shellfish",
+  "keywords": ["labeling", "fish"]
+ },
+ "90R/HB452": {
+  "headline": "This bill would require the Texas A&M AgriLife Extension Service to study land used to raise or keep bees",
+  "keywords": ["bees"]
+ },
+ "90R/HB454": {
+  "headline": "This bill would cap certain state tax penalties at $500",
+  "keywords": ["cap", "penalties"]
+ },
+ "90R/HB457": {
+  "headline": "This bill would lower the yearly cap on how much a homestead's appraised value can rise, from 10 percent to 2.5 percent",
+  "keywords": ["cap", "appraised"]
+ },
+ "90R/HB458": {
+  "headline": "This bill would create a temporary task force on pollinator health",
+  "keywords": ["pollinator", "health"]
+ },
+ "90R/HB460": {
+  "headline": "This bill would expand college tuition help for certain members of the Texas military forces",
+  "keywords": ["tuition", "military"]
+ },
+ "90R/HB461": {
+  "headline": "This bill would require Texas public school districts and open-enrollment charter schools to set up a sick leave pool",
+  "keywords": ["sick", "leave"]
+ },
+ "90R/HB464": {
+  "headline": "This bill would let some tax increment financing (TIF) zones use money from the zone's fund for school buildings",
+  "keywords": ["school", "buildings"]
+ },
+ "90R/HB469": {
+  "headline": "This bill would require HMOs, insurers and utilization review agents to have staff answering their toll-free phone lines 24 hours a day, seven days a week, including legal holidays",
+  "keywords": ["toll-free", "phone"]
+ },
+ "90R/HB470": {
+  "headline": "This bill would create a new franchise tax credit for businesses that pay the state franchise tax",
+  "keywords": ["franchise", "credit"]
+ },
+ "90R/HB472": {
+  "headline": "This bill would change a state program that lets counties use countywide polling places",
+  "keywords": ["countywide", "polling"]
+ },
+ "90R/HB475": {
+  "headline": "This bill would add a new section to the Education Code about inspections of certain special education facilities",
+  "keywords": ["inspections"]
+ },
+ "90R/HB482": {
+  "headline": "This bill would require certain social media platforms to show a warning label each time a user opens the platform",
+  "keywords": ["warning", "label"]
+ },
+ "90R/HB488": {
+  "headline": "This bill would change the Texas public information law about arrests and crimes",
+  "keywords": ["arrests", "crimes"]
+ },
+ "90R/HB489": {
+  "headline": "This bill would set up a rebate program for people who rent their homes",
+  "keywords": ["rebate", "rent"]
+ },
+ "90R/HB493": {
+  "headline": "This bill would widen who can get an optional tuition break at Texas public colleges and universities",
+  "keywords": ["tuition"]
+ },
+ "90R/HB495": {
+  "headline": "This bill would change who can serve on the board of directors of certain municipal utility districts",
+  "keywords": ["municipal", "utility"]
+ },
+ "90R/HB496": {
+  "headline": "This bill would create a new state franchise tax credit for businesses that run child-care centers",
+  "keywords": ["franchise", "child-care"]
+ },
+ "90R/HB497": {
+  "headline": "This bill would add a new Chapter 1374 to the Insurance Code about health coverage for first responders hurt on the job",
+  "keywords": ["first", "responders"]
+ },
+ "90R/HB502": {
+  "headline": "This bill would require the Railroad Commission of Texas to study whether old oil and gas wells in Bexar County could be turned into sources of geothermal energy",
+  "keywords": ["wells", "geothermal"]
+ },
+ "90R/HB508": {
+  "headline": "This bill would let people registering a vehicle choose to note that they may carry a passenger with a disability",
+  "keywords": ["passenger", "disability"]
+ },
+ "90R/HB509": {
+  "headline": "This bill would add a new chapter to the Business & Commerce Code on \"subscription service\" contracts",
+  "keywords": ["subscription", "service"]
+ },
+ "90R/HB513": {
+  "headline": "This bill would change who can get two kinds of state help after certain criminal convictions",
+  "keywords": ["convictions"]
+ },
+ "90R/HB514": {
+  "headline": "This bill would say the owner of a surface estate (the land surface) has a built-in right to capture and use wind",
+  "keywords": ["surface", "wind"]
+ },
+ "90R/HB515": {
+  "headline": "This bill would change a section of the Insurance Code about dental pay under certain health plans",
+  "keywords": ["dental"]
+ },
+ "90R/HB519": {
+  "headline": "This bill would change how mail ballot applications work for runoff elections",
+  "keywords": ["mail", "runoff"]
+ },
+ "90R/HB523": {
+  "headline": "This bill would require Texas medical schools to teach students how to identify and treat Ehlers-Danlos syndrome",
+  "keywords": ["Ehlers-Danlos", "syndrome"]
+ },
+ "90R/HB524": {
+  "headline": "This bill would stop HMOs and insurers from requiring participating doctors and providers to get preauthorization for certain care",
+  "keywords": ["preauthorization"]
+ },
+ "90R/HB525": {
+  "headline": "This bill would create a new state program called the \"employer child-care contribution partnership program.\"",
+  "keywords": ["employer", "child-care"]
+ },
+ "90R/HB530": {
+  "headline": "This bill would set up several steps to fight student hunger at Texas colleges",
+  "keywords": ["student", "hunger"]
+ },
+ "90R/HB533": {
+  "headline": "This bill would change a Texas Penal Code rule about weapons at polling places",
+  "keywords": ["weapons", "polling"]
+ },
+ "90R/HB535": {
+  "headline": "This bill would change the envelopes used to return mail-in early voting ballots in Texas",
+  "keywords": ["envelopes", "mail-in"]
+ },
+ "90R/HB537": {
+  "headline": "This bill would require certain health plans to cover a type of obesity drug",
+  "keywords": ["obesity", "drug"]
+ },
+ "90R/HB538": {
+  "headline": "This bill would require Texas Medicaid to pay for doula services for Medicaid recipients",
+  "keywords": ["Medicaid", "doula"]
+ },
+ "90R/HB541": {
+  "headline": "This bill would add a new step after a special education student is restrained at school",
+  "keywords": ["restrained"]
+ },
+ "90R/HB545": {
+  "headline": "This bill would bar a death sentence for a defendant who is a person with an intellectual disability",
+  "keywords": ["death", "sentence"]
+ },
+ "90R/HB546": {
+  "headline": "This bill would create a new sales and use tax exemption for teachers",
+  "keywords": ["exemption", "teachers"]
+ },
+ "90R/HB548": {
+  "headline": "This bill would let some local taxing units freeze property taxes on the homes of certain low-income people who are disabled or 65 or older",
+  "keywords": ["freeze", "property"]
+ },
+ "90R/HB549": {
+  "headline": "This bill would expand help for students at public colleges and universities who are homeless",
+  "keywords": ["homeless"]
+ },
+ "90R/HB550": {
+  "headline": "This bill would add a new Chapter 184 to the Health and Safety Code",
+  "keywords": []
+ },
+ "90R/HB551": {
+  "headline": "This bill would create the Texas Tenant Readiness and Landlord Incentive Pilot Program",
+  "keywords": ["Tenant", "Landlord"]
+ },
+ "90R/HB552": {
+  "headline": "This bill would create a new plumbing license called a \"service technician.\"",
+  "keywords": ["plumbing", "license"]
+ },
+ "90R/HB553": {
+  "headline": "This bill would change the rules for parking a commercial motor vehicle in or near a residential subdivision",
+  "keywords": ["parking", "commercial"]
+ },
+ "90R/HB554": {
+  "headline": "This bill would require each Texas school district to give parents written information on student mental health resources",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB556": {
+  "headline": "This bill would add a new rule for transportation network companies, which are ride-hailing companies that arrange rides through a digital network",
+  "keywords": ["transportation", "network"]
+ },
+ "90R/HB557": {
+  "headline": "This bill would change the hours when liquor and strong wine may be sold in Texas",
+  "keywords": ["hours", "liquor"]
+ },
+ "90R/HB561": {
+  "headline": "This bill would set security rules for vendors that provide artificial intelligence (AI) systems or services to businesses and handle their private data",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/HB562": {
+  "headline": "This bill would add new rules to the Insurance Code about medication-assisted treatment for opioid or substance use disorder",
+  "keywords": ["medication-assisted", "opioid"]
+ },
+ "90R/HB563": {
+  "headline": "This bill would lower the yearly limit on how fast an appraisal office can raise a home's appraised value for ad valorem (property) taxes",
+  "keywords": ["appraised", "value"]
+ },
+ "90R/HB564": {
+  "headline": "This bill would require colleges and universities covered by the bill to give certain applicants information about public health coverage",
+  "keywords": ["health", "coverage"]
+ },
+ "90R/HB566": {
+  "headline": "This bill would change the ID cards that HMOs and PPO insurers give their members",
+  "keywords": ["ID", "cards"]
+ },
+ "90R/HB570": {
+  "headline": "This bill would add a new rule to the Election Code about handing out water to voters waiting in line at a polling place",
+  "keywords": ["water"]
+ },
+ "90R/HB571": {
+  "headline": "This bill would let each public institution of higher education adopt a policy that bans cigarettes, e-cigarettes, and tobacco products on its campus",
+  "keywords": ["cigarettes", "tobacco"]
+ },
+ "90R/HB573": {
+  "headline": "This bill would raise how much outside work experience counts for certified career or technology education teachers",
+  "keywords": ["work", "experience"]
+ },
+ "90R/HB574": {
+  "headline": "This bill would require every polling place to give voters, election workers, and volunteers access to a restroom while voting is open",
+  "keywords": ["restroom"]
+ },
+ "90R/HB575": {
+  "headline": "This bill would apply the criminal laws in Chapters 19 and 22 of the Penal Code equally to unborn children and to people born alive",
+  "keywords": ["unborn", "children"]
+ },
+ "90R/HB580": {
+  "headline": "This bill would add a new rule for private schools that want to join the education savings account program",
+  "keywords": ["private", "schools"]
+ },
+ "90R/HB581": {
+  "headline": "This bill would require the state health department to run a public outreach campaign",
+  "keywords": []
+ },
+ "90R/HB582": {
+  "headline": "This bill would make it a crime to smoke tobacco, or to hold burning tobacco, in or on the grounds of certain state buildings",
+  "keywords": ["smoke", "tobacco"]
+ },
+ "90R/HB583": {
+  "headline": "This bill would require the Department of State Health Services to set up a program to help people avoid or quit e-cigarettes and tobacco",
+  "keywords": ["e-cigarettes", "tobacco"]
+ },
+ "90R/HB586": {
+  "headline": "This bill would add new requirements for medical directors at certain nursing facilities, called \"institutions\" in the bill",
+  "keywords": ["medical", "directors"]
+ },
+ "90R/HB587": {
+  "headline": "This bill would require a county permit to build certain large industrial facilities and \"offensive land use\" facilities outside city limits",
+  "keywords": ["permit", "industrial"]
+ },
+ "90R/HB588": {
+  "headline": "This bill would help Texas hospitals and health care facilities use artificial intelligence (AI) to scan medical images for cancer",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/HB589": {
+  "headline": "This bill would change who counts as \"dispatchable\" for loans and grants under Chapter 34 of the Utilities Code",
+  "keywords": ["dispatchable"]
+ },
+ "90R/HB591": {
+  "headline": "This bill would make each Texas school board adopt a parental leave policy for certain classroom teachers",
+  "keywords": ["parental", "leave"]
+ },
+ "90R/HB595": {
+  "headline": "This bill would require the Public Utility Commission of Texas to study burying power lines near the Gulf Coast",
+  "keywords": ["burying", "power"]
+ },
+ "90R/HB601": {
+  "headline": "This bill would require the Public Utility Commission of Texas to study burying power lines near the Gulf Coast",
+  "keywords": ["burying", "power"]
+ },
+ "90R/HB603": {
+  "headline": "This bill says this means a student leaving a safe or supervised area without warning",
+  "keywords": []
+ },
+ "90R/HB604": {
+  "headline": "This bill would create a new state advisory committee on services for people with an intellectual or developmental disability",
+  "keywords": ["intellectual", "developmental"]
+ },
+ "90R/HB607": {
+  "headline": "This bill would change how Texas handles people in the criminal system who have or may have a mental illness or an intellectual or developmental disability",
+  "keywords": ["mental", "illness"]
+ },
+ "90R/HB608": {
+  "headline": "This bill would add a new Chapter 1381 to the Insurance Code about physical therapy coverage",
+  "keywords": ["physical", "therapy"]
+ },
+ "90R/HB614": {
+  "headline": "This bill would change how the state comptroller splits certain constitutional transfers of state money among three funds",
+  "keywords": []
+ },
+ "90R/HB624": {
+  "headline": "This bill would make the state's police licensing agency create a training program on dealing with people with autism spectrum disorder",
+  "keywords": ["autism"]
+ },
+ "90R/HB627": {
+  "headline": "This bill would change how notice is given before certain property sales under the Tax Code",
+  "keywords": ["notice", "sales"]
+ },
+ "90R/HB633": {
+  "headline": "This bill would require the Texas Higher Education Coordinating Board to make rules for medical schools and graduate medical education programs",
+  "keywords": ["medical", "schools"]
+ },
+ "90R/HB637": {
+  "headline": "This bill would require courts to seal residential eviction records for tenants in some cases",
+  "keywords": ["seal", "eviction"]
+ },
+ "90R/HB641": {
+  "headline": "This bill would let a county's commissioners court adopt a new homestead exemption from county property taxes",
+  "keywords": ["homestead", "exemption"]
+ },
+ "90R/HB643": {
+  "headline": "This bill would change the most unemployment benefits a person can get in one benefit year",
+  "keywords": ["unemployment", "benefits"]
+ },
+ "90R/HB647": {
+  "headline": "This bill would require certain health plans to cover medicine for perimenopause or menopause",
+  "keywords": ["perimenopause", "menopause"]
+ },
+ "90R/HB656": {
+  "headline": "This bill would let homeless individuals get a certified copy of their birth record for free",
+  "keywords": ["birth", "record"]
+ },
+ "90R/HB662": {
+  "headline": "This bill would change which mental and behavioral health providers people on Medicaid could pick",
+  "keywords": ["mental", "Medicaid"]
+ },
+ "90R/HB677": {
+  "headline": "This bill would require the Texas Workforce Commission to study how employers use artificial intelligence and \"automated employment decision tools\" in hiring",
+  "keywords": ["artificial", "hiring"]
+ },
+ "90R/HB679": {
+  "headline": "This bill would require the Governor's Committee on People with Disabilities to study parking for people with disabilities",
+  "keywords": ["parking", "disabilities"]
+ },
+ "90R/HB680": {
+  "headline": "This bill would give certain coastal water districts new ways to borrow money for disasters",
+  "keywords": ["borrow", "disasters"]
+ },
+ "90R/HB683": {
+  "headline": "This bill would require vehicle emissions testing in certain Texas counties along the Mexico border",
+  "keywords": ["emissions", "testing"]
+ },
+ "90R/HB687": {
+  "headline": "This bill would raise the vote needed to approve certain local property tax rates",
+  "keywords": ["vote"]
+ },
+ "90R/HB689": {
+  "headline": "This bill would change how Texas local governments figure their \"voter-approval tax rate.\"",
+  "keywords": ["voter-approval"]
+ },
+ "90R/HB690": {
+  "headline": "This bill would have the Employees Retirement System of Texas (ERS) make a one-time extra payment to certain people who get monthly retirement or death benefits",
+  "keywords": ["one-time", "payment"]
+ },
+ "90R/HB691": {
+  "headline": "This bill would change how the state splits certain general revenue among several state funds",
+  "keywords": ["general", "revenue"]
+ },
+ "90R/HB693": {
+  "headline": "This bill would let a local authority put up a temporary traffic-control device on a state highway without first getting permission from the Texas Department of Transportation",
+  "keywords": ["traffic-control", "highway"]
+ },
+ "90R/HB697": {
+  "headline": "This bill would widen a Texas rule on school transfers",
+  "keywords": ["school", "transfers"]
+ },
+ "90R/HB698": {
+  "headline": "This bill would require property tax collectors in Texas to let property owners pay taxes electronically",
+  "keywords": ["electronically"]
+ },
+ "90R/HB701": {
+  "headline": "This bill would let certain Texas cities use local hotel occupancy tax money on public improvement projects",
+  "keywords": ["hotel", "occupancy"]
+ },
+ "90R/HB703": {
+  "headline": "This bill would add a new chapter to the Health and Safety Code on the 340B program",
+  "keywords": []
+ },
+ "90R/HB714": {
+  "headline": "This bill would create a new state office inside the office of the governor",
+  "keywords": []
+ },
+ "90R/HB717": {
+  "headline": "This bill would let larger counties qualify for the rural ambulance service grant program",
+  "keywords": ["ambulance"]
+ },
+ "90R/HB721": {
+  "headline": "This bill would change a report on state-funded mental health beds in Texas",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB725": {
+  "headline": "This bill would create a new health coverage program called the Live Well Texas program",
+  "keywords": ["health", "coverage"]
+ },
+ "90R/HB728": {
+  "headline": "This bill would bar a private entity from using the power of eminent domain to develop or run high-speed rail",
+  "keywords": ["eminent", "domain"]
+ },
+ "90R/HB730": {
+  "headline": "This bill deals with very large power users served by electric utilities outside the ERCOT power region",
+  "keywords": ["power", "users"]
+ },
+ "90R/HB731": {
+  "headline": "This bill would end ad valorem taxes in Texas starting January 1, 2033",
+  "keywords": ["ad", "valorem"]
+ },
+ "90R/HB739": {
+  "headline": "This bill would let perpetual care cemeteries allow a person's cremated pet remains to be buried or placed with that person's remains",
+  "keywords": ["pet", "remains"]
+ },
+ "90R/HB748": {
+  "headline": "This bill would have the state set up rules for peer support specialists who serve people with an intellectual or developmental disability (IDD)",
+  "keywords": ["peer", "support"]
+ },
+ "90R/HB749": {
+  "headline": "This bill would change how Texas funds public junior colleges, also called community colleges, under Chapter 130A of the Education Code",
+  "keywords": ["junior", "colleges"]
+ },
+ "90R/HB752": {
+  "headline": "This bill would cap what a public school district may require a student to pay for one extracurricular activity",
+  "keywords": ["cap", "extracurricular"]
+ },
+ "90R/HB753": {
+  "headline": "This bill would create a new property tax break for some disabled veterans who own their home",
+  "keywords": ["disabled", "veterans"]
+ },
+ "90R/HB754": {
+  "headline": "This bill would add a new rule to the Education Code about the compensatory education allotment",
+  "keywords": ["compensatory"]
+ },
+ "90R/HB755": {
+  "headline": "This bill would let large counties charge a new \"housing first initiatives fee.\"",
+  "keywords": ["housing"]
+ },
+ "90R/HB756": {
+  "headline": "This bill would widen a Texas law on mental health leave for first responders",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB772": {
+  "headline": "This bill would add new duties for public colleges and universities in Texas tied to the federal Public Service Loan Forgiveness Program",
+  "keywords": ["Loan", "Forgiveness"]
+ },
+ "90R/HB775": {
+  "headline": "This bill would require certain counties to set up a polling place on a college campus",
+  "keywords": ["polling", "campus"]
+ },
+ "90R/HB779": {
+  "headline": "This bill would widen two exemptions in the Natural Resources Code",
+  "keywords": []
+ },
+ "90R/HB787": {
+  "headline": "This bill would let a county commissioners court give a property tax break",
+  "keywords": ["property", "tax"]
+ },
+ "90R/HB793": {
+  "headline": "This bill would make the Railroad Commission of Texas require a water pollution abatement plan for certain oil or gas pipelines",
+  "keywords": ["pollution", "pipelines"]
+ },
+ "90R/HB804": {
+  "headline": "This bill would change the rules for a Department of Agriculture grant",
+  "keywords": ["Agriculture", "grant"]
+ },
+ "90R/HB808": {
+  "headline": "This bill would require employers with one or more employees to give paid sick leave",
+  "keywords": ["sick", "leave"]
+ },
+ "90R/HB810": {
+  "headline": "This bill would ban discrimination based on \"sexual orientation\" or \"gender identity or expression\" in jobs, housing and public places like stores and restaurants",
+  "keywords": ["ban", "discrimination"]
+ },
+ "90R/HB812": {
+  "headline": "This bill would require licensed nursing facilities to have a working emergency generator or similar power source",
+  "keywords": ["emergency", "generator"]
+ },
+ "90R/HB819": {
+  "headline": "This bill would require Texas counties and cities to give back certain extra money as property tax relief",
+  "keywords": ["tax", "relief"]
+ },
+ "90R/HB823": {
+  "headline": "This bill would set a state policy that rules on who may work in a job must be truly needed and narrowly fit to protect public health, safety or welfare",
+  "keywords": []
+ },
+ "90R/HB825": {
+  "headline": "This bill would change how a certain tax increase notice looks on the ballot",
+  "keywords": ["tax", "increase"]
+ },
+ "90R/HB839": {
+  "headline": "This bill would add a new chapter to the Government Code called \"Protection of Right to Earn Living.\"",
+  "keywords": ["Earn", "Living"]
+ },
+ "90R/HB854": {
+  "headline": "HB 854, the \"Lone Star License to Grill Act,\" would change how Texas regulates food trucks, trailers and pushcarts",
+  "keywords": ["food", "trucks"]
+ },
+ "90R/HB858": {
+  "headline": "This bill would add a new Section 13.009 to the Election Code",
+  "keywords": []
+ },
+ "90R/HB860": {
+  "headline": "HB 860, called the Lone Star License to Grill Act, would rewrite Chapter 437B, Health and Safety Code, which covers mobile food vendors such as food trucks",
+  "keywords": ["food", "vendors"]
+ },
+ "90R/HB861": {
+  "headline": "This bill would say that construction work done by an independent contractor is not \"employment\" under Texas unemployment law",
+  "keywords": ["independent", "contractor"]
+ },
+ "90R/HB867": {
+  "headline": "This bill would let \"the commission\" set safety and technical rules for connecting electric vehicles to the power grid",
+  "keywords": ["electric", "vehicles"]
+ },
+ "90R/HB869": {
+  "headline": "This bill would set aside up to $750 million to bring fiber internet to certain rural counties",
+  "keywords": ["fiber", "internet"]
+ },
+ "90R/HB871": {
+  "headline": "This bill would create a new property tax exemption for certain electric generators",
+  "keywords": ["electric", "generators"]
+ },
+ "90R/HB878": {
+  "headline": "This bill would limit how many single-family homes a \"corporate owner\" can hold as rentals in Texas",
+  "keywords": ["single-family", "homes"]
+ },
+ "90R/HB884": {
+  "headline": "This bill would let a homeowner who is the parent or guardian of a disabled person living with them get the same homestead tax breaks now given to people who are disabled or 65 and older",
+  "keywords": ["disabled", "homestead"]
+ },
+ "90R/HB885": {
+  "headline": "This bill would change how real property is valued for property taxes, which the bill calls ad valorem taxes",
+  "keywords": ["real", "property"]
+ },
+ "90R/HB888": {
+  "headline": "This bill would add a new safety rule for drivers turning into an alley, driveway, or building from a road",
+  "keywords": ["alley", "driveway"]
+ },
+ "90R/HB889": {
+  "headline": "This bill would create two sales tax holidays each year for college textbooks",
+  "keywords": ["holidays", "textbooks"]
+ },
+ "90R/HB894": {
+  "headline": "This bill would require paid time off for some public employees to protest property tax actions",
+  "keywords": ["paid", "protest"]
+ },
+ "90R/HB897": {
+  "headline": "This bill would let some people with certain nonviolent misdemeanor arrests have all records and files related to the arrest expunged",
+  "keywords": ["misdemeanor", "expunged"]
+ },
+ "90R/HB899": {
+  "headline": "This bill would have the Texas Department of Transportation set up a program by rule",
+  "keywords": []
+ },
+ "90R/HB905": {
+  "headline": "This bill would change parts of the Texas Public Information Act, the law on getting government records",
+  "keywords": ["records"]
+ },
+ "90R/HB906": {
+  "headline": "This bill would let a person who asks for public information make a governmental body take part in alternative dispute resolution",
+  "keywords": ["alternative", "dispute"]
+ },
+ "90R/HB907": {
+  "headline": "This bill would require attorneys who help government bodies follow the Texas open meetings and public information laws to take the state training on those laws",
+  "keywords": ["attorneys", "training"]
+ },
+ "90R/HB911": {
+  "headline": "This bill would let more pregnant voters in Texas vote early by mail",
+  "keywords": ["pregnant", "voters"]
+ },
+ "90R/HB912": {
+  "headline": "This bill would require at least four hours of lessons on voter registration and civic engagement",
+  "keywords": ["voter", "registration"]
+ },
+ "90R/HB916": {
+  "headline": "This bill would add a new rule for private schools that want to join the education savings account program",
+  "keywords": ["private", "schools"]
+ },
+ "90R/HB917": {
+  "headline": "This bill would require some appraisal districts to let the public use their computer-assisted mass appraisal system",
+  "keywords": ["appraisal"]
+ },
+ "90R/HB920": {
+  "headline": "This bill would require the Texas A&M AgriLife Extension Service to study each plant disease or pest outbreak in Texas every year",
+  "keywords": ["plant", "disease"]
+ },
+ "90R/HB921": {
+  "headline": "This bill would add a new reason to reject an application under the state's low income housing tax credit program",
+  "keywords": ["income", "housing"]
+ },
+ "90R/HB922": {
+  "headline": "This bill would repeal Section 202.024 of the Property Code",
+  "keywords": []
+ },
+ "90R/HB926": {
+  "headline": "This bill would bar the state from issuing or renewing a commercial driver's license or commercial learner's permit for a person who is not lawfully present in the United States",
+  "keywords": ["commercial", "lawfully"]
+ },
+ "90R/HB937": {
+  "headline": "This bill would change when Texas school districts must give certain parents information about local disability services",
+  "keywords": ["disability"]
+ },
+ "90R/HB938": {
+  "headline": "This bill would stop a court or the Title IV-D agency from suspending a person's driver's license or vehicle registration under Family Code Chapter 232",
+  "keywords": ["suspending", "license"]
+ },
+ "90R/HB942": {
+  "headline": "This bill would widen which cities are covered by Section 251.742 of the Alcoholic Beverage Code",
+  "keywords": []
+ },
+ "90R/HB944": {
+  "headline": "This bill deals with \"pregnancy fraud,\" which the bill defines as falsely claiming to be pregnant while knowing you are not",
+  "keywords": ["pregnancy", "fraud"]
+ },
+ "90R/HB946": {
+  "headline": "This bill would raise the pay of many Texas public school workers",
+  "keywords": ["raise", "pay"]
+ },
+ "90R/HB949": {
+  "headline": "This bill would require state agencies and local governments to buy U.S.-made construction materials for big public building projects",
+  "keywords": ["construction", "materials"]
+ },
+ "90R/HB950": {
+  "headline": "This bill would ban selling algorithmic device services or products used to set or recommend rent for homes",
+  "keywords": ["algorithmic", "rent"]
+ },
+ "90R/HB956": {
+  "headline": "This bill would change how Texas school districts may spend their school safety allotment, which is state school money for safety",
+  "keywords": ["safety", "allotment"]
+ },
+ "90R/HB957": {
+  "headline": "This bill deals with coverage for mental health conditions and substance use disorders under certain governmental health benefit plans",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB961": {
+  "headline": "This bill would change the rules for a local property tax break for land used to run a child-care facility",
+  "keywords": ["child-care", "facility"]
+ },
+ "90R/HB964": {
+  "headline": "This bill would set rules for businesses that offer \"eviction-related services\" to consumers",
+  "keywords": ["eviction-related"]
+ },
+ "90R/HB970": {
+  "headline": "This bill would require depression screenings for inmates who are pregnant or who gave birth in the past year",
+  "keywords": ["depression", "screenings"]
+ },
+ "90R/HB974": {
+  "headline": "This bill would create a new franchise tax credit for businesses that open a grocery store or a \"healthy corner store\" in a \"food desert.\"",
+  "keywords": ["grocery", "store"]
+ },
+ "90R/HB979": {
+  "headline": "This bill would rewrite the Texas crime called exploitation of a child, elderly individual, or disabled individual",
+  "keywords": ["exploitation"]
+ },
+ "90R/HB981": {
+  "headline": "This bill would expand which health plans must follow Texas's existing rules on coverage of certain prostate cancer tests",
+  "keywords": ["prostate", "cancer"]
+ },
+ "90R/HB991": {
+  "headline": "This bill would let a county choose to sign up new county workers automatically for its deferred compensation plan",
+  "keywords": ["deferred", "compensation"]
+ },
+ "90R/HB993": {
+  "headline": "This bill would have the Texas Workforce Commission set up a geothermal energy workforce education and training initiative",
+  "keywords": ["geothermal", "energy"]
+ },
+ "90R/HB996": {
+  "headline": "This bill would require the Texas Medicaid program to pay for abortion, birth control (contraception) and voluntary sterilization",
+  "keywords": ["Medicaid", "abortion"]
+ },
+ "90R/HB998": {
+  "headline": "This bill would let more Texas counties regulate roadside vendors and people asking for money",
+  "keywords": ["roadside", "vendors"]
+ },
+ "90R/HB1001": {
+  "headline": "This bill would widen a Texas law on mental health leave",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB1003": {
+  "headline": "This bill would widen a toll discount program that toll project entities run under Section 372.053 of the Transportation Code",
+  "keywords": ["toll", "discount"]
+ },
+ "90R/HB1004": {
+  "headline": "This bill would add a new part to the Education Code about drugs it calls \"opioid antagonists.\"",
+  "keywords": ["opioid", "antagonists"]
+ },
+ "90R/HB1005": {
+  "headline": "This bill would make some power line companies stop charging, or pay back, certain fees for some homeowners",
+  "keywords": ["power", "line"]
+ },
+ "90R/HB1007": {
+  "headline": "This bill would give time off from work to an employee who is a victim of family violence or a violent felony offense, or whose child is",
+  "keywords": ["family", "violence"]
+ },
+ "90R/HB1009": {
+  "headline": "This bill would stop courts from charging certain filing fees in some mental health cases",
+  "keywords": ["filing", "fees"]
+ },
+ "90R/HB1010": {
+  "headline": "This bill would give the Texas office of the state long-term care ombudsman (a state office that handles complaints about care) new power to look into complaints about patients in rehabilitation hospitals",
+  "keywords": ["rehabilitation", "hospitals"]
+ },
+ "90R/HB1012": {
+  "headline": "This bill would let the Texas Department of Housing and Community Affairs run a grant program for youth and young adults experiencing homelessness",
+  "keywords": ["youth", "homelessness"]
+ },
+ "90R/HB1015": {
+  "headline": "This bill would create a new state group called the statewide intellectual and developmental disability coordinating council",
+  "keywords": ["developmental", "disability"]
+ },
+ "90R/HB1017": {
+  "headline": "This bill would expand coverage for maternal depression screenings under Medicaid and the child health plan program",
+  "keywords": ["maternal", "depression"]
+ },
+ "90R/HB1019": {
+  "headline": "This bill would require Texas Medicaid to pay providers for nurse home visiting services",
+  "keywords": ["home", "visiting"]
+ },
+ "90R/HB1022": {
+  "headline": "This bill would change how help with drug costs counts toward a health plan enrollee's share of costs",
+  "keywords": ["drug", "costs"]
+ },
+ "90R/HB1023": {
+  "headline": "This bill would limit how health plans change prescription drug coverage when a plan renews",
+  "keywords": ["prescription", "drug"]
+ },
+ "90R/HB1025": {
+  "headline": "This bill would limit who can act as a trustee with the power to sell real property under a security instrument",
+  "keywords": ["trustee"]
+ },
+ "90R/HB1027": {
+  "headline": "This bill would widen who counts as a \"Health professional\" in the Insurance Code's telemedicine rules",
+  "keywords": ["telemedicine"]
+ },
+ "90R/HB1036": {
+  "headline": "This bill would limit deals where a city gives a retailer back some of its city sales tax, or a grant or loan based on that tax, to move or open a store in the city",
+  "keywords": ["retailer"]
+ },
+ "90R/HB1037": {
+  "headline": "This bill would let a city council or other governing body adopt, raise, lower or repeal the city's \"additional sales and use tax\" by ordinance or resolution",
+  "keywords": ["sales"]
+ },
+ "90R/HB1040": {
+  "headline": "This bill would set aside part of the state's extra general revenue to lower school district property taxes",
+  "keywords": ["property", "taxes"]
+ },
+ "90R/HB1041": {
+  "headline": "This bill would require social media platforms operating in Texas to show a warning label",
+  "keywords": ["social", "media"]
+ },
+ "90R/HB1042": {
+  "headline": "This bill would require toll roads in Texas to stop charging tolls once the road's building costs and its bonds are paid off",
+  "keywords": ["toll", "roads"]
+ },
+ "90R/HB1046": {
+  "headline": "This bill would widen a path into teaching for military veterans and former first responders",
+  "keywords": ["teaching", "veterans"]
+ },
+ "90R/HB1048": {
+  "headline": "This bill would let Texas public school districts and open-enrollment charter schools adopt a paid parental leave policy for full-time employees",
+  "keywords": ["parental", "leave"]
+ },
+ "90R/HB1049": {
+  "headline": "This bill would create a new franchise tax credit for businesses",
+  "keywords": ["franchise"]
+ },
+ "90R/HB1051": {
+  "headline": "This bill would raise the Texas minimum wage",
+  "keywords": ["minimum", "wage"]
+ },
+ "90R/HB1052": {
+  "headline": "This bill would change the Crime Victims' Compensation Act, which pays crime victims for some costs",
+  "keywords": ["crime", "victims"]
+ },
+ "90R/HB1053": {
+  "headline": "This bill would require the Health and Human Services Commission to sign an agreement with the Texas Department of Insurance",
+  "keywords": []
+ },
+ "90R/HB1054": {
+  "headline": "This bill would require the state's health and human services commission to write and carry out a strategic plan",
+  "keywords": []
+ },
+ "90R/HB1057": {
+  "headline": "This bill would change how the state awards money for family planning services",
+  "keywords": ["family", "planning"]
+ },
+ "90R/HB1061": {
+  "headline": "This bill would widen an existing agreement between the state health and human services commission (\"the commission\") and the Texas Department of Criminal Justice",
+  "keywords": []
+ },
+ "90R/HB1063": {
+  "headline": "This bill would let young people in juvenile facilities keep Medicaid or the child health plan program (CHIP) while they are held there",
+  "keywords": ["juvenile", "Medicaid"]
+ },
+ "90R/HB1064": {
+  "headline": "This bill would widen a state tax exemption on electricity sales",
+  "keywords": ["electricity"]
+ },
+ "90R/HB1067": {
+  "headline": "This bill would set firm deadlines for court-appointed helpers in some child custody and child protection cases",
+  "keywords": ["child", "custody"]
+ },
+ "90R/HB1072": {
+  "headline": "This bill would change where the extra electric vehicle registration fees go",
+  "keywords": ["electric", "vehicle"]
+ },
+ "90R/HB1073": {
+  "headline": "This bill would bar insurers and other large investors from buying single-family homes in Texas to rent out or resell for profit",
+  "keywords": ["single-family", "homes"]
+ },
+ "90R/HB1075": {
+  "headline": "This bill would give adults who already get the residence homestead exemption under Section 11.13(b), Tax Code, a new exemption from school district maintenance and operations taxes on their home",
+  "keywords": ["homestead", "exemption"]
+ },
+ "90R/HB1078": {
+  "headline": "This bill would require building and construction contractors and subcontractors to carry workers' compensation insurance for each of their employees",
+  "keywords": ["compensation", "insurance"]
+ },
+ "90R/HB1087": {
+  "headline": "This bill would add a new rule to Section 41.47 of the Tax Code about property tax values for personal property",
+  "keywords": ["property", "tax"]
+ },
+ "90R/HB1088": {
+  "headline": "This bill would change the rules for challenging property values set for ad valorem tax",
+  "keywords": ["property", "values"]
+ },
+ "90R/HB1097": {
+  "headline": "This bill would let more homeowners in certain large counties pay property taxes in installments",
+  "keywords": ["installments"]
+ },
+ "90R/HB1098": {
+  "headline": "This bill would set up two new programs to bring in and keep public school teachers",
+  "keywords": ["teachers"]
+ },
+ "90R/HB1104": {
+  "headline": "This bill would limit which home sales an appraiser can use to value a homestead",
+  "keywords": ["home", "sales"]
+ },
+ "90R/HB1106": {
+  "headline": "This bill would create a new property tax exemption for the full value of a caregiver's home",
+  "keywords": ["caregiver's"]
+ },
+ "90R/HB1107": {
+  "headline": "This bill would set up the Texas grocery access investment fund program",
+  "keywords": ["grocery", "access"]
+ },
+ "90R/HB1111": {
+  "headline": "This bill would let any Texas county ask the state to seek federal approval to expand Medicaid in that county",
+  "keywords": ["expand", "Medicaid"]
+ },
+ "90R/HB1113": {
+  "headline": "This bill would cap school district taxes on some long-held homes after a big rise in school taxes",
+  "keywords": ["long-held", "homes"]
+ },
+ "90R/HB1115": {
+  "headline": "This bill would add a new rule for personal car insurance policies in Texas",
+  "keywords": ["car", "insurance"]
+ },
+ "90R/HB1121": {
+  "headline": "This bill would add a new rule for some oil and gas drilling permits",
+  "keywords": ["drilling", "permits"]
+ },
+ "90R/HB1122": {
+  "headline": "This bill deals with retired members of the Teacher Retirement System of Texas who go back to work for a school district",
+  "keywords": ["retired"]
+ },
+ "90R/HB1123": {
+  "headline": "This bill would add fetal alcohol spectrum disorder to the conditions that can make a student eligible for special education in Texas public schools",
+  "keywords": ["fetal", "alcohol"]
+ },
+ "90R/HB1130": {
+  "headline": "This bill would give a one-time property tax credit to people who buy their first home and make it their residence homestead",
+  "keywords": ["first", "home"]
+ },
+ "90R/HB1131": {
+  "headline": "This bill would add a new rule for motor vehicle dealers in the Occupations Code",
+  "keywords": ["vehicle", "dealers"]
+ },
+ "90R/HB1133": {
+  "headline": "This bill would create a new tax credit in the Alcoholic Beverage Code",
+  "keywords": ["tax", "credit"]
+ },
+ "90R/HB1134": {
+  "headline": "This bill would cut back the list of reasons a state agency may share personal information from motor vehicle records",
+  "keywords": ["vehicle", "records"]
+ },
+ "90R/HB1138": {
+  "headline": "This bill would change the Election Code rules for watchers at polling places",
+  "keywords": ["watchers"]
+ },
+ "90R/HB1140": {
+  "headline": "This bill would require \"the department\" to make and carry out a plan with the Department of Public Safety",
+  "keywords": []
+ },
+ "90R/HB1142": {
+  "headline": "This bill would bar local authorities and law enforcement agencies from using automated traffic control systems, such as speed cameras, to enforce traffic laws",
+  "keywords": ["speed", "cameras"]
+ },
+ "90R/HB1143": {
+  "headline": "This bill would add a new rule for some Texas counties on the international border",
+  "keywords": ["border"]
+ },
+ "90R/HB1144": {
+  "headline": "This bill would merge several Texas emissions reduction plan grant programs into one new \"Texas clean fleet program.\"",
+  "keywords": ["clean", "fleet"]
+ },
+ "90R/HB1145": {
+  "headline": "This bill would let certain Texas cities switch all or part of a local sales tax that voters adopted for sports and community venues to a sales tax for economic development",
+  "keywords": ["economic", "development"]
+ },
+ "90R/HB1147": {
+  "headline": "This bill would require the state to ask the federal government for a waiver, which is federal permission to run Medicaid differently",
+  "keywords": ["waiver", "Medicaid"]
+ },
+ "90R/HB1152": {
+  "headline": "This bill would widen which counties are covered by Chapter 258 of the Transportation Code",
+  "keywords": []
+ },
+ "90R/HB1153": {
+  "headline": "This bill would stop certain health benefit plans from charging patients cost-sharing for some breast exams",
+  "keywords": ["breast", "exams"]
+ },
+ "90R/HB1156": {
+  "headline": "This bill would create a state program on fetal alcohol spectrum disorder",
+  "keywords": ["fetal", "alcohol"]
+ },
+ "90R/HB1157": {
+  "headline": "This bill would bar Texas public school districts, charter schools and public colleges from making contracts with, or taking gifts from, \"foreign adversaries\" and certain linked companies and groups",
+  "keywords": ["foreign", "adversaries"]
+ },
+ "90R/HB1161": {
+  "headline": "This bill would let Texas cities and counties set up a \"tenant legal services office.\"",
+  "keywords": ["tenant", "legal"]
+ },
+ "90R/HB1162": {
+  "headline": "This bill would let a homeless individual get a certified copy of their birth record for free",
+  "keywords": ["birth", "record"]
+ },
+ "90R/HB1165": {
+  "headline": "This bill would set up a new state council and fund for mental health, substance use, and public health care",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB1167": {
+  "headline": "This bill would set statewide rules for automated license plate reader systems",
+  "keywords": ["plate", "reader"]
+ },
+ "90R/HB1171": {
+  "headline": "This bill would give more time to ask for an audit of the school district property value study",
+  "keywords": ["audit"]
+ },
+ "90R/HB1180": {
+  "headline": "This bill would require many health plans in Texas to cover a hair prosthesis for people treated for cancer",
+  "keywords": ["hair", "prosthesis"]
+ },
+ "90R/HB1187": {
+  "headline": "This bill would change several rules for Texas public school teachers",
+  "keywords": ["teachers"]
+ },
+ "90R/HB1189": {
+  "headline": "This bill would require the head of the Health and Human Services Commission to set up a temporary work group",
+  "keywords": []
+ },
+ "90R/HB1190": {
+  "headline": "This bill would let health maintenance organizations (HMOs) contract directly with advanced practice registered nurses",
+  "keywords": ["registered", "nurses"]
+ },
+ "90R/HB1191": {
+  "headline": "This bill would add a new section to the Government Code about renewing Medicaid provider enrollment",
+  "keywords": ["Medicaid", "provider"]
+ },
+ "90R/HB1196": {
+  "headline": "This bill would create a new specialty license plate in Texas",
+  "keywords": ["specialty", "license"]
+ },
+ "90R/HB1197": {
+  "headline": "This bill would set up an \"income-based assistance fund\" in state law",
+  "keywords": ["income-based"]
+ },
+ "90R/HB1198": {
+  "headline": "This bill would widen an existing Texas property tax break for homes",
+  "keywords": ["property", "tax"]
+ },
+ "90R/HB1199": {
+  "headline": "This bill would create a new state registration for people who work on elevators and similar \"equipment.\"",
+  "keywords": ["elevators"]
+ },
+ "90R/HB1201": {
+  "headline": "This bill would require makers of very large artificial intelligence (AI) systems to report \"rogue artificial intelligence incidents\" to a state department",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/HB1203": {
+  "headline": "This bill would change several rules on vehicle registration and dealer license plates",
+  "keywords": ["vehicle", "registration"]
+ },
+ "90R/HB1206": {
+  "headline": "This bill would let Texas cities buy gasoline and diesel fuel without paying certain state motor fuel taxes",
+  "keywords": ["gasoline", "diesel"]
+ },
+ "90R/HB1207": {
+  "headline": "This bill would change when people who lose work because of a labor dispute can get unemployment benefits",
+  "keywords": ["labor", "dispute"]
+ },
+ "90R/HB1208": {
+  "headline": "This bill would require Texas judges and some court workers to take implicit bias training",
+  "keywords": ["implicit", "bias"]
+ },
+ "90R/HB1209": {
+  "headline": "This bill would raise the vote needed to approve bonds or other debt in local elections",
+  "keywords": ["vote", "bonds"]
+ },
+ "90R/HB1211": {
+  "headline": "This bill would have the secretary of state set up an online program for early voting ballot by mail applications",
+  "keywords": ["online", "ballot"]
+ },
+ "90R/HB1212": {
+  "headline": "This bill would let people who register a vehicle choose to say they may carry a passenger with a disability",
+  "keywords": ["passenger", "disability"]
+ },
+ "90R/HB1213": {
+  "headline": "This bill would add a yearly cost-of-living raise to certain benefits paid by the Teacher Retirement System of Texas (TRS)",
+  "keywords": ["cost-of-living", "raise"]
+ },
+ "90R/HB1221": {
+  "headline": "This bill would add a new reason a worker who leaves a job is not disqualified for unemployment benefits",
+  "keywords": ["unemployment", "benefits"]
+ },
+ "90R/HB1222": {
+  "headline": "This bill would let some workers who quit their job because of sexual harassment still get unemployment benefits",
+  "keywords": ["sexual", "harassment"]
+ },
+ "90R/HB1223": {
+  "headline": "This bill would change the Thriving Texas Families Program in the Health and Safety Code",
+  "keywords": []
+ },
+ "90R/HB1225": {
+  "headline": "This bill would limit tax breaks that Texas cities can give to data centers",
+  "keywords": ["data", "centers"]
+ },
+ "90R/HB1229": {
+  "headline": "This bill would let certain large counties appoint a lawyer for an arrested person who is indigent",
+  "keywords": ["lawyer", "indigent"]
+ },
+ "90R/HB1231": {
+  "headline": "This bill would change Texas rules on mental health holds and court-ordered treatment",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB1232": {
+  "headline": "This bill would give workers more time to file a claim for unpaid wages with the Texas Workforce Commission",
+  "keywords": ["unpaid", "wages"]
+ },
+ "90R/HB1249": {
+  "headline": "This bill would change when a judge may stack prison sentences",
+  "keywords": ["prison", "sentences"]
+ },
+ "90R/HB1250": {
+  "headline": "This bill would require companies that hold an authorization to run automated motor vehicles (self-driving cars) to send crash data to the state",
+  "keywords": ["crash", "data"]
+ },
+ "90R/HB1251": {
+  "headline": "This bill deals with contracts for photographic traffic signal enforcement systems",
+  "keywords": ["traffic", "signal"]
+ },
+ "90R/HB1252": {
+  "headline": "This bill would add a new notice rule for data center permits issued by the Texas Commission on Environmental Quality (the commission)",
+  "keywords": ["data", "center"]
+ },
+ "90R/HB1253": {
+  "headline": "This bill would change the meaning of \"border crime\" in Section 772.0071, Government Code",
+  "keywords": ["border", "crime"]
+ },
+ "90R/HB1257": {
+  "headline": "This bill would end Texas's ban on collective bargaining and strikes by public employees",
+  "keywords": ["collective", "bargaining"]
+ },
+ "90R/HB1259": {
+  "headline": "This bill would create a new franchise tax credit for businesses that pay the Texas franchise tax",
+  "keywords": ["franchise"]
+ },
+ "90R/HB1261": {
+  "headline": "This bill would set strict new statewide rules for eminent domain, which is taking private land without the owner's agreement",
+  "keywords": ["eminent", "domain"]
+ },
+ "90R/HB1268": {
+  "headline": "This bill would change Texas divorce rules when a spouse is pregnant",
+  "keywords": ["divorce", "pregnant"]
+ },
+ "90R/HB1269": {
+  "headline": "This bill would let constables and deputy constables get certified to enforce commercial motor vehicle safety rules",
+  "keywords": ["constables", "commercial"]
+ },
+ "90R/HB1270": {
+  "headline": "This bill would set up a new group called the I-14 Advisory Committee",
+  "keywords": ["I-14"]
+ },
+ "90R/HB1271": {
+  "headline": "This bill would end Texas sales and use tax breaks for certain data centers and large data center projects",
+  "keywords": ["data", "centers"]
+ },
+ "90R/HB1273": {
+  "headline": "This bill would pause new data center permits and construction for two years",
+  "keywords": ["data", "center"]
+ },
+ "90R/HB1277": {
+  "headline": "This bill would change parts of the Texas public information law, also called the open records law",
+  "keywords": ["open", "records"]
+ },
+ "90R/HB1278": {
+  "headline": "This bill would set a new reading rule for moving from third grade to fourth grade in Texas public schools",
+  "keywords": ["reading"]
+ },
+ "90R/HB1279": {
+  "headline": "This bill would change the duties of the state's maternal death review committee",
+  "keywords": ["maternal", "death"]
+ },
+ "90R/HB1293": {
+  "headline": "This bill would move the date of Free College Application Week",
+  "keywords": ["College", "Application"]
+ },
+ "90R/HB1298": {
+  "headline": "This bill would add a new part to Chapter 411 of the Government Code about broadband for first responders",
+  "keywords": ["broadband"]
+ },
+ "90R/HB1301": {
+  "headline": "This bill would require school districts to have volunteers who regularly interact with students complete mental health training",
+  "keywords": ["mental", "health"]
+ },
+ "90R/HB1309": {
+  "headline": "This bill would create a paid parental leave program called the \"Texas Family Fund Program\" in the Labor Code",
+  "keywords": ["parental", "leave"]
+ },
+ "90R/HB1312": {
+  "headline": "This bill would create a new property tax break in the Tax Code",
+  "keywords": ["property", "tax"]
+ },
+ "90R/HB1313": {
+  "headline": "This bill would add a new rule to Section 28.009 of the Education Code",
+  "keywords": []
+ },
+ "90R/HB1315": {
+  "headline": "This bill would require group health benefit plans to cover early treatment for first episode psychosis",
+  "keywords": ["psychosis"]
+ },
+ "90R/HB1316": {
+  "headline": "This bill would require certain railroad companies to offer training on handling hazardous material incidents",
+  "keywords": ["hazardous", "material"]
+ },
+ "90R/HB1318": {
+  "headline": "This bill would let land used as an \"urban farm\" count as \"agricultural use\" under the Tax Code",
+  "keywords": ["urban", "farm"]
+ },
+ "90R/HB1320": {
+  "headline": "This bill would change how some local taxing units figure their \"voter-approval tax rate\" after a disaster",
+  "keywords": ["disaster"]
+ },
+ "90R/HB1321": {
+  "headline": "This bill would let one insurer move a block of policies to another insurer based in Texas through an \"insurance business transfer plan.\"",
+  "keywords": ["insurer"]
+ },
+ "90R/HB1322": {
+  "headline": "This bill would let local taxing units give a new property tax break to peace officers on their homes",
+  "keywords": ["peace", "officers"]
+ },
+ "90R/HB1336": {
+  "headline": "This bill would have the Department of Agriculture study seed banks and seed preservation",
+  "keywords": ["seed", "banks"]
+ },
+ "90R/HB1337": {
+  "headline": "This bill would change how long a sign may stay up under the memorial sign program for victims of certain vehicle collisions",
+  "keywords": ["memorial"]
+ },
+ "90R/HB1339": {
+  "headline": "This bill would set rules for how police and other law enforcement agencies use automatic license plate readers",
+  "keywords": ["plate", "readers"]
+ },
+ "90R/HB1340": {
+  "headline": "This bill would stop cities and property owners' associations (often called HOAs) from banning some home food production on single-family residential lots",
+  "keywords": ["food", "production"]
+ },
+ "90R/HB1341": {
+  "headline": "This bill deals with health coverage for a newborn baby on a parent's health plan",
+  "keywords": ["newborn"]
+ },
+ "90R/HB1342": {
+  "headline": "This bill would create a new state license for \"legal paraprofessionals.\"",
+  "keywords": ["legal", "paraprofessionals"]
+ },
+ "90R/HB1344": {
+  "headline": "This bill would let certain apartment developments owned or controlled by a housing finance corporation keep a property tax break",
+  "keywords": ["apartment"]
+ },
+ "90R/HB1346": {
+  "headline": "This bill would require landlords to offer tenants a choice",
+  "keywords": ["landlords"]
+ },
+ "90R/HB1351": {
+  "headline": "This bill would raise certain monthly benefits paid by the Employees Retirement System of Texas (ERS) with a cost-of-living adjustment (COLA), a percentage raise",
+  "keywords": ["cost-of-living"]
+ },
+ "90R/HB1352": {
+  "headline": "This bill would raise monthly benefits paid by the Employees Retirement System of Texas (ERS) through a cost-of-living adjustment (COLA) starting in January 2028",
+  "keywords": ["cost-of-living"]
+ },
+ "90R/HB1353": {
+  "headline": "This bill would bar the state, local governments, and their officials and employees from prohibiting or unreasonably limiting fertility treatments such as in vitro fertilization",
+  "keywords": ["fertility", "treatments"]
+ },
+ "90R/HB1354": {
+  "headline": "This bill would require public colleges and universities in Texas to waive tuition and required fees for child development or early childhood education courses",
+  "keywords": ["waive", "tuition"]
+ },
+ "90R/HB1356": {
+  "headline": "This bill would make it a crime for an owner, operator, or employee of a gun store to knowingly let a person under 18 come into the store without the minor's parent or legal guardian",
+  "keywords": ["gun", "store"]
+ },
+ "90R/HB1357": {
+  "headline": "This bill would change the hours when liquor can be sold in Texas",
+  "keywords": ["liquor"]
+ },
+ "90R/HB1359": {
+  "headline": "This bill would require the Health and Human Services Commission to make sure that electronic benefits transfer (EBT) cards include chip technology",
+  "keywords": ["chip", "technology"]
+ },
+ "90R/HB1360": {
+  "headline": "This bill would limit how Texas cities can regulate small affordable housing projects built on land owned by a religious organization, such as a church",
+  "keywords": ["affordable", "housing"]
+ },
+ "90R/HB1361": {
+  "headline": "This bill would change how Texas counts students when it pays for public schools",
+  "keywords": ["students"]
+ },
+ "90R/HB1362": {
+  "headline": "This bill would raise longevity pay for Texas state employees",
+  "keywords": ["longevity", "pay"]
+ },
+ "90R/HB1363": {
+  "headline": "This bill would add a new rule to the Texas Election Code about fake or altered media in political ads",
+  "keywords": ["altered", "media"]
+ },
+ "90R/HB1366": {
+  "headline": "This bill would add jailers to an existing Texas law on mental health leave",
+  "keywords": ["jailers"]
+ },
+ "90R/HB1367": {
+  "headline": "This bill would change how Texas sets the \"basic allotment.\"",
+  "keywords": ["basic", "allotment"]
+ },
+ "90R/HB1368": {
+  "headline": "This bill would stop insurance companies from using a person's credit information, credit report, or credit score when they sell personal insurance",
+  "keywords": ["credit"]
+ },
+ "90R/HB1369": {
+  "headline": "This bill would require a new project category in the state's unified transportation program, which is the list of categories the state uses to plan and fund transportation projects",
+  "keywords": ["transportation"]
+ },
+ "90R/HB1370": {
+  "headline": "This bill would change how much sales and use tax a business may keep as a reward for collecting the tax and paying it to the state on time",
+  "keywords": ["sales"]
+ },
+ "90R/HB1371": {
+  "headline": "This bill would require \"the department\" to set up a statewide homeless data sharing network",
+  "keywords": ["homeless"]
+ },
+ "90R/HB1372": {
+  "headline": "This bill would set a deadline for water and sewer utilities to answer customer questions about their bills",
+  "keywords": ["sewer", "utilities"]
+ },
+ "90R/HB1373": {
+  "headline": "This bill would create the \"Anesthesiologist Assistant Licensing Act\" in the Occupations Code",
+  "keywords": ["Anesthesiologist", "Assistant"]
+ },
+ "90R/HB1376": {
+  "headline": "This bill would let Grade \"A\" raw milk and raw milk products be sold in Texas stores like pasteurized milk",
+  "keywords": ["raw", "milk"]
+ },
+ "90R/HB1378": {
+  "headline": "This bill would let some passenger cars and light trucks show only a rear license plate",
+  "keywords": ["license", "plate"]
+ },
+ "90R/HB1379": {
+  "headline": "This bill would require the Texas Department of Transportation (TxDOT) to study county roads in Texas",
+  "keywords": ["roads"]
+ },
+ "90R/HB1380": {
+  "headline": "This bill would bar a \"local toll project entity\" from regulating signs on land outside a toll road right-of-way",
+  "keywords": ["signs"]
+ },
+ "90R/HB1381": {
+  "headline": "This bill would require landlords to provide and maintain working air conditioning in apartment units",
+  "keywords": ["air", "conditioning"]
+ },
+ "90R/HB1385": {
+  "headline": "This bill would expand a Texas rule that makes health plans cover fertility preservation",
+  "keywords": ["fertility", "preservation"]
+ },
+ "90R/HJR21": {
+  "headline": "This proposed amendment would require the state to give medical assistance to everyone who applies and for whom federal matching funds are available under the federal Patient Protection and Affordable Care Act",
+  "keywords": ["medical", "assistance"]
+ },
+ "90R/HJR23": {
+  "headline": "This proposed amendment is a proposed change to the Texas Constitution",
+  "keywords": []
+ },
+ "90R/HJR29": {
+  "headline": "This proposed amendment would change Section 19, Article VIII, of the Texas Constitution",
+  "keywords": []
+ },
+ "90R/HJR35": {
+  "headline": "This proposed amendment would let the Legislature set a lower yearly cap on how fast a home's taxable value can rise",
+  "keywords": ["cap"]
+ },
+ "90R/HJR38": {
+  "headline": "This proposed amendment is a proposed change to the Texas Constitution",
+  "keywords": []
+ },
+ "90R/HJR40": {
+  "headline": "This proposed amendment would let a county's commissioners court exempt part of the value of a person's residence homestead from county property taxes",
+  "keywords": ["homestead"]
+ },
+ "90R/HJR46": {
+  "headline": "This proposed amendment would set up a new state fund called the Texas severance tax revenue and oil and natural gas (Texas STRONG) defense fund",
+  "keywords": ["severance"]
+ },
+ "90R/HJR48": {
+  "headline": "This proposed amendment would add a right for the people to engage in generally accepted practices for exploring for, producing and exporting oil, gas and other minerals",
+  "keywords": ["oil", "gas"]
+ },
+ "90R/HJR50": {
+  "headline": "This proposed amendment would let the Legislature pass a law giving a property tax break on the home of a \"partially disabled veteran.\"",
+  "keywords": ["disabled", "veteran"]
+ },
+ "90R/HJR51": {
+  "headline": "This proposed amendment would amend the Texas Constitution to deal with property taxes on rainwater harvesting or graywater systems",
+  "keywords": ["rainwater", "graywater"]
+ },
+ "90R/HJR52": {
+  "headline": "This proposed amendment proposes a change to the Texas Constitution that voters would decide",
+  "keywords": []
+ },
+ "90R/HJR58": {
+  "headline": "This proposed amendment would amend the Texas Constitution to end local property taxes",
+  "keywords": ["property", "taxes"]
+ },
+ "90R/HJR59": {
+  "headline": "This proposed amendment would let the Texas Legislature pass laws that exempt some electric generators from property tax",
+  "keywords": ["electric", "generators"]
+ },
+ "90R/HJR61": {
+  "headline": "This proposed amendment would let local governments give a homestead tax break to a parent or guardian who lives with a person under a disability",
+  "keywords": ["homestead", "disability"]
+ },
+ "90R/HJR63": {
+  "headline": "This proposed amendment would let the Legislature pass a law to leave out certain building upgrades when valuing land and buildings for property taxes",
+  "keywords": ["building", "upgrades"]
+ },
+ "90R/HJR64": {
+  "headline": "This proposed amendment would let certain road money also be used to build and maintain roadways for seaports, airports, spaceports, land ports of entry, and international bridges",
+  "keywords": ["road", "money"]
+ },
+ "90R/HJR71": {
+  "headline": "This proposed amendment would exempt the full value of an adult's residence homestead from school district maintenance and operations property taxes",
+  "keywords": ["exempt", "homestead"]
+ },
+ "90R/HJR72": {
+  "headline": "This proposed amendment would let the Legislature pass a law exempting an unpaid caregiver's home from property taxes",
+  "keywords": ["unpaid", "caregiver's"]
+ },
+ "90R/HJR74": {
+  "headline": "This proposed amendment would let the Legislature pass a law capping school district property taxes on certain homes",
+  "keywords": ["capping", "school"]
+ },
+ "90R/HJR75": {
+  "headline": "This proposed amendment would let the Legislature pass a law giving a one-time property tax credit to first-time homebuyers",
+  "keywords": ["first-time", "homebuyers"]
+ },
+ "90R/HJR79": {
+  "headline": "This proposed amendment is a proposed change to the Texas Constitution",
+  "keywords": []
+ },
+ "90R/HJR81": {
+  "headline": "This proposed amendment would let the Legislature pass a law cutting property taxes on certain homes",
+  "keywords": ["property", "taxes"]
+ },
+ "90R/HJR82": {
+  "headline": "This proposed amendment would let a local government choose to exempt part or all of a peace officer's home from its property tax",
+  "keywords": ["peace", "officer's"]
+ },
+ "90R/SB32": {
+  "headline": "This bill would require a permit from the Public Utility Commission of Texas before anyone starts building a \"large computational load site.\"",
+  "keywords": ["computational", "load"]
+ },
+ "90R/SB33": {
+  "headline": "This bill would change how Texas utilities recover electricity costs from customers at a \"computational load site.\"",
+  "keywords": ["electricity", "costs"]
+ },
+ "90R/SB36": {
+  "headline": "This bill would bar Texas cities, counties and other taxing units from making certain economic incentive deals with data centers and large data center projects",
+  "keywords": ["data", "centers"]
+ },
+ "90R/SB38": {
+  "headline": "This bill would offer no-interest loans to help eligible Texas students earn bachelor's degrees at public colleges in Texas",
+  "keywords": ["no-interest", "loans"]
+ },
+ "90R/SB39": {
+  "headline": "This bill would create two new state grant programs to help Texas students pay college tuition and mandatory fees",
+  "keywords": ["grant", "tuition"]
+ },
+ "90R/SB40": {
+  "headline": "This bill would add a short sales tax break for college textbooks",
+  "keywords": ["textbooks"]
+ },
+ "90R/SB45": {
+  "headline": "This bill would let a sibling of certain military members get the tuition and fee exemptions now given to a spouse",
+  "keywords": ["sibling", "tuition"]
+ },
+ "90R/SB48": {
+  "headline": "This bill would let a worker take time off if the worker or the worker's dependent is a victim of family violence",
+  "keywords": ["family", "violence"]
+ },
+ "90R/SB51": {
+  "headline": "This bill would let a public retirement system choose to pay a one-time death benefit of up to $1,000,000",
+  "keywords": ["death", "benefit"]
+ },
+ "90R/SB59": {
+  "headline": "This bill would add a new reporting duty to state law on on-site sewage disposal systems (such as septic systems)",
+  "keywords": ["sewage"]
+ },
+ "90R/SB62": {
+  "headline": "This bill would set up a state license for reroofing contractors",
+  "keywords": ["reroofing", "contractors"]
+ },
+ "90R/SB65": {
+  "headline": "This bill would change the rules for driving off-highway vehicles on public land in Texas",
+  "keywords": ["off-highway", "vehicles"]
+ },
+ "90R/SB67": {
+  "headline": "This bill would narrow one exemption from Texas licensing rules for residential mortgage loan originators",
+  "keywords": ["mortgage", "originators"]
+ },
+ "90R/SB68": {
+  "headline": "This bill would widen which Texas counties are covered by Chapter 258 of the Transportation Code",
+  "keywords": []
+ },
+ "90R/SB69": {
+  "headline": "This bill would give some Texas border counties a new choice about their county purchasing agent",
+  "keywords": ["purchasing", "agent"]
+ },
+ "90R/SB76": {
+  "headline": "This bill would change Texas rules for used automotive parts recyclers",
+  "keywords": ["parts", "recyclers"]
+ },
+ "90R/SB77": {
+  "headline": "This bill would change the Texas public information law for records kept in electronic spreadsheets and databases",
+  "keywords": ["spreadsheets", "databases"]
+ },
+ "90R/SB88": {
+  "headline": "This bill would require birthing facilities to test each newborn or infant for congenital cytomegalovirus before the baby goes home",
+  "keywords": ["congenital", "cytomegalovirus"]
+ },
+ "90R/SB90": {
+  "headline": "This bill would change state rules for child-care facilities and registered family homes",
+  "keywords": ["child-care"]
+ },
+ "90R/SB91": {
+  "headline": "This bill would change Texas rules for cameras in special education classrooms",
+  "keywords": ["cameras"]
+ },
+ "90R/SB96": {
+  "headline": "This bill would create the Higher Education Regenerative Agriculture Grant Program",
+  "keywords": ["Regenerative", "Agriculture"]
+ },
+ "90R/SB98": {
+  "headline": "This bill would count students by \"average enrollment\" instead of \"average daily attendance.\"",
+  "keywords": ["enrollment"]
+ },
+ "90R/SB101": {
+  "headline": "This bill would require county commissioners courts to put polling places on the main campuses of some colleges and universities",
+  "keywords": ["polling", "places"]
+ },
+ "90R/SB103": {
+  "headline": "This bill would let any qualified voter in Texas vote early by mail",
+  "keywords": ["vote", "mail"]
+ },
+ "90R/SB105": {
+  "headline": "This bill would let a homeless individual get a certified copy of their own birth record for free",
+  "keywords": ["birth", "record"]
+ },
+ "90R/SB107": {
+  "headline": "This bill would require the Teacher Retirement System of Texas to give a one-time cost-of-living increase to certain people who get monthly retirement or death benefits",
+  "keywords": ["cost-of-living"]
+ },
+ "90R/SB116": {
+  "headline": "This bill would ban the use of glyphosate or neonicotinoid pesticides at public school buildings and other school district facilities",
+  "keywords": ["glyphosate", "pesticides"]
+ },
+ "90R/SB121": {
+  "headline": "This bill would require each Texas county or city that regulates boarding home facilities to send a yearly written report to \"the commission.\"",
+  "keywords": ["boarding", "home"]
+ },
+ "90R/SB123": {
+  "headline": "This bill would have the state give money to school districts to hire special education liaisons",
+  "keywords": ["liaisons"]
+ },
+ "90R/SB124": {
+  "headline": "This bill would change the rules the Texas Education Agency (the agency) must follow when it sets standards for electronic devices and software apps used by public schools",
+  "keywords": ["electronic", "devices"]
+ },
+ "90R/SB127": {
+  "headline": "This bill would expand outreach about free college tuition and fees for students who are or were in foster or other residential care",
+  "keywords": ["tuition", "foster"]
+ },
+ "90R/SB131": {
+  "headline": "This bill would help students who move from one college or university to another",
+  "keywords": []
+ },
+ "90R/SB134": {
+  "headline": "This bill would add new rules for teaching about the Holocaust in Texas public schools and colleges",
+  "keywords": ["Holocaust"]
+ },
+ "90R/SB136": {
+  "headline": "This bill would make Texas Medicaid pay the full cost of seizure detection devices for some enrollees",
+  "keywords": ["Medicaid", "seizure"]
+ },
+ "90R/SB137": {
+  "headline": "This bill would set up the Texas Emergency Aid for Public Postsecondary Students (TEAPPS) grant program",
+  "keywords": ["Emergency", "Aid"]
+ },
+ "90R/SB142": {
+  "headline": "This bill would require certain transit authorities to set up a training program for their vehicle drivers",
+  "keywords": ["transit", "drivers"]
+ },
+ "90R/SB147": {
+  "headline": "This bill would add a new chapter to the Labor Code about a veterans benefits and services poster",
+  "keywords": ["veterans", "poster"]
+ },
+ "90R/SB148": {
+  "headline": "This bill would change what health insurers and HMOs (health maintenance organizations) must tell doctors and other providers about \"preauthorization exemptions.\"",
+  "keywords": ["preauthorization"]
+ },
+ "90R/SB149": {
+  "headline": "This bill would add to the training that future public school educators must get before earning certain certificates",
+  "keywords": ["training", "educators"]
+ },
+ "90R/SB151": {
+  "headline": "This bill would change state rules for child-care facilities and registered family homes",
+  "keywords": ["child-care"]
+ },
+ "90R/SB152": {
+  "headline": "This bill would regulate \"limited service pregnancy resource centers.\"",
+  "keywords": ["pregnancy"]
+ },
+ "90R/SB153": {
+  "headline": "This bill would add a definition of \"opportunity youth\" to the Labor Code",
+  "keywords": ["opportunity", "youth"]
+ },
+ "90R/SB156": {
+  "headline": "This bill would ban selling \"algorithmic device\" services or products that set or recommend rent for homes and apartments",
+  "keywords": ["algorithmic", "rent"]
+ },
+ "90R/SB158": {
+  "headline": "This bill would bar state agencies that license or regulate a business, occupation, or profession from adopting certain rules or penalties tied to religion",
+  "keywords": ["religion"]
+ },
+ "90R/SB162": {
+  "headline": "This bill would bar the lottery department from advertising, marketing or promoting the state lottery",
+  "keywords": ["lottery", "advertising"]
+ },
+ "90R/SB173": {
+  "headline": "This bill would let owners skip registering certain farm trailers, farm tractors and farm equipment",
+  "keywords": ["farm"]
+ },
+ "90R/SB175": {
+  "headline": "This bill would let a pregnant woman driving a car use any high occupancy vehicle (HOV) lane in Texas",
+  "keywords": ["pregnant"]
+ },
+ "90R/SB183": {
+  "headline": "This bill would have the Texas Board of Nursing set up a new temporary permit",
+  "keywords": ["temporary", "permit"]
+ },
+ "90R/SB191": {
+  "headline": "This bill would change the rules for linking power facilities in the ERCOT power region to facilities outside Texas",
+  "keywords": ["ERCOT"]
+ },
+ "90R/SB192": {
+  "headline": "This bill would require electric vehicle charging equipment to run only on renewable energy",
+  "keywords": ["charging", "renewable"]
+ },
+ "90R/SB196": {
+  "headline": "This bill would let any voter ask for a paper ballot and get one from an election officer",
+  "keywords": ["paper", "ballot"]
+ },
+ "90R/SB198": {
+  "headline": "This bill would set up an \"express lane option\" for Medicaid and the child health plan program (often called CHIP)",
+  "keywords": ["express", "Medicaid"]
+ },
+ "90R/SB199": {
+  "headline": "This bill would let people who have a Medicare supplement benefit plan switch plans once a year",
+  "keywords": ["Medicare", "supplement"]
+ },
+ "90R/SB201": {
+  "headline": "This bill would require residential landlords in Texas to tell people about fees up front",
+  "keywords": ["landlords", "fees"]
+ },
+ "90R/SB202": {
+  "headline": "This bill would bar many residential landlords from charging tenants a fee to get their mail",
+  "keywords": ["mail"]
+ },
+ "90R/SB203": {
+  "headline": "This bill would cap how much a landlord may charge as a security deposit for a home lease",
+  "keywords": ["security", "deposit"]
+ },
+ "90R/SB211": {
+  "headline": "This bill would set up a new office to handle complaints about patients in rehabilitation hospitals",
+  "keywords": ["rehabilitation", "hospitals"]
+ },
+ "90R/SB217": {
+  "headline": "This bill would give some former foster youth more time to use a free-tuition benefit at Texas public colleges",
+  "keywords": ["foster", "free-tuition"]
+ },
+ "90R/SB218": {
+  "headline": "This bill would let some large counties appoint a lawyer for a person who cannot afford one",
+  "keywords": ["lawyer"]
+ },
+ "90R/SB219": {
+  "headline": "This bill would require sellers to check a buyer's ID by looking at it and by scanning it in every retail sale of cigarettes, e-cigarettes, or tobacco products",
+  "keywords": ["ID", "tobacco"]
+ },
+ "90R/SB222": {
+  "headline": "This bill would require some Texas public colleges and universities to tell graduate and professional program applicants about research the program bans",
+  "keywords": ["research"]
+ },
+ "90R/SB224": {
+  "headline": "This bill would add a new rule to the Property Code for apartment-style properties with submetered utilities",
+  "keywords": ["submetered"]
+ },
+ "90R/SB228": {
+  "headline": "This bill would add a new rule to the Texas Property Code about \"security deposit alternative products.\"",
+  "keywords": ["deposit", "alternative"]
+ },
+ "90R/SB233": {
+  "headline": "This bill would stop certain health benefit plans from charging patients cost sharing for breast cancer imaging",
+  "keywords": ["breast", "cancer"]
+ },
+ "90R/SB237": {
+  "headline": "This bill would add a new Chapter 491, \"Regulation of Cannabis,\" to the Health and Safety Code",
+  "keywords": ["Cannabis"]
+ },
+ "90R/SB240": {
+  "headline": "This bill would widen who can be called a \"critical care residential customer\" under the Utilities Code",
+  "keywords": ["critical", "care"]
+ },
+ "90R/SB242": {
+  "headline": "This bill would add a new section to the Property Code about landlord fees",
+  "keywords": ["landlord", "fees"]
+ },
+ "90R/SB243": {
+  "headline": "This bill would add a new exception to a Texas abortion law",
+  "keywords": ["abortion"]
+ },
+ "90R/SB247": {
+  "headline": "This bill would require the Texas Higher Education Coordinating Board to study how best to help college students who were formerly in foster care",
+  "keywords": ["foster", "care"]
+ },
+ "90R/SB255": {
+  "headline": "This bill would ban selling algorithmic device services or products used to set or recommend rent",
+  "keywords": ["algorithmic", "rent"]
+ },
+ "90R/SB256": {
+  "headline": "This bill would change who can get special vehicle registration for disabled veterans under Transportation Code Section 504.202",
+  "keywords": ["disabled", "veterans"]
+ },
+ "90R/SB257": {
+  "headline": "SB 257, called \"Elliott's Law,\" would require emergency medical services (EMS) providers to give their crews visual communication equipment",
+  "keywords": ["visual", "communication"]
+ },
+ "90R/SB258": {
+  "headline": "This bill would let the Texas commissioner of insurance look at affordability when reviewing rates for individual health plans",
+  "keywords": ["affordability"]
+ },
+ "90R/SB260": {
+  "headline": "This bill would add a new Title 14 to the Property Code about land use agreements",
+  "keywords": ["land"]
+ },
+ "90R/SB264": {
+  "headline": "This bill would change the rules for certain tests on inactive wells overseen by the Railroad Commission of Texas",
+  "keywords": ["inactive", "wells"]
+ },
+ "90R/SB271": {
+  "headline": "This bill would have the Health and Human Services Commission set up a prescription drug purchasing pool",
+  "keywords": ["prescription", "drug"]
+ },
+ "90R/SB273": {
+  "headline": "This bill would bar state and local government bodies from making a lease or other deal to build or install border security infrastructure on state park property",
+  "keywords": ["border", "park"]
+ },
+ "90R/SB279": {
+  "headline": "This bill would set up the Cross-Agency Employment Resource Initiative",
+  "keywords": ["Employment"]
+ },
+ "90R/SB280": {
+  "headline": "This bill would add a new Chapter 399A to the Local Government Code",
+  "keywords": []
+ },
+ "90R/SB284": {
+  "headline": "This bill would change who can serve on the board of certain municipal utility districts (MUDs)",
+  "keywords": ["utility", "districts"]
+ },
+ "90R/SB287": {
+  "headline": "This bill would repeal three parts of the Tax Code",
+  "keywords": ["repeal"]
+ },
+ "90R/SB288": {
+  "headline": "This bill would have the Texas Tech University Health Sciences Center study health in Texas",
+  "keywords": []
+ },
+ "90R/SB289": {
+  "headline": "This bill would create a maternal health training program for health care providers in Texas",
+  "keywords": ["maternal", "health"]
+ },
+ "90R/SB290": {
+  "headline": "This bill defines this as a range of impairments caused by alcohol exposure before birth",
+  "keywords": ["alcohol", "exposure"]
+ },
+ "90R/SB292": {
+  "headline": "This bill would set new cybersecurity rules for retail public utilities that provide water or sewer service",
+  "keywords": ["cybersecurity"]
+ },
+ "90R/SB298": {
+  "headline": "This bill would lower the yearly cap on how much an appraisal office may raise the appraised value of a residence homestead",
+  "keywords": ["cap", "homestead"]
+ },
+ "90R/SB300": {
+  "headline": "This bill would change where holders of a consumer delivery permit may deliver alcoholic beverages",
+  "keywords": ["alcoholic", "beverages"]
+ },
+ "90R/SB301": {
+  "headline": "This bill would let alcohol makers ship their products straight to adult customers in Texas",
+  "keywords": ["alcohol", "ship"]
+ },
+ "90R/SB315": {
+  "headline": "This bill would add a new rule to the Health and Safety Code for senior independent living communities",
+  "keywords": ["senior", "independent"]
+ },
+ "90R/SB317": {
+  "headline": "This bill would require certain senior housing built with low income housing tax credits to have a generator or other power source",
+  "keywords": ["generator"]
+ },
+ "90R/SB321": {
+  "headline": "This bill would bar landlords from keeping certain rental homes in an unsafe, unsanitary, or uninhabitable condition",
+  "keywords": ["uninhabitable"]
+ },
+ "90R/SB326": {
+  "headline": "This bill would create the \"Texas automobile insurance public option.\"",
+  "keywords": ["automobile", "insurance"]
+ },
+ "90R/SB328": {
+  "headline": "This bill would bar certain tobacco and vape shops from operating within 1,000 feet of a school",
+  "keywords": ["tobacco", "vape"]
+ },
+ "90R/SB330": {
+  "headline": "This bill would make certain items free of state sales and use tax when sold on November 11, Veterans Day",
+  "keywords": ["Veterans", "Day"]
+ },
+ "90R/SB332": {
+  "headline": "This bill would change the deadline for health care providers to send bills",
+  "keywords": ["deadline"]
+ },
+ "90R/SB338": {
+  "headline": "This bill would set new rules for large data centers in Texas",
+  "keywords": ["data", "centers"]
+ },
+ "90R/SB340": {
+  "headline": "This bill would create a new Texas specialty license plate for people in the United States Space Force",
+  "keywords": ["Space", "Force"]
+ },
+ "90R/SB345": {
+  "headline": "This bill would create the \"supporting life pilot program\" as part of the Thriving Texas Families Program",
+  "keywords": ["supporting", "life"]
+ },
+ "90R/SB351": {
+  "headline": "This bill would require certain senior housing buildings to have a water pressure booster",
+  "keywords": ["pressure", "booster"]
+ },
+ "90R/SB354": {
+  "headline": "This bill would change how the Public Utility Commission of Texas and local regulators handle water and sewer utility cases",
+  "keywords": ["water", "sewer"]
+ },
+ "90R/SB358": {
+  "headline": "This bill would add a new rule to the Family Code about foster care",
+  "keywords": ["foster", "care"]
+ },
+ "90R/SB364": {
+  "headline": "This bill would let some people with drug felony convictions qualify for financial assistance under Chapter 31 of the Human Resources Code",
+  "keywords": ["drug", "felony"]
+ },
+ "90R/SB366": {
+  "headline": "This bill would widen the meaning of \"extreme weather emergency\" in Texas electric service rules",
+  "keywords": ["extreme", "weather"]
+ },
+ "90R/SB374": {
+  "headline": "This bill would require chip technology in certain benefit cards",
+  "keywords": ["chip", "technology"]
+ },
+ "90R/SB399": {
+  "headline": "This bill would let a city or county choose to exempt certain homes from its property taxes",
+  "keywords": ["exempt"]
+ },
+ "90R/SB403": {
+  "headline": "This bill would let a K-12 student apply to transfer to another Texas school district or another campus in the same district, as chosen by a parent or guardian",
+  "keywords": ["transfer"]
+ },
+ "90R/SB406": {
+  "headline": "This bill would make police departments keep complaints that accuse an officer of \"official oppression\" under Section 39.03, Penal Code",
+  "keywords": ["official", "oppression"]
+ },
+ "90R/SB409": {
+  "headline": "This bill would bar a death sentence for a defendant who is a person with an intellectual disability",
+  "keywords": ["death", "sentence"]
+ },
+ "90R/SB412": {
+  "headline": "This bill would add a new section to the Health and Safety Code about people who get services from a local mental health authority or local behavioral health authority and then go through a local jail",
+  "keywords": ["mental", "health"]
+ },
+ "90R/SB430": {
+  "headline": "This bill would require local property tax collectors to take credit card, debit card and electronic check payments",
+  "keywords": ["credit", "card"]
+ },
+ "90R/SB434": {
+  "headline": "This bill would add a new rule to the Property Code about paying rent",
+  "keywords": ["rent"]
+ },
+ "90R/SB435": {
+  "headline": "This bill would require a permit from the state utility commission before certain wind, solar, battery storage and other renewable energy facilities connect to transmission lines",
+  "keywords": ["permit", "renewable"]
+ },
+ "90R/SB436": {
+  "headline": "This bill would bar vehicle makers from using barriers that block owners, repair shops and parts makers from repairing cars or getting repair data",
+  "keywords": ["repair"]
+ },
+ "90R/SB439": {
+  "headline": "This bill would widen Texas rules on hauling loads in Chapter 725 of the Transportation Code",
+  "keywords": ["hauling", "loads"]
+ },
+ "90R/SB454": {
+  "headline": "This bill would stop Texas cities from banning people from keeping six or fewer chickens on a single-family residential lot",
+  "keywords": ["chickens"]
+ },
+ "90R/SB457": {
+  "headline": "This bill would add to a Texas fair housing law about real estate brokerage services",
+  "keywords": ["fair", "housing"]
+ },
+ "90R/SB461": {
+  "headline": "This bill would change the rules for land leases used for wind, solar and battery storage power facilities",
+  "keywords": ["land", "leases"]
+ },
+ "90R/SB467": {
+  "headline": "This bill would change how colleges handle unpaid fees",
+  "keywords": ["unpaid", "fees"]
+ },
+ "90R/SB468": {
+  "headline": "This bill would add a new rule to the Education Code to protect public school workers who report certain misconduct",
+  "keywords": ["misconduct"]
+ },
+ "90R/SB471": {
+  "headline": "This bill would expand help for students at Texas public colleges who are homeless or who are or were in foster care",
+  "keywords": ["homeless", "foster"]
+ },
+ "90R/SB476": {
+  "headline": "This bill would bar drug makers, distributors and related businesses from limiting 340B drugs to \"covered entities\" or their contract pharmacies, or from requiring claims data first",
+  "keywords": ["340B", "drugs"]
+ },
+ "90R/SB477": {
+  "headline": "This bill would extend the water quality protection area pilot program in the Water Code by 25 years",
+  "keywords": ["water", "quality"]
+ },
+ "90R/SB478": {
+  "headline": "This bill would remove criminal penalties for not paying tolls in several parts of the Transportation Code",
+  "keywords": ["criminal", "penalties"]
+ },
+ "90R/SB479": {
+  "headline": "This bill would require the state agency that runs driver's license offices to set up a system for people on active duty in the United States armed forces",
+  "keywords": ["active", "duty"]
+ },
+ "90R/SB480": {
+  "headline": "This bill would create a new state paid parental leave program called the Texas Family Fund Program, run by the Texas Workforce Commission",
+  "keywords": ["parental", "leave"]
+ },
+ "90R/SB481": {
+  "headline": "This bill would bar Texas health care providers from billing for care using an artificial intelligence (AI) system designed to create fake billing codes that make care look more serious or costly than it was",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/SB483": {
+  "headline": "This bill would give people who rent a spot in a manufactured home community more warning before their lease ends",
+  "keywords": ["manufactured", "home"]
+ },
+ "90R/SB484": {
+  "headline": "This bill would raise the basic allotment, the base amount of state school funding per student, from $6,160 to $10,160 under the Foundation School Program",
+  "keywords": ["basic", "allotment"]
+ },
+ "90R/SB485": {
+  "headline": "This bill would add a new Chapter 567 to the Insurance Code about how home and car insurers use artificial intelligence (AI)",
+  "keywords": ["artificial", "intelligence"]
+ },
+ "90R/SJR11": {
+  "headline": "This proposed amendment would let the Legislature pass a law to allow and \"strictly regulate\" casino gaming and sports wagering (sports betting)",
+  "keywords": ["casino", "gaming"]
+ },
+ "90R/SJR14": {
+  "headline": "This proposed amendment would propose a change to the Texas Constitution about homestead property taxes",
+  "keywords": ["homestead"]
+ },
+ "90R/SJR16": {
+  "headline": "This proposed amendment would let the Legislature pass a law allowing a full property tax break for certain homes",
+  "keywords": ["property", "tax"]
+ },
+ "90R/SJR17": {
+  "headline": "This proposed amendment would ask Texas voters to add a minimum wage to the Texas Constitution",
+  "keywords": ["minimum", "wage"]
+ }
+}

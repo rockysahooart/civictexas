@@ -1641,6 +1641,11 @@ body { container: page / inline-size; }
    ends on a column line at about 1600-1960px, some 45-56 characters a line: two or three lines for most bills. */
 @media (min-width: 130rem) { .bill-header__headline { max-width: var(--span-10); } }
 @media (min-width: 175rem) { .bill-header__headline { max-width: var(--span-8); } }
+/* Up to two reviewed keywords in a bill's headline, the words that say what it is about, in cobalt (the owner's
+   second exception to cobalt being for the interface only, Dec 9, 2026; lib/headline-keywords.ts). Colour only: the
+   size, weight, tracking and wrapping are the headline's, and nothing suggests a link (no underline, no pointer, no
+   change on hover). 7.4:1 on paper. */
+.bill-header__keyword { color: var(--cobalt); text-decoration: none; cursor: inherit; }
 
 /* ---- Calendar (app/calendar, components/calendar/calendar-view.tsx) ----------------------------------------------
    Desktop: the next date (columns 1-8) beside the key that filters it (9-12); the month (1-8) beside the agenda

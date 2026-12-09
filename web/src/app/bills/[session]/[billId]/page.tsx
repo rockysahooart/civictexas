@@ -51,6 +51,7 @@ import { parseBillSlug } from "@/lib/search-params";
 import { shortTitle, statuteReferences } from "@/lib/statutes";
 import { PROPOSED_EXPLANATION, billStepIndex, statusExplanation } from "@/lib/status";
 import { keepLastWordsTogether } from "@/lib/typography";
+import { billKey, headlineKeywords, markKeywords } from "@/lib/headline-keywords";
 import { headlineOf } from "@/lib/impact/edition";
 import { ReportForm } from "./report-form";
 
@@ -250,7 +251,17 @@ export default async function BillDetailPage({
           </p>
           {lead ? (
             <h1 className="type-display bill-header__headline">
-              {keepLastWordsTogether(lead.headline)}
+              {/* Up to two reviewed keywords in cobalt, the bill's subject (lib/headline-keywords.ts). Colour only. */}
+              {markKeywords(keepLastWordsTogether(lead.headline), headlineKeywords(billKey(bill), lead.headline)).map(
+                (part, i) =>
+                  part.keyword ? (
+                    <span key={i} className="bill-header__keyword">
+                      {part.text}
+                    </span>
+                  ) : (
+                    part.text
+                  ),
+              )}
               <span className="sr-only">
                 {" "}
                 ({bill.identifier}, {bill.session_name})

@@ -79,7 +79,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         month={{ month, prev: shiftMonth(month, -1), next: shiftMonth(month, 1) }}
         legend={
           <div className="cal-certainty-key">
-            <h2 className="type-subsection">How certain each date is</h2>
+            <h2 className="type-subsection font-medium">How certain each date is</h2>
             <dl>
               {TIERS.map((t) => (
                 <div key={t.id} data-tier={t.id}>
@@ -102,7 +102,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         }
         sources={
           <div className="cal-sources">
-            <h2 className="type-subsection">Where the dates come from</h2>
+            <h2 className="type-subsection font-medium">Where the dates come from</h2>
             <ul className="text-ink-muted">
               {EVENT_TYPES.map((t) => (
                 <li key={t.id}>

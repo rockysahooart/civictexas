@@ -33,11 +33,11 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
       <StoryGrid lead={<Story bill={lead} size="lead" />} rest={rest.map(item)} />
 
       <div className="space-y-6">
-        <h3 className="type-section">By topic</h3>
+        <h3 className="type-section font-normal">By topic</h3>
         <ul className="themes">
           {themes.map((t) => (
             <li key={t.id} className="theme">
-              <h4 className="type-subsection">
+              <h4 className="type-subsection font-medium">
                 {t.label}{" "}
                 <span className="font-normal text-ink-muted tabular-nums">
                   · {t.total} {t.total === 1 ? "bill" : "bills"}

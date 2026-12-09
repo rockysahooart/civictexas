@@ -128,6 +128,41 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/legislature", "/calendar"
   });
 }
 
+// Heading weights follow the outline (docs/design-system.md, "Heading weights"): every h2 is a primary section heading
+// in medium, and each heading's weight differs from its parent heading's (the nearest heading before it at a higher
+// level), so a section and its subsections never look alike. The weight is read from the heading's first text, where
+// it renders. Weights never depend on the width, so the outline is checked on a phone, a desktop and an ultrawide.
+for (const path of ["/", "/bills", "/bills/89R/HB2", "/bills/90R/HB1372", "/legislature", "/calendar", "/transparency", "/about", "/awaiting-impact-analysis"]) {
+  test(`${path}: heading weights alternate down the outline at every width`, async ({ page }) => {
+    for (const width of [390, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.locator("main h1").first().waitFor();
+      const headings = await page.evaluate(() => {
+        const firstText = (h: Element) => {
+          const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent!.trim()) return n.parentElement!;
+          return h;
+        };
+        return [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")]
+          .filter((h) => h.getClientRects().length && !h.closest("nextjs-portal"))
+          .map((h) => ({
+            level: Number(h.tagName[1]),
+            weight: getComputedStyle(firstText(h)).fontWeight,
+            text: h.textContent!.trim().replace(/\s+/g, " ").slice(0, 40),
+          }));
+      });
+      const at = `${path} at ${width}px`;
+      expect(headings.length, at).toBeGreaterThan(1);
+      for (const h of headings.filter((h) => h.level === 2)) expect(h.weight, `${at}: "${h.text}" is a primary section heading`).toBe("500");
+      headings.forEach((h, i) => {
+        const parent = headings.slice(0, i).findLast((p) => p.level < h.level);
+        if (parent) expect(h.weight, `${at}: "${h.text}" (h${h.level}) under "${parent.text}" (h${parent.level})`).not.toBe(parent.weight);
+      });
+    }
+  });
+}
+
 // Every bill card sets its headline, summary, relevance, record and actions alike: 24/32 regular headlines, 16/24 for
 // the rest, whether the card is featured, standard or compact. Cards differ by span and sections, never by type.
 for (const width of [390, 1024, 1440, 1920, 2560]) {

@@ -66,8 +66,10 @@ test.describe("first visit", () => {
       await expect(boxes(page).first()).not.toBeInViewport();
       await expect(page.locator("#texas")).not.toBeInViewport();
       await expect(page.getByText(/analyzed so\sfar/)).not.toBeInViewport();
-      // At most one action in the introduction, besides pausing the headline.
+      // At most one action in the introduction, besides pausing the animation; the privacy line is in the caption.
       await expect(page.locator(".front-intro").getByRole("link")).toHaveCount(1);
+      await expect(page.locator(".front-intro__caption")).toContainText("Nothing you choose leaves this browser.");
+      await expect(page.locator(".front-intro").getByText("Nothing you choose leaves this browser.")).toHaveCount(1);
     });
   }
 

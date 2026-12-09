@@ -5,10 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import type { EditionData } from "./server";
 
 let pending: Promise<EditionData> | null = null;
+/** The data once it has arrived, so a page shown again in the same tab (Back from a bill) renders it at once, at its
+ *  full height, and the reader's place can be restored without the page growing under them. */
+let resolved: EditionData | null = null;
 
 function load(): Promise<EditionData> {
   pending ??= fetch("/api/edition")
     .then((r) => (r.ok ? (r.json() as Promise<EditionData>) : Promise.reject(new Error(String(r.status)))))
+    .then((data) => (resolved = data))
     .catch((error) => {
       pending = null; // let a retry try again
       throw error;
@@ -19,7 +23,7 @@ function load(): Promise<EditionData> {
 export type EditionState = { status: "loading" } | { status: "error" } | { status: "ready"; data: EditionData };
 
 export function useEdition(enabled = true) {
-  const [state, setState] = useState<EditionState>({ status: "loading" });
+  const [state, setState] = useState<EditionState>(() => (resolved ? { status: "ready", data: resolved } : { status: "loading" }));
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!enabled) return;

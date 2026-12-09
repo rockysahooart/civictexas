@@ -58,8 +58,8 @@ test("ultrawide compositions: choices beside the bills, the featured story over 
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
-  const side = (await page.locator(".explore__side").boundingBox())!;
-  const results = (await page.locator(".explore__results").boundingBox())!;
+  const side = (await page.locator(".discover__cat-head").first().boundingBox())!;
+  const results = (await page.locator(".discover__results").boundingBox())!;
   expect(results.x).toBeGreaterThan(side.x + side.width);
   const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
   const brief = (await page.locator("#texas .edition__briefs .edition__brief").first().boundingBox())!;
@@ -102,7 +102,7 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter", "teacher"], remember: true })));
     for (const path of ["/", "/bills/89R/HB2", "/bills/90R/HB1359", "/transparency", "/about", "/calendar"]) {
       await page.goto(path, { waitUntil: "networkidle" });
-      if (path === "/") await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+      if (path === "/") await expect(page.locator("#texas .edition__lead")).toBeVisible();
       const r = await page.evaluate(() => {
         const main = document.querySelector("main")!;
         const cs = getComputedStyle(main);
@@ -120,7 +120,7 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
         const off: string[] = [];
         const name = (el: Element) => `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
         const shown = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== "hidden";
-        for (const el of document.querySelectorAll(".explore__side, .explore__results, .edition__lead, .edition__brief, .calx__next, .calx__filters, .calx__month, .calx__agenda, .calx__key")) {
+        for (const el of document.querySelectorAll(".discover__cat-head, .discover__results, .split__aside, .split__main, .edition__lead, .edition__brief, .calx__next, .calx__filters, .calx__month, .calx__agenda, .calx__key")) {
           if (!shown(el)) continue;
           const b = el.getBoundingClientRect();
           if (!on(b.left) || !on(b.right)) off.push(`${name(el)} ${Math.round(b.left)}-${Math.round(b.right)}`);
@@ -154,19 +154,18 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
 for (const width of [1440, 1920, 2560, 3440]) {
   test(`negative space at ${width}px: story lines < heading to stories < story to story (the gutter) < section to section`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/");
-    await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+    await expect(page.locator("#texas .edition__lead")).toBeVisible();
     const s = await page.evaluate(() => {
       const px = (el: Element | null, prop: "rowGap" | "columnGap" | "marginTop") => parseFloat(getComputedStyle(el!)[prop]);
       // Lines of one story: the relevance panel's label to its list, the --space-line step.
       const who = document.querySelector("#texas .edition__briefs .story__who")!;
       return {
         line: px(who.children[1], "marginTop"),
-        heading: px(document.querySelector("#your-life"), "rowGap"),
-        story: px(document.querySelector("#your-life .edition__briefs"), "rowGap"),
-        across: px(document.querySelector("#your-life .edition__briefs"), "columnGap"),
-        group: px(document.querySelector(".explore__results"), "rowGap"),
+        heading: px(document.querySelector("#texas .split__main"), "rowGap"),
+        story: px(document.querySelector("#texas .edition__briefs"), "rowGap"),
+        across: px(document.querySelector("#texas .edition__briefs"), "columnGap"),
+        group: px(document.querySelector("#texas"), "marginTop"),
       };
     });
     expect(s.line).toBeLessThan(s.heading);
@@ -182,15 +181,14 @@ for (const width of [1440, 1920, 2560, 3440]) {
 for (const width of [1024, 1280, 1440, 1600, 1920, 2560, 3440]) {
   test(`story cards on the column lines at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/");
-    await expect(page.locator("#your-life .edition__lead")).toBeVisible();
+    await expect(page.locator("#texas .edition__lead")).toBeVisible();
     const r = await page.evaluate(() => {
-      const results = document.querySelector(".explore__results")!.getBoundingClientRect();
-      const gap = parseFloat(getComputedStyle(document.querySelector("#your-life .edition__briefs")!).columnGap);
+      const results = document.querySelector("#texas .split__main")!.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(document.querySelector("#texas .edition__briefs")!).columnGap);
       const n = 8;
       const col = (results.width - (n - 1) * gap) / n;
-      const cards = [...document.querySelectorAll("#your-life .edition__lead > .story, #your-life .edition__brief > .story")];
+      const cards = [...document.querySelectorAll("#texas .edition__lead > .story, #texas .edition__brief > .story")];
       return {
         cards: cards.map((c) => {
           const b = c.getBoundingClientRect();

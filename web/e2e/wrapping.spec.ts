@@ -9,9 +9,10 @@ const WIDTHS = [390, 768, 1440, 1920];
 async function orphans(page: import("@playwright/test").Page) {
   return page.evaluate(() => {
     // Group every visible word by the block that lays it out (the nearest
-    // ancestor that isn't display: inline), then look at each block's last line.
+    // ancestor that isn't display: inline, or inline-block like KeepTogether's
+    // tail, which sits on its parent's lines), then look at each block's last line.
     const blockOf = (el: Element | null) => {
-      while (el && el !== document.body && ["inline", "contents"].includes(getComputedStyle(el).display)) el = el.parentElement;
+      while (el && el !== document.body && ["inline", "contents", "inline-block"].includes(getComputedStyle(el).display)) el = el.parentElement;
       return el;
     };
     const blocks = new Map<Element, { top: number; text: string }[]>();

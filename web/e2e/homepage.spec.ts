@@ -1,20 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-// The front page as an edition: the headline, For you (choices in a sidebar beside the bills they find), "What's
-// happening in Texas" in that reading area, then the dates ahead and search one step down. Phones and tablets keep
-// one left edge; from 1024 every section shares two: the sidebar's and the reading area's.
-const SIDE = ["#front", "#your-edition-heading", "#taking-effect-heading", "#utilities-heading"];
-const READING = ["#texas-heading"];
+// The front page: the introduction, For you (categories and circumstances, the bills they find beside them from
+// desktop up), "What's happening in Texas", then the dates ahead and search one step down. Phones and tablets keep
+// one left edge; from 1024 every section shares two: the categories' and the reading area's.
+const SIDE = ["#front", "#your-edition-heading", ".discover__cat-head", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
+const READING = ["#texas .split__main", ".discover__results"];
 
 for (const width of [390, 768, 1280, 1920]) {
   test(`front page sections share the grid's edges at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
-    const x = async (s: string) => Math.round((await page.locator(s).boundingBox())!.x);
+    const x = async (s: string) => Math.round((await page.locator(s).first().boundingBox())!.x);
     const left = await x(SIDE[0]);
     for (const s of SIDE) expect(await x(s), s).toBe(left);
-    const reading = width >= 1024 ? await x(".explore__results") : left;
+    const reading = width >= 1024 ? await x("#taking-effect .split__main") : left;
     if (width >= 1024) expect(reading).toBeGreaterThan(left);
     for (const s of READING) expect(await x(s), s).toBe(reading);
     // The later sections' text starts on the reading area's line too.

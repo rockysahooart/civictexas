@@ -73,7 +73,6 @@ describe("typography", () => {
     expect(css).toMatch(/\.type-display,\s*\.type-title \{[^}]*font-family: var\(--font-title\);[^}]*font-weight: var\(--font-weight-title\)/);
     expect([...css.matchAll(/var\(--font-title\)/g)]).toHaveLength(1);
     for (const { path, text } of sources) {
-      if (path.endsWith("opengraph-image.tsx")) continue; // a generated PNG, not interface text
       expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|semibold|bold|extrabold|black)\b/);
       for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|title)\)$/);
       for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect([400, 500], path).toContain(Number(m[1]));
@@ -100,11 +99,9 @@ describe("typography", () => {
     // Every bill card's headline is one role; there is no featured or brief headline size to override it.
     for (const { path, text } of sources) expect(text, path).not.toMatch(/type-headline-(lead|brief)/);
     for (const { path, text } of sources) {
-      if (path.endsWith("opengraph-image.tsx")) continue;
       for (const m of text.matchAll(/line-height:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^(var\(--line-height-(display|heading|body)\)|1|inherit)$/);
     }
     for (const { path, text } of sources) {
-      if (path.endsWith("opengraph-image.tsx")) continue;
       for (const m of text.matchAll(/font-size:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-size-(display|heading|body)\)$/);
       for (const m of text.matchAll(/(?<![\w-])letter-spacing:\s*([^;\]]+)[;\]]/g)) expect(m[1], path).toMatch(/^(0|inherit|var\(--tracking-(display|heading|body)\))$/);
       expect(text, path).not.toMatch(/(?<![\w-])text-(xs|sm|base|lg|small|[2-9]?xl|\[[^\]]+\])(?![\w-])/);

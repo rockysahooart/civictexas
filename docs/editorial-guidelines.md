@@ -70,4 +70,5 @@ doesn't.
 
 The product name is temporary. Never type it into a component: use `BRAND` from `web/src/config/brand.ts`. Coverage
 and update frequency come from `web/src/config/coverage.ts`; the transparency page path and label from `TRANSPARENCY`.
-Changing those files updates every page title, social preview, footer, Help Mode source and notice.
+Changing those files updates every page title, footer, Help Mode source and notice. The social preview image
+(`web/src/app/opengraph-image.png`) is artwork with the name drawn in, so a rename also needs a new image.

@@ -41,7 +41,7 @@ The three text inks (December 8, 2026) share one hue (215°) and one saturation 
 | Administrative red | kept | Help Mode margin rule, stopped-status stamps |
 | Institutional green | kept | Enacted stamps |
 
-**Cobalt means interface.** It marks where you are, what you can press and what you chose, and nothing else: not party, not status, not decoration. The Democratic party colour is an azure (`--party-dem` `#2E86C1`, hue 204 against cobalt's 220, about twice cobalt's lightness) and is used only as a seat or bar fill, always beside its written label, so a party figure never reads as a control.
+**Cobalt means interface.** It marks where you are, what you can press and what you chose, and nothing else: not party, not status, not decoration. Two exceptions, both the owner's choice, set words of a page title in cobalt and nothing else about them: the front page headline's "you" (Dec 8, 2026) and up to two keywords in a bill page's headline (Dec 9, 2026; see [Keywords in the bill headline](#keywords-in-the-bill-headline-december-2026)). The Democratic party colour is an azure (`--party-dem` `#2E86C1`, hue 204 against cobalt's 220, about twice cobalt's lightness) and is used only as a seat or bar fill, always beside its written label, so a party figure never reads as a control.
 
 Semantic tokens add `--surface` (records laid on the desk), `--surface-sunken`, `--ink-muted` (`#4E4C44`, 7.6:1 on paper, 5.2:1 on manila), `--control-border` (`#7D776A`, 3.9:1, meets non-text contrast), notice, warning, error and success pairs (each 7:1 or better), stamp tones, Help Mode marginalia (`--help-bg`) and amendment markup colors. Ratios are noted next to each token.
 
@@ -233,6 +233,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 - `graphics.spec.ts`: figure geometry at 14 widths, 200% text, both seat modes, selected and focused seats: no painted shape past its SVG, no baseline through a seat, no overlapping figure parts, no horizontal overflow; House and Senate seats equal in size.
 - `figures.spec.ts`: seat counts against records, totals against seats, keyboard selection, modes, mobile grid, thresholds and figure help.
 - `wide-layout.spec.ts` and `section-index.spec.ts`: the wide editorial frame from 1280 to 3440px, and the sticky bill section index (see below).
+- `headline-keywords.spec.ts`: the cobalt keywords in a bill page's headline (see "Keywords in the bill headline").
 - `wrapping.spec.ts`: no single-word last lines on any page template at 390, 768, 1440 and 1920px (see the permanent rule below).
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
 - `entry-loader.spec.ts`: the entry loader (see "Entry loader" below). `playwright.config.ts` gives every other test the `ct_skip_intro` opt-out cookie, so the loader never covers a page under test; this spec starts with no cookies.
@@ -430,6 +431,17 @@ In development only (`components/dev/grid-overlay.tsx`, rendered when `NODE_ENV`
 ## Headlines: "This bill would…" (December 2026)
 
 A story's headline is the reviewed summary's first sentence, made to stand alone (`headlineOf` in `lib/impact/edition.ts`): "This bill would…", "This proposed amendment would…" or "This resolution would…", never "A bill would…". For an enacted bill whose sentence is a simple "would" clause, the headline reads as law in the present tense: "This law requires…", "This law establishes…". When the sentence can't be turned safely (two verbs, "would also", an adverb), it keeps "This bill would…" rather than risk a wrong reading. Neutral and concise: no added judgment, no exclamation, no "could affect you".
+
+### Keywords in the bill headline (December 2026)
+
+On a bill's own page, the headline (`h1.bill-header__headline`) sets **at most two words** in cobalt: the words that say what the bill is about, so a reader scanning the page catches its subject. It is the second approved exception to cobalt being for the interface only (the owner's choice, December 9, 2026).
+
+- **Which words.** A specific noun or verb that names the bill's main subject or impact ("Medicaid", "minimum wage", "rent control", "repeal"), never a generic word ("bill", "would", "Texas", "change", "rules", "law", "new", "state", "program", agency words and the like; `GENERIC_WORDS` in `lib/headline-keywords.ts`). Fewer than two, or none, when nothing specific fits: a headline that only cites a statute or says "a proposed change to the Texas Constitution" has none. Stay neutral: a word is picked because it names the subject, never because it is emotive.
+- **Reviewed, not inferred.** The words are a reviewed list in the repository (`lib/headline-keywords.json`): for each bill, the headline they were chosen against and the words. If a new summary changes the headline, nothing is marked until the entry is reviewed again. `node scripts/headline-keywords.mjs export <file>` writes every current headline and `check` lists bills with no entry or a changed headline; both read the database read-only, as the public role. Each word is marked at its first whole-word occurrence (case-sensitive), so pick words whose first occurrence is the one meant.
+- **Colour only.** The words keep the headline's face, size, weight, tracking and wrapping (`text-wrap: balance` and the no-break space before the last word work as before). `.bill-header__keyword` is a plain `span`: no underline, no pointer, no change on hover, never inside a link, so it can't be mistaken for one. Cobalt is 7.4:1 on paper.
+- **Nowhere else.** Not in cards, previews, lists, the deck, metadata or any other heading: those headlines are links that turn cobalt on hover, so cobalt words there would look clickable.
+
+`src/lib/headline-keywords.test.ts` checks the list (at most two words, none generic, each a whole word of its headline) and that only the bill page's `h1` uses the treatment; `e2e/headline-keywords.spec.ts` checks the rendered page at 390, 1440 and 2560px: at most two marked words, cobalt, no underline or pointer, the headline's type, 4.5:1 or better on the paper, unchanged on hover, and no marked words on any other page.
 
 ## Calendar (December 2026)
 

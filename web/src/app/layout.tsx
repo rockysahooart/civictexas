@@ -6,10 +6,12 @@ import { Suspense } from "react";
 import { FolderBar, FolderTabs } from "@/components/a02/folder-tabs";
 import { GridOverlay } from "@/components/dev/grid-overlay";
 import { FreshnessChip } from "@/components/a02/freshness-chip";
+import { EntryLoader } from "@/components/entry/entry-loader";
 import { ConnectionNotice } from "@/components/help/connection-notice";
 import { HelpToggle } from "@/components/help/help-toggle";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { BRAND, CREDIT, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
+import { ENTRY_COOKIE, hasEntered } from "@/lib/entry-loader";
 import { HELP_COOKIE, parseHelpPreference } from "@/lib/help/preference";
 import "./globals.css";
 
@@ -62,10 +64,14 @@ export const viewport: Viewport = { themeColor: "#fafaf8", width: "device-width"
 
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const help = parseHelpPreference((await cookies()).get(HELP_COOKIE)?.value);
+  const jar = await cookies();
+  const help = parseHelpPreference(jar.get(HELP_COOKIE)?.value);
+  // The filing-cabinet loader, on a visitor's first arrival only (lib/entry-loader.ts).
+  const entered = hasEntered(jar.get(ENTRY_COOKIE)?.value);
   return (
     <html lang="en" data-help={help} className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
+        {!entered && <EntryLoader />}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-ink-inverse"

@@ -177,7 +177,7 @@ export default async function BillsPage({
             role="search"
             id="search"
             aria-label="Search bills"
-            className="scroll-mt-28 space-y-4 pt-[var(--space-stack)]"
+            className="directory-controls scroll-mt-28 space-y-4 pt-[var(--space-stack)]"
           >
             <div>
               <label htmlFor="q" className="mb-1.5 block font-medium">
@@ -204,7 +204,7 @@ export default async function BillsPage({
               open={
                 active.length > 0 || filters.sort !== defaultSort(filters.q)
               }
-              className="group"
+              className="group border-t border-rule"
             >
               <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
                 <span>
@@ -221,7 +221,7 @@ export default async function BillsPage({
               </summary>
               <div className="space-y-[var(--space-stack)] pt-[var(--space-line)]">
             <HelpNote id="search.filters" />
-                <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <legend className="sr-only">Filters</legend>
                   <div>
                     <label
@@ -364,7 +364,7 @@ export default async function BillsPage({
           aria-labelledby="results-heading"
           className={
             preview && results.bills.length > 0
-              ? "col-span-full space-y-[var(--space-stack)] lg:col-span-4"
+              ? "col-span-full space-y-[var(--space-stack)] lg:col-span-5"
               : "col-span-full space-y-[var(--space-stack)]"
           }
         >
@@ -456,7 +456,7 @@ export default async function BillsPage({
                 {SORT_DESCRIPTIONS[filters.sort]}
               </p>
               <PreviewLinks>
-                <ol data-register className="border-t-2 border-ink">
+                <ol data-register className="bill-index border-t-2 border-ink">
                   {results.bills.map((bill) => (
                     <DirectoryEntry
                       key={bill.id}
@@ -511,7 +511,7 @@ export default async function BillsPage({
           <section
             aria-label="Record preview"
             tabIndex={0}
-            className="hidden focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-8 lg:block lg:pl-[var(--rail-offset)] lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto"
+            className="hidden rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-offset-4 lg:sticky lg:top-[calc(var(--masthead-h)+var(--page-top))] lg:col-span-7 lg:block lg:max-h-[calc(100svh-var(--masthead-h)-3rem)] lg:overflow-y-auto"
           >
             <RecordPreview preview={preview} headline={headlines.get(`${preview.bill.session_id}-${preview.bill.identifier}`) ?? null} />
           </section>

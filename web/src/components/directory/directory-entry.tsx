@@ -7,15 +7,15 @@ import { keepLastWordsTogether } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 /**
- * One record in the compact legislative index (the left third of the
- * directory). The whole entry is one link to the full bill page; on desktop
+ * One record in the compact legislative index (the left five columns of the
+ * directory), set on a card from desktop up (.bill-index). The whole entry is one link to the full bill page; on desktop
  * PreviewLinks turns a click into "show in the preview".
  *
  * Every entry has the same shape: identifier, session and status on one line,
  * the official caption in the serif (the Legislature's words), then the filing
- * date. Hairlines divide entries. The entry shown in the preview (desktop only,
- * where the preview exists) is marked by structure, not fill: ink rules close it
- * above and below, the identifier drops its underline, and a quiet "In preview"
+ * date. On phones hairlines divide entries; from desktop each entry is a card. The
+ * entry shown in the preview (desktop only, where the preview exists) is marked by
+ * a 2px cobalt edge, the identifier drops its underline, and a quiet "In preview"
  * label points across to the record.
  */
 export function DirectoryEntry({

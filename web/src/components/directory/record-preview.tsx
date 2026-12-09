@@ -19,13 +19,13 @@ import {
 import { memberLabel } from "@/lib/members";
 import { keepLastWordsTogether } from "@/lib/typography";
 import { billSlug } from "@/lib/search-params";
-import { billStepIndex, statusExplanation } from "@/lib/status";
+import { PROPOSED_EXPLANATION, billStepIndex, statusExplanation } from "@/lib/status";
 
 const AUTHORS_SHOWN = 4;
 
 /**
- * The record preview: the right two-thirds of the directory on desktop, set as an
- * A02 case record sheet. Rows ruled in ink: the identifier and caption, where the
+ * The record preview: the right seven columns of the directory on desktop, a card
+ * (white, 16px corners) holding an A02 case record sheet. Rows ruled in ink: the identifier and caption, where the
  * bill stands (stamp askew, stage checkboxes), the reviewed overview when one
  * exists, then definition rows. Everything links onward to the full record;
  * nothing here replaces it.
@@ -52,7 +52,7 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
   );
 
   return (
-    <article aria-labelledby="preview-heading" className="record-sheet">
+    <article aria-labelledby="preview-heading" className="record-sheet record-card">
       <header className="record-sheet__row">
         <div className="record-sheet__cell gap-3 py-6">
           <p className="text-body text-ink-muted">{bill.session_name}</p>
@@ -78,9 +78,12 @@ export function RecordPreview({ preview, headline = null }: { preview: BillPrevi
             <StatusStamp status={bill.status} size="lg" />
             <span className="font-medium">{STANDING_LABELS[standing]}</span>
           </p>
-          <p className="measure text-ink-muted">
-            {statusExplanation(bill.status, bill.bill_type)}
-          </p>
+          {/* "Proposed, not law" already says it; repeat only an explanation that adds something. */}
+          {statusExplanation(bill.status, bill.bill_type) !== PROPOSED_EXPLANATION && (
+            <p className="measure text-ink-muted">
+              {statusExplanation(bill.status, bill.bill_type)}
+            </p>
+          )}
           {billLike && step > 0 && (
             <StageTimeline
               step={step}

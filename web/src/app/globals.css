@@ -1234,8 +1234,8 @@ body { container: page / inline-size; }
    Phones: the cabinet is the focal point, centred and as large as the window allows: by the screen's height, so the
    action keeps its gap, and at most 80-90% of the column's width and the old loader's 1.3.
    Tablets and wider: the cabinet supports the headline, sized by the window's height, the cube's left edge on the
-   column's. Desktop and wider: the group is one block centred in the page, its text still flush left (the owner's
-   choice, Dec 9, 2026: less empty space to the right).
+   column's. Desktop and wider: two columns, the text on the left and the cabinet on the right, sharing one centre,
+   and the composition centred in the page (the owner's choice, Dec 9, 2026).
    The stage is trimmed to the drawing (negative margins, in the package's pixels, scaled by its zoom with it): on
    phones to what the camera reaches during the take, so it is never clipped and never widens the page. */
 :root { --intro-above: 7rem; }
@@ -1317,46 +1317,57 @@ body { container: page / inline-size; }
 @media (min-width: 64rem) and (min-height: 67.5rem) { .front-intro { --intro-s1: 1.25rem; --intro-s2: 2rem; --intro-s4: 2.5rem; } }
 /* The headline, from tablets: the display size enlarged by 25% (75/80px; 90/95px from 1440), the one title on the site
    set larger than the display size (the owner's choice, Dec 9, 2026). It redefines the display tokens on itself, as
-   the bill headline does. Tablets set every sentence in three lines (8.4em). Desktop and wider: the introduction is
-   one block centred in the page, its text still flush left, as wide as the headline's longest line: 11.25em of
-   the headline (844px, 1012px from 1440). Its longest line, "proposed on your behalf.", is 11.19em; the other two
-   sentences set in two lines of under 9em. */
+   the bill headline does. Every sentence sets in three lines (8.4em of the headline). */
 @media (min-width: 48rem) {
   .front-intro__title { --font-size-display: 4.6875rem; --line-height-display: 5rem; max-width: 8.4em; }
 }
-@media (min-width: 64rem) {
-  .front-intro__inner { grid-column: 1 / -1; justify-self: center; width: min(100%, 52.75rem); }
-  .front-intro__title { max-width: none; }
-}
 @media (min-width: 90rem) {
   .front-intro__title { --font-size-display: 5.625rem; --line-height-display: 5.9375rem; }
-  .front-intro__inner { width: min(100%, 63.25rem); }
 }
-/* The cabinet, from tablets: as large as the window's height allows with the action 48px above the fold, up to the
-   old loader's 1.3 (the owner's choice, Dec 9, 2026: larger). Measured with the 75px or 90px headline, so each width
-   band has its own steps: tablets (three lines of 75px), desktop to 1439px (two of 75px), 1440px and wider (two of
-   90px). The cabinet is 289px tall at scale 1, trimmed to its drawing. */
+/* The cabinet on tablets: as large as the window's height allows with the action 48px above the fold, up to the old
+   loader's 1.3. The cabinet is 289px tall at scale 1, trimmed to its drawing. */
 @media (min-width: 48rem) { .front-intro { --tca-scale: 0.25; } }
 @media (min-width: 48rem) and (min-height: 52rem) { .front-intro { --tca-scale: 0.48; } }
 @media (min-width: 48rem) and (min-height: 56rem) { .front-intro { --tca-scale: 0.69; } }
 @media (min-width: 48rem) and (min-height: 60rem) { .front-intro { --tca-scale: 0.9; } }
 @media (min-width: 48rem) and (min-height: 64rem) { .front-intro { --tca-scale: 1.1; } }
 @media (min-width: 48rem) and (min-height: 67.5rem) { .front-intro { --tca-scale: 1.3; } }
-@media (min-width: 64rem) { .front-intro { --tca-scale: 0.46; } }
-@media (min-width: 64rem) and (min-height: 50rem) { .front-intro { --tca-scale: 0.57; } }
-@media (min-width: 64rem) and (min-height: 52rem) { .front-intro { --tca-scale: 0.68; } }
-@media (min-width: 64rem) and (min-height: 54rem) { .front-intro { --tca-scale: 0.79; } }
-@media (min-width: 64rem) and (min-height: 56rem) { .front-intro { --tca-scale: 0.91; } }
-@media (min-width: 64rem) and (min-height: 60rem) { .front-intro { --tca-scale: 1.12; } }
-@media (min-width: 64rem) and (min-height: 64rem) { .front-intro { --tca-scale: 1.3; } }
-@media (min-width: 90rem) { .front-intro { --tca-scale: 0.36; } }
-@media (min-width: 90rem) and (min-height: 50rem) { .front-intro { --tca-scale: 0.47; } }
-@media (min-width: 90rem) and (min-height: 52rem) { .front-intro { --tca-scale: 0.58; } }
-@media (min-width: 90rem) and (min-height: 54rem) { .front-intro { --tca-scale: 0.69; } }
-@media (min-width: 90rem) and (min-height: 56rem) { .front-intro { --tca-scale: 0.8; } }
-@media (min-width: 90rem) and (min-height: 60rem) { .front-intro { --tca-scale: 1; } }
-@media (min-width: 90rem) and (min-height: 64rem) { .front-intro { --tca-scale: 1.2; } }
-@media (min-width: 90rem) and (min-height: 67.5rem) { .front-intro { --tca-scale: 1.3; } }
+/* Desktop and wider: two columns, the composition centred in the page (the owner's choice, Dec 9, 2026). The date,
+   headline, caption and action on the left, as wide as the headline's three-line measure (8.4em: 630px, 756px from
+   1440); the cabinet on the right, as large as the headline's group is tall, so the two carry equal weight. The
+   columns share one centre: the cabinet spans every row, and a 1fr row above and below the text takes the
+   difference, so whichever is shorter sits on the other's middle. The source order is unchanged (date, cabinet,
+   headline, caption, action), so reading and tab order are too. */
+@media (min-width: 64rem) {
+  .front-intro { --intro-text: 39.375rem; --intro-gap: 3rem; }
+  .front-intro__inner {
+    grid-column: 1 / -1;
+    justify-self: center;
+    display: grid;
+    grid-template-columns: var(--intro-text) auto;
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    column-gap: var(--intro-gap);
+    max-width: 100%;
+  }
+  .front-intro__inner > * { grid-column: 1; }
+  .front-intro__date { grid-row: 2; }
+  .front-intro__title { grid-row: 3; max-width: none; }
+  .front-intro__caption { grid-row: 4; }
+  .front-intro__cta { grid-row: 5; }
+  .front-intro__figure { grid-column: 2; grid-row: 1 / -1; align-self: center; margin-top: 0; }
+  /* Trimmed on the right too, to what the camera reaches (320.5px of the 360px stage). */
+  .front-intro__cabinet { margin-inline: -47px -39px; }
+}
+@media (min-width: 80rem) { .front-intro { --intro-gap: 6rem; } }
+@media (min-width: 90rem) { .front-intro { --intro-text: 47.25rem; } }
+@media (min-width: 120rem) { .front-intro { --intro-gap: 8rem; } }
+/* The cabinet beside the headline: as wide as its column allows (274px across at scale 1, trimmed), up to the height
+   of the headline's group (440px with the 75px headline, about 500px with the 90px one; 289px per unit of scale). */
+@media (min-width: 64rem) { .front-intro { --tca-scale: 0.95; } }
+@media (min-width: 72rem) { .front-intro { --tca-scale: 1.3; } }
+@media (min-width: 80rem) { .front-intro { --tca-scale: 1.5; } }
+@media (min-width: 90rem) { .front-intro { --tca-scale: 1.65; } }
+@media (min-width: 100rem) { .front-intro { --tca-scale: 1.75; } }
 /* A short window (landscape phones, a zoomed page): the introduction is only as tall as it needs to be. */
 @media (max-height: 30rem) { .front-intro { min-height: 0; padding-block: 1rem 0; } }
 

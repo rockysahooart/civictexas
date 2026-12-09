@@ -1,7 +1,8 @@
 "use client";
 // The calendar: the next date first, then a month at a glance beside a chronological agenda, both filtered by the same
-// key of event types and both opening the same details for an event. Each type has its own restrained colour, and its
-// name is always printed with it; confirmed, tentative, conditional, cancelled and rescheduled are said in words.
+// key of event types and both opening the same details for an event. Each type is marked by a small coloured dot beside
+// a one-line title, in ink, and its name is always printed or read with it; confirmed, tentative, conditional, cancelled
+// and rescheduled are said in words. Pointing at an event, or moving focus to it, shows its full title and labels.
 // "For you" uses what the visitor chose on the front page, matched in this browser against the same published data
 // (lib/calendar-personal.ts); nothing is sent. Dates that apply to everyone stay when the calendar is narrowed.
 import Link from "next/link";
@@ -37,6 +38,8 @@ const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en
 
 /** Bills listed under an event before "Show all". */
 const SHOWN = 8;
+/** Events in a day of the month before "+N more" (that button takes the last of these lines). */
+const PER_DAY = 3;
 
 export function CalendarView({
   events,
@@ -129,9 +132,24 @@ export function CalendarView({
     else if (readHash()) setHash(null);
   };
 
+  /* Pointing at an event, or focusing it, previews it in full. Escape hides the preview until the pointer moves. */
+  const [peekOff, setPeekOff] = useState(false);
+  useEffect(() => {
+    const key = (ev: KeyboardEvent) => ev.key === "Escape" && setPeekOff(true);
+    const move = () => setPeekOff(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("focusin", move);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("focusin", move);
+    };
+  }, []);
+
   const total = agenda.length;
   return (
-    <div className="calx">
+    <div className="calx" data-peek={peekOff ? "off" : undefined}>
       <section className="calx__next" aria-labelledby="cal-next">
         <h2 id="cal-next" className="type-label text-ink-muted">
           {narrowing ? "Next for you" : "Next on the calendar"}
@@ -154,7 +172,7 @@ export function CalendarView({
             {EVENT_TYPES.map((t) => (
               <li key={t.id}>
                 <button type="button" className="cal-key__type" data-kind={t.id} aria-pressed={!hidden.has(t.id)} onClick={() => toggleType(t.id)}>
-                  <span className="cal-swatch" aria-hidden="true" />
+                  <Dot />
                   <span className="cal-key__label">{t.label}</span>
                   <span className="meta text-ink-muted tabular-nums">
                     {counts.get(t.id) ?? 0}
@@ -287,11 +305,26 @@ function groupByMonth(events: CalendarEvent[]) {
 
 /* ---- Pieces --------------------------------------------------------------------------------------------------- */
 
+/** The event type's colour: a small dot, never the only cue (the type's name is printed or read beside it). */
+function Dot() {
+  return <span className="cal-dot" aria-hidden="true" />;
+}
+
+/** A status or condition in a word or two, for the one line under a title: "Cancelled", "Conditional", "For you". */
+function flags(e: CalendarEvent) {
+  const tier = tierOf(e.certainty);
+  return [
+    e.status && STATUS_LABELS[e.status],
+    tier !== "confirmed" && (e.certainty === "expected" ? "Expected" : tierLabel(tier)),
+  ].filter(Boolean) as string[];
+}
+
 /** Type, then any status or condition, in words: "Committee · Cancelled", "Deadline · Tentative". */
-function Labels({ event: e, forYou: f }: { event: CalendarEvent; forYou?: ForYou }) {
+function Labels({ event: e, forYou: f, dot = false }: { event: CalendarEvent; forYou?: ForYou; dot?: boolean }) {
   const tier = tierOf(e.certainty);
   return (
     <span className="cal-labels">
+      {dot && <Dot />}
       <span className="cal-type">{typeOf(e.kind).short}</span>
       {e.status && <span className="cal-status">{STATUS_LABELS[e.status]}</span>}
       {tier !== "confirmed" && <span className="cal-status">{e.certainty === "expected" ? "Expected" : tierLabel(tier)}</span>}
@@ -301,6 +334,22 @@ function Labels({ event: e, forYou: f }: { event: CalendarEvent; forYou?: ForYou
 }
 
 const when = (e: CalendarEvent) => [e.time && `${e.time}${e.timeNote ? ` ${e.timeNote}` : ""}`, e.location].filter(Boolean).join(" · ");
+
+/** The full event, shown while it is pointed at or focused. Hidden from assistive technology: the button's own text
+ *  already holds the whole title and labels, and selecting it opens the details. */
+function Peek({ event: e, forYou: f, today }: { event: CalendarEvent; forYou?: ForYou; today: string }) {
+  return (
+    <span className="cal-peek" aria-hidden="true">
+      <span className="cal-peek__date">
+        {longDay(e.date)}
+        {e.date === today && " · Today"}
+      </span>
+      <Labels event={e} forYou={f} dot />
+      <span className="cal-peek__title">{keepLastWordsTogether(e.title)}</span>
+      {when(e) && <span className="cal-peek__when">{when(e)}</span>}
+    </span>
+  );
+}
 
 function NextEvent({
   event: e,
@@ -318,12 +367,12 @@ function NextEvent({
   const take = e.participation?.find((p) => p.url);
   return (
     <div className="cal-next" data-kind={e.kind} data-tier={tierOf(e.certainty)} data-status={e.status}>
-      <div className="cal-next__lead ev" data-kind={e.kind} data-tier={tierOf(e.certainty)} data-status={e.status}>
+      <div className="cal-next__lead" data-kind={e.kind} data-tier={tierOf(e.certainty)} data-status={e.status}>
         <p className="cal-next__date">
           <time dateTime={e.date}>{longDay(e.date)}</time>
           {e.date === today && <span> · Today</span>}
         </p>
-        <Labels event={e} forYou={personal.get(e.id)} />
+        <Labels event={e} forYou={personal.get(e.id)} dot />
         <h3 className="type-section cal-next__title">{keepLastWordsTogether(e.title)}</h3>
         {when(e) && <p className="meta">{when(e)}</p>}
         {e.statusNote && e.status !== "revised" && <p className="meta">{e.statusNote}</p>}
@@ -358,7 +407,7 @@ function AgendaItem({ event: e, today, forYou: f, onOpen }: { event: CalendarEve
   return (
     <button
       type="button"
-      className="cal-item ev"
+      className="cal-item"
       data-kind={e.kind}
       data-tier={tierOf(e.certainty)}
       data-status={e.status}
@@ -370,8 +419,12 @@ function AgendaItem({ event: e, today, forYou: f, onOpen }: { event: CalendarEve
         {e.date === today && " · Today"}
         {e.time && ` · ${e.time}`}
       </span>
+      <span className="cal-item__line">
+        <Dot />
+        <span className="cal-item__title">{e.title}</span>
+      </span>
       <Labels event={e} forYou={f} />
-      <span className="cal-item__title">{keepLastWordsTogether(e.title)}</span>
+      <Peek event={e} forYou={f} today={today} />
     </button>
   );
 }
@@ -405,6 +458,8 @@ function MonthGrid({
   const on = new Map<string, CalendarEvent[]>();
   for (const e of events) on.set(e.date, [...(on.get(e.date) ?? []), e]);
   const name = monthName(month.month);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const expand = (d: string) => setOpen((o) => new Set(o).add(d));
   return (
     <div className="cal-grid">
       <div className="cal-grid__head">
@@ -459,21 +514,63 @@ function MonthGrid({
                       <span className="sr-only"> {day(d, { weekday: "long", month: "long" })}</span>
                       {d === today && <span className="cal-table__today"> Today</span>}
                     </span>
-                    {(on.get(d) ?? []).map((e) => (
-                      <button
-                        key={e.id}
-                        type="button"
-                        className="cal-chip ev"
-                        data-kind={e.kind}
-                        data-tier={tierOf(e.certainty)}
-                        data-status={e.status}
-                        onClick={() => onOpen(e.id)}
-                        aria-haspopup="dialog"
-                      >
-                        <Labels event={e} forYou={personal.get(e.id)} />
-                        <span className="cal-chip__title">{shortTitle(e)}</span>
-                      </button>
-                    ))}
+                    {(() => {
+                      const all = on.get(d) ?? [];
+                      const shown = open.has(d) || all.length <= PER_DAY ? all : all.slice(0, PER_DAY - 1);
+                      const more = all.length - shown.length;
+                      return (
+                        <>
+                          {shown.map((e) => {
+                            const f = personal.get(e.id);
+                            const flag = flags(e).join(" · ");
+                            return (
+                              <button
+                                key={e.id}
+                                type="button"
+                                className="cal-chip"
+                                data-kind={e.kind}
+                                data-tier={tierOf(e.certainty)}
+                                data-status={e.status}
+                                onClick={() => onOpen(e.id)}
+                                aria-haspopup="dialog"
+                              >
+                                <span className="cal-chip__line">
+                                  <Dot />
+                                  <span className="cal-chip__title">{shortTitle(e)}</span>
+                                </span>
+                                <span className="sr-only">, {typeOf(e.kind).short}</span>
+                                {(flag || f) && (
+                                  <span className="cal-chip__flag">
+                                    {flag}
+                                    {f && (
+                                      <>
+                                        {flag && " · "}
+                                        <span className="cal-foryou">For you</span>
+                                      </>
+                                    )}
+                                  </span>
+                                )}
+                                <Peek event={e} forYou={f} today={today} />
+                              </button>
+                            );
+                          })}
+                          {more > 0 && (
+                            <button
+                              type="button"
+                              className="cal-more"
+                              onClick={(ev) => {
+                                // The button goes once the day is open; focus moves to the first event it showed.
+                                const cell = ev.currentTarget.closest("td");
+                                expand(d);
+                                requestAnimationFrame(() => cell?.querySelectorAll<HTMLButtonElement>(".cal-chip")[PER_DAY - 1]?.focus());
+                              }}
+                            >
+                              +{more} more<span className="sr-only"> on {day(d, { month: "long", day: "numeric" })}</span>
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </td>
                 ) : (
                   <td key={`empty-${j}`} />
@@ -494,9 +591,9 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
   const bills = allBills ? e.bills : e.bills.slice(0, SHOWN);
   const total = e.billsTotal ?? e.bills.length;
   return (
-    <div className="cal-dialog__body">
+    <div className="cal-dialog__body" data-kind={e.kind} data-status={e.status}>
       <div className="cal-dialog__top">
-        <Labels event={e} forYou={f} />
+        <Labels event={e} forYou={f} dot />
         <form method="dialog">
           <button type="submit" className="cal-dialog__close link">
             Close

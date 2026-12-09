@@ -1599,10 +1599,12 @@ body { container: page / inline-size; }
    Desktop: the next date (columns 1-8) beside the key that filters it (9-12); the month (1-8) beside the agenda
    (9-12), which runs on past the month; then how certain dates are, and where they come from (1-8). Tablets stack
    them; phones read the next date, the key, the agenda and the notes (the month grid is for wider screens).
-   Event types each have one restrained tint with a darker ink of the same hue (7.8:1 or better on the tint) and an
-   edge of 3:1 or better against paper. The type's name is always printed on the event, so colour is never the only
-   cue; tentative dates have a dashed edge, conditional ones dotted, and cancelled ones are struck through and say so.
-   Cobalt stays the interface's: links, focus, the pressed key and the For you mark. */
+   Events are set like a desk calendar's: a small dot in the type's colour (3:1 or better against paper) beside a
+   one-line title in ink, with no box, tint or edge. The type's name is printed beside the dot in the agenda, the key
+   and the details, and read out in the month, so colour is never the only cue; tentative, conditional, cancelled and
+   rescheduled dates say so in a word. Pointing at an event or focusing it shows the whole of it; selecting it opens
+   the details. Cobalt stays the interface's: links, focus and the For you mark. The -bg and -ink tones are kept for
+   the type's tint where one is still wanted (none today). */
 :root {
   --ev-hearing-bg: #dcecec;   --ev-hearing-ink: #17494a;   --ev-hearing-edge: #3f8789;
   --ev-sunset-bg: #f5e3d6;    --ev-sunset-ink: #6e3315;    --ev-sunset-edge: #b8693a;
@@ -1629,17 +1631,15 @@ body { container: page / inline-size; }
   .calx__key { grid-column: 1 / span 8; grid-row: 3; }
 }
 
-/* An event: its tint, ink and edge; how sure it is; whether it was cancelled. */
-.ev { background: var(--ev-bg); color: var(--ev-ink); border: 1px solid var(--ev-edge); }
-.ev[data-tier="tentative"] { border-style: dashed; }
-.ev[data-tier="conditional"] { border-style: dotted; border-width: 2px; }
-.ev[data-status="cancelled"] { background: var(--paper); border-style: dashed; color: var(--ink-muted); }
-.ev[data-status="cancelled"] :is(.cal-item__title, .cal-chip__title, .cal-next__title) { text-decoration: line-through; text-decoration-thickness: 1px; }
-.cal-labels { display: flex; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.125rem; font-size: var(--font-size-body); line-height: var(--line-height-body); }
+/* An event's mark: an 8px dot in its type's colour. A cancelled event is struck through and says so. */
+.cal-dot { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ev-edge); }
+[data-status="cancelled"] :is(.cal-item__title, .cal-chip__title, .cal-next__title, .cal-peek__title) { text-decoration: line-through; text-decoration-thickness: 1px; }
+.cal-labels { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; row-gap: 0.125rem; font-size: var(--font-size-body); line-height: var(--line-height-body); }
 .cal-type { font-weight: var(--font-weight-medium); }
-.cal-status { font-style: italic; }
-.ev[data-status="cancelled"] .cal-status { font-style: normal; font-weight: var(--font-weight-medium); color: var(--ink); }
-.cal-labels > * + *::before { content: "·"; margin-right: 0.5rem; font-style: normal; font-weight: var(--font-weight-regular); }
+.cal-status { color: var(--ink-muted); }
+[data-status="cancelled"] .cal-status { font-weight: var(--font-weight-medium); color: var(--ink); }
+.cal-labels > * + *::before { content: "·"; margin-right: 0.5rem; font-weight: var(--font-weight-regular); color: var(--ink-muted); }
+.cal-labels > .cal-dot + *::before { content: none; }
 .cal-foryou { color: var(--link); font-weight: var(--font-weight-medium); }
 .cal-foryou::after { content: ""; }
 
@@ -1647,29 +1647,26 @@ body { container: page / inline-size; }
 .calx__next > * + * { margin-top: 0.75rem; }
 .calx__none { max-width: var(--measure); text-wrap: pretty; }
 .cal-next { display: grid; row-gap: 1.5rem; }
-.cal-next__lead { padding: 1.5rem; display: grid; row-gap: 0.5rem; justify-items: start; }
+.cal-next__lead { display: grid; row-gap: 0.5rem; justify-items: start; }
 .cal-next__date { font-weight: var(--font-weight-medium); }
-.cal-next__title { color: inherit; max-width: var(--measure-title); text-wrap: balance; }
-.cal-next__lead .meta { color: inherit; }
+.cal-next__title { color: var(--ink-heading); max-width: var(--measure-title); text-wrap: balance; }
 .cal-next__actions { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.5rem; margin-top: 0.25rem; }
 .cal-next__after ol { display: grid; row-gap: 0.5rem; margin-top: 0.5rem; }
 @media (min-width: 48rem) {
   .cal-next { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--grid-gap); align-items: start; }
 }
 
-/* The key: each type a toggle that shows or hides it everywhere. Pressed is filled with light blue and outlined in
-   cobalt (the interface's selection); a hidden type shows an empty swatch and a struck-through name. */
+/* The key: each type a toggle that shows or hides it everywhere, set like the events: its dot, its name and how many
+   are ahead, with no box. A shown type has a filled dot; a hidden one an empty ring and a struck-through name. */
 .calx__filters { display: grid; row-gap: 1.5rem; }
 .cal-key { border: 0; padding: 0; margin: 0; min-width: 0; }
 .cal-key legend { padding: 0; margin-bottom: 0.5rem; }
-.cal-key ul { display: grid; row-gap: 0.25rem; }
-.cal-key__type { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.75rem; width: 100%;
-  min-height: 2.75rem; padding: 0.25rem 0.75rem; text-align: left; border: 1px solid transparent; border-radius: 0.25rem; cursor: pointer; }
-.cal-key__type[aria-pressed="true"] { background: var(--select-soft); border-color: var(--select); }
+.cal-key ul { display: grid; row-gap: 0.125rem; }
+.cal-key__type { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 0.75rem;
+  min-height: 2.75rem; padding: 0.25rem 0.5rem; margin-inline: -0.5rem; width: calc(100% + 1rem); text-align: left; border-radius: var(--radius); cursor: pointer; }
+.cal-key__type:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .cal-key__type[aria-pressed="false"] .cal-key__label { text-decoration: line-through; color: var(--ink-muted); }
-.cal-key__type:hover { border-color: var(--link-hover); }
-.cal-swatch { width: 1rem; height: 1rem; background: var(--ev-bg); border: 1px solid var(--ev-edge); }
-.cal-key__type[aria-pressed="false"] .cal-swatch { background: transparent; border-style: dashed; }
+.cal-key__type[aria-pressed="false"] .cal-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ev-edge); }
 .cal-key__all { margin-top: 0.5rem; min-height: 1.5rem; }
 .cal-mine > * + * { margin-top: 0.5rem; }
 @media (max-width: 63.99rem) {
@@ -1683,11 +1680,34 @@ body { container: page / inline-size; }
 .cal-views a[aria-current="page"] { color: var(--ink); font-weight: var(--font-weight-medium); text-decoration-thickness: 2px; }
 .cal-agenda-month { margin-top: 1.5rem; }
 .cal-agenda-month__name { margin-bottom: 0.5rem; }
-.cal-agenda { display: grid; row-gap: 0.5rem; }
-.cal-item { display: grid; row-gap: 0.25rem; width: 100%; padding: 0.75rem 1rem; text-align: left; cursor: pointer; }
-.cal-item__date { color: inherit; }
-.cal-item__title { font-weight: var(--font-weight-medium); text-wrap: pretty; }
-.cal-item:hover .cal-item__title { text-decoration: underline; text-underline-offset: 0.15em; }
+.cal-agenda { display: grid; row-gap: 0.25rem; }
+.cal-item { position: relative; display: grid; row-gap: 0.125rem; width: 100%; padding: 0.5rem 0; text-align: left; cursor: pointer; }
+.cal-item__date { color: var(--ink-muted); }
+/* The title on one line, cut with an ellipsis; the dot hangs in the margin so titles and labels share an edge. */
+.cal-item__line, .cal-chip__line { display: flex; align-items: center; column-gap: 0.5rem; min-width: 0; }
+.cal-item__title, .cal-chip__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-heading); }
+.cal-item__title { font-weight: var(--font-weight-medium); }
+.cal-item > .cal-labels { padding-left: 1rem; }
+.cal-item > .cal-labels .cal-type { font-weight: var(--font-weight-regular); color: var(--ink-muted); }
+.cal-item:hover .cal-item__title, .cal-chip:hover .cal-chip__title { text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* Pointing at an event (after a moment) or focusing it shows the whole of it in a small card under it; Escape hides it
+   until the pointer moves. The card sits over the page, so nothing shifts. */
+.cal-peek { position: absolute; z-index: 30; top: calc(100% + 0.25rem); left: 0; width: max(100%, 18rem); max-width: min(24rem, 90vw); 
+  display: grid; row-gap: 0.25rem; padding: 0.75rem 1rem; background: var(--surface); color: var(--ink); text-align: left;
+  border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 0.5rem 1.5rem rgb(22 25 29 / 0.12);
+  white-space: normal; text-decoration: none; font-weight: var(--font-weight-regular);
+  visibility: hidden; opacity: 0; transition: opacity 120ms ease, visibility 0s linear 120ms; }
+.cal-peek__date { color: var(--ink-muted); }
+.cal-peek__title { color: var(--ink-heading); font-weight: var(--font-weight-medium); text-wrap: pretty; }
+.cal-peek__when { color: var(--ink-muted); }
+:is(.cal-item, .cal-chip):focus-visible > .cal-peek { visibility: visible; opacity: 1; transition-delay: 0s; }
+@media (hover: hover) {
+  :is(.cal-item, .cal-chip):hover > .cal-peek { visibility: visible; opacity: 1; transition: opacity 120ms ease 300ms, visibility 0s linear 300ms; }
+}
+.calx[data-peek="off"] .cal-peek { visibility: hidden; opacity: 0; }
+.calx__agenda .cal-peek, .cal-next__after .cal-peek { left: auto; right: 0; }
+@media (prefers-reduced-motion: reduce) { .cal-peek, :is(.cal-item, .cal-chip):hover > .cal-peek { transition: none; } }
 
 /* The month: a table, from tablets up. Each day lists its events as small buttons in the same colours. */
 .cal-grid__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1.5rem; row-gap: 0.5rem; }
@@ -1704,12 +1724,18 @@ body { container: page / inline-size; }
   .cal-table td[aria-current="date"] { border-top: 2px solid var(--rule-strong); }
   .cal-table__day { display: block; font-weight: var(--font-weight-medium); }
   .cal-table__today { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); }
-  .cal-chip { display: grid; width: 100%; margin-top: 0.25rem; padding: 0.25rem 0.375rem; text-align: left; cursor: pointer;
-    font-size: var(--font-size-body); line-height: var(--line-height-body); overflow-wrap: anywhere; }
-  /* A day is narrow: type, status and For you stack, one to a line, rather than wrapping after a separator. */
-  .cal-chip .cal-labels { display: grid; }
-  .cal-chip .cal-labels > * + *::before { content: none; }
-  .cal-chip:hover .cal-chip__title { text-decoration: underline; text-underline-offset: 0.15em; }
+  /* A day's events stack, each a dot and a one-line title; a status or condition, or For you, on a line under it.
+     After three lines a day says how many more it has, and shows them when asked. */
+  .cal-chip { position: relative; display: grid; width: 100%; margin-top: 0.125rem; padding: 0.125rem 0.25rem; text-align: left;
+    border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-size-body); line-height: var(--line-height-body); }
+  .cal-chip:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .cal-chip__flag { padding-left: 1rem; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-more { display: block; width: 100%; margin-top: 0.125rem; padding: 0.125rem 0.25rem; text-align: left; border-radius: var(--radius-sm);
+    color: var(--ink-muted); font-weight: var(--font-weight-medium); cursor: pointer; }
+  .cal-more:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .cal-table td { position: relative; }
+  .cal-table td:nth-child(n + 5) .cal-peek { left: auto; right: 0; }
+  .cal-table tr:nth-last-child(-n + 2) .cal-peek { top: auto; bottom: calc(100% + 0.25rem); }
 }
 
 /* Details: a dialog over the page, the same for the grid, the agenda and the next date. */
@@ -1734,12 +1760,8 @@ body { container: page / inline-size; }
 /* How certain, and where dates come from. */
 .calx__key { display: grid; row-gap: var(--space-section); }
 .cal-certainty-key dl { display: grid; row-gap: 0.75rem; margin-top: 0.5rem; }
-.cal-certainty-key dt { display: flex; align-items: center; column-gap: 0.5rem; font-weight: var(--font-weight-medium); }
+.cal-certainty-key dt { font-weight: var(--font-weight-medium); }
 .cal-certainty-key dd { max-width: var(--measure); text-wrap: pretty; }
-.cal-tier-sample { width: 1.5rem; height: 1rem; border: 1px solid var(--ink-muted); background: var(--surface-sunken); }
-[data-tier="tentative"] > dt .cal-tier-sample { border-style: dashed; }
-[data-tier="conditional"] > dt .cal-tier-sample { border-style: dotted; border-width: 2px; }
-[data-tier="cancelled"] > dt .cal-tier-sample { border-style: dashed; background: var(--paper); }
 .cal-sources > * + * { margin-top: 0.5rem; }
 .cal-sources ul { display: grid; row-gap: 0.375rem; max-width: var(--measure); }
 .cal-sources p { max-width: var(--measure); }

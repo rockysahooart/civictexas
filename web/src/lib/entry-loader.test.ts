@@ -2,12 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  ENTRY_COOKIE,
   ENTRY_LOADER_DISMISS_EVENTS,
   ENTRY_LOADER_FADE_MS,
   ENTRY_LOADER_MS,
-  hasEntered,
-  serializeEntryCookie,
+  SKIP_INTRO_COOKIE,
+  skipsIntro,
 } from "./entry-loader";
 
 const SRC = join(__dirname, "..");
@@ -16,27 +15,22 @@ const css = read("components/entry/entry-loader.css");
 const component = read("components/entry/entry-loader.tsx");
 const layout = read("app/layout.tsx");
 
-describe("entry loader: first arrival", () => {
-  it("counts a visitor as arrived only with the cookie set", () => {
-    expect(hasEntered(undefined)).toBe(false);
-    expect(hasEntered(null)).toBe(false);
-    expect(hasEntered("")).toBe(false);
-    expect(hasEntered("0")).toBe(false);
-    expect(hasEntered("1")).toBe(true);
+describe("entry loader: every full page load", () => {
+  it("is skipped only with the opt-out cookie the end-to-end suite sets", () => {
+    expect(SKIP_INTRO_COOKIE).toBe("ct_skip_intro");
+    for (const value of [undefined, null, "", "0"]) expect(skipsIntro(value)).toBe(false);
+    expect(skipsIntro("1")).toBe(true);
   });
 
-  it("remembers it for the browser session only, in a first-party cookie", () => {
-    const cookie = serializeEntryCookie(false);
-    expect(cookie).toBe(`${ENTRY_COOKIE}=1; Path=/; SameSite=Lax`);
-    expect(cookie).not.toMatch(/Max-Age|Expires/i);
-    expect(serializeEntryCookie(true)).toBe(`${ENTRY_COOKIE}=1; Path=/; SameSite=Lax; Secure`);
+  it("never sets a cookie of its own, so a reload plays it again", () => {
+    expect(component).not.toMatch(/document\.cookie/);
+    expect(component).not.toMatch(/sessionStorage|localStorage/);
   });
 
-  it("is rendered by the root layout only when the cookie is absent", () => {
-    expect(layout).toMatch(/const entered = hasEntered\(jar\.get\(ENTRY_COOKIE\)\?\.value\);/);
-    expect(layout).toMatch(/\{!entered && <EntryLoader \/>\}/);
+  it("is rendered by the root layout unless opted out", () => {
+    expect(layout).toMatch(/const skipIntro = skipsIntro\(jar\.get\(SKIP_INTRO_COOKIE\)\?\.value\);/);
     // The first thing in body, so it is painted before the page streams in under it.
-    expect(layout).toMatch(/<body[^>]*>\s*\{!entered && <EntryLoader \/>\}/);
+    expect(layout).toMatch(/<body[^>]*>\s*\{!skipIntro && <EntryLoader \/>\}/);
   });
 });
 

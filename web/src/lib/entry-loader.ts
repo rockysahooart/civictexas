@@ -1,16 +1,13 @@
-// The entry loader (components/entry/entry-loader.tsx): the archival filing-cabinet animation, shown once, on a
-// visitor's first arrival. Pure functions and constants so they can be tested.
-//
-// "First arrival" is scoped to the browser session with a session cookie (no Max-Age, so the browser drops it when
-// it closes), the pattern Help Mode already uses (lib/help/preference.ts):
-//  - The server reads it, so a returning page never renders the loader at all: no flash, no hydration mismatch, and
-//    nothing to hide before the first paint.
-//  - Client-side navigation never re-renders the root layout, and the cookie is set as soon as the loader hydrates,
-//    so reloads, internal links and pages opened in new tabs during the same session don't show it again.
-// sessionStorage was the alternative. It is read only in the browser, so the server would render the loader on
-// every page and a script would have to hide it before paint, and each new tab would count as a new arrival.
+// The entry loader (components/entry/entry-loader.tsx): the archival filing-cabinet animation, shown on every full
+// page load (a first visit, a reload, a link opened in a new tab), the owner's choice (Dec 8, 2026). Pure functions and
+// constants so they can be tested.
+//  - The root layout renders it into the server's HTML, so it covers the page from the first paint.
+//  - Client-side navigation (the folder tabs, links inside the site) never re-renders the root layout, so moving
+//    around the site never replays it.
+//  - The site never sets a cookie for it. The one exception is ct_skip_intro, an opt-out the end-to-end suite sets
+//    so the loader never covers a page under test; nothing in the site writes it.
 
-export const ENTRY_COOKIE = "ct_entered";
+export const SKIP_INTRO_COOKIE = "ct_skip_intro";
 
 /**
  * How long the loader plays: one 5 s take, the owner's length (Dec 8, 2026). The camera goes from isometric to the top
@@ -25,12 +22,7 @@ export const ENTRY_LOADER_FADE_MS = 200;
 /** Anything the reader does ends the loader at once, so it never stands between them and the page. */
 export const ENTRY_LOADER_DISMISS_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 
-/** True when this browser session has already seen the loader. */
-export function hasEntered(value: string | undefined | null): boolean {
+/** True only with the opt-out cookie set (by the end-to-end suite); every visitor sees the loader on each load. */
+export function skipsIntro(value: string | undefined | null): boolean {
   return value === "1";
-}
-
-/** A session cookie: no Max-Age or Expires, so it lasts until the browser closes. */
-export function serializeEntryCookie(secure: boolean): string {
-  return [`${ENTRY_COOKIE}=1`, "Path=/", "SameSite=Lax", secure ? "Secure" : ""].filter(Boolean).join("; ");
 }

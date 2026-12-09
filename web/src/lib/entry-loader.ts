@@ -13,15 +13,16 @@
 export const ENTRY_COOKIE = "ct_entered";
 
 /**
- * The longest the loader may cover the page: one 8 s cycle of the mechanism, the shortest complete loop in the
- * motion spec (MOTION-SPEC.md, "Clocks"). It goes sooner, as soon as the page is ready or the reader does anything.
+ * How long the loader plays: one 5 s take, the owner's length (Dec 8, 2026). The camera goes from isometric to the top
+ * view and back, and the cabinet files both folders, once each, ending at rest; then it fades. The timing lives in
+ * CSS (entry-loader.css: --tca-cycle and the cover's tca-entry-out delay); the test checks the two agree.
  */
-export const ENTRY_LOADER_MAX_MS = 8000;
+export const ENTRY_LOADER_MS = 5000;
 
 /** The fade out (README: `complete()` hides the loader in 200 ms or less). None under reduced motion. */
 export const ENTRY_LOADER_FADE_MS = 200;
 
-/** Anything the reader does ends the loader at once. */
+/** Anything the reader does ends the loader at once, so it never stands between them and the page. */
 export const ENTRY_LOADER_DISMISS_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 
 /** True when this browser session has already seen the loader. */
@@ -33,17 +34,3 @@ export function hasEntered(value: string | undefined | null): boolean {
 export function serializeEntryCookie(secure: boolean): string {
   return [`${ENTRY_COOKIE}=1`, "Path=/", "SameSite=Lax", secure ? "Secure" : ""].filter(Boolean).join("; ");
 }
-
-/** How much longer the loader may stay, given the time since navigation began (performance.now()). */
-export function remainingMs(elapsedMs: number): number {
-  if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return ENTRY_LOADER_MAX_MS;
-  return Math.max(0, ENTRY_LOADER_MAX_MS - elapsedMs);
-}
-
-/** The four status lines, cycling every 3 s (README, "Default status messages"). */
-export const ENTRY_LOADER_MESSAGES = [
-  "Retrieving legislative records",
-  "Organizing information",
-  "Finding relevant legislation",
-  "Preparing your experience",
-] as const;

@@ -6,7 +6,7 @@ import { axeViolations } from "./helpers";
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } });
 
 const LOADER = "[data-entry-loader]";
-const MAX_MS = 8000;
+const TAKE_MS = 5000;
 
 /** Holds requests matching `pattern` until the returned function is called. */
 async function hold(page: Page, pattern: string) {
@@ -25,24 +25,64 @@ const holdFonts = (page: Page) => hold(page, "**/*.woff2");
 
 const entered = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "ct_entered");
 
-test("first arrival: the loader covers the window from the first paint and goes once the page is ready", async ({ page }) => {
+test("first arrival: the loader covers the window from the first paint and plays one 5 s take", async ({ page }) => {
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const loader = page.locator(LOADER);
   await expect(loader).toBeVisible();
   await expect(loader).toHaveAttribute("data-entry-loader", "showing");
   expect(await loader.boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+  // No text at all: no status lines, no caption.
+  expect((await loader.textContent())?.trim()).toBe("");
   // The page is rendered underneath, complete, the whole time.
   await expect(page.locator("main h1")).toBeAttached();
   await expect(page.locator("main h1")).toContainText(/\S/);
 
+  // Ready long before 5 s, the take still plays to its end.
   release();
-  await expect(loader).toHaveCount(0, { timeout: 5_000 });
+  await page.waitForFunction(() => document.readyState === "complete" && document.cookie.includes("ct_entered=1"));
+  await page.waitForFunction(() => {
+    const take = document.querySelector<HTMLElement>("[data-entry-loader]")?.getAnimations().find((a) => (a as CSSAnimation).animationName === "tca-entry-out");
+    return take && Number(take.currentTime) > 3000;
+  });
+  await expect(loader).toHaveAttribute("data-entry-loader", "showing");
+  await expect(loader).toBeVisible();
+  // Then it goes, 5 s and a 200 ms fade after it started.
+  await expect(loader).toHaveCount(0, { timeout: 4_000 });
   await expect(page.locator("main h1")).toBeVisible();
   // Remembered for the browser session only: a session cookie, with no expiry.
   const cookie = await entered(page);
   expect(cookie?.value).toBe("1");
   expect(cookie?.expires).toBe(-1);
+});
+
+test("it lasts the whole 5 s take from the first paint, even when the page is ready sooner", async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      const cover = document.querySelector<HTMLElement>("[data-entry-loader]");
+      if (!cover) return;
+      const take = cover.getAnimations().find((a) => (a as CSSAnimation).animationName === "tca-entry-out");
+      if (!take) return;
+      (window as unknown as { take: Animation }).take = take;
+      observer.disconnect();
+      new MutationObserver((__, gone) => {
+        if (document.querySelector("[data-entry-loader]")) return;
+        (window as unknown as { ended: number }).ended = performance.now();
+        gone.disconnect();
+      }).observe(document.body, { childList: true });
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/");
+  await expect(page.locator(LOADER)).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
+  // From the moment the take started playing (its animation's start time, on the page's clock) to its removal.
+  const lasted = await page.evaluate(() => {
+    const w = window as unknown as { take: Animation; ended: number };
+    return w.ended - Number(w.take.startTime);
+  });
+  // Never shorter than the take and its fade, even though the page was ready long before; the upper bound allows for
+  // a busy machine running four test workers (alone it ends within a frame or two of 5.2 s).
+  expect(lasted).toBeGreaterThanOrEqual(TAKE_MS + 200);
+  expect(lasted).toBeLessThan(TAKE_MS + 200 + 1_500);
 });
 
 test("first arrival on any page, not only the front page", async ({ page }) => {
@@ -56,7 +96,7 @@ test("first arrival on any page, not only the front page", async ({ page }) => {
 
 test("never again in the same session: not on internal navigation, reload or a new page load", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(LOADER)).toHaveCount(0, { timeout: 5_000 });
+  await expect(page.locator(LOADER)).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
 
   // Client-side navigation through the folder tabs: the same document, and the loader is never added.
   await page.evaluate(() => {
@@ -91,11 +131,10 @@ test("hidden from assistive technology, never takes focus, and any key ends it",
   await expect(loader).toHaveAttribute("inert", "");
   expect(await loader.locator("a, button, input, select, textarea, [tabindex]").count()).toBe(0);
   // Screen readers hear the page, not a loading message.
-  await expect(page.getByRole("status").filter({ hasText: /legislative records/ })).toHaveCount(0);
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   expect(await axeViolations(page)).toEqual([]);
 
-  // Hydrated but not yet ready: the first Tab ends the loader and lands on "Skip to content".
+  // Mid-take: the first Tab ends the loader and lands on "Skip to content".
   await page.waitForFunction(() => document.cookie.includes("ct_entered=1"));
   await expect(loader).toHaveAttribute("data-entry-loader", "showing");
   await page.keyboard.press("Tab");
@@ -115,33 +154,32 @@ test("a click ends it at once, without acting on the page underneath", async ({ 
   release();
 });
 
-test("never longer than one mechanism cycle, even before the page is ready", async ({ page }) => {
-  // Hydrated, but the page never becomes ready: the script's limit removes it.
+test("the take ends at 5 s even before the page is ready", async ({ page }) => {
+  // Hydrated, but the page never becomes ready: the take ends on time anyway.
   const release = await holdFonts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator(LOADER)).toBeVisible();
-  await expect(page.locator(LOADER)).toHaveCount(0, { timeout: MAX_MS + 2_000 });
-  const elapsed = await page.evaluate(() => performance.now());
-  expect(elapsed).toBeLessThan(MAX_MS + 1_500);
+  await expect(page.locator(LOADER)).toHaveCount(0, { timeout: TAKE_MS + 2_000 });
+  expect(await page.evaluate(() => performance.now())).toBeLessThan(TAKE_MS + 1_500);
   release();
 });
 
-test("never longer than one mechanism cycle, even if its script never runs", async ({ page }) => {
-  // No script at all: the limit kept in CSS hides it.
+test("the take ends at 5 s even if its script never runs", async ({ page }) => {
+  // No script at all: the cover's own animation fades and hides it.
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const loader = page.locator(LOADER);
   await expect(loader).toBeVisible();
   const started = Date.now();
-  await expect(loader).toBeHidden({ timeout: MAX_MS + 2_000 });
-  expect(Date.now() - started).toBeLessThan(MAX_MS + 1_000);
+  await expect(loader).toBeHidden({ timeout: TAKE_MS + 2_000 });
+  expect(Date.now() - started).toBeLessThan(TAKE_MS + 1_000);
   expect(await loader.evaluate((el) => getComputedStyle(el).visibility)).toBe("hidden");
   // Hidden, it no longer stands between the reader and the page.
   expect(await page.evaluate(() => document.elementFromPoint(720, 450)?.closest("[data-entry-loader]") ?? null)).toBeNull();
   release();
 });
 
-test("reduced motion: the cabinet stands still and the loader goes without a fade", async ({ page }) => {
+test("reduced motion: the cabinet stands still, and the loader goes without a fade once the page has loaded", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -159,10 +197,12 @@ test("reduced motion: the cabinet stands still and the loader goes without a fad
   expect(motion.sweep).toEqual(["none"]);
   expect(motion.fade).toBe("0s");
   release();
-  await expect(loader).toHaveCount(0, { timeout: 5_000 });
+  // No take to wait for: gone as soon as the page has loaded, well before 5 s.
+  await expect(loader).toHaveCount(0, { timeout: 2_000 });
+  expect(await page.evaluate(() => performance.now())).toBeLessThan(TAKE_MS);
 });
 
-test("full motion: the cabinet moves and the loader fades out in 200 ms", async ({ page }) => {
+test("full motion: the camera and cabinet run once on a 5 s clock, and the loader fades out in 200 ms", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -171,11 +211,21 @@ test("full motion: the cabinet moves and the loader fades out in 200 ms", async 
     el.setAttribute("data-entry-loader", "leaving");
     const fade = getComputedStyle(el).transitionDuration;
     el.setAttribute("data-entry-loader", "showing");
-    return { camera: getComputedStyle(el.querySelector(".tca-cam")!).animationName, fade };
+    const anim = (sel: string) => {
+      const cs = getComputedStyle(el.querySelector(sel)!);
+      return `${cs.animationName} ${cs.animationDuration} ${cs.animationIterationCount}`;
+    };
+    return { camera: anim(".tca-cam"), drawer: anim(".tca-d2"), folder: anim(".tca-fa"), sweep: anim(".tca-sweep"), fade };
   });
-  expect(motion).toEqual({ camera: "tca-camera", fade: "0.2s" });
+  expect(motion).toEqual({
+    camera: "tca-camera 5s 1",
+    drawer: "tca-d2 5s 1",
+    folder: "tca-fa 5s 1",
+    sweep: "tca-sweep 2.5s 2",
+    fade: "0.2s",
+  });
   release();
-  await expect(loader).toHaveCount(0, { timeout: 5_000 });
+  await expect(loader).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
 });
 
 test("no layout shift, and the largest paint is the page's own", async ({ page }) => {
@@ -210,7 +260,7 @@ test("no layout shift, and the largest paint is the page's own", async ({ page }
   expect(box.position).toBe("sticky");
   expect(box.height + box.margin).toBe(0);
   release();
-  await expect(loader).toHaveCount(0, { timeout: 5_000 });
+  await expect(loader).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
   const after = await page.evaluate(() => ({
     main: document.querySelector("main")!.getBoundingClientRect().top,
     width: document.documentElement.scrollWidth,
@@ -228,35 +278,36 @@ test("no layout shift, and the largest paint is the page's own", async ({ page }
   expect(result.shifts).toBe(0);
 });
 
-for (const width of [320, 390, 768, 1920, 2560, 3440]) {
-  test(`fits the window at ${width}px with no overflow`, async ({ page }) => {
+for (const width of [320, 390, 768, 1440, 1920, 2560, 3440]) {
+  test(`fits the window at ${width}px, 30% larger than the package (10% below 400px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 768 ? 700 : 1000 });
     const release = await holdScripts(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const loader = page.locator(LOADER);
     await expect(loader).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-    // The cabinet and the status line are centred in the window and whole.
+    // The track is 238px in the package; the cube, the track and the readout are centred in the window and whole.
     const parts = await page.evaluate(() =>
-      [".tca-cube", ".tca-msgs", ".tca-track", ".tca-cap"].map((sel) => {
+      [".tca-track", ".tca-dots"].map((sel) => {
         const r = document.querySelector(sel)!.getBoundingClientRect();
-        return { sel, left: r.left, right: r.right, center: (r.left + r.right) / 2 };
+        return { sel, left: r.left, right: r.right, width: r.width, center: (r.left + r.right) / 2 };
       }),
     );
-    for (const p of parts.slice(1)) {
+    const scale = width < 400 ? 1.1 : 1.3;
+    expect(parts[0].width).toBeCloseTo(238 * scale, 0);
+    for (const p of parts) {
       expect(p.left, p.sel).toBeGreaterThanOrEqual(0);
       expect(p.right, p.sel).toBeLessThanOrEqual(width);
       expect(Math.abs(p.center - width / 2), p.sel).toBeLessThan(2);
     }
-    // Three sizes and two weights: the status lines are body text.
-    const type = await page.evaluate(() =>
-      [...document.querySelectorAll(".tca-msg, .tca-cap span")].map((el) => {
-        const cs = getComputedStyle(el);
-        return `${cs.fontSize} ${cs.fontWeight} ${cs.fontFamily.split(",")[0]}`;
-      }),
-    );
-    for (const t of type) expect(t).toMatch(/^16px 400 .*sans/i);
+    // At rest, before the camera moves, the glass cube is inside the window.
+    const cube = await page.evaluate(() => {
+      const faces = [...document.querySelectorAll(".tca-cube i")].map((f) => f.getBoundingClientRect());
+      return { left: Math.min(...faces.map((r) => r.left)), right: Math.max(...faces.map((r) => r.right)) };
+    });
+    expect(cube.left).toBeGreaterThanOrEqual(0);
+    expect(cube.right).toBeLessThanOrEqual(width);
     release();
-    await expect(loader).toHaveCount(0, { timeout: 5_000 });
+    await expect(loader).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
   });
 }

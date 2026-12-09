@@ -1,48 +1,24 @@
 /* ==========================================================================
-   Entry loader (components/entry/entry-loader.tsx): the archival filing cabinet
-   Archival Machine v1.0.0 from the TexCivic loading study (Concept 01), adapted to the site:
-   - Length: one 5 s take (the owner's choice, Dec 8, 2026), then a 200 ms fade. The mechanism and the camera share
-     one 5 s clock and run once: the camera goes from isometric to the top view and back, the cabinet files both
-     folders, and everything ends at rest. The sweep crosses the track twice.
-   - Size: 30% larger than the package (the owner's choice), through zoom so it stays sharp and takes its real room.
-     Below 400px it is 10% larger, the most that keeps the cube inside a 320px screen.
-   - No text (the owner's choice): no status lines and no "Active drawer" caption; the track and the drawer readout
-     stay. The drawer labels are empty card holders.
+   The filing cabinet (filing-cabinet.tsx), above the front page's headline
+   Archival Machine v1.0.0 from the TexCivic loading study (Concept 01), adapted to the site. Until Dec 9, 2026 it was
+   a full-screen entry loader; it is now part of the introduction (the owner's choice), with the same look and take:
+   - The take: 5 s, once (lib/filing-cabinet.ts CABINET_TAKE_MS). The mechanism and the camera share one clock: the
+     camera goes from isometric to the top view and back, the cabinet files both folders, and every part keeps its
+     last frame (fill both), so it stops at rest.
+   - Size: the introduction sets --tca-scale (globals.css, .front-intro__cabinet), applied through zoom so it stays
+     sharp and takes its real room in the layout. 1 is the package's size.
+   - The cabinet alone (the owner's choice, Dec 9, 2026): no status lines, no caption, and the package's track and
+     drawer readout are removed. The drawer labels are empty card holders.
    - Colour: cobalt is for interface only, so the cabinet is graphite steel and the folders are the light blue of
-     the folder tabs. Cobalt marks only what is active: the rail marker, the drawer readout and the sweep. The glass
+     the folder tabs. Cobalt marks only what is active: the rail marker. The glass
      edges are ink, and the blurred floor shadow is left out (no shadows).
-   - Place: a full-window cover over the server-rendered page, from the first paint. body is a size container, and
-     so the containing block for fixed elements; the cover is sticky at the top of body instead, with a negative
-     margin as tall as itself, so it takes no room in the page and nothing moves when it goes.
    Pure CSS 3D with an orthographic camera (no perspective). Every selector starts with .tca.
    ========================================================================== */
-
-.tca-entry {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  flex-shrink: 0;
-  height: 100vh;
-  height: 100dvh;
-  margin-bottom: -100vh;
-  margin-bottom: -100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: var(--paper);
-  /* The end of the take: a 200 ms fade at 5 s (lib/entry-loader.ts ENTRY_LOADER_MS and ENTRY_LOADER_FADE_MS). The
-     component waits for this animation to finish, and it hides the cover even if the script never runs. */
-  animation: tca-entry-out 200ms linear 5s forwards;
-}
-@keyframes tca-entry-out { to { opacity: 0; visibility: hidden; } }
-.tca-entry[data-entry-loader="leaving"] { opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
 
 .tca {
   /* Materials. Faces are shaded per material, with no lights: front = base, top = lighter, side = darker. */
   --tca-ease: cubic-bezier(.65, 0, .35, 1);   /* symmetric ease-in-out: mechanical, no overshoot */
   --tca-cycle: 5s;                            /* the take: mechanism and camera, once each */
-  --tca-scale: 1.3;
   --tca-iso: rotateX(-24deg) rotateY(-36deg) scale3d(1, 1, 1);
   --tca-top: rotateX(-90deg) rotateY(0deg) scale3d(1.42, 1.42, 1.42);
 
@@ -52,9 +28,8 @@
   align-items: center;
   flex-shrink: 0;
   width: 360px;
-  zoom: var(--tca-scale);
+  zoom: var(--tca-scale, 1);
 }
-@media (max-width: 24.99rem) { .tca { --tca-scale: 1.1; } }
 
 /* ---- Stage + camera ---------------------------------------------------- */
 .tca-stage { position: relative; flex-shrink: 0; width: 360px; height: 312px; }
@@ -140,39 +115,8 @@
 @keyframes tca-fb { 0%, 50% { transform: translate3d(0, 33.5px, 10px); } 58%, 60% { transform: translate3d(0, 33.5px, 54px); } 70%, 78% { transform: translate3d(0, -70px, 54px); } 88%, 90% { transform: translate3d(0, -40.5px, 54px); } 98%, 100% { transform: translate3d(0, -40.5px, 10px); } }
 @keyframes tca-marker { 0%, 20% { transform: translate3d(54px, -6.5px, 22px); } 26%, 50% { transform: translate3d(54px, 67.5px, 22px); } 54%, 70% { transform: translate3d(54px, 30.5px, 22px); } 74%, 94% { transform: translate3d(54px, -43.5px, 22px); } 100% { transform: translate3d(54px, -6.5px, 22px); } }
 
-/* ---- Indicator: track and active-drawer readout ---------------------------------------------------------------- */
-.tca-ind  { margin-top: 10px; }
-.tca-ind b { display: block; }
-
-/* Segmented track: 17 × 12 px segments on a 14 px pitch; a 3-segment window ticks across */
-.tca-track { position: relative; width: 238px; height: 6px; overflow: hidden;
-             background: repeating-linear-gradient(90deg, var(--light-blue) 0 12px, transparent 12px 14px); }
-.tca-sweep { position: absolute; left: 0; top: 0; width: 42px; height: 6px;
-             background: repeating-linear-gradient(90deg, var(--cobalt) 0 12px, transparent 12px 14px);
-             animation: tca-sweep calc(var(--tca-cycle) / 2) steps(20) 2; }
-@keyframes tca-sweep { 0% { transform: translateX(-42px); } 100% { transform: translateX(238px); } }
-
-/* Active-drawer readout, A–D, in step with the side-rail marker, centred under the track */
-.tca-dots { display: flex; justify-content: center; gap: 4px; margin-top: 12px; }
-.tca-dots b { width: 8px; height: 8px; border: 1px solid var(--cobalt); animation: var(--tca-cycle) linear 1 both; }
-.tca-dots b:nth-child(1) { animation-name: tca-k1; }
-.tca-dots b:nth-child(2) { animation-name: tca-k2; }
-.tca-dots b:nth-child(3) { animation-name: tca-k3; }
-.tca-dots b:nth-child(4) { animation-name: tca-k4; }
-@keyframes tca-k1 { 0%, 72% { background: transparent; } 74%, 96% { background: #254fa0; } 98%, 100% { background: transparent; } }
-@keyframes tca-k2 { 0%, 22% { background: #254fa0; } 24%, 96% { background: transparent; } 98%, 100% { background: #254fa0; } }
-@keyframes tca-k3 { 0%, 50% { background: transparent; } 52%, 72% { background: #254fa0; } 74%, 100% { background: transparent; } }
-@keyframes tca-k4 { 0%, 22% { background: transparent; } 24%, 50% { background: #254fa0; } 52%, 100% { background: transparent; } }
-
 /* ---- Reduced motion ------------------------------------------------------
-   Camera and mechanism hold their rest pose (isometric, every drawer shut, the marker at B); the track breathes
-   instead of sweeping. The component ends it, without a fade, as soon as the page has loaded; the cover's own
-   animation is only the fallback, an instant hide at 5 s.                                                      */
-@keyframes tca-breathe { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+   Nothing moves: the cabinet is drawn at rest, as the take ends (isometric, every drawer shut, the marker at B). */
 @media (prefers-reduced-motion: reduce) {
-  .tca .tca-cam, .tca .tca-cam div, .tca .tca-sweep, .tca .tca-dots b { animation: none; }
-  .tca .tca-dots b:nth-child(2) { background: #254fa0; }
-  .tca .tca-track { animation: tca-breathe 2.4s ease-in-out infinite; }
-  .tca-entry { animation-duration: 0s; }
-  .tca-entry[data-entry-loader="leaving"] { transition: none; }
+  .tca .tca-cam, .tca .tca-cam div { animation: none; }
 }

@@ -127,18 +127,23 @@ test("reduced motion: the still headline, no cursor, nothing typed", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(STILL);
 });
 
-test("the reader can pause the headline: the sentence is held in full, nothing moves, and it plays again", async ({ page }) => {
+test("the reader can pause the animation: the sentence is held in full, nothing moves, and it plays again", async ({ page }) => {
   await open(page, 1440);
-  const pause = page.getByRole("button", { name: "Pause the headline" });
+  const pause = page.getByRole("button", { name: "Pause the animation" });
   await expect(pause).toBeVisible();
-  // Before the headline in reading and tab order.
-  const [p, h] = await Promise.all([pause.boundingBox(), page.locator("#front").boundingBox()]);
+  // A small icon button at the end of the date line: at least 24px, no visible words, before the headline in reading
+  // and tab order.
+  const [p, h, d] = await Promise.all([pause.boundingBox(), page.locator("#front").boundingBox(), page.locator(".front-intro__date").boundingBox()]);
+  expect(p!.width).toBeGreaterThanOrEqual(24);
+  expect(p!.height).toBeGreaterThanOrEqual(24);
   expect(p!.y + p!.height).toBeLessThanOrEqual(h!.y);
+  expect(p!.y).toBeGreaterThanOrEqual(d!.y - 1);
+  expect((await pause.textContent())?.trim()).toBe("");
   await page.clock.runFor(3_000); // past the first hold, into deleting
   const before = (await page.locator("#front").boundingBox())!;
   await pause.click();
-  const play = page.getByRole("button", { name: "Play the headline" });
-  await expect(play).toHaveAttribute("aria-pressed", "true");
+  const play = page.getByRole("button", { name: "Play the animation" });
+  await expect(play).toBeFocused();
   const held = await live(page);
   expect(norm(held.typed)).toBe(norm(held.full));
   await expect(page.locator(".typewriter__cursor")).toBeHidden();
@@ -146,27 +151,42 @@ test("the reader can pause the headline: the sentence is held in full, nothing m
   expect(await live(page)).toEqual(held);
   expect((await page.locator("#front").boundingBox())!).toEqual(before);
   await play.click();
-  await expect(page.getByRole("button", { name: "Pause the headline" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Pause the animation" })).toBeVisible();
   await page.clock.runFor(4_000);
   expect((await live(page)).typed).not.toBe(held.typed);
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(STILL);
 });
 
+test("on touch screens the pause button's target is 44px", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/");
+  const target = await page.getByRole("button", { name: "Pause the animation" }).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const before = getComputedStyle(el, "::before");
+    const inset = -parseFloat(before.top);
+    return { width: r.width + 2 * inset, height: r.height + 2 * inset };
+  });
+  expect(target.width).toBeGreaterThanOrEqual(44);
+  expect(target.height).toBeGreaterThanOrEqual(44);
+  await context.close();
+});
+
 test("with reduced motion there is nothing to pause, so no control", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, 390);
-  await expect(page.getByRole("button", { name: /the headline/ })).toBeHidden();
+  await expect(page.getByRole("button", { name: /the animation/ })).toBeHidden();
 });
 
-// The introduction is one left-aligned column: the date, the headline, then its caption directly under it, at every
-// width; the front page's sections are opened by space, not rules.
+// The introduction is one left-aligned column: the date, the cabinet, the headline, then its caption directly under
+// it, at every width; the front page's sections are opened by space, not rules.
 for (const width of [390, 768, 1280, 1920, 3440]) {
   test(`the introduction reads date, headline, caption on one left edge at ${width}px`, async ({ page }) => {
     await open(page, width);
     const date = (await page.locator(".front-intro__date").boundingBox())!;
     const title = (await page.locator("#front").boundingBox())!;
     const caption = page.locator(".front-intro__caption");
-    await expect(caption).toContainText("Plain-language summaries of Texas bills, checked against each bill’s text.");
+    await expect(caption).toHaveText(/^Plain-language summaries of Texas bills, checked against each bill’s text\. Nothing you choose leaves this\sbrowser\.$/);
     const cap = (await caption.boundingBox())!;
     expect(Math.abs(date.x - title.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(cap.x - title.x)).toBeLessThanOrEqual(1);

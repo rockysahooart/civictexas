@@ -44,12 +44,12 @@ export default async function Home() {
 
   return (
     <div className="doc-flow doc-flow--edition">
-      {/* Date, headline and caption, one left-aligned composition: scale and proximity make the order, not rules. */}
+      {/* Date, filing cabinet, headline, caption and action: one left-aligned composition that fills the first screen. */}
       <FrontIntro
         dateline={texasDateline()}
         phrases={HEADLINES}
         still={1}
-        caption="Plain-language summaries of Texas bills, checked against each bill’s text."
+        caption="Plain-language summaries of Texas bills, checked against each bill’s text. Nothing you choose leaves this browser."
       />
 
       {!data ? (

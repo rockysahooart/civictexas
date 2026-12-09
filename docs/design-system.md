@@ -235,7 +235,7 @@ Copy for all of them follows [editorial-guidelines.md](editorial-guidelines.md).
 - `wide-layout.spec.ts` and `section-index.spec.ts`: the wide editorial frame from 1280 to 3440px, and the sticky bill section index (see below).
 - `wrapping.spec.ts`: no single-word last lines on any page template at 390, 768, 1440 and 1920px (see the permanent rule below).
 - `help-mode.spec.ts`, `directory.spec.ts`, `dossier.spec.ts`, `system-states.spec.ts`: behavior. See [system-states.md](system-states.md).
-- `entry-loader.spec.ts`: the first-arrival loader (see "Entry loader" below). `playwright.config.ts` gives every other test the `ct_entered` cookie, so the loader never covers a page under test; this spec starts with no cookies.
+- `entry-loader.spec.ts`: the entry loader (see "Entry loader" below). `playwright.config.ts` gives every other test the `ct_skip_intro` opt-out cookie, so the loader never covers a page under test; this spec starts with no cookies.
 
 ```bash
 cd web && npm run build && npx next start -p 3400
@@ -444,9 +444,9 @@ The fourth core tab (`/calendar`, `app/calendar/page.tsx`, `components/calendar/
 
 ## Entry loader (December 2026)
 
-The archival filing cabinet (Archival Machine v1.0.0, Concept 01 of the loading study) plays once, on a visitor's first arrival, on whichever page they open first (`components/entry/entry-loader.tsx`, `entry-loader.css`, rules in `lib/entry-loader.ts`).
+The archival filing cabinet (Archival Machine v1.0.0, Concept 01 of the loading study) plays on every full page load, on whichever page is loaded (`components/entry/entry-loader.tsx`, `entry-loader.css`, rules in `lib/entry-loader.ts`).
 
-- **First arrival** is per browser session. A session cookie, `ct_entered` (no expiry, so it is deleted when the browser closes), is set as soon as the loader hydrates. The root layout reads it, as it reads Help Mode's cookie, and leaves the loader out of the HTML once it is set. Client-side navigation never re-renders the layout, so reloads, internal links and links opened in new tabs during the same session never show it. sessionStorage would have meant rendering the loader on every page and hiding it with a script before paint, and each new tab would have counted as a first arrival.
+- **Every full page load** (the owner's choice, Dec 8, 2026): a first visit, a reload, or a link opened in a new tab. The root layout renders it into the server's HTML, so it covers the page from the first paint. Client-side navigation (the folder tabs, links inside the site) never re-renders the layout, so moving around the site never replays it. It sets no cookie and stores nothing. The only way to skip it is the `ct_skip_intro` cookie, which the site never writes; the end-to-end suite sets it.
 - **One 5 s take, no text, 30% larger** (the owner's choices, Dec 8, 2026).
   - The mechanism and the camera share one 5 s clock and run once each. The camera goes isometric, to the top view and back. The cabinet files both folders and ends at rest.
   - The cover's own fade-out animation (200 ms, starting at 5 s) times the end. The component waits for that animation to finish, so it hides the loader even if the script never runs.

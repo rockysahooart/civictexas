@@ -18,11 +18,11 @@ export default defineConfig({
     baseURL,
     channel: "chrome",
     trace: "off",
-    // Every test starts as a visitor who has already arrived, so the first-arrival loader (lib/entry-loader.ts)
-    // never covers the page under test. e2e/entry-loader.spec.ts starts with no cookies to test the loader itself.
+    // Every test opts out of the entry loader (lib/entry-loader.ts), so it never covers the page under test.
+    // e2e/entry-loader.spec.ts starts with no cookies to test the loader itself.
     storageState: {
       cookies: [
-        { name: "ct_entered", value: "1", domain: new URL(baseURL).hostname, path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+        { name: "ct_skip_intro", value: "1", domain: new URL(baseURL).hostname, path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
       ],
       origins: [],
     },

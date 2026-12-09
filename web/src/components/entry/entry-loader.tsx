@@ -1,8 +1,8 @@
 "use client";
 // The entry loader: the archival filing cabinet (Archival Machine v1.0.0, from the TexCivic loading study), shown
-// on a visitor's first arrival and never again in the same browser session (lib/entry-loader.ts says why a session
-// cookie). The root layout renders it only when that cookie is absent, so it is in the server's HTML and covers the
-// page from the first paint; the page itself is rendered underneath, complete, the whole time.
+// on every full page load: a first visit, a reload, a link opened in a new tab (lib/entry-loader.ts). The root layout
+// renders it, so it is in the server's HTML and covers the page from the first paint; the page itself is rendered
+// underneath, complete, the whole time. Client-side navigation never re-renders the layout, so it never replays there.
 //  - It plays one 5 s take and fades (the owner's length, Dec 8, 2026), with no text. The CSS times it: the cover's
 //    own fade-out animation starts at 5 s, so this component waits for that animation to finish, and the loader ends
 //    exactly when the take does (later only if the tab was in the background and the animation waited). If the
@@ -14,7 +14,7 @@
 //    soon as the page has loaded.
 // The animation is CSS only; this component just decides when to stop showing it.
 import { useEffect, useRef, useState } from "react";
-import { ENTRY_LOADER_DISMISS_EVENTS, ENTRY_LOADER_FADE_MS, ENTRY_LOADER_MS, serializeEntryCookie } from "@/lib/entry-loader";
+import { ENTRY_LOADER_DISMISS_EVENTS, ENTRY_LOADER_FADE_MS, ENTRY_LOADER_MS } from "@/lib/entry-loader";
 import "./entry-loader.css";
 
 type Phase = "showing" | "leaving" | "gone";
@@ -63,9 +63,6 @@ export function EntryLoader() {
   const cover = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Remembered from the moment it is seen, so a reload or a link opened in another tab doesn't play it again.
-    document.cookie = serializeEntryCookie(window.location.protocol === "https:");
-
     let ended = false;
     let fade: number | undefined;
     let fallback: number | undefined;
@@ -95,6 +92,8 @@ export function EntryLoader() {
     }
 
     for (const type of ENTRY_LOADER_DISMISS_EVENTS) window.addEventListener(type, skip, { capture: true, passive: true });
+    // From here a key, click, tap or scroll ends it (the end-to-end tests wait for this).
+    cover.current?.setAttribute("data-entry-armed", "");
     if (reduce) {
       pageReady().then(skip, skip);
     } else {

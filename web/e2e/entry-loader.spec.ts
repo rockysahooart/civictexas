@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { axeViolations } from "./helpers";
 
-// The first-arrival loader (components/entry/entry-loader.tsx, lib/entry-loader.ts). playwright.config.ts gives every
-// other test the "already arrived" cookie; these start as a new visitor, with no cookies at all.
+// The entry loader (components/entry/entry-loader.tsx, lib/entry-loader.ts), on every full page load.
+// playwright.config.ts gives every other test the opt-out cookie; these start with no cookies at all.
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } });
 
 const LOADER = "[data-entry-loader]";
@@ -23,9 +23,10 @@ const holdScripts = (page: Page) => hold(page, "**/_next/static/**/*.js");
 // Holding the fonts lets the page hydrate but keeps it from being ready (fonts.ready and the load event wait).
 const holdFonts = (page: Page) => hold(page, "**/*.woff2");
 
-const entered = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "ct_entered");
+// Hydrated, with the listeners that end it on a key, click, tap or scroll in place.
+const armed = (page: Page) => page.waitForSelector("[data-entry-loader][data-entry-armed]", { state: "attached" });
 
-test("first arrival: the loader covers the window from the first paint and plays one 5 s take", async ({ page }) => {
+test("every load: the loader covers the window from the first paint and plays one 5 s take", async ({ page }) => {
   const release = await holdScripts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const loader = page.locator(LOADER);
@@ -40,7 +41,7 @@ test("first arrival: the loader covers the window from the first paint and plays
 
   // Ready long before 5 s, the take still plays to its end.
   release();
-  await page.waitForFunction(() => document.readyState === "complete" && document.cookie.includes("ct_entered=1"));
+  await page.waitForFunction(() => document.readyState === "complete");
   await page.waitForFunction(() => {
     const take = document.querySelector<HTMLElement>("[data-entry-loader]")?.getAnimations().find((a) => (a as CSSAnimation).animationName === "tca-entry-out");
     return take && Number(take.currentTime) > 3000;
@@ -50,10 +51,8 @@ test("first arrival: the loader covers the window from the first paint and plays
   // Then it goes, 5 s and a 200 ms fade after it started.
   await expect(loader).toHaveCount(0, { timeout: 4_000 });
   await expect(page.locator("main h1")).toBeVisible();
-  // Remembered for the browser session only: a session cookie, with no expiry.
-  const cookie = await entered(page);
-  expect(cookie?.value).toBe("1");
-  expect(cookie?.expires).toBe(-1);
+  // It leaves nothing behind: no cookie, so the next load plays it again.
+  expect(await page.context().cookies()).toEqual([]);
 });
 
 test("it lasts the whole 5 s take from the first paint, even when the page is ready sooner", async ({ page }) => {
@@ -85,16 +84,16 @@ test("it lasts the whole 5 s take from the first paint, even when the page is re
   expect(lasted).toBeLessThan(TAKE_MS + 200 + 1_500);
 });
 
-test("first arrival on any page, not only the front page", async ({ page }) => {
+test("on any page, not only the front page, unless opted out", async ({ page }) => {
   for (const path of ["/bills", "/bills/89R/HB2", "/calendar", "/about"]) {
     const html = await (await page.request.get(path, { headers: { cookie: "" } })).text();
     expect(html, path).toContain('data-entry-loader="showing"');
-    const again = await (await page.request.get(path, { headers: { cookie: "ct_entered=1" } })).text();
+    const again = await (await page.request.get(path, { headers: { cookie: "ct_skip_intro=1" } })).text();
     expect(again, path).not.toContain("data-entry-loader");
   }
 });
 
-test("never again in the same session: not on internal navigation, reload or a new page load", async ({ page }) => {
+test("replays on a reload and a new page load, never on internal navigation", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(LOADER)).toHaveCount(0, { timeout: TAKE_MS + 3_000 });
 
@@ -113,13 +112,13 @@ test("never again in the same session: not on internal navigation, reload or a n
   expect(await page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument)).toBe(true);
   expect(await page.evaluate(() => "loaderSeen" in document.documentElement.dataset)).toBe(false);
 
-  // A reload, and a fresh page load of another address: the server leaves it out of the HTML.
-  const reloaded = await page.reload();
-  expect(await reloaded!.text()).not.toContain("data-entry-loader");
-  await expect(page.locator(LOADER)).toHaveCount(0);
-  const other = await page.goto("/bills/89R/HB2");
-  expect(await other!.text()).not.toContain("data-entry-loader");
-  await expect(page.locator(LOADER)).toHaveCount(0);
+  // A reload, and a fresh page load of another address: it plays again each time.
+  const reloaded = await page.reload({ waitUntil: "domcontentloaded" });
+  expect(await reloaded!.text()).toContain('data-entry-loader="showing"');
+  await expect(page.locator(LOADER)).toBeVisible();
+  const other = await page.goto("/bills/89R/HB2", { waitUntil: "domcontentloaded" });
+  expect(await other!.text()).toContain('data-entry-loader="showing"');
+  await expect(page.locator(LOADER)).toBeVisible();
 });
 
 test("hidden from assistive technology, never takes focus, and any key ends it", async ({ page }) => {
@@ -135,7 +134,7 @@ test("hidden from assistive technology, never takes focus, and any key ends it",
   expect(await axeViolations(page)).toEqual([]);
 
   // Mid-take: the first Tab ends the loader and lands on "Skip to content".
-  await page.waitForFunction(() => document.cookie.includes("ct_entered=1"));
+  await armed(page);
   await expect(loader).toHaveAttribute("data-entry-loader", "showing");
   await page.keyboard.press("Tab");
   await expect(loader).toHaveCount(0, { timeout: 1_000 });
@@ -146,7 +145,7 @@ test("hidden from assistive technology, never takes focus, and any key ends it",
 test("a click ends it at once, without acting on the page underneath", async ({ page }) => {
   const release = await holdFonts(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => document.cookie.includes("ct_entered=1"));
+  await armed(page);
   await expect(page.locator(LOADER)).toBeVisible();
   await page.mouse.click(720, 450);
   await expect(page.locator(LOADER)).toHaveCount(0, { timeout: 1_000 });

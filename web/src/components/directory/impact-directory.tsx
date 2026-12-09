@@ -319,10 +319,10 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                   className="group relative flex flex-col gap-[var(--space-line)] py-[var(--space-row)] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-rule"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-[var(--space-line)]">
-                    <h3 className="flex items-baseline gap-x-2">
+                    <h3 className="flex items-baseline gap-x-2 font-normal">
                       <Link
                         href={`/bills/${bill.session_id}/${billSlug(bill.bill_type, bill.bill_number)}`}
-                        className="type-bill-number underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink"
+                        className="type-bill-number font-normal underline decoration-rule decoration-1 underline-offset-4 hover:decoration-ink"
                       >
                         {bill.identifier}
                         <span className="sr-only">, {bill.session_id} session</span>

@@ -562,12 +562,13 @@
     letter-spacing: var(--tracking-heading);
   }
   .type-bill-number { font-variant-numeric: tabular-nums; }
-  /* Sub-heading inside a section, and a record's short answer ("Is this law yet?"): reading size, semibold. */
+  /* Sub-heading inside a section, and a record row's heading ("History", "Sources"): reading size, regular. A
+     secondary heading under a medium section heading; a heading nested under one of these is medium again. */
   .type-subsection,
   .type-record {
     font-family: var(--font-sans);
     font-size: var(--font-size-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-body);
     letter-spacing: 0;
   }
@@ -1255,9 +1256,12 @@ body { container: page / inline-size; }
   text-align: left;
   cursor: pointer;
 }
+/* A category is a secondary heading under "What applies to you?": regular, open or closed, so the bills' medium heading
+   below it reads as the next level down. */
+.discover__cat-head { font-weight: var(--font-weight-regular); }
 .discover__cat-title { font-size: var(--font-size-heading); font-weight: var(--font-weight-regular); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); color: var(--ink-heading); }
 .discover__count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-/* Open or closed is said by a chevron and by aria-expanded, and the open category's title turns medium. */
+/* Open or closed is said by a chevron, by aria-expanded and by the circumstances shown under it. */
 .discover__toggle::after {
   content: "";
   width: 0.5rem;
@@ -1270,7 +1274,6 @@ body { container: page / inline-size; }
   color: var(--ink-muted);
 }
 .discover__toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translate(-0.1rem, -0.1rem); }
-.discover__toggle[aria-expanded="true"] .discover__cat-title { font-weight: var(--font-weight-medium); }
 .discover__toggle:hover .discover__cat-title { color: var(--link-hover); }
 .discover__toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 

@@ -167,7 +167,7 @@ export function CalendarView({
 
       <div className="calx__filters">
         <fieldset className="cal-key">
-          <legend className="type-subsection">Show</legend>
+          <legend className="type-subsection font-medium">Show</legend>
           <ul>
             {EVENT_TYPES.map((t) => (
               <li key={t.id}>
@@ -373,7 +373,7 @@ function NextEvent({
           {e.date === today && <span> · Today</span>}
         </p>
         <Labels event={e} forYou={personal.get(e.id)} dot />
-        <h3 className="type-section cal-next__title">{keepLastWordsTogether(e.title)}</h3>
+        <h3 className="type-section cal-next__title font-normal">{keepLastWordsTogether(e.title)}</h3>
         {when(e) && <p className="meta">{when(e)}</p>}
         {e.statusNote && e.status !== "revised" && <p className="meta">{e.statusNote}</p>}
         <p className="cal-next__actions">
@@ -389,7 +389,7 @@ function NextEvent({
       </div>
       {after.length > 0 && (
         <div className="cal-next__after">
-          <h3 className="type-label text-ink-muted">After that</h3>
+          <h3 className="type-label font-normal text-ink-muted">After that</h3>
           <ol>
             {after.map((a) => (
               <li key={a.id}>
@@ -641,7 +641,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
 
       {f && (
         <section aria-labelledby="cal-dialog-foryou" className="cal-dialog__section">
-          <h3 id="cal-dialog-foryou" className="type-label">
+          <h3 id="cal-dialog-foryou" className="type-label font-normal">
             Why it’s marked For you
           </h3>
           <ul>
@@ -657,7 +657,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
 
       {e.agenda && e.agenda.length > 0 && (
         <section aria-labelledby="cal-dialog-agenda" className="cal-dialog__section">
-          <h3 id="cal-dialog-agenda" className="type-label">
+          <h3 id="cal-dialog-agenda" className="type-label font-normal">
             Agenda, from the notice
           </h3>
           <div className="cal-dialog__agenda measure">
@@ -670,7 +670,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
 
       {total > 0 && (
         <section aria-labelledby="cal-dialog-bills" className="cal-dialog__section">
-          <h3 id="cal-dialog-bills" className="type-label">
+          <h3 id="cal-dialog-bills" className="type-label font-normal">
             {plural(total, "bill", "bills")}
           </h3>
           <ul className="cal-bills">
@@ -701,7 +701,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
 
       {e.participation && e.participation.length > 0 && (
         <section aria-labelledby="cal-dialog-take-part" className="cal-dialog__section">
-          <h3 id="cal-dialog-take-part" className="type-label">
+          <h3 id="cal-dialog-take-part" className="type-label font-normal">
             How to take part
           </h3>
           <ul className="cal-take-part measure">
@@ -720,7 +720,7 @@ function EventDetails({ event: e, today, forYou: f }: { event: CalendarEvent; to
       )}
 
       <section aria-labelledby="cal-dialog-sources" className="cal-dialog__section">
-        <h3 id="cal-dialog-sources" className="type-label">
+        <h3 id="cal-dialog-sources" className="type-label font-normal">
           Sources
         </h3>
         <ul className="meta">

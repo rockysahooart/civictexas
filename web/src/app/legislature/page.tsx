@@ -91,12 +91,18 @@ export default async function LegislaturePage({
           </>
         }
         meta={
-          <p className="measure">
-            Party and district come from Open States, not the official record.{" "}
-            <Link href={`${TRANSPARENCY.path}#sources`} className="link">
-              About sources
-            </Link>
-          </p>
+          // One line of record facts under the lead: which Legislature, when we checked, and where party comes from.
+          current && (
+            <p className="measure">
+              {current.name}. Members last checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}
+              {current.checkedAt && isStale(current.checkedAt) && <span className="font-medium text-warning-ink"> (may be out of date)</span>}.
+              {comps.length === 1 && " Members of the 90th Legislature will be added after they take office in January 2027."} Party and
+              district come from Open States, not the official record.{" "}
+              <Link href={`${TRANSPARENCY.path}#sources`} className="link">
+                About sources
+              </Link>
+            </p>
+          )
         }
       />
 
@@ -126,12 +132,6 @@ export default async function LegislaturePage({
               ))}
             </nav>
           )}
-          {/* Desktop: the record date sits with the page head it qualifies, not a section's distance below it. */}
-          <p className="text-body text-ink-muted lg:-mt-12">
-            {current.name}. Members last checked {current.checkedAt ? formatDateTime(current.checkedAt) : "never"}.
-            {comps.length === 1 && " Members of the 90th Legislature will be added after they take office in January 2027."}
-            {current.checkedAt && isStale(current.checkedAt) && <span className="ml-1 font-medium text-warning-ink">(may be out of date)</span>}
-          </p>
 
           <div className="parallel space-y-12 sm:space-y-16 3xl:space-y-0">
           {CHAMBERS.map((chamber, i) => {
@@ -265,13 +265,12 @@ export default async function LegislaturePage({
           </FolderSection>
           )}
 
-          <SystemNotice title="Not included on this page">
-            <ul className="ml-5 list-disc space-y-1">
-              <li>District maps: this site doesn&apos;t hold verified district boundaries.</li>
-              <li>Committee membership. Bill pages show committee votes as totals.</li>
-              <li>Members who joined or left during a session may be missing or listed once.</li>
-            </ul>
-          </SystemNotice>
+          {/* The page's limits, in one plain sentence rather than a boxed notice. */}
+          <p className="measure text-body text-ink-muted">
+            Not included: district maps, because this site doesn&apos;t hold verified district boundaries, and committee
+            membership (bill pages show committee votes as totals). Members who joined or left during a session may be
+            missing or listed once.
+          </p>
         </>
       )}
     </div>

@@ -6,6 +6,8 @@ import { formatDateTime, staleAfterHours } from "@/lib/format";
 import { getFreshness, getSessions, type Freshness, type Session } from "@/lib/bills";
 import { parseUpstreamCursor, recordFreshness, sessionUpdateState } from "@/lib/freshness";
 import { PageHeader } from "@/components/admin/page-header";
+import { OpenOnHash } from "@/components/admin/open-on-hash";
+import { More } from "@/components/more";
 
 export const metadata: Metadata = {
   title: TRANSPARENCY.label,
@@ -31,15 +33,35 @@ const SECTIONS = [
   { id: "disclaimer", label: "Legal disclaimer" },
 ];
 
-function Section({ id, children }: { id: string; children: React.ReactNode }) {
+/**
+ * One section: its heading and the essential first paragraph or items in view, the rest after "Read more" as a
+ * continuation (`more`). Fourteen sections are opened by space alone, so the page keeps to five quiet dividers.
+ * A link to a section (#votes) opens its rest (OpenOnHash).
+ */
+function Section({ id, children, more }: { id: string; children: React.ReactNode; more?: React.ReactNode }) {
   const label = SECTIONS.find((s) => s.id === id)!.label;
   return (
-    <section className="scroll-mt-24 space-y-3 [&>:is(p,ul,ol,dl,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby={id}>
-      <h2 id={id} className="section-head type-section scroll-mt-24">
+    <section className="scroll-mt-24 space-y-3 [&>:is(p,ul,ol,dl,details,div:not(.overflow-x-auto))]:max-w-[var(--measure)]" aria-labelledby={id}>
+      <h2 id={id} className="section-head section-head--plain type-section scroll-mt-24">
         {label}
       </h2>
       {children}
+      {more && <More label="Read more">{more}</More>}
     </section>
+  );
+}
+
+function Contents() {
+  return (
+    <ol className="mt-1 grid gap-x-6 text-body sm:grid-cols-2 lg:grid-cols-1">
+      {SECTIONS.map((s) => (
+        <li key={s.id}>
+          <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center lg:min-h-9">
+            {s.label}
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -109,57 +131,45 @@ export default async function TransparencyPage() {
   const syncStatus = await loadSyncStatus();
   return (
     <article className="space-y-12">
+      <OpenOnHash />
       <PageHeader
         title={TRANSPARENCY.label}
         lead={<p>Where our records come from, how current they are, how we present them and what they don&apos;t include.</p>}
       />
 
       <div className="grid-page gap-y-12">
-      <nav aria-labelledby="contents" className="col-span-full border-t border-ink pt-3 lg:col-span-3 lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
+      {/* Phones and tablets: the contents are one step away, so the first section starts in the first screen.
+          Desktop: the contents stay beside the sections, sticky. */}
+      <nav aria-label="On this page" className="col-span-full border-t border-rule lg:hidden">
+        <More label={`On this page (${SECTIONS.length} sections)`} less="Hide the contents">
+          <Contents />
+        </More>
+      </nav>
+      <nav aria-labelledby="contents" className="hidden border-t border-rule pt-3 lg:col-span-3 lg:block lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
         <h2 id="contents" className="text-body text-ink-muted">
           On this page
         </h2>
-        <ol className="mt-1 grid gap-x-6 text-body sm:grid-cols-2 lg:grid-cols-1">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} className="link inline-flex min-h-11 items-center lg:min-h-9">
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <Contents />
       </nav>
 
       {/* From 1920 the sections are set in newspaper columns, each exactly one reading width of the 12-column grid
           (2 columns of 4, then 3 of 3, then 4 of 2), so a section's rule and its text share both edges. */}
       <div className="col-span-full flex flex-col gap-12 lg:col-span-8 lg:col-start-5 3xl:block 3xl:columns-2 3xl:gap-x-[var(--grid-gap)] 3xl:[&>*]:mb-12 3xl:[&>*]:break-inside-avoid min-[130rem]:col-span-9 min-[130rem]:col-start-4 min-[130rem]:columns-3 min-[175rem]:col-span-8 min-[175rem]:col-start-5 min-[175rem]:columns-4">
-      <Section id="independence">
-        <p>
-          {BRAND.name} is an independent, nonpartisan project. It isn&apos;t affiliated with the State of
-          Texas, the Texas Legislature, the Texas Legislative Council, any government agency or any political party, and
-          it does not use official seals or state branding. It receives no funding from campaigns, parties or advocacy
-          groups.
-        </p>
+      <Section id="independence" more={<>
         <p>
           We do not endorse or oppose legislation, parties or legislators. Records are presented in the order and wording
           the official sources use. We don&apos;t rank bills by importance, predict outcomes or describe anyone&apos;s
           motives.
         </p>
-      </Section>
-
-      <Section id="sources">
+      </>}>
         <p>
-          Bills, their history, text, authors, sponsors, committee actions and fiscal notes come from the{" "}
-          <a href="https://capitol.texas.gov/billlookup/filedownloads.aspx" className="link">
-            Texas Legislative Council&apos;s published data files
-          </a>
-          , the same records behind{" "}
-          <a href={OFFICIAL_SITE.url} className="link">
-            {OFFICIAL_SITE.name}
-          </a>
-          . These official files are our source of truth. We use them rather than copying the Legislature&apos;s web
-          pages, as the Council asks automated users to do.
-        </p>
+          {BRAND.name} is an independent, nonpartisan project. It isn&apos;t affiliated with the State of
+          Texas, the Texas Legislature, the Texas Legislative Council, any government agency or any political party, and
+          it does not use official seals or state branding. It receives no funding from campaigns, parties or advocacy
+          groups.
+        </p></Section>
+
+      <Section id="sources" more={<>
         <p>
           House floor vote totals and each member&apos;s House vote come from the official{" "}
           <a href="https://journals.house.texas.gov/" className="link">
@@ -180,14 +190,22 @@ export default async function TransparencyPage() {
           The Council states that it makes no representation as to the completeness, timeliness or accuracy of its data
           files. Every bill page links to its official page so you can confirm important details.
         </p>
-      </Section>
+      </>}>
+        <p>
+          Bills, their history, text, authors, sponsors, committee actions and fiscal notes come from the{" "}
+          <a href="https://capitol.texas.gov/billlookup/filedownloads.aspx" className="link">
+            Texas Legislative Council&apos;s published data files
+          </a>
+          , the same records behind{" "}
+          <a href={OFFICIAL_SITE.url} className="link">
+            {OFFICIAL_SITE.name}
+          </a>
+          . These official files are our source of truth. We use them rather than copying the Legislature&apos;s web
+          pages, as the Council asks automated users to do.
+        </p></Section>
 
-      <Section id="coverage">
-        {/* Older links pointed to #limits. */}
-        <span id="limits" className="block scroll-mt-24" aria-hidden="true" />
+      <Section id="coverage" more={<>
         <ul className="ml-5 list-disc space-y-2">
-          <li>{COVERAGE.sessions}</li>
-          <li>Earlier Legislatures are not included. A bill you can&apos;t find here may still exist on the official site.</li>
           <li>
             Member records (party and district) are available for the 89th Legislature. Members of the 90th Legislature
             are added after they take office in January 2027.
@@ -198,16 +216,16 @@ export default async function TransparencyPage() {
           </li>
           <li>District maps and committee membership are not included.</li>
         </ul>
-      </Section>
-
-      <Section id="sync">
-        <SyncStatus data={syncStatus} />
+      </>}>
+        {/* Older links pointed to #limits. */}
+        <span id="limits" className="block scroll-mt-24" aria-hidden="true" />
         <ul className="ml-5 list-disc space-y-2">
-          <li>
-            Records are checked against the official files {COVERAGE.frequency}. Only bills the Council lists as recently
-            changed are downloaded again. The Council generally refreshes its files once a day, so this site is{" "}
-            not real time.
-          </li>
+          <li>{COVERAGE.sessions}</li>
+          <li>Earlier Legislatures are not included. A bill you can&apos;t find here may still exist on the official site.</li>
+        </ul></Section>
+
+      <Section id="sync" more={<>
+        <ul className="ml-5 list-disc space-y-2">
           <li>
             A separate monitor looks at these checks twice an hour. If a scheduled check is missed, it starts a catch-up
             check automatically, and if no check has succeeded for {staleHours} hours the maintainer is alerted. Checks
@@ -236,18 +254,17 @@ export default async function TransparencyPage() {
           </li>
           <li>House record votes appear once the House publishes that day&apos;s final journal.</li>
         </ul>
-      </Section>
+      </>}>
+        <SyncStatus data={syncStatus} />
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Records are checked against the official files {COVERAGE.frequency}. Only bills the Council lists as recently
+            changed are downloaded again. The Council generally refreshes its files once a day, so this site is{" "}
+            not real time.
+          </li>
+        </ul></Section>
 
-      <Section id="status">
-        <p>
-          A bill&apos;s status comes only from the actions in its official history, using fixed rules published with our{" "}
-          <a href={BRAND.repositoryUrl} className="link">
-            source code
-          </a>
-          . For example, a bill is shown as having passed both chambers only when the second chamber passes it without
-          changes, or when both chambers agree on the same text. If no rule applies, the status is shown as unknown rather
-          than guessed.
-        </p>
+      <Section id="status" more={<>
         <p>
           Proposed is never described as law. A bill becomes law only after it passes both chambers in
           the same form and the Governor signs it or lets it become law without a signature. Proposed constitutional
@@ -260,16 +277,19 @@ export default async function TransparencyPage() {
           says &ldquo;See remarks for effective date&rdquo;, the date varies by section or depends on a condition, and the
           page says to read the enrolled text. When no date is recorded, the page says so.
         </p>
-      </Section>
+      </>}>
+        <p>
+          A bill&apos;s status comes only from the actions in its official history, using fixed rules published with our{" "}
+          <a href={BRAND.repositoryUrl} className="link">
+            source code
+          </a>
+          . For example, a bill is shown as having passed both chambers only when the second chamber passes it without
+          changes, or when both chambers agree on the same text. If no rule applies, the status is shown as unknown rather
+          than guessed.
+        </p></Section>
 
-      <Section id="votes">
+      <Section id="votes" more={<>
         <ul className="ml-5 list-disc space-y-2">
-          <li>Committee votes are shown as totals. Committee members&apos; individual votes are not included.</li>
-          <li>
-            House record votes show totals and each member&apos;s vote from the House Journal, with names as the journal
-            prints them. A member list is shown only when it adds up to the journal&apos;s totals; otherwise only the
-            totals appear.
-          </li>
           <li>
             Senate member votes are not included. The official{" "}
             <a href="https://journals.senate.texas.gov/" className="link">
@@ -283,14 +303,18 @@ export default async function TransparencyPage() {
           </li>
           <li>The result shown is the official wording. We never decide from the counts whether something passed.</li>
         </ul>
-      </Section>
-
-      <Section id="figures">
+      </>}>
         <ul className="ml-5 list-disc space-y-2">
+          <li>Committee votes are shown as totals. Committee members&apos; individual votes are not included.</li>
           <li>
-            Each mark is one member. Semicircles are a conceptual arrangement grouped by party and then district, not the
-            chamber&apos;s seating chart.
+            House record votes show totals and each member&apos;s vote from the House Journal, with names as the journal
+            prints them. A member list is shown only when it adds up to the journal&apos;s totals; otherwise only the
+            totals appear.
           </li>
+        </ul></Section>
+
+      <Section id="figures" more={<>
+        <ul className="ml-5 list-disc space-y-2">
           <li>
             A missing record is never shown as a vote, an absence or a vacancy. Seats we have no member record for are
             marked as having no record.
@@ -306,14 +330,15 @@ export default async function TransparencyPage() {
             explained in words.
           </li>
         </ul>
-      </Section>
+      </>}>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each mark is one member. Semicircles are a conceptual arrangement grouped by party and then district, not the
+            chamber&apos;s seating chart.
+          </li>
+        </ul></Section>
 
-      <Section id="help-mode">
-        <p>
-          Help Mode adds definitions, reading guides and status explanations next to the records. Turn it on or off with
-          the Help Mode button at the top of every page. Your choice is remembered on this device, and switching never
-          reloads the page or changes your search.
-        </p>
+      <Section id="help-mode" more={<>
         <ul className="ml-5 list-disc space-y-2">
           <li>
             Explanations are written by people from the Texas Legislative Council&apos;s{" "}
@@ -330,16 +355,14 @@ export default async function TransparencyPage() {
           <li>Notes sit beside the official text. They never replace or reword it.</li>
           <li>Essential facts and limitations are always shown, with Help Mode on or off.</li>
         </ul>
-      </Section>
-
-      <Section id="summaries">
+      </>}>
         <p>
-          Plain-language summaries are drafted with AI. They appear on some bills under &ldquo;What it
-          would do&rdquo; and &ldquo;Who it&rsquo;s relevant to&rdquo;, with one line naming the version of the bill they
-          describe and when they were published, and a link to this page. This page is where their use of AI, checks,
-          review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
-          Mode notes are written by people, and bill text is the official text.
-        </p>
+          Help Mode adds definitions, reading guides and status explanations next to the records. Turn it on or off with
+          the Help Mode button at the top of every page. Your choice is remembered on this device, and switching never
+          reloads the page or changes your search.
+        </p></Section>
+
+      <Section id="summaries" more={<>
         <p>How a summary is made:</p>
         <ol className="ml-5 list-decimal space-y-2">
           <li>
@@ -373,11 +396,6 @@ export default async function TransparencyPage() {
         <p>What to keep in mind:</p>
         <ul className="ml-5 list-disc space-y-2">
           <li>
-            Summaries can still be wrong or leave something out. The automated checks confirm that every quote is in
-            the bill, not that each statement is a fair reading of it. The official text is always the authority, and
-            the quotes behind each summary are listed under it so you can check them.
-          </li>
-          <li>
             Each summary keeps the bill&apos;s official identifier, short title and code citations as written, and names
             the bill sections behind each statement.
           </li>
@@ -395,14 +413,22 @@ export default async function TransparencyPage() {
           </li>
           <li>If a summary is wrong, please report it from the bill page.</li>
         </ul>
-      </Section>
+      </>}>
+        <p>
+          Plain-language summaries are drafted with AI. They appear on some bills under &ldquo;What it
+          would do&rdquo; and &ldquo;Who it&rsquo;s relevant to&rdquo;, with one line naming the version of the bill they
+          describe and when they were published, and a link to this page. This page is where their use of AI, checks,
+          review and limits are described. Everything else on the site is unchanged: status labels come from fixed rules, Help
+          Mode notes are written by people, and bill text is the official text.
+        </p>
+        <p>
+          Summaries can still be wrong or leave something out. The automated checks confirm that every quote is in the
+          bill, not that each statement is a fair reading of it. The official text is always the authority, and the
+          quotes behind each summary are listed under it so you can check them.
+        </p></Section>
 
-      <Section id="accuracy">
+      <Section id="accuracy" more={<>
         <ul className="ml-5 list-disc space-y-2">
-          <li>
-            Each official record is checked when it is downloaded. Records that can&apos;t be read correctly are rejected
-            rather than stored.
-          </li>
           <li>
             Vote totals are shown member by member only when the member list adds up to the official totals.
           </li>
@@ -410,18 +436,20 @@ export default async function TransparencyPage() {
             Automated tests check the status rules, vote classifications and figures against real records on every
             proposed change to the site.
           </li>
+        </ul>
+      </>}>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>
+            Each official record is checked when it is downloaded. Records that can&apos;t be read correctly are rejected
+            rather than stored.
+          </li>
           <li>
             Mistakes are still possible, in the official data or in our processing. For anything with legal or financial
             consequences, rely on the official record.
           </li>
-        </ul>
-      </Section>
+        </ul></Section>
 
-      <Section id="corrections">
-        <p>
-          Every bill page has a &ldquo;Report a mistake&rdquo; form at the bottom. No account is
-          needed. Reports are stored privately for review; we don&apos;t publish a response time.
-        </p>
+      <Section id="corrections" more={<>
         <p>
           For problems that aren&apos;t about one bill, open an issue in the{" "}
           <a href={BRAND.issuesUrl} className="link">
@@ -434,14 +462,13 @@ export default async function TransparencyPage() {
           from the official data, the record here changes when the official record changes. We never edit official text
           or official actions.
         </p>
-      </Section>
-
-      <Section id="personalization">
+      </>}>
         <p>
-          For you is built from the same public record as every other page. A bill appears there only when its reviewed summary of the current text gives a plain-language summary, names at least one group
-          it affects and how, cites the bill text for that, and the record gives its current status. Headlines are
-          taken from that summary&apos;s own first sentences, with the bill number moved to the end.
-        </p>
+          Every bill page has a &ldquo;Report a mistake&rdquo; form at the bottom. No account is
+          needed. Reports are stored privately for review; we don&apos;t publish a response time.
+        </p></Section>
+
+      <Section id="personalization" more={<>
         <ul className="ml-5 list-disc space-y-2">
           <li>
             A bill is shown to you when its reviewed summary classifies an impact on a group you chose, or names a
@@ -480,11 +507,15 @@ export default async function TransparencyPage() {
             parameters.
           </li>
         </ul>
-      </Section>
+      </>}>
+        <p>
+          For you is built from the same public record as every other page. A bill appears there only when its reviewed summary of the current text gives a plain-language summary, names at least one group
+          it affects and how, cites the bill text for that, and the record gives its current status. Headlines are
+          taken from that summary&apos;s own first sentences, with the bill number moved to the end.
+        </p></Section>
 
-      <Section id="privacy">
+      <Section id="privacy" more={<>
         <ul className="ml-5 list-disc space-y-2">
-          <li>No account is needed, and there are no advertising, analytics or tracking scripts.</li>
           <li>
             One cookie remembers whether Help Mode is on. Another notes that you have seen the opening animation, so it
             plays only on the first page you open; it is deleted when you close the browser. Your last bill search is
@@ -503,7 +534,10 @@ export default async function TransparencyPage() {
           <li>Fonts are served from this site. Pages make no requests to other companies from your browser.</li>
           <li>Like any website, our hosting provider processes requests in order to deliver pages.</li>
         </ul>
-      </Section>
+      </>}>
+        <ul className="ml-5 list-disc space-y-2">
+          <li>No account is needed, and there are no advertising, analytics or tracking scripts.</li>
+        </ul></Section>
 
       <Section id="disclaimer">
         <p>

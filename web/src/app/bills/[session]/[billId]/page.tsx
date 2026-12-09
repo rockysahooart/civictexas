@@ -23,6 +23,7 @@ import {
 import { BillText, BillTextLegend } from "@/components/bill-text";
 import { BillRelevance, PersonalRelevance } from "@/components/briefing/bill-relevance";
 import { HelpNote, HelpPanel } from "@/components/help/help-note";
+import { More } from "@/components/more";
 import { Term } from "@/components/help/term";
 import { DataUnavailable, StaleNotice } from "@/components/notices";
 import { BackToResults } from "@/components/search-context";
@@ -306,20 +307,25 @@ export default async function BillDetailPage({
               {guidance.standing === "proposed" || guidance.standing === "passed_legislature" ? " Only if it becomes law." : ""}
             </p>
           )}
+          {/* The Legislature's own caption is one step away; the official page stays in view beside it. */}
           {(lead || citedAs) && (
-            <p className="measure text-body text-ink-muted">
-              {citedAs ? (
-                <>
-                  Short title: <span className="type-official text-body text-ink">{citedAs}</span>.{" "}
-                </>
-              ) : null}
-              Official <Term id="term.caption">caption</Term>
-              {bill.caption_version ? ` (${bill.caption_version} version)` : ""}:{" "}
-              <span className="type-official text-body text-ink">{keepLastWordsTogether(bill.caption ?? "")}</span>{" "}
-              <a href={bill.official_url} className="link whitespace-nowrap text-ink">
+            <div className="bill-source flex flex-wrap items-start gap-x-6">
+              <More label="Official caption" less="Hide the official caption" className="measure text-ink-muted">
+                {citedAs ? (
+                  <p>
+                    Short title: <span className="type-official text-body text-ink">{citedAs}</span>
+                  </p>
+                ) : null}
+                <p>
+                  Official <Term id="term.caption">caption</Term>
+                  {bill.caption_version ? ` (${bill.caption_version} version)` : ""}:{" "}
+                  <span className="type-official text-body text-ink">{keepLastWordsTogether(bill.caption ?? "")}</span>
+                </p>
+              </More>
+              <a href={bill.official_url} className="link inline-flex min-h-11 items-center whitespace-nowrap text-ink">
                 Texas Legislature Online
               </a>
-            </p>
+            </div>
           )}
           {!lead && !citedAs && (
             <p className="text-body text-ink-muted">
@@ -376,20 +382,14 @@ export default async function BillDetailPage({
               </div>
             ))
           ) : (
-            <div className="measure space-y-3">
-              <p>
-                We haven&apos;t written a plain-language summary of this {isBillLike ? "bill" : "measure"} yet. The
-                caption above is the Legislature&apos;s one-line description. It says what the{" "}
-                {isBillLike ? "bill" : "measure"} is about, not what it would change.
-              </p>
-              <p>
-                To see the exact changes, read the{" "}
-                <a href="#text" className="link">
-                  bill text
-                </a>
-                . Added words are underlined and removed words are struck through.
-              </p>
-            </div>
+            <p className="measure">
+              We haven&apos;t written a plain-language summary of this {isBillLike ? "bill" : "measure"} yet. The
+              caption above says what it is about, not what it would change; the{" "}
+              <a href="#text" className="link">
+                bill text
+              </a>{" "}
+              has every change.
+            </p>
           )}
           {isJointResolution(bill.bill_type) && (
             <p className="measure">
@@ -516,9 +516,6 @@ export default async function BillDetailPage({
           </h2>
         </div>
         <div className="doc-section__body doc-index min-w-0">
-          <p className="mb-2 text-ink-muted">
-            The history, sponsors, votes, text and sources behind this page.
-          </p>
 
         <RecordPanel
           id="history"

@@ -1002,9 +1002,11 @@ body { container: page / inline-size; }
    registers): Inter SemiBold 24 under a 2px ink rule. Part labels (.part-bar) are
    kept for tools and supporting material, where a quieter head is wanted. */
 .section-head {
-  border-top: 2px solid var(--rule-strong);
+  border-top: 1px solid var(--rule);
   padding-top: 0.75rem;
 }
+/* Pages with more sections than five quiet dividers can carry (transparency) open them by space alone. */
+.section-head--plain { border-top: 0; padding-top: 0; }
 /* On the front page the sections are told apart by scale, space and alignment, not rules. */
 .doc-flow--edition .section-head { border-top: 0; padding-top: 0; }
 
@@ -1095,7 +1097,9 @@ body { container: page / inline-size; }
 }
 /* KeepTogether's last two words: one piece that moves to the next line whole, and wraps inside itself only when it is
    wider than the column (a long pair in a narrow card), so it never runs past the edge. */
-.keep-together { display: inline-block; text-decoration: inherit; }
+.keep-together { display: inline-block; text-decoration: inherit; text-indent: 0; }
+/* text-indent 0: an inline block inherits a hanging indent (the story's "Relevant to" list), which pulled its words
+   back over the ones before it. */
 /* A story's status line keeps to reading width, like the text above it. */
 .story__status { max-width: var(--measure); }
 .story__link {
@@ -1144,6 +1148,20 @@ body { container: page / inline-size; }
 @media (prefers-reduced-motion: no-preference) {
   .disclosure > summary::before { transition: transform 120ms ease-out; }
 }
+
+/* Progressive disclosure that reads as a continuation (components/more.tsx): the toggle sits where the visible text
+   ends; opened, the rest follows in place and the toggle moves to its end and says "Show less" (or "Show fewer"), so
+   the text never jumps over a control. A native <details>: it works without script, find-in-page opens it, and links
+   to anything inside open it (OpenOnHash). Where a browser can't lay out <details> as flex, the toggle stays above
+   the text it reveals, which still works. */
+.more { display: flex; flex-direction: column; align-items: flex-start; }
+.more > summary { cursor: pointer; }
+.more[open] > summary { order: 1; margin-top: 0.5rem; }
+.more:not([open]) .more__less,
+.more[open] .more__label { display: none; }
+.more::details-content { width: 100%; }
+.more__body { width: 100%; }
+.more__body > * + * { margin-top: var(--more-gap, 0.75rem); }
 
 /* ---- Core navigation: folder tabs (components/a02/folder-tabs.tsx) ---------------------------------------------
    For you, All bills and Legislature as folder tabs on a light-blue band, with Chrome-like curves: rounded upper

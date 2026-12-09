@@ -1361,11 +1361,13 @@ body { container: page / inline-size; }
 @media (max-height: 30rem) { .front-intro { min-height: 0; padding-block: 1rem 0; } }
 
 /* ---- For you: open a category, tick what applies, read what it finds ---------------------------------------------
-   One component (components/edition/discovery.tsx). Phones and tablets: the four categories stacked, the open one's
-   circumstances and then its bills directly under them, in the same panel. From desktop the same markup is a split:
-   the categories and circumstances in columns 1-4, the open category's bills in 5-12, top-aligned with the first
-   category. The category wrappers become display: contents there, so their parts sit on one grid; the bills span
-   every row, and a last 1fr row takes their extra height so the rows on the left keep their own heights. */
+   One component (components/edition/discovery.tsx). All four categories are closed on arrival and any number may be
+   open; bills appear only once something is chosen (the owner's choices, Dec 9, 2026). Phones and tablets: the
+   categories stacked, each open one's circumstances under it, then the bills of everything chosen. From desktop the
+   same markup is a split: the categories and circumstances in columns 1-4, the bills in 5-12, top-aligned with the
+   first category. The category wrappers become display: contents there, so their parts sit on one grid (four
+   headings, up to four lists of circumstances and the foot: nine rows); the bills span every row, and a last 1fr row
+   takes their extra height so the rows on the left keep their own heights. */
 .discover { display: grid; row-gap: 1.5rem; }
 .discover__head { display: grid; row-gap: 0.5rem; }
 /* The introduction's button brings the heading to 24px under the masthead: the page's scroll padding (masthead plus
@@ -1468,7 +1470,7 @@ body { container: page / inline-size; }
 @media (min-width: 64rem) {
   .discover__body {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: repeat(9, auto) 1fr;
     column-gap: var(--grid-gap);
     align-items: start;
   }

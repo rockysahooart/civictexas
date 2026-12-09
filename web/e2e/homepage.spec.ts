@@ -10,8 +10,11 @@ const READING = ["#texas .split__main", ".discover__results"];
 for (const width of [390, 768, 1280, 1920]) {
   test(`front page sections share the grid's edges at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    // Bills appear only once something is chosen: one is remembered, so their list is there to measure.
+    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
+    await expect(page.locator(".discover__results .preview").first()).toBeVisible();
     const x = async (s: string) => Math.round((await page.locator(s).first().boundingBox())!.x);
     const side = width >= 1024 ? SIDE.slice(1) : SIDE;
     const left = await x(side[0]);

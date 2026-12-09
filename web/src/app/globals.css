@@ -1560,6 +1560,31 @@ body { container: page / inline-size; }
 }
 .theme > * + * { margin-top: 0.75rem; }
 
+/* ---- All bills (app/bills, components/directory) -----------------------------------------------------------------
+   From desktop up the directory reads in one narrow column: the search, Filter and sort, and Find bills by who
+   they're relevant to take five of the twelve columns, the same as the list of bills under them, and the preview of
+   the chosen bill takes the other seven. Each bill in the list, and the preview, is a card like the For you stories
+   (--card, 16px corners, 24px padding), 12px apart. The bill shown in the preview has a 2px cobalt edge; a card under
+   the pointer gets a hairline edge. Phones keep the ruled list. */
+@media (min-width: 64rem) {
+  .directory-controls { max-width: var(--span-5); }
+  .bill-index { display: grid; gap: 0.75rem var(--grid-gap); border-top: 0; align-items: stretch; }
+  .bill-index > li {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem var(--card-pad);
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow 120ms ease;
+  }
+  .bill-index > li::before,
+  .bill-index > li::after { content: none; }
+  .bill-index > li:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .bill-index > li[data-selected] { box-shadow: inset 0 0 0 2px var(--select); }
+  .bill-index .entry-link::after { border-radius: var(--radius-lg); }
+  .record-card { background: var(--card); border-radius: var(--radius-lg); padding: 0.5rem var(--card-pad); border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bill-index > li { transition: none; } }
+
 /* Dates ahead: a date column and what happens then. */
 .dates { display: grid; row-gap: 1.25rem; }
 .dates > div { display: grid; gap: 0.125rem 1.5rem; }

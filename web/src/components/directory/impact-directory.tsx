@@ -104,7 +104,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
       <div className="grid-page">
         <section
           aria-labelledby="impact-heading"
-          className="section-head col-span-full !pt-1 lg:col-span-8 3xl:in-data-[help=off]:col-span-full"
+          className="directory-controls section-head col-span-full !pt-1"
         >
           <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="group">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
@@ -129,7 +129,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
 
               <fieldset className="space-y-2">
                 <legend className="filing-label mb-1">Groups</legend>
-                <div className="gap-x-[var(--grid-gap)] md:columns-2 xl:columns-3">
+                <div className="gap-x-[var(--grid-gap)] md:columns-2 lg:columns-1 3xl:columns-2">
                   {CATEGORIES.map((c) => {
                     const members = POPULATIONS.filter((p) => p.category === c.id);
                     const count = members.filter((p) => selected.includes(p.id)).length;
@@ -169,7 +169,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
                 </div>
               </fieldset>
 
-              <div className="grid gap-x-[var(--grid-gap)] gap-y-3 md:grid-cols-2">
+              <div className="grid gap-x-[var(--grid-gap)] gap-y-3 md:grid-cols-2 lg:grid-cols-1 3xl:grid-cols-2">
                 <fieldset>
                   <legend className="filing-label mb-1">When you choose more than one group</legend>
                   {(
@@ -311,7 +311,7 @@ export function ImpactDirectory({ scope, children }: { scope: Scope; children: R
           )}
 
           {shown.length > 0 && (
-            <ol data-register className="border-t-2 border-ink xl:grid xl:grid-cols-2 xl:gap-x-[var(--grid-gap)] 3xl:grid-cols-3">
+            <ol data-register className="bill-index border-t-2 border-ink xl:grid-cols-2 3xl:grid-cols-3">
               {shown.map(({ bill, reasons }) => (
                 <li
                   key={`${bill.session_id}-${bill.identifier}`}

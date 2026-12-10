@@ -1,15 +1,17 @@
 "use client";
 // For you, as one component: stages 2 and 3 of the front page (front-stage.tsx). Open a category, tick what applies,
-// close it, and the bills it finds appear under the categories (beside them from desktop up). No submit step, no
-// separate results section, no jump.
+// and "View 12 relevant bills" appears under the categories (held at the bottom of the screen on phones and tablets);
+// it closes every category and puts the bills in their place as the page's main content (beside the categories from
+// desktop up). No scroll or jump to a section further down.
 //
 //   - Four categories (lib/impact/areas.ts), all closed on arrival. Each opens and closes only when the reader says so:
 //     opening one never closes another (the owner's choice, Dec 9, 2026). Choices persist when a category closes. A
 //     category holding choices says so on its closed header: its title in medium weight and a filled "2 chosen".
-//   - Stage 2 shows no bills and no empty results. Once something is chosen and every category is closed, stage 3
-//     shows the bills of everything chosen, in every category together, and the heading names those circumstances
-//     (the owner's choice, Dec 9, 2026). From then on a reopened category changes the bills at once, while it is open.
-//     Clearing every choice returns to stage 2.
+//   - Stage 2 shows no bills and no empty results. As soon as something is chosen, the action says how many distinct
+//     bills everything chosen finds, and updates as the choices change; when they find none, it is not offered, and a
+//     line says so plainly instead (the owner's choice, Dec 9, 2026). The action is the only way to stage 3: the bills
+//     of everything chosen, in every category together, with the heading naming those circumstances and taking focus.
+//     Reopening a category returns to stage 2 to refine; clearing every choice does too.
 //   - A circumstance shows as chosen by its ticked box, a light-blue fill and a medium-weight label, never by colour
 //     alone. A field's jobs and the regions appear under their circumstance once it is ticked: a refinement, not a
 //     second accordion. An open category's header stays under the masthead while its circumstances scroll, so closing
@@ -38,6 +40,8 @@ const FIRST = 4;
 const MORE = 6;
 /** The one list: what every choice finds together. */
 const ALL = "all";
+/** What the choices found when they find nothing analyzed. */
+const NONE = "No analyzed bills match what you chose yet.";
 
 /* ---- The view, kept for the tab --------------------------------------------------------------------------------- */
 
@@ -97,44 +101,52 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
     setShownState(next);
   };
 
-  // Stage 3: something chosen and every category closed; it stays while the reader reopens a category to change their
-  // choices, and ends when nothing is chosen.
-  const settled = chosen.length > 0 && open.size === 0;
+  // Stage 3: entered only by the action, left by reopening a category or clearing every choice.
   const [revealed, setRevealed] = useState(view.revealed);
-  const nextRevealed = !hydrated ? revealed : settled ? true : chosen.length === 0 ? false : revealed;
-  if (nextRevealed !== revealed) setRevealed(nextRevealed);
+  if (hydrated && revealed && chosen.length === 0) setRevealed(false);
   useEffect(() => {
     keep({ revealed });
   }, [revealed]);
-  const billsShown = chosen.length > 0 && (settled || revealed);
+  const billsShown = revealed && chosen.length > 0 && open.size === 0;
   useLayoutEffect(() => setBillsShown(billsShown), [billsShown]);
   useEffect(() => () => setBillsShown(false), []);
 
-  /** Open or close a category; closing the last open one with something chosen moves to stage 3. */
+  /** Open or close a category; opening one from stage 3 returns to stage 2. */
   const toggleArea = (id: string, on: boolean) => {
-    const toBills = !on && !billsShown && chosen.length > 0 && open.size === 1 && open.has(id);
-    if (!toBills) return setOpen(id, on);
+    if (!(on && billsShown)) return setOpen(id, on);
+    changeStage(() => {
+      setRevealed(false);
+      setOpen(id, true);
+    });
+  };
+
+  /** The action: every category closed, and the bills in their place, their heading focused at the top. */
+  const viewBills = () =>
     changeStage(
-      () => setOpen(id, false),
       () => {
-        // The bills begin beside or under the categories: bring the heading back if the reader scrolled past it.
-        const head = document.getElementById(DISCOVER_HEADING);
-        if (head && head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: "start" });
+        keep({ open: [] });
+        setOpenState(new Set());
+        setRevealed(true);
+        setChanged(true);
+      },
+      () => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.getElementById(`results-${ALL}`)?.focus({ preventScroll: true });
       },
     );
-  };
 
   // What everything chosen finds; nothing chosen, nothing found.
   const found = useMemo(() => (data && chosen.length > 0 ? matchChoices(data.bills, chosen) : null), [data, chosen]);
 
-  // Announce what the choices found when the bills are on show, never on arrival; and when the last choice goes.
+  // Announce what the choices find when the reader changes them, never on arrival; and when the last choice goes.
   const [changed, setChanged] = useState(false);
+  const n = found?.length ?? 0;
+  const bills = `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"}`;
   const announcement = (() => {
     if (!changed || !data) return "";
     if (!found) return "Nothing chosen. No bills shown.";
-    if (!billsShown) return "";
-    const n = found.length;
-    return `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"} for what you chose.`;
+    if (n === 0) return NONE;
+    return billsShown ? `${bills} for what you chose.` : `${bills} match what you chose.`;
   })();
   const onSet = (ids: string[]) => {
     setChanged(true);
@@ -180,11 +192,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
           What applies to you?
         </h2>
         <p className="text-ink-muted">
-          {keepLastWordsTogether(
-            billsShown
-              ? "Open a category to change what you chose. The bills change as you do."
-              : "Open a category and tick what applies. Your bills appear when you close it.",
-          )}
+          {keepLastWordsTogether(billsShown ? "Open a category to change what you chose." : "Open a category and tick what applies.")}
         </p>
       </div>
 
@@ -219,6 +227,34 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
             </div>
           );
         })}
+
+        {!billsShown && chosen.length > 0 && (
+          <div className="discover__next">
+            {state.status === "error" && !found ? (
+              <div role="alert" className="discover__none">
+                <p>{keepLastWordsTogether("The bills couldn’t be loaded. Your choices are still here.")}</p>
+                <button type="button" className="button button-secondary" onClick={retry}>
+                  Try again
+                </button>
+              </div>
+            ) : !found ? (
+              <p role="status" className="text-ink-muted">
+                Finding bills…
+              </p>
+            ) : n === 0 ? (
+              <p className="discover__none">
+                {keepLastWordsTogether(NONE)}{" "}
+                <Link href="/awaiting-impact-analysis" className="link whitespace-nowrap">
+                  Bills not yet analyzed
+                </Link>
+              </p>
+            ) : (
+              <button type="button" className="button discover__view" onClick={viewBills}>
+                View {n.toLocaleString("en-US")} relevant {n === 1 ? "bill" : "bills"}
+              </button>
+            )}
+          </div>
+        )}
 
         {billsShown && (
           <Results
@@ -416,7 +452,7 @@ function Results({
   return (
     <section aria-labelledby={headingId} className="discover__results" data-results={scope}>
       <div className="discover__results-head">
-        <h3 id={headingId} className="type-section">
+        <h3 id={headingId} tabIndex={-1} className="type-section">
           {count ?? "Your bills"}
         </h3>
         <p className="text-ink-muted">{sources.length > 0 && <KeepTogether text={`For: ${sources.join(" · ")}`} />}</p>

@@ -2249,3 +2249,15 @@ html:has(dialog.sheet[open]) { overflow: hidden; }
 @container page (min-width: 20rem) {
   .transparency-contents { top: var(--masthead-h); }
 }
+
+/* "90th Legislature · Preview" (app/legislature/page.tsx): a quiet outlined label in the text's own colour, so it
+   reads on the paper and inside a pressed switch alike. Body size, medium weight: no new type size. */
+.preview-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm, 2px);
+  padding: 0 0.375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}

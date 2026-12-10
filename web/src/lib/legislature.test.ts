@@ -140,7 +140,7 @@ describe("seat categories", () => {
     expect(party.filter((c) => vote.includes(c) && c !== "var(--viz-none)")).toEqual([]);
   });
   it("gives every category in a mode a distinct color or fill", () => {
-    for (const mode of ["vote", "party", "participation", "district"] as const) {
+    for (const mode of ["vote", "party", "participation", "district", "status"] as const) {
       const keys = categoriesFor(mode).map((c) => `${c.color}|${c.fill}`);
       expect(new Set(keys).size).toBe(keys.length);
     }

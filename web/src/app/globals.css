@@ -1584,6 +1584,19 @@ div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
 /* The whole-entry link pattern (.entry-link): the ring is drawn around the preview, on the link's ::after. */
 .preview__link::after { border-radius: 0.5rem; }
 .preview:hover .preview__link { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+/* "View full bill →" (the owner's choice, Dec 9, 2026): the last line of every preview, in the interface's cobalt at the
+   label weight, text and an arrow, no button. It names what the preview's one link does: the link covers the whole
+   preview, this line included, so a tap anywhere in it, the whole preview being the target, opens the bill. The reason
+   takes the spare height of a preview set beside a taller one, so in two columns the record lines and these lines
+   share a baseline. The arrow moves 2px under the pointer when motion is welcome. */
+.preview { grid-template-rows: auto 1fr auto auto; }
+.preview__more { color: var(--link); font-weight: var(--font-weight-medium); }
+.preview__arrow { display: inline-block; }
+.preview:hover .preview__more { color: var(--link-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .preview__arrow { transition: transform 120ms ease-out; }
+  .preview:hover .preview__arrow { transform: translateX(2px); }
+}
 .preview__why { text-wrap: pretty; }
 /* "As someone who rents:" opens the description and reads as part of it: light, like the reason, in the heading
    ink. Only the bill's title is heavy. */

@@ -480,7 +480,8 @@ function Results({
   );
 }
 
-/** One bill: what it would do, why it is here, and where it stands. The whole preview opens the bill's page. */
+/** One bill: what it would do, why it is here, where it stands, and "View full bill". The whole preview opens the bill's
+ *  page through its one link; "View full bill" says so in words and is not a second link (one tab stop per bill). */
 function Preview({ match, onOpen }: { match: EditionMatch; onOpen: (bill: string) => void }) {
   const { bill } = match;
   const key = keyOf(match);
@@ -504,6 +505,9 @@ function Preview({ match, onOpen }: { match: EditionMatch; onOpen: (bill: string
       </p>
       <p className="preview__status text-ink-muted">
         <span className="text-ink">{bill.identifier}</span> · {standing}
+      </p>
+      <p className="preview__more" aria-hidden="true">
+        View full bill <span className="preview__arrow">→</span>
       </p>
     </li>
   );

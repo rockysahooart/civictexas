@@ -382,6 +382,50 @@ test.describe("discovery", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 
+  test("every preview ends in a cobalt \"View full bill →\" under its record; it opens that bill and is no second tab stop", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(STAGES);
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await viewBills(page);
+    const n = await previews(page).count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const p = previews(page).nth(i);
+      const more = p.locator(".preview__more");
+      await expect(more).toHaveText("View full bill →");
+      expect(await p.locator(":scope > *").last().evaluate((el) => el.className)).toBe("preview__more");
+      const [status, cta] = [(await p.locator(".preview__status").boundingBox())!, (await more.boundingBox())!];
+      expect(cta.y).toBeGreaterThanOrEqual(status.y + status.height);
+      await expect(p.locator("a")).toHaveCount(1);
+    }
+    const first = previews(page).first();
+    const more = first.locator(".preview__more");
+    await page.mouse.move(0, 0); // At rest, not under the pointer (where it darkens).
+    const link = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--link").trim());
+    const rgb = await page.evaluate((c) => { const e = document.createElement("i"); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; }, link);
+    expect(await more.evaluate((e) => getComputedStyle(e).color)).toBe(rgb);
+    // The whole preview is the touch target: well over 44px tall and the column's width.
+    const box = (await first.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    const href = await first.locator(".preview__link").getAttribute("href");
+    await more.scrollIntoViewIfNeeded();
+    const m = (await more.boundingBox())!;
+    await page.mouse.click(m.x + m.width / 2, m.y + m.height / 2);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
+  test("from desktop up, previews side by side end on the same line", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(STAGES);
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await viewBills(page);
+    const [a, b] = [previews(page).nth(0).locator(".preview__more"), previews(page).nth(1).locator(".preview__more")];
+    const [ya, yb] = [(await a.boundingBox())!.y, (await b.boundingBox())!.y];
+    expect(Math.abs(ya - yb)).toBeLessThanOrEqual(1);
+  });
+
   test("Back from a bill restores the stage, the choices, the bills shown, the place on the page and focus", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(STAGES);
@@ -393,7 +437,9 @@ test.describe("discovery", () => {
     const bill = await target.getAttribute("data-bill");
     await target.scrollIntoViewIfNeeded();
     const y = await page.evaluate(() => scrollY);
-    await target.locator(".preview__link").click();
+    // Opened from "View full bill →", which the preview's one link covers.
+    const more = (await target.locator(".preview__more").boundingBox())!;
+    await page.mouse.click(more.x + more.width / 2, more.y + more.height / 2);
     await expect(page).toHaveURL(/\/bills\//);
     await page.goBack();
     await expect(previews(page)).toHaveCount(10);

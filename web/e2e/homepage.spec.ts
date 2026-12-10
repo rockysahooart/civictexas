@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-// The front page: the introduction, or in its place For you (categories and circumstances, the bills they find
-// beside them from desktop up; front-stage.tsx), then "What's happening in Texas", the dates ahead and search one step
+// The front page: the introduction, or in its place For you (the categories, then the bills they find; front-stage.tsx), then "What's happening in Texas", the dates ahead and search one step
 // down. Phones and tablets keep one left edge; from 1024 every section after For you shares two, the categories' and
 // the reading area's, and the introduction is one composition centred in the page (the owner's choice, Dec 9, 2026;
 // headline.spec.ts).
-const SIDE = ["#front", "#your-edition-heading", ".discover__cat-head", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
-const READING = ["#texas .split__main", ".discover__results"];
+const SIDE = ["#front", ".discover__results", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
+const READING = ["#texas .split__main"];
 
 for (const width of [390, 768, 1280, 1920]) {
   test(`front page sections share the grid's edges at ${width}px`, async ({ page }) => {

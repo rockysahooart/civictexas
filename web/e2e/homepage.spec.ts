@@ -18,8 +18,9 @@ for (const width of [390, 768, 1280, 1920]) {
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
     if (width < 1024) expect(await x("#front")).toBe(await x("#texas-heading"));
-    // The remembered choice takes stage 3 straight to its bills.
+    // The remembered choice's bills, by stage 2's action.
     await page.goto("/#your-edition");
+    await page.locator("#your-edition").getByRole("button", { name: /^View \d[\d,]* relevant bills?$/ }).click();
     await expect(page.locator(".discover__results .preview").first()).toBeVisible();
     const side = SIDE.slice(1);
     const left = await x(side[0]);

@@ -1514,17 +1514,20 @@ body { container: page / inline-size; }
 .discover__refine > p { padding-inline: 0.5rem; }
 .discover__refine ul { margin-inline: 0; }
 
-/* Stage 2's way on: "View 12 relevant bills", the cobalt primary button, as soon as something is chosen. Phones and
-   tablets: held at the bottom of the screen while the categories scroll above it, full width, over a short fade of
-   the page colour so nothing reads through it; when the categories are short it simply sits under them. Desktop and
-   wider: under the categories, in the column, at the button's own width. When the choices find nothing analyzed, a
-   plain line in its place. */
+/* Stage 2's way on: "View 12 relevant bills", the cobalt primary button, as soon as something is chosen.
+   Phones and tablets: fixed to the bottom of the screen (the owner's choice, Dec 9, 2026), whatever the scroll and
+   whichever category is open, until the reader moves to the bills or clears every choice. Full width inside the
+   page's margins, over the page colour with a short fade above it, and clear of the home indicator and the browser's
+   toolbar (the safe-area inset, at least 1rem). The page keeps room at its end for it, so it never covers the last
+   line of anything. Desktop and wider: under the categories, in their column, at the button's own width, held at
+   the bottom edge only when an open category runs past the fold. When the choices find nothing analyzed, a plain
+   line in its place; loading and errors take its place too. */
+:root { --next-h: calc(4.75rem + env(safe-area-inset-bottom)); }
 .discover__next {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin-top: 1.5rem;
-  padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  padding: 0.75rem var(--page-inline) max(1rem, env(safe-area-inset-bottom));
   background: var(--paper);
 }
 .discover__next::before {
@@ -1537,9 +1540,12 @@ body { container: page / inline-size; }
 .discover__view { width: 100%; min-height: 3rem; }
 .discover__none { max-width: var(--measure); text-wrap: pretty; }
 div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
+/* Room at the end of the page for the fixed action, only while it shows (stage 2, something chosen). */
+@media (max-width: 63.999rem) {
+  body:has(.front-stages[data-stage="choose"] .discover__next) { padding-bottom: var(--next-h); }
+}
 @media (min-width: 64rem) {
-  .discover__next { position: static; padding-block: 0; }
-  .discover__next::before { content: none; }
+  .discover__next { position: sticky; inset: auto auto 0; z-index: 2; margin-top: 1.5rem; padding: 1rem 0; }
   .discover__view { width: auto; padding-inline: 1.75rem; }
 }
 

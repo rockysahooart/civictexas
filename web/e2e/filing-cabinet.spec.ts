@@ -52,6 +52,36 @@ test("the introduction reads date, cabinet, headline, caption, button", async ({
   expect(source).toEqual(["front-intro__date", "front-intro__figure", "front-intro__title", "front-intro__caption", "front-intro__cta"]);
 });
 
+// Desktop and wider: two columns, the text on the left and the cabinet on the right, on one shared centre, the
+// composition centred in the page, and the cabinet about as tall as the text beside it (the owner's choice, Dec 9, 2026).
+for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
+  test(`at ${width}×${height} the text and the cabinet sit side by side on one centre`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await toRest(page);
+    const m = await page.evaluate(() => {
+      const q = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const faces = [...document.querySelectorAll(".front-intro .tca-cam i")].map((f) => f.getBoundingClientRect()).filter((r) => r.width);
+      const cab = { left: Math.min(...faces.map((r) => r.left)), top: Math.min(...faces.map((r) => r.top)), bottom: Math.max(...faces.map((r) => r.bottom)) };
+      const date = q(".front-intro__date"), title = q("#front"), caption = q(".front-intro__caption"), cta = q(".front-intro__cta"), inner = q(".front-intro__inner");
+      return {
+        textRight: Math.max(title.right, caption.right, cta.right),
+        cabLeft: cab.left,
+        textMid: (date.top + cta.bottom) / 2,
+        cabMid: (cab.top + cab.bottom) / 2,
+        textHeight: cta.bottom - date.top,
+        cabHeight: cab.bottom - cab.top,
+        margins: [inner.left, innerWidth - inner.right],
+      };
+    });
+    expect(m.cabLeft).toBeGreaterThan(m.textRight + 32);
+    expect(Math.abs(m.textMid - m.cabMid)).toBeLessThanOrEqual(2);
+    expect(Math.abs(m.margins[0] - m.margins[1])).toBeLessThanOrEqual(1);
+    // From 1280 the cabinet carries the headline's weight: at least 80% of the text's height.
+    if (width >= 1280) expect(m.cabHeight / m.textHeight).toBeGreaterThan(0.8);
+  });
+}
+
 test("decoration: hidden from assistive technology, no text, nothing that takes focus", async ({ page }) => {
   await page.goto("/");
   const cabinet = page.locator(CABINET);
@@ -139,8 +169,8 @@ test("no layout shift: the cabinet takes its own room from the first paint", asy
 
 // The whole introduction is in the first screen, the action at least 48px above the fold, at every size from a
 // 375 x 600 phone (390 x 664 is an iPhone with Safari's bars) to 3440 x 1440. Phones: the cabinet is the focal point,
-// centred, as large as that allows and at most 80-90% of the column, whole and never widening the page. Tablets and
-// wider: the cube's left edge on the column's.
+// centred, as large as that allows and at most 80-90% of the column, whole and never widening the page. Tablets: the
+// cube's left edge on the column's. Desktop and wider: beside the text (checked above).
 for (const [width, height] of [
   [375, 600],
   [360, 780],
@@ -184,7 +214,7 @@ for (const [width, height] of [
       // On phones inside the column; from tablets the camera's move may reach a few pixels into the page's margin.
       expect(m.left, `${t} ms`).toBeGreaterThanOrEqual(phone ? m.inner.left - 1 : 0);
       expect(m.right, `${t} ms`).toBeLessThanOrEqual(m.inner.right + 1);
-      expect(m.top, `${t} ms`).toBeGreaterThan(m.dateBottom);
+      if (width < 1024) expect(m.top, `${t} ms`).toBeGreaterThan(m.dateBottom);
     }
     await toRest(page);
     const rest = await page.evaluate(() => {
@@ -198,7 +228,7 @@ for (const [width, height] of [
     if (phone) {
       expect(Math.abs((rest.left + rest.right) / 2 - rest.innerCenter)).toBeLessThan(2);
       expect(rest.width / rest.innerWidth).toBeLessThan(0.95);
-    } else {
+    } else if (width < 1024) {
       expect(Math.abs(rest.left - rest.column)).toBeLessThan(2);
     }
   });

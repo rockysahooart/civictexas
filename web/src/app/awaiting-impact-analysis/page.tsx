@@ -5,6 +5,7 @@ import { SectionModule } from "@/components/admin/lane-list";
 import { StatusStamp } from "@/components/admin/status-stamp";
 import { KeepTogether } from "@/components/keep-together";
 import { DataUnavailable } from "@/components/notices";
+import { More } from "@/components/more";
 import { TRANSPARENCY } from "@/config/brand";
 import { DataUnavailableError } from "@/lib/db";
 import { AWAITING_REASONS, CRITERIA, type AwaitingReason } from "@/lib/impact/eligibility";
@@ -66,7 +67,7 @@ export default async function AwaitingPage() {
           <PageHeader
             title="Bills not yet analyzed"
             lead={keepLastWordsTogether(
-              `We’ve analyzed ${n(qualified)} of the ${n(total)} bills on this site (${pct}%). Only analyzed bills appear on For you, because we only say a bill is relevant to you when its summary shows who and how, citing the bill text. The other ${n(awaiting)} are listed here, and every bill is in All bills.`,
+              `We’ve analyzed ${n(qualified)} of the ${n(total)} bills on this site (${pct}%). Only analyzed bills appear on For you. The other ${n(awaiting)} are counted here, and every bill is in All bills.`,
             )}
           />
         </div>
@@ -120,7 +121,8 @@ export default async function AwaitingPage() {
           title="What an analyzed bill has"
           note={
             <p>
-              All of it comes from one reviewed summary of the bill’s current text.{" "}
+              We only say a bill is relevant to you when its summary shows who and how, citing the bill text. All of it
+              comes from one reviewed summary of the bill’s current text.{" "}
               <Link href={`${TRANSPARENCY.path}#personalization`} className="link">
                 How For you works
               </Link>
@@ -145,11 +147,14 @@ export default async function AwaitingPage() {
             </p>
           }
         >
-          <div className="grid gap-x-[var(--grid-gap)] gap-y-8 md:grid-cols-2">
-            {(["life", "work"] as const).map((kind) => (
-              <ChoiceTable key={kind} kind={kind} index={index} />
-            ))}
-          </div>
+          {/* Two long tables: one step away, as a continuation of the note above. */}
+          <More label="Show the count for each interest" less="Hide the counts">
+            <div className="grid gap-x-[var(--grid-gap)] gap-y-8 md:grid-cols-2">
+              {(["life", "work"] as const).map((kind) => (
+                <ChoiceTable key={kind} kind={kind} index={index} />
+              ))}
+            </div>
+          </More>
         </SectionModule>
 
         <SectionModule

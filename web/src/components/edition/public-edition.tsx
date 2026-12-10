@@ -5,6 +5,7 @@ import { keyDate, publicStories, standingOf, themesOf } from "@/lib/impact/editi
 import type { EligibleBill } from "@/lib/impact/lenses";
 import type { TakingEffect } from "@/lib/impact/server";
 import { keepLastWordsTogether } from "@/lib/typography";
+import { More } from "@/components/more";
 import { Story, StoryGrid, billHref } from "./story";
 
 /**
@@ -29,11 +30,14 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
         </p>
       </div>
       <div className="split__main edition">
-      {/* The featured story across both columns, then the rest two by two (StoryGrid): nine, so the rows fill. */}
-      <StoryGrid lead={<Story bill={lead} size="lead" />} rest={rest.map(item)} />
+      {/* The featured story across both columns, then four two by two (StoryGrid); the other four follow "Show 4 more
+          bills", so each step fills its rows. */}
+      <StoryGrid lead={<Story bill={lead} size="lead" />} rest={rest.map(item)} shown={4} />
 
       <div className="space-y-6">
         <h3 className="type-section font-normal">By topic</h3>
+        {/* Each topic's count and first bills: a second way in, one step away. */}
+        <More label={`Show ${themes.length} topics`} less="Hide the topics">
         <ul className="themes">
           {themes.map((t) => (
             <li key={t.id} className="theme">
@@ -55,6 +59,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
             </li>
           ))}
         </ul>
+        </More>
       </div>
       </div>
     </section>

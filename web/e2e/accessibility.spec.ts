@@ -10,8 +10,11 @@ for (const width of [390, 1440]) {
       const failures: string[] = [];
       for (const path of PAGES) {
         await page.goto(path, { waitUntil: "networkidle" });
-        // Open every disclosure so collapsed content is checked too.
-        await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+        // Open every disclosure so collapsed content is checked too. The phone menu (outside main) is a disclosure that
+        // drops over the page, so it stays closed here (it would cover the targets under it) and is checked open below.
+        await page.evaluate(() =>
+          document.querySelectorAll("details").forEach((d) => (d.open = Boolean(d.closest("main")))),
+        );
         // Help notes fade in when shown; measure colors once they have settled.
         // The current-stage pulse loops forever, so only finite animations are awaited.
         await page.evaluate(() =>
@@ -23,6 +26,12 @@ for (const width of [390, 1440]) {
           ),
         );
         for (const v of await axeViolations(page)) failures.push(`${path}: ${v}`);
+        if (path === "/") {
+          await page.evaluate(() =>
+            document.querySelectorAll("details").forEach((d) => (d.open = !d.closest("main"))),
+          );
+          for (const v of await axeViolations(page)) failures.push(`${path} (menu open): ${v}`);
+        }
       }
       expect(failures, failures.join("\n")).toEqual([]);
     });

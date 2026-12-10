@@ -68,6 +68,8 @@ test.describe("What you can do", () => {
   test("a bill still moving separates what's open now from what comes later", async ({ page }) => {
     const section = await involved(page, "/bills/90R/HB101");
     await expect(section.getByRole("heading", { level: 3, name: "What you can do now" })).toBeVisible();
+    // Later steps are one step away (components/more.tsx), as a continuation of what is open now.
+    await section.locator("summary", { hasText: /^If the bill moves forward/ }).click();
     await expect(section.getByRole("heading", { level: 3, name: "If the bill moves forward" })).toBeVisible();
     await expect(section.getByRole("link", { name: /Who Represents Me/ })).toHaveAttribute("href", "https://wrm.capitol.texas.gov/");
     // Hearings appear under "What you can do now" only when the official history lists one.

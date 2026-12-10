@@ -1,10 +1,12 @@
 import { formatDate } from "@/lib/format";
+import { More } from "@/components/more";
 import { PARTICIPATION_REVIEWED, type Participation, type ParticipationItem } from "@/lib/participation";
 
 /**
  * "How can you get involved?": participation steps derived from the verified
  * record (src/lib/participation.ts). Set as an editorial index: a lede, then
- * ruled rows under "Open now" and "If it advances". No cards, buttons or
+ * what you can do now in view; what opens only if the bill advances is one step
+ * away, as a continuation ("If the bill moves forward (5 steps)"). No cards, buttons or
  * promotional calls to action; every link goes to an official government site
  * and sends no referrer.
  */
@@ -16,7 +18,13 @@ export function ParticipationList({ guidance, idPrefix = "involved" }: { guidanc
       <ItemGroup id={`${idPrefix}-now`} title="What you can do now" items={guidance.now} />
 
       {guidance.later.length > 0 ? (
-        <ItemGroup id={`${idPrefix}-later`} title="If the bill moves forward" items={guidance.later} muted />
+        <More
+          id={`${idPrefix}-later-steps`}
+          label={`If the bill moves forward (${guidance.later.length} ${guidance.later.length === 1 ? "step" : "steps"})`}
+          less="Hide later steps"
+        >
+          <ItemGroup id={`${idPrefix}-later`} title="If the bill moves forward" items={guidance.later} muted />
+        </More>
       ) : (
         guidance.laterNote && (
           <section aria-labelledby={`${idPrefix}-later-heading`} className="space-y-2">

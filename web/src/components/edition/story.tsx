@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { More } from "@/components/more";
 import { KeepTogether } from "@/components/keep-together";
 import { formatDate } from "@/lib/format";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
@@ -238,18 +239,34 @@ const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCa
  * reading area at every desktop width, the first story across both and every other story in one. Wider screens give
  * more room, not more columns. Phones list them one under another, in the order of strength.
  */
-export function StoryGrid({ lead, rest }: { lead: React.ReactNode; rest: { key: string; node: React.ReactNode }[] }) {
+export function StoryGrid({
+  lead,
+  rest,
+  shown = rest.length,
+}: {
+  lead: React.ReactNode;
+  rest: { key: string; node: React.ReactNode }[];
+  /** Briefs in view; the others follow "Show N more bills" in the same two columns (components/more.tsx). */
+  shown?: number;
+}) {
+  const briefs = (items: typeof rest) => (
+    <ul className="edition__briefs">
+      {items.map((b) => (
+        <li key={b.key} className="edition__brief">
+          {b.node}
+        </li>
+      ))}
+    </ul>
+  );
+  const later = rest.slice(shown);
   return (
     <div className="edition__stories">
       <div className="edition__lead">{lead}</div>
-      {rest.length > 0 && (
-        <ul className="edition__briefs">
-          {rest.map((b) => (
-            <li key={b.key} className="edition__brief">
-              {b.node}
-            </li>
-          ))}
-        </ul>
+      {rest.length > 0 && briefs(rest.slice(0, shown))}
+      {later.length > 0 && (
+        <More label={`Show ${later.length} more ${later.length === 1 ? "bill" : "bills"}`} less="Show fewer bills" className="edition__more">
+          {briefs(later)}
+        </More>
       )}
     </div>
   );

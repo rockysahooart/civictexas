@@ -3,12 +3,20 @@ import { AREAS, areaIds, chosenCount, isChosen, isOn, shownCount, toggleOption, 
 import { CHOICES } from "./choices";
 
 describe("personalization areas", () => {
-  it("are the four named areas", () => {
-    expect(AREAS.map((a) => a.title)).toEqual(["Home & family", "Health & wellbeing", "Money & everyday life", "Work & business"]);
+  it("are the five named areas, Identity & community last, beneath Work & business", () => {
+    expect(AREAS.map((a) => a.title)).toEqual([
+      "Home & family",
+      "Health & wellbeing",
+      "Money & everyday life",
+      "Work & business",
+      "Identity & community",
+    ]);
   });
 
-  it("offer six to eight broad choices each", () => {
-    for (const area of AREAS) {
+  it("offer six to eight broad choices each; Identity & community offers its four characteristics", () => {
+    const identity = AREAS.find((a) => a.id === "identity")!;
+    expect(identity.options.map((o) => o.label)).toEqual(["Race and ethnicity", "Sex", "Gender identity", "Religion or belief"]);
+    for (const area of AREAS.filter((a) => a !== identity)) {
       expect(area.options.length, area.title).toBeGreaterThanOrEqual(6);
       expect(area.options.length, area.title).toBeLessThanOrEqual(8);
     }
@@ -67,7 +75,21 @@ describe("personalization areas", () => {
     expect(toggleShown(health, ["renter"]).sort()).toEqual(["healthcare", "renter"]);
   });
 
-  it("label every circumstance in the first person", () => {
-    for (const o of AREAS.flatMap((a) => a.options)) expect(o.label, o.key).toMatch(/^(I|I’m|My) /);
+  it("label every circumstance in the first person; identity names a characteristic, never the visitor's own", () => {
+    for (const a of AREAS) {
+      for (const o of a.options) {
+        if (a.id === "identity") expect(o.label, o.key).not.toMatch(/^(I|I’m|My)\b/);
+        else expect(o.label, o.key).toMatch(/^(I|I’m|My) /);
+      }
+    }
+  });
+
+  it("match identity only through classified, cited impacts: no name patterns, no official subjects", () => {
+    for (const id of AREAS.find((a) => a.id === "identity")!.options.flatMap((o) => o.ids)) {
+      const c = CHOICES.get(id)!;
+      expect(c.include, id).toEqual([]);
+      expect(c.lens, id).toBeNull();
+      expect(c.populations.length, id).toBeGreaterThan(0);
+    }
   });
 });

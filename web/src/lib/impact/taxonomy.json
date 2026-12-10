@@ -491,6 +491,16 @@
       ]
     },
     {
+      "id": "religion",
+      "category": "background",
+      "label": "Religion and belief",
+      "sensitive": true,
+      "subjects": [
+        "I0646"
+      ],
+      "related": []
+    },
+    {
       "id": "immigrants",
       "category": "background",
       "label": "Immigrants and noncitizens",

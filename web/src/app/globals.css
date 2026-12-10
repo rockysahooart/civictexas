@@ -1513,6 +1513,9 @@ body { container: page / inline-size; }
 /* Circumstances: a native checkbox and its words in a 44px row, no box or chip. Chosen: the tick, a light-blue fill
    and the label in medium weight (an outline in forced colors). */
 .discover__options { padding-bottom: 1rem; }
+/* Identity & community: one line on what it asks (and doesn't), and its own consent to be remembered. */
+.discover__note { max-width: var(--measure, 65ch); padding-bottom: 0.75rem; }
+.discover__remember--identity { margin-top: -0.5rem; margin-bottom: 1rem; }
 .discover__options ul { margin-inline: -0.5rem; }
 .discover__option {
   display: flex;

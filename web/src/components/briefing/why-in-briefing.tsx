@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CHOICES, evidenceFor, reasonText, type Choice } from "@/lib/impact/choices";
+import { CHOICES, evidenceFor, reasonLead, reasonText, type Choice } from "@/lib/impact/choices";
 import type { ImpactAnalysis } from "@/lib/impact/eligibility";
 import { useEditionPrefs } from "@/lib/edition-preferences";
 import { keepLastWordsTogether } from "@/lib/typography";
@@ -42,7 +42,7 @@ export function WhyInYourEdition({
             const r = reasonText(e);
             return (
               <li key={e.choice.id}>
-                <span className="for-you__label">As someone who {e.choice.phrase}: </span>
+                <span className="for-you__label">{reasonLead(e.choice)}: </span>
                 {keepLastWordsTogether(r.text)}
                 {r.condition && <span className="block text-body text-ink-muted">Only if: {r.condition}</span>}
                 {r.source === "named" && <span className="block text-body text-ink-muted">The bill names “{r.label}”.</span>}

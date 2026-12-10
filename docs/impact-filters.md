@@ -49,6 +49,12 @@ the record doesn't have. "Households with an income limit or financial need" mat
 - The browser loads `/api/impact-index` once, without parameters, when the panel opens. The response is identical for
   everyone (public bill records and published classifications), cached at the edge for an hour.
 - An e2e test (`e2e/impact-filters.spec.ts`) checks the URL never changes and no request carries a chosen group.
+- Identity choices on the front page (Identity & community: race and ethnicity, sex, gender identity, religion or
+  belief) name a characteristic, never ask which is the reader's, and offer "Prefer not to say". They are stored only
+  when both "Remember on this device" and the category's own "Remember these too" are ticked (`stored()` in
+  `web/src/lib/edition-preferences.ts`); otherwise they end with the page. They match only classified, cited impacts
+  (`population_impacts` on `race_ethnicity`, `women`, `gender_identity`, `religion`), never `named` patterns or
+  subjects. The validator requires a quote naming the characteristic (`identity_not_in_text`).
 
 ## Coverage, kept apart from absence
 
@@ -59,3 +65,11 @@ result says that most bills haven't been checked and subjects don't name every g
 
 Each new reviewed summary (prompt v3.0+) adds classifications. Summaries approved before Dec. 5 have none: their bills
 match by subject until re-summarized. Selection by group for generation: `python -m civictexas_summarize select`.
+
+Identity classifications (Dec. 10, 2026). To serve Identity & community without new generation, seven cited
+classifications were added by hand to six approved summaries whose text makes religion or race a basis of a right,
+duty or protection (religion: SB 158, SB 457, HB 1360, HB 810, HB 1339, HB 1208; race and ethnicity: HB 1208), with
+`revise --add-identity`: existing content must be unchanged, only new sensitive groups may be appended, and each is
+validated like any summary (quotes found in the bill text, a quote naming the characteristic) before approval. No
+model was called. Bills that only list a characteristic in passing (an appointment clause, a grant's demographic
+reporting) were left unclassified.

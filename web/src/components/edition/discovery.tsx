@@ -4,7 +4,7 @@
 // it closes every category and puts the bills in their place as the page's main content (beside the categories from
 // desktop up). No scroll or jump to a section further down.
 //
-//   - Four categories (lib/impact/areas.ts), all closed on arrival. Each opens and closes only when the reader says so:
+//   - Five categories (lib/impact/areas.ts), all closed on arrival. Each opens and closes only when the reader says so:
 //     opening one never closes another (the owner's choice, Dec 9, 2026). Choices persist when a category closes. A
 //     category holding choices says so on its closed header: its title in medium weight and a filled "2 chosen".
 //   - Stage 2 shows no bills and no empty results. As soon as something is chosen, the action says how many distinct
@@ -16,6 +16,9 @@
 //     alone. A field's jobs and the regions appear under their circumstance once it is ticked: a refinement, not a
 //     second accordion. An open category's header stays under the masthead while its circumstances scroll, so closing
 //     it never needs a scroll back.
+//   - Identity & community names characteristics (race and ethnicity, sex, gender identity, religion or belief), never
+//     asks which is the reader's, and offers "Prefer not to say", which chooses nothing and clears that category. Its
+//     choices are kept on the device only with their own "Remember these too" (edition-preferences.ts).
 //   - Four bills first; "Show more" adds six in place and moves focus to the first new one.
 //   - Choices are kept in this browser only (edition-preferences.ts) and matched here; nothing about them is sent.
 //     The view (which categories are open, whether the bills were shown, how many, where the reader was) is kept in
@@ -26,10 +29,10 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { KeepTogether } from "@/components/keep-together";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
 import { AREAS, isOn, shownCount, toggleShown, type AreaOption } from "@/lib/impact/areas";
-import { reasonText } from "@/lib/impact/choices";
+import { reasonLead, reasonText } from "@/lib/impact/choices";
 import { matchChoices, type EditionMatch } from "@/lib/impact/edition";
 import { useEdition } from "@/lib/impact/use-edition";
-import { useEditionPrefs } from "@/lib/edition-preferences";
+import { isIdentity, useEditionPrefs } from "@/lib/edition-preferences";
 import { keepLastWordsTogether } from "@/lib/typography";
 import { changeStage, setBillsShown, useStage } from "./front-stage";
 import { Coverage } from "./personal-edition";
@@ -46,13 +49,15 @@ const NONE = "No analyzed bills match what you chose yet.";
 /* ---- The view, kept for the tab --------------------------------------------------------------------------------- */
 
 type Back = { y: number; bill: string };
-const view: { open: string[]; shown: Record<string, number>; back: Back | null; revealed: boolean } = {
+const view: { open: string[]; shown: Record<string, number>; back: Back | null; revealed: boolean; declined: boolean } = {
   // Every category is closed on arrival; the reader's own opening and closing is kept for the tab.
   open: [],
   shown: {},
   back: null,
   // Whether the bills have been shown (stage 3) since something was last chosen.
   revealed: false,
+  // "Prefer not to say" in Identity & community: a state of the page, never stored.
+  declined: false,
 };
 /** Keep part of the view for the tab. */
 const keep = (patch: Partial<typeof view>) => Object.assign(view, patch);
@@ -75,7 +80,12 @@ function firstSentence(text: string): string {
 /* ---- The component ---------------------------------------------------------------------------------------------- */
 
 export function Discovery({ held, analyzed }: { held: number; analyzed: number }) {
-  const { prefs, hydrated, toggle, setChoices, setRemember, reset } = useEditionPrefs();
+  const { prefs, hydrated, toggle, setChoices, setRemember, setRememberIdentity, reset } = useEditionPrefs();
+  const [declined, setDeclinedState] = useState(view.declined);
+  const setDeclined = (on: boolean) => {
+    keep({ declined: on });
+    setDeclinedState(on);
+  };
   const chosen = useMemo(() => (hydrated ? prefs.choices : []), [hydrated, prefs.choices]);
   const set = useMemo(() => new Set(chosen), [chosen]);
   const { state, retry } = useEdition();
@@ -160,7 +170,13 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
   })();
   const onSet = (ids: string[]) => {
     setChanged(true);
+    if (ids.some(isIdentity)) setDeclined(false);
     setChoices(ids);
+  };
+  /** "Prefer not to say": clears the identity choices and chooses nothing in their place. */
+  const decline = (on: boolean) => {
+    setDeclined(on);
+    if (on && chosen.some(isIdentity)) onSet(chosen.filter((id) => !isIdentity(id)));
   };
   const onToggle = (id: string) => {
     setChanged(true);
@@ -226,13 +242,43 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
                 </button>
               </h3>
               <div id={panel} className="discover__panel" hidden={!isOpen}>
-                <div role="group" aria-label={area.title} className="discover__options">
+                {area.id === "identity" && (
+                  <p id={`${panel}-note`} className="discover__note text-ink-muted">
+                    {keepLastWordsTogether(
+                      "Laws that address these, for anyone. We don’t ask which is yours, and nothing here leaves this browser.",
+                    )}
+                  </p>
+                )}
+                <div
+                  role="group"
+                  aria-label={area.title}
+                  aria-describedby={area.id === "identity" ? `${panel}-note` : undefined}
+                  className="discover__options"
+                >
                   <ul>
                     {area.options.map((o) => (
                       <Circumstance key={o.key} option={o} chosen={set} all={chosen} onSet={onSet} onToggle={onToggle} />
                     ))}
+                    {area.id === "identity" && (
+                      <li>
+                        <label className="discover__option">
+                          <input type="checkbox" checked={declined && n === 0} onChange={(e) => decline(e.target.checked)} />
+                          <span>Prefer not to say</span>
+                        </label>
+                      </li>
+                    )}
                   </ul>
                 </div>
+                {area.id === "identity" && prefs.remember && (
+                  <label className="discover__remember discover__remember--identity">
+                    <input
+                      type="checkbox"
+                      checked={prefs.rememberIdentity}
+                      onChange={(e) => setRememberIdentity(e.target.checked)}
+                    />
+                    Remember these too
+                  </label>
+                )}
               </div>
             </div>
           );
@@ -288,6 +334,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
                 className="link discover__clear"
                 onClick={() => {
                   setChanged(true);
+                  setDeclined(false);
                   reset();
                 }}
               >
@@ -498,7 +545,7 @@ function Preview({ match, onOpen }: { match: EditionMatch; onOpen: (bill: string
       </h4>
       <p className="preview__why">
         <span className="preview__for">
-          As someone who {e.choice.phrase}:
+          {reasonLead(e.choice)}:
         </span>{" "}
         <KeepTogether text={r.source === "named" ? `${r.label}: ${reason}` : reason} />
         {r.condition && <span className="text-ink-muted"> Only in some cases.</span>}

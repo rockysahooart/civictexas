@@ -3,7 +3,7 @@ import { More } from "@/components/more";
 import { KeepTogether } from "@/components/keep-together";
 import { formatDate } from "@/lib/format";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
-import { reasonText, type Evidence } from "@/lib/impact/choices";
+import { reasonLead, reasonText, type Evidence } from "@/lib/impact/choices";
 import { keyDate, standingOf } from "@/lib/impact/edition";
 import { billSourceUrl, type EligibleBill } from "@/lib/impact/lenses";
 import { billSlug } from "@/lib/search-params";
@@ -211,8 +211,8 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
           const r = reasonText(e);
           return (
             <li key={e.choice.id}>
-              {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
-              {more && <span>As someone who {e.choice.phrase}: </span>}
+              {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, ${reasonLead(e.choice, true)}` : ""}: </span>}
+              {more && <span>{reasonLead(e.choice)}: </span>}
               <KeepTogether text={r.text} />
               {r.condition && <span className="block text-body text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
               {r.source === "named" && (

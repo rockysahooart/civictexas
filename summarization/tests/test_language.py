@@ -98,3 +98,34 @@ def test_a_wording_revision_may_not_touch_quotes_or_classifications():
     if moved.get("population_impacts"):
         moved["population_impacts"][0]["population"] = "students"
         assert _skeleton(moved) != _skeleton(REFERENCE)
+
+
+def test_identity_additions_may_only_append_cited_identity_groups():
+    from civictexas_summarize.pipeline import _identity_additions
+    base = copy.deepcopy(REFERENCE)
+    base["population_impacts"] = [{"population": "workers", "applicability": "direct", "pathway": "rights_duties",
+                                   "condition": None, "explanation": "x", "citations": []}]
+    religion = {"population": "religion", "applicability": "direct", "pathway": "rights_duties", "condition": None,
+                "explanation": "x", "citations": []}
+    added = copy.deepcopy(base)
+    added["population_impacts"].append(religion)
+    assert _identity_additions(base, added) == [religion]
+    changed = copy.deepcopy(added)
+    changed["population_impacts"][0]["applicability"] = "indirect"
+    with pytest.raises(ValueError):
+        _identity_additions(base, changed)
+    not_identity = copy.deepcopy(base)
+    not_identity["population_impacts"].append({**religion, "population": "renters"})
+    with pytest.raises(ValueError):
+        _identity_additions(base, not_identity)
+
+
+def test_a_religion_classification_needs_a_quote_that_names_religion():
+    from civictexas_summarize.impact import sensitive_ids
+    assert "religion" in sensitive_ids()
+    content = copy.deepcopy(REFERENCE)
+    quote = content["overview"]["citations"][0]
+    content["population_impacts"] = [{"population": "religion", "applicability": "direct", "pathway": "rights_duties",
+                                      "condition": None, "explanation": "It could apply.", "citations": [quote]}]
+    issues = validate_summary(parse_summary(content), source_text(HB101), "filed").issues
+    assert any(i.code == "identity_not_in_text" for i in issues)

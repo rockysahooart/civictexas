@@ -1,7 +1,7 @@
 "use client";
 // The front page as three stages of one experience (the owner's choice, Dec 9, 2026):
 //   1. intro   — the introduction alone: date, cabinet, headline, caption and "Find bills for you".
-//   2. choose  — the four categories, closed, with nothing about bills: open one, tick what applies.
+//   2. choose  — the five categories, closed, with nothing about bills: open one, tick what applies.
 //   3. bills   — once something is chosen and every category is closed again: the bills, with the categories still
 //                there (closed, each marking what it holds) to reopen and change, the bills updating at once.
 // Stages 2 and 3 replace the introduction in the same place, so nothing scrolls away. The address says which: the

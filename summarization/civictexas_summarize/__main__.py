@@ -71,6 +71,8 @@ def main(argv=None) -> int:
     rv2 = sub.add_parser("revise")
     rv2.add_argument("file", help="JSON list of {id, content}: wording-only revisions of approved summaries")
     rv2.add_argument("--notes", required=True, help="what changed and why, stored with each revision")
+    rv2.add_argument("--add-identity", action="store_true",
+                     help="also allow new identity classifications (cited) to be appended; nothing else may change")
     r = sub.add_parser("review")
     r.add_argument("summary_id")
     decision = r.add_mutually_exclusive_group(required=True)
@@ -149,7 +151,7 @@ def main(argv=None) -> int:
         elif args.command == "revise":
             from .pipeline import revise_summary
             for item in json.loads(Path(args.file).read_text()):
-                result = revise_summary(conn, item["id"], item["content"], args.notes)
+                result = revise_summary(conn, item["id"], item["content"], args.notes, add_identity=args.add_identity)
                 issues = [i.code for i in result.validation.issues if i.severity == "error"]
                 print(f"{item['id']}: {result.review_status}"
                       + (f", new summary {result.summary_id}" if result.summary_id else f" {issues}"))

@@ -5,7 +5,7 @@ import prefs from "../src/lib/impact/preferences.json";
 import taxonomy from "../src/lib/impact/taxonomy.json";
 
 // The front page's For you, in three stages of one experience (front-stage.tsx, discovery.tsx; the owner's choices,
-// Dec 9, 2026): 1, the introduction alone, with one action; 2, in its place, four categories, all closed, each opened
+// Dec 9, 2026): 1, the introduction alone, with one action; 2, in its place, five categories, all closed, each opened
 // and closed only by the reader (opening one never closes another), and no bills; as soon as something is chosen,
 // "View 12 relevant bills" (held at the bottom of the screen on phones), or a plain line when nothing analyzed
 // matches; 3, from that action only, every category closed and one list of what everything chosen finds as the
@@ -103,18 +103,18 @@ test.describe("first visit", () => {
     });
   }
 
-  test("four categories, all closed, 28 circumstances, nothing chosen, no bills, nothing to submit", async ({ page }) => {
+  test("five categories, all closed, 32 circumstances, nothing chosen, no bills, nothing to submit", async ({ page }) => {
     await page.goto(STAGES);
     await ready(page);
     // In the introduction's place, which is gone.
     await expect(page.locator(".front-intro")).toBeHidden();
     await expect(page.locator("#your-edition-heading")).toBeInViewport();
-    await expect(discover(page).locator(".discover__toggle")).toHaveCount(4);
+    await expect(discover(page).locator(".discover__toggle")).toHaveCount(5);
     await expect(discover(page).locator(".discover__cat-title")).toHaveText(AREAS);
     // Every category is closed on arrival.
     await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
     await expect(allBoxes(page).first()).toBeHidden();
-    expect(BROAD).toHaveLength(28);
+    expect(BROAD).toHaveLength(32);
     for (const [i, a] of AREA_DEFS.entries()) {
       await openArea(page, a.title);
       for (const o of a.options) await expect(discover(page).getByRole("checkbox", { name: o.label, exact: true }), o.label).toBeVisible();
@@ -147,7 +147,7 @@ test.describe("first visit", () => {
 });
 
 test.describe("discovery", () => {
-  test("the action puts the four categories, closed, in the introduction's place, with focus on their heading; Back returns", async ({ page }) => {
+  test("the action puts the five categories, closed, in the introduction's place, with focus on their heading; Back returns", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await ready(page);
@@ -232,7 +232,7 @@ test.describe("discovery", () => {
     // "Change what you chose" returns to the categories, all closed, with the counted action; focus on their heading.
     await changeChoices(page);
     await expect(results(page)).toHaveCount(0);
-    await expect(discover(page).locator(".discover__cat:visible")).toHaveCount(4);
+    await expect(discover(page).locator(".discover__cat:visible")).toHaveCount(AREAS.length);
     await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
     await expect(toggleOf(page, AREAS[0])).toContainText("1 chosen");
     await expect(page.locator("#your-edition-heading")).toBeFocused();
@@ -537,7 +537,7 @@ test.describe("discovery", () => {
         await expect(results(page), o.label).toContainText(`For: ${o.label}`);
         await expect(previews(page), o.label).toHaveCount(Math.min(4, n));
         const first = previews(page).first();
-        await expect(first.locator(".preview__for"), o.label).toHaveText(/^As someone who /);
+        await expect(first.locator(".preview__for"), o.label).toHaveText(/^(I|I’m|My) /.test(o.label) ? /^As someone who / : /^On [a-z ]+:$/);
         await expect(first.locator(".preview__link"), o.label).toHaveAttribute("href", /^\/bills\/\w+\/\w+$/);
         await expect(first.locator(".preview__status"), o.label).toContainText(/ · /);
       }
@@ -650,6 +650,105 @@ test.describe("returning visitor", () => {
     await page.reload();
     await ready(page);
     await expect(await choice(page, RENT)).not.toBeChecked();
+  });
+});
+
+test.describe("Identity & community", () => {
+  const RACE = "Race and ethnicity";
+  const RELIGION = "Religion or belief";
+  const NOT_SAY = "Prefer not to say";
+
+  test("is last, beneath Work & business; names characteristics, never asks which is yours, and offers Prefer not to say", async ({ page }) => {
+    await page.goto(STAGES);
+    await ready(page);
+    await expect(discover(page).locator(".discover__cat-title").last()).toHaveText("Identity & community");
+    await openArea(page, "Identity & community");
+    const panel = discover(page).locator(".discover__panel").last();
+    const labels = await panel.locator(".discover__options label").allInnerTexts();
+    expect(labels.map((l) => l.trim())).toEqual([RACE, "Sex", "Gender identity", RELIGION, NOT_SAY]);
+    await expect(panel.locator(".discover__note")).toContainText("We don’t ask which is yours");
+    // Nothing is chosen until the reader ticks it; no option is preselected or inferred.
+    await expect(panel.locator("input:checked")).toHaveCount(0);
+    // Its own consent appears only once the reader asks to be remembered, and is off.
+    await expect(page.getByLabel("Remember these too")).toHaveCount(0);
+  });
+
+  test("matches only bills whose reviewed summary classifies an impact on that group, counted once, led by \"On …\"", async ({ page }) => {
+    await page.goto(STAGES);
+    await ready(page);
+    await (await choice(page, RELIGION)).check();
+    await expect(action(page)).toBeVisible();
+    const religion = Number((await action(page).innerText()).replace(/\D/g, ""));
+    expect(religion).toBeGreaterThanOrEqual(3);
+    await (await choice(page, RACE)).check();
+    const both = Number((await action(page).innerText()).replace(/\D/g, ""));
+    // HB 1208 is classified for both: the union counts it once.
+    expect(both).toBeGreaterThan(religion);
+    await viewBills(page);
+    expect(await countOf(page)).toBe(both);
+    const more = results(page).getByRole("button", { name: /^Show \d+ more/ });
+    for (let i = 0; i < 4 && (await more.count()); i++) await more.click();
+    const ids = await previews(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-bill")));
+    expect(ids).toHaveLength(both);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of await previews(page).all()) {
+      await expect(p.locator(".preview__for")).toHaveText(/^On (religion or belief|race and ethnicity):$/);
+      await expect(p.locator(".preview__for")).not.toContainText("As someone who");
+    }
+  });
+
+  test("Prefer not to say chooses nothing and clears the category's choices; choosing again unticks it", async ({ page }) => {
+    await page.goto(STAGES);
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await (await choice(page, RELIGION)).check();
+    await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
+    const notSay = discover(page).getByRole("checkbox", { name: NOT_SAY, exact: true });
+    await notSay.check();
+    await expect(discover(page).getByRole("checkbox", { name: RELIGION, exact: true })).not.toBeChecked();
+    await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
+    await expect(toggleOf(page, "Identity & community")).not.toContainText("chosen");
+    await discover(page).getByRole("checkbox", { name: RACE, exact: true }).check();
+    await expect(notSay).not.toBeChecked();
+  });
+
+  test("identity choices stay off the device unless Remember these too is ticked, and are never sent", async ({ page }) => {
+    const requests: Request[] = [];
+    page.on("request", (r) => requests.push(r));
+    await page.goto(STAGES);
+    await ready(page);
+    await (await choice(page, RENT)).check();
+    await (await choice(page, RELIGION)).check();
+    // Not remembered: nothing stored at all.
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+    await page.getByLabel("Remember on this device").check();
+    const too = page.getByLabel("Remember these too");
+    await expect(too).not.toBeChecked();
+    // Remembered, identity not: the identity choice is left out of storage but stays chosen on the page.
+    let stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
+    expect(stored.choices).not.toContain("religion");
+    expect(stored.rememberIdentity).toBe(false);
+    await expect(discover(page).getByRole("checkbox", { name: RELIGION, exact: true })).toBeChecked();
+    await page.reload();
+    await ready(page);
+    await expect(await choice(page, RENT)).toBeChecked();
+    await expect(await choice(page, RELIGION)).not.toBeChecked();
+    // With its own consent, it is kept and restored.
+    await (await choice(page, RELIGION)).check();
+    await page.getByLabel("Remember these too").check();
+    stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
+    expect(stored.choices).toContain("religion");
+    await page.reload();
+    await ready(page);
+    await expect(await choice(page, RELIGION)).toBeChecked();
+    // Turning Remember off removes everything, identity included.
+    await page.getByLabel("Remember on this device").uncheck();
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/religion|race_ethnicity/);
+    for (const r of requests) {
+      expect(r.url(), r.url()).not.toMatch(/religion|race|gender|identity/i);
+      expect(r.postData() ?? "").not.toMatch(/religion|race_ethnicity|gender_identity/);
+    }
   });
 });
 

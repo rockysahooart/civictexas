@@ -18,7 +18,7 @@ export type Choice = {
   id: string;
   kind: ChoiceKind;
   label: string;
-  /** Completes "For someone who …". */
+  /** Completes "As someone who …"; for an identity choice, the characteristic itself ("religion or belief"). */
   phrase: string;
   /** The facet (life) or industry (work) it belongs to. */
   group: string;
@@ -155,6 +155,18 @@ export function reasonText(e: Evidence): {
 /** Keep only ids that exist, so a stale or tampered stored value can never select something unknown. */
 export const knownChoices = (ids: unknown): string[] =>
   Array.isArray(ids) ? [...new Set(ids.filter((x): x is string => typeof x === "string" && CHOICES.has(x)))] : [];
+
+/** Identity choices (race and ethnicity, sex, gender identity, religion) name a characteristic, never the reader's. */
+export const isIdentityChoice = (c: Choice) => c.kind === "life" && c.group === "identity";
+
+/**
+ * How a reason is introduced: "As someone who rents", or "On religion or belief" for an identity choice, which never
+ * says who the reader is. `mid` for the middle of a sentence ("as someone who rents", "on religion or belief").
+ */
+export function reasonLead(c: Choice, mid = false): string {
+  const lead = isIdentityChoice(c) ? `On ${c.phrase}` : `As someone who ${c.phrase}`;
+  return mid ? lead[0].toLowerCase() + lead.slice(1) : lead;
+}
 
 /** "rents, is raising children and works in education". */
 export function describeChoices(ids: string[]): string {

@@ -4,7 +4,7 @@ import { developmentsSince, firstDate, keyDate, headlineOf, matchChoices, newPro
 import { assessEligibility, type SummaryImpactContent } from "./eligibility";
 import { billEvidence } from "./index";
 import { lensCounts, possiblyRelated, type BriefingBill, type EligibleBill } from "./lenses";
-import { sanitize } from "../edition-preferences";
+import { sanitize, stored } from "../edition-preferences";
 import { clipSentences } from "../typography";
 
 const cite = [{ section: "SECTION 2", quote: "a quoted passage" }];
@@ -287,11 +287,38 @@ describe("preferences and text", () => {
     expect(sanitize({ choices: ["renter", "nope"], remember: true, lastVisit: "2026-12-01" })).toEqual({
       choices: ["renter"],
       remember: true,
+      rememberIdentity: false,
       lastVisit: "2026-12-01",
     });
     // Remembering is only ever an explicit choice: anything but true is off.
     expect(sanitize({ choices: ["renter"], remember: "yes" }).remember).toBe(false);
-    expect(sanitize({ choices: "renter", lastVisit: "yesterday" })).toEqual({ choices: [], remember: false, lastVisit: null });
+    expect(sanitize({ choices: "renter", lastVisit: "yesterday" })).toEqual({
+      choices: [],
+      remember: false,
+      rememberIdentity: false,
+      lastVisit: null,
+    });
+  });
+
+  it("keeps identity choices on the device only with their own consent", () => {
+    const chosen = ["renter", "religion", "race_ethnicity"];
+    // Not remembered: nothing is stored.
+    expect(stored({ choices: chosen, remember: false, rememberIdentity: true, lastVisit: null })).toBeNull();
+    // Remembered, identity not: the identity choices are left out.
+    expect(stored({ choices: chosen, remember: true, rememberIdentity: false, lastVisit: null })?.choices).toEqual(["renter"]);
+    // Both: everything.
+    expect(stored({ choices: chosen, remember: true, rememberIdentity: true, lastVisit: null })?.choices).toEqual(chosen);
+    // A stored value that claims identity consent without remember, or anything but true, is not consent.
+    expect(sanitize({ choices: chosen, remember: false, rememberIdentity: true }).rememberIdentity).toBe(false);
+    expect(sanitize({ choices: chosen, remember: true, rememberIdentity: "yes" }).rememberIdentity).toBe(false);
+  });
+
+  it("matches identity choices only through classified impacts, never named groups", () => {
+    const analysis = {
+      impacts: [],
+      affected: [{ group: "People of any religion or race", effect: "Could be protected.", basis: "stated", sections: ["SECTION 1"] }],
+    } as unknown as Parameters<typeof evidenceFor>[1];
+    for (const id of ["race_ethnicity", "sex", "gender_identity", "religion"]) expect(evidenceFor(CHOICES.get(id)!, analysis), id).toBeNull();
   });
 
   it("describes choices as one phrase", () => {

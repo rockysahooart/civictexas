@@ -1,4 +1,4 @@
-// The front page's four areas of personalization, each a short list of broad, plain choices (six to eight), with
+// The front page's five areas of personalization, each a short list of broad, plain choices (six to eight), with
 // specific jobs and places as optional refinements. A presentation layer only: a broad choice stands for one or more
 // of the granular options in choices.ts, which keep their ids, their facet or industry and their matching rules, so
 // stored choices, impact classifications and coverage are unchanged. What is stored and matched is always the
@@ -92,6 +92,20 @@ export const AREAS: Area[] = [
         label: "Narrow to your field",
         ids: ["manufacturing_logistics", "agriculture"],
       }),
+    ],
+  },
+  {
+    // Laws that address a characteristic, not the visitor's own race, sex, gender or religion: nothing here asks which
+    // one is theirs. Each matches only bills whose reviewed summary classifies an impact on that group, with a quote
+    // of the bill naming it (never a name pattern or an official subject). Kept on the device only with its own
+    // consent (edition-preferences.ts). "Prefer not to say" is offered in the category and chooses nothing.
+    id: "identity",
+    title: "Identity & community",
+    options: [
+      option("race-ethnicity", "Race and ethnicity", ["race_ethnicity"]),
+      option("sex", "Sex", ["sex"]),
+      option("gender-identity", "Gender identity", ["gender_identity"]),
+      option("religion", "Religion or belief", ["religion"]),
     ],
   },
 ];

@@ -58,7 +58,7 @@ test("ultrawide compositions: choices beside the bills, the featured story over 
   await page.setViewportSize({ width: 1920, height: 1000 });
   // Bills appear only once something is chosen.
   await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
-  await page.goto("/");
+  await page.goto("/#your-edition");
   await expect(page.locator("#texas article").first()).toBeVisible();
   await expect(page.locator(".discover__results .preview").first()).toBeVisible();
   const side = (await page.locator(".discover__cat-head").first().boundingBox())!;
@@ -103,9 +103,10 @@ for (const width of [1024, 1280, 1440, 1920, 2560, 3440]) {
   test(`one 12-column grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter", "teacher"], remember: true })));
-    for (const path of ["/", "/bills/89R/HB2", "/bills/90R/HB1359", "/transparency", "/about", "/calendar"]) {
+    // The front page in stage 3, the remembered choices' bills beside the categories.
+    for (const path of ["/#your-edition", "/bills/89R/HB2", "/bills/90R/HB1359", "/transparency", "/about", "/calendar"]) {
       await page.goto(path, { waitUntil: "networkidle" });
-      if (path === "/") await expect(page.locator("#texas .edition__lead")).toBeVisible();
+      if (path === "/#your-edition") await expect(page.locator("#texas .edition__lead")).toBeVisible();
       const r = await page.evaluate(() => {
         const main = document.querySelector("main")!;
         const cs = getComputedStyle(main);

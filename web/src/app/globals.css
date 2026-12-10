@@ -1389,14 +1389,38 @@ body { container: page / inline-size; }
 /* A short window (landscape phones, a zoomed page): the introduction is only as tall as it needs to be. */
 @media (max-height: 30rem) { .front-intro { min-height: 0; padding-block: 1rem 0; } }
 
+/* ---- The front page's three stages (components/edition/front-stage.tsx) -------------------------------------------
+   1, the introduction alone; 2, the four categories, closed, and nothing about bills; 3, the bills of what was chosen,
+   with the categories still there to reopen (the owner's choice, Dec 9, 2026). Stages 2 and 3 take the introduction's
+   place, so each begins at the top of the page and holds the first screen; the shared edition follows below. "New
+   bills for you" and "Since your last visit" belong to stage 3. Without script every part shows, in order. */
+.front-stages > * + * { margin-top: var(--space-group); }
+@media (scripting: enabled) {
+  .front-stages:not([data-stage="intro"]) > .front-intro,
+  .front-stages[data-stage="intro"] > :not(.front-intro),
+  .front-stages:not([data-stage="bills"]) > :is(#new-proposals, #since-last-visit) { display: none; }
+  .front-stages:not([data-stage="intro"]) > .discover {
+    margin-top: 0;
+    min-height: calc(100svh - var(--intro-above) - var(--page-top));
+    align-content: start;
+  }
+}
+/* Between stages, a short cross-fade; the categories glide to their place beside the bills. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+}
+.discover__head { view-transition-name: discover-head; }
+
 /* ---- For you: open a category, tick what applies, read what it finds ---------------------------------------------
    One component (components/edition/discovery.tsx). All four categories are closed on arrival and any number may be
-   open; bills appear only once something is chosen (the owner's choices, Dec 9, 2026). Phones and tablets: the
-   categories stacked, each open one's circumstances under it, then the bills of everything chosen. From desktop the
-   same markup is a split: the categories and circumstances in columns 1-4, the bills in 5-12, top-aligned with the
-   first category. The category wrappers become display: contents there, so their parts sit on one grid (four
-   headings, up to four lists of circumstances and the foot: nine rows); the bills span every row, and a last 1fr row
-   takes their extra height so the rows on the left keep their own heights. */
+   open; bills appear only once something is chosen and every category is closed again (stage 3), and stay while one
+   is reopened (the owner's choices, Dec 9, 2026). Phones and tablets: the categories stacked, each open one's
+   circumstances under it, then the bills of everything chosen. Desktop and wider, stage 2: the heading and the
+   categories in one column as wide as the introduction's text, centred in the page. Stage 3: a split, the categories
+   and circumstances in columns 1-4, the bills in 5-12, top-aligned with the first category. The category wrappers
+   become display: contents there, so their parts sit on one grid (four headings, up to four lists of circumstances
+   and the foot: nine rows); the bills span every row, and a last 1fr row takes their extra height so the rows on the
+   left keep their own heights. */
 .discover { display: grid; row-gap: 1.5rem; }
 .discover__head { display: grid; row-gap: 0.5rem; }
 /* The introduction's button brings the heading to 24px under the masthead: the page's scroll padding (masthead plus
@@ -1422,7 +1446,28 @@ body { container: page / inline-size; }
    below it reads as the next level down. */
 .discover__cat-head { font-weight: var(--font-weight-regular); }
 .discover__cat-title { font-size: var(--font-size-heading); font-weight: var(--font-weight-regular); line-height: var(--line-height-heading); letter-spacing: var(--tracking-heading); color: var(--ink-heading); }
-.discover__count { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+/* A category holding choices says so, open or closed: its title in medium weight and a filled count with a dot. */
+.discover__cat[data-chosen] .discover__cat-title { font-weight: var(--font-weight-medium); }
+.discover__count {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--select-soft);
+  color: var(--ink-heading);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.discover__count::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--select); }
+/* An open category's header stays under the masthead while its circumstances scroll, so it can be closed from
+   anywhere in them. */
+.discover__cat[data-open] .discover__cat-head { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+@container page (min-width: 20rem) {
+  .discover__cat[data-open] .discover__cat-head { top: var(--masthead-h); }
+}
 /* Open or closed is said by a chevron, by aria-expanded and by the circumstances shown under it. */
 .discover__toggle::after {
   content: "";
@@ -1497,19 +1542,17 @@ body { container: page / inline-size; }
 .prefs__coverage { max-width: var(--measure); text-wrap: pretty; }
 
 @media (min-width: 64rem) {
-  .discover__body {
+  .discover[data-stage="choose"] { width: 100%; max-width: 39.375rem; justify-self: center; margin-inline: auto; }
+  .discover[data-stage="bills"] .discover__body {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: repeat(9, auto) 1fr;
     column-gap: var(--grid-gap);
     align-items: start;
   }
-  .discover__cat,
-  .discover__panel:not([hidden]) { display: contents; }
-  .discover__cat-head,
-  .discover__options,
-  .discover__foot { grid-column: 1 / span var(--aside-span); min-width: 0; }
-  .discover__cat-head { border-top: 1px solid var(--rule); }
-  .discover__foot { margin-top: 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .discover[data-stage="bills"] :is(.discover__cat, .discover__panel:not([hidden])) { display: contents; }
+  .discover[data-stage="bills"] :is(.discover__cat-head, .discover__options, .discover__foot) { grid-column: 1 / span var(--aside-span); min-width: 0; }
+  .discover[data-stage="bills"] .discover__cat-head { border-top: 1px solid var(--rule); }
+  .discover[data-stage="bills"] .discover__foot { margin-top: 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
   .discover__results { grid-column: var(--main-start) / -1; grid-row: 1 / -1; border-top: 0; padding-top: 0.75rem; }
   .discover__option { min-height: 2.5rem; padding-block: 0.5rem; }
   .discover__toggle { min-height: 3.5rem; }
@@ -1521,8 +1564,11 @@ body { container: page / inline-size; }
   .discover__option { transition: background-color 120ms ease-out; }
   .discover__toggle::after { transition: transform 120ms ease-out; }
 }
+@media (min-width: 90rem) { .discover[data-stage="choose"] { max-width: 47.25rem; } }
 @media (forced-colors: active) {
   .discover__option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .discover__count { border: 1px solid CanvasText; }
+  .discover__count::before { forced-color-adjust: none; background: Highlight; }
 }
 
 /* ---- Stories in the reading area ----------------------------------------------------------------------------------

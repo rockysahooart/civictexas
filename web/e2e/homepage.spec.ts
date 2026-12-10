@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-// The front page: the introduction, For you (categories and circumstances, the bills they find beside them from
-// desktop up), "What's happening in Texas", then the dates ahead and search one step down. Phones and tablets keep
-// one left edge; from 1024 every section after the introduction shares two, the categories' and the reading area's,
-// and the introduction is one block centred in the page (the owner's choice, Dec 9, 2026; headline.spec.ts).
+// The front page: the introduction, or in its place For you (categories and circumstances, the bills they find
+// beside them from desktop up; front-stage.tsx), then "What's happening in Texas", the dates ahead and search one step
+// down. Phones and tablets keep one left edge; from 1024 every section after For you shares two, the categories' and
+// the reading area's, and the introduction is one composition centred in the page (the owner's choice, Dec 9, 2026;
+// headline.spec.ts).
 const SIDE = ["#front", "#your-edition-heading", ".discover__cat-head", "#texas-heading", "#taking-effect-heading", "#utilities-heading"];
 const READING = ["#texas .split__main", ".discover__results"];
 
@@ -12,11 +13,15 @@ for (const width of [390, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     // Bills appear only once something is chosen: one is remembered, so their list is there to measure.
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
+    // The introduction (stage 1) on phones and tablets shares the left edge of the sections below it.
+    const x = async (s: string) => Math.round((await page.locator(s).first().boundingBox())!.x);
     await page.goto("/");
     await expect(page.locator("#texas article").first()).toBeVisible();
+    if (width < 1024) expect(await x("#front")).toBe(await x("#texas-heading"));
+    // The remembered choice takes stage 3 straight to its bills.
+    await page.goto("/#your-edition");
     await expect(page.locator(".discover__results .preview").first()).toBeVisible();
-    const x = async (s: string) => Math.round((await page.locator(s).first().boundingBox())!.x);
-    const side = width >= 1024 ? SIDE.slice(1) : SIDE;
+    const side = SIDE.slice(1);
     const left = await x(side[0]);
     for (const s of side) expect(await x(s), s).toBe(left);
     const reading = width >= 1024 ? await x("#taking-effect .split__main") : left;

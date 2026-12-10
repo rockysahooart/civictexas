@@ -3,6 +3,7 @@ import { Discovery } from "@/components/edition/discovery";
 import { PersonalLater } from "@/components/edition/personal-edition";
 import { PublicEdition, TakingEffectSection } from "@/components/edition/public-edition";
 import { FrontIntro } from "@/components/edition/front-intro";
+import { FrontStages } from "@/components/edition/front-stage";
 import { DataUnavailable } from "@/components/notices";
 import { DataUnavailableError } from "@/lib/db";
 import { getEdition, getLawsTakingEffect } from "@/lib/impact/server";
@@ -44,22 +45,24 @@ export default async function Home() {
 
   return (
     <div className="doc-flow doc-flow--edition">
-      {/* Date, filing cabinet, headline, caption and action: one left-aligned composition that fills the first screen. */}
-      <FrontIntro
-        dateline={texasDateline()}
-        phrases={HEADLINES}
-        still={1}
-        caption="Plain-language summaries of Texas bills, checked against each bill’s text. Nothing you choose leaves this browser."
-      />
+      {/* Three stages in one place (front-stage.tsx): the introduction (date, filing cabinet, headline, caption and
+          action), then the four categories, then the bills of what was chosen beside or under them. */}
+      <FrontStages>
+        <FrontIntro
+          dateline={texasDateline()}
+          phrases={HEADLINES}
+          still={1}
+          caption="Plain-language summaries of Texas bills, checked against each bill’s text. Nothing you choose leaves this browser."
+        />
+        {data && <Discovery held={data.edition.total} analyzed={data.edition.bills.length} />}
+        {data && <PersonalLater />}
+      </FrontStages>
 
       {!data ? (
         <DataUnavailable />
       ) : (
         <>
-          {/* Open a category, tick what applies, read the bills it finds: one component (discovery.tsx). The shared
-              edition follows, the same for every reader. */}
-          <Discovery held={data.edition.total} analyzed={data.edition.bills.length} />
-          <PersonalLater />
+          {/* The shared edition follows, the same for every reader. */}
           <PublicEdition bills={data.edition.bills} />
           <TakingEffectSection
             laws={data.laws}

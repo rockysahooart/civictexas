@@ -1,21 +1,26 @@
 "use client";
-// For you, as one component: open a category, tick what applies, and the bills it finds appear under the categories
-// (beside them from desktop up). No submit step, no separate results section, no jump.
+// For you, as one component: stages 2 and 3 of the front page (front-stage.tsx). Open a category, tick what applies,
+// close it, and the bills it finds appear under the categories (beside them from desktop up). No submit step, no
+// separate results section, no jump.
 //
 //   - Four categories (lib/impact/areas.ts), all closed on arrival. Each opens and closes only when the reader says so:
-//     opening one never closes another (the owner's choice, Dec 9, 2026). Choices persist when a category closes.
-//   - Ticking updates the bills at once. A circumstance shows as chosen by its ticked box, a light-blue fill and a
-//     medium-weight label, never by colour alone. A field's jobs and the regions appear under their circumstance once
-//     it is ticked: a refinement, not a second accordion.
-//   - Bills appear only once something is chosen (the owner's choice, Dec 9, 2026): one list of what everything
-//     chosen finds, in every category together, and the heading names those circumstances. Nothing is chosen, no
-//     bills.
+//     opening one never closes another (the owner's choice, Dec 9, 2026). Choices persist when a category closes. A
+//     category holding choices says so on its closed header: its title in medium weight and a filled "2 chosen".
+//   - Stage 2 shows no bills and no empty results. Once something is chosen and every category is closed, stage 3
+//     shows the bills of everything chosen, in every category together, and the heading names those circumstances
+//     (the owner's choice, Dec 9, 2026). From then on a reopened category changes the bills at once, while it is open.
+//     Clearing every choice returns to stage 2.
+//   - A circumstance shows as chosen by its ticked box, a light-blue fill and a medium-weight label, never by colour
+//     alone. A field's jobs and the regions appear under their circumstance once it is ticked: a refinement, not a
+//     second accordion. An open category's header stays under the masthead while its circumstances scroll, so closing
+//     it never needs a scroll back.
 //   - Four bills first; "Show more" adds six in place and moves focus to the first new one.
 //   - Choices are kept in this browser only (edition-preferences.ts) and matched here; nothing about them is sent.
-//     The view (which categories are open, how many bills are shown, where the reader was) is kept in this module's
-//     memory for the tab, never in storage or the address, so Back from a bill returns to the same place.
+//     The view (which categories are open, whether the bills were shown, how many, where the reader was) is kept in
+//     this module's memory for the tab, never in storage; the address carries only the stage (#your-edition). So
+//     Back from a bill returns to the same place.
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { KeepTogether } from "@/components/keep-together";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
 import { AREAS, isOn, shownCount, toggleShown, type AreaOption } from "@/lib/impact/areas";
@@ -24,6 +29,7 @@ import { matchChoices, type EditionMatch } from "@/lib/impact/edition";
 import { useEdition } from "@/lib/impact/use-edition";
 import { useEditionPrefs } from "@/lib/edition-preferences";
 import { keepLastWordsTogether } from "@/lib/typography";
+import { changeStage, setBillsShown, useStage } from "./front-stage";
 import { Coverage } from "./personal-edition";
 import { billHref } from "./story";
 
@@ -36,11 +42,13 @@ const ALL = "all";
 /* ---- The view, kept for the tab --------------------------------------------------------------------------------- */
 
 type Back = { y: number; bill: string };
-const view: { open: string[]; shown: Record<string, number>; back: Back | null } = {
+const view: { open: string[]; shown: Record<string, number>; back: Back | null; revealed: boolean } = {
   // Every category is closed on arrival; the reader's own opening and closing is kept for the tab.
   open: [],
   shown: {},
   back: null,
+  // Whether the bills have been shown (stage 3) since something was last chosen.
+  revealed: false,
 };
 /** Keep part of the view for the tab. */
 const keep = (patch: Partial<typeof view>) => Object.assign(view, patch);
@@ -49,14 +57,8 @@ const keep = (patch: Partial<typeof view>) => Object.assign(view, patch);
 let poppedAt = 0;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => (poppedAt = Date.now()));
 
-/** The id of the discovery section's heading, where the introduction's button takes the reader. */
+/** The id of the discovery section's heading, where the introduction's button moves focus. */
 export const DISCOVER_HEADING = "your-edition-heading";
-
-/** Open the first category if none is open: the introduction's button, pressed by the reader, before it moves to the
- *  section. */
-export function openDiscovery() {
-  window.dispatchEvent(new Event("texcivic:discover"));
-}
 
 const keyOf = (m: EditionMatch) => `${m.bill.session_id}-${m.bill.identifier}`;
 
@@ -95,24 +97,42 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
     setShownState(next);
   };
 
-  // The introduction's button: open the first category if none is.
-  const anyOpen = open.size > 0;
+  // Stage 3: something chosen and every category closed; it stays while the reader reopens a category to change their
+  // choices, and ends when nothing is chosen.
+  const settled = chosen.length > 0 && open.size === 0;
+  const [revealed, setRevealed] = useState(view.revealed);
+  const nextRevealed = !hydrated ? revealed : settled ? true : chosen.length === 0 ? false : revealed;
+  if (nextRevealed !== revealed) setRevealed(nextRevealed);
   useEffect(() => {
-    const onDiscover = () => {
-      if (!anyOpen) setOpen(AREAS[0].id, true);
-    };
-    window.addEventListener("texcivic:discover", onDiscover);
-    return () => window.removeEventListener("texcivic:discover", onDiscover);
-  }, [anyOpen, setOpen]);
+    keep({ revealed });
+  }, [revealed]);
+  const billsShown = chosen.length > 0 && (settled || revealed);
+  useLayoutEffect(() => setBillsShown(billsShown), [billsShown]);
+  useEffect(() => () => setBillsShown(false), []);
+
+  /** Open or close a category; closing the last open one with something chosen moves to stage 3. */
+  const toggleArea = (id: string, on: boolean) => {
+    const toBills = !on && !billsShown && chosen.length > 0 && open.size === 1 && open.has(id);
+    if (!toBills) return setOpen(id, on);
+    changeStage(
+      () => setOpen(id, false),
+      () => {
+        // The bills begin beside or under the categories: bring the heading back if the reader scrolled past it.
+        const head = document.getElementById(DISCOVER_HEADING);
+        if (head && head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: "start" });
+      },
+    );
+  };
 
   // What everything chosen finds; nothing chosen, nothing found.
   const found = useMemo(() => (data && chosen.length > 0 ? matchChoices(data.bills, chosen) : null), [data, chosen]);
 
-  // Announce what the choices found when the reader changes them, never on arrival.
+  // Announce what the choices found when the bills are on show, never on arrival; and when the last choice goes.
   const [changed, setChanged] = useState(false);
   const announcement = (() => {
     if (!changed || !data) return "";
     if (!found) return "Nothing chosen. No bills shown.";
+    if (!billsShown) return "";
     const n = found.length;
     return `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"} for what you chose.`;
   })();
@@ -125,28 +145,47 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
     toggle(id);
   };
 
-  // Back from a bill: the same category, the same bills shown, the same place on the page, and focus on the bill.
+  // Back from a bill: the same stage, the same bills shown, the same place on the page, and focus on the bill. Once
+  // the choices are on the page again (not under the introduction), so the bill can take focus; and a frame later,
+  // after the router has brought the address's #your-edition into view, so the reader's place wins.
+  const stage = useStage();
   const restored = useRef(false);
   useEffect(() => {
-    if (restored.current || !data) return;
+    if (restored.current || !data || !hydrated || stage === "intro") return;
     restored.current = true;
     const back = view.back;
     keep({ back: null });
     if (!back || Date.now() - poppedAt > 3000) return;
-    window.scrollTo({ top: back.y, behavior: "instant" });
-    const link = document.querySelector<HTMLElement>(`[data-bill="${CSS.escape(back.bill)}"] .preview__link`);
-    link?.focus({ preventScroll: true });
-  }, [data]);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: back.y, behavior: "instant" });
+        const link = document.querySelector<HTMLElement>(`[data-bill="${CSS.escape(back.bill)}"] .preview__link`);
+        link?.focus({ preventScroll: true });
+      }),
+    );
+  }, [data, hydrated, stage]);
   const remember = (bill: string) => keep({ back: { y: window.scrollY, bill } });
 
 
   return (
-    <section aria-labelledby={DISCOVER_HEADING} id="your-edition" className="discover" data-state={hydrated ? state.status : "loading"}>
+    <section
+      aria-labelledby={DISCOVER_HEADING}
+      id="your-edition"
+      className="discover"
+      data-state={hydrated ? state.status : "loading"}
+      data-stage={billsShown ? "bills" : "choose"}
+    >
       <div className="discover__head">
         <h2 id={DISCOVER_HEADING} tabIndex={-1} className="type-pillar">
           What applies to you?
         </h2>
-        <p className="text-ink-muted">{keepLastWordsTogether("Choose any. Bills appear as you choose.")}</p>
+        <p className="text-ink-muted">
+          {keepLastWordsTogether(
+            billsShown
+              ? "Open a category to change what you chose. The bills change as you do."
+              : "Open a category and tick what applies. Your bills appear when you close it.",
+          )}
+        </p>
       </div>
 
       <div className="discover__body">
@@ -155,14 +194,14 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
           const n = shownCount(area, set);
           const panel = `${uid}-${area.id}-panel`;
           return (
-            <div key={area.id} className="discover__cat" data-open={isOpen || undefined}>
-              <h3 className="discover__cat-head">
+            <div key={area.id} className="discover__cat" data-open={isOpen || undefined} data-chosen={n > 0 || undefined}>
+              <h3 className="discover__cat-head" style={{ viewTransitionName: `discover-${area.id}` }}>
                 <button
                   type="button"
                   className="discover__toggle"
                   aria-expanded={isOpen}
                   aria-controls={panel}
-                  onClick={() => setOpen(area.id, !isOpen)}
+                  onClick={() => toggleArea(area.id, !isOpen)}
                 >
                   <span className="discover__cat-title">{area.title}</span>
                   {n > 0 && <span className="discover__count">{n} chosen</span>}
@@ -181,7 +220,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
           );
         })}
 
-        {chosen.length > 0 && (
+        {billsShown && (
           <Results
             scope={ALL}
             chosen={set}

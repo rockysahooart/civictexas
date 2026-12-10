@@ -4,12 +4,13 @@ import { AREAS as AREA_DEFS } from "../src/lib/impact/areas";
 import prefs from "../src/lib/impact/preferences.json";
 import taxonomy from "../src/lib/impact/taxonomy.json";
 
-// The front page's For you, as one component (components/edition/discovery.tsx): an introduction with one action,
-// then four categories, all closed on arrival, each opened and closed only by the reader (opening one never closes
-// another); tick what applies and one list of what everything chosen finds appears under the categories (beside them
-// from desktop up). Nothing chosen, no bills (the owner's choices, Dec 9, 2026). No submit, no separate results
-// section, no jump. Read-only against the public record: choices live in the browser, and the only data request
-// (/api/edition) carries no parameters.
+// The front page's For you, in three stages of one experience (front-stage.tsx, discovery.tsx; the owner's choices,
+// Dec 9, 2026): 1, the introduction alone, with one action; 2, in its place, four categories, all closed, each opened
+// and closed only by the reader (opening one never closes another), and no bills; 3, once something is chosen and
+// every category is closed, one list of what everything chosen finds, under the categories (beside them from desktop
+// up), which stay to reopen and change, the bills updating at once. The address is "/" for stage 1 and
+// "/#your-edition" for the others. No submit, no separate results section, no jump. Read-only against the public
+// record: choices live in the browser, and the only data request (/api/edition) carries no parameters.
 const KEY = "texcivic.edition.v2";
 const RETIRED = "texcivic.edition.v1";
 
@@ -18,6 +19,8 @@ const BROAD = AREA_DEFS.flatMap((a) => a.options);
 const RENT = "I rent, or lack stable housing";
 const CHILDREN = "I’m raising children or expecting";
 
+/** Stages 2 and 3, where other pages' links land. */
+const STAGES = "/#your-edition";
 const discover = (page: Page) => page.locator("#your-edition");
 const toggleOf = (page: Page, title: string) => discover(page).getByRole("button", { name: new RegExp(`^${title.replace("&", "\\&")}`) });
 /** The choice boxes only, not "Remember on this device". */
@@ -39,6 +42,8 @@ async function closeAll(page: Page) {
     if ((await t.getAttribute("aria-expanded")) === "true") await t.click();
   }
   await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
+  // The move to stage 3 cross-fades; clicks reach the page once it ends.
+  await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
 }
 
 /** A circumstance's checkbox, its category opened first. */
@@ -80,8 +85,11 @@ test.describe("first visit", () => {
   }
 
   test("four categories, all closed, 28 circumstances, nothing chosen, no bills, nothing to submit", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
+    // In the introduction's place, which is gone.
+    await expect(page.locator(".front-intro")).toBeHidden();
+    await expect(page.locator("#your-edition-heading")).toBeInViewport();
     await expect(discover(page).locator(".discover__toggle")).toHaveCount(4);
     await expect(discover(page).locator(".discover__cat-title")).toHaveText(AREAS);
     // Every category is closed on arrival.
@@ -112,7 +120,7 @@ test.describe("first visit", () => {
 
   test("choices made before this version, kept without asking, are removed and not restored", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), RETIRED);
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await expect(await choice(page, RENT)).not.toBeChecked();
     expect(await page.evaluate((k) => localStorage.getItem(k), RETIRED)).toBeNull();
@@ -120,19 +128,29 @@ test.describe("first visit", () => {
 });
 
 test.describe("discovery", () => {
-  test("the action opens the first category, brings it into view and moves focus to it, without changing the address", async ({ page }) => {
+  test("the action puts the four categories, closed, in the introduction's place, with focus on their heading; Back returns", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await ready(page);
-    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "false");
-    await page.evaluate(() => scrollTo(0, 0));
-    const url = page.url();
-    await page.getByRole("link", { name: "Find bills for you" }).click();
+    // Stage 1 is the introduction alone.
+    await expect(discover(page)).toBeHidden();
+    const cta = page.getByRole("link", { name: "Find bills for you" });
+    await cta.click();
+    await expect(page).toHaveURL(/\/#your-edition$/);
+    await expect(page.locator(".front-intro")).toBeHidden();
     await expect(page.locator("#your-edition-heading")).toBeFocused();
     await expect(page.locator("#your-edition-heading")).toBeInViewport();
-    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "true");
-    await expect(boxes(page).first()).toBeInViewport();
-    expect(page.url()).toBe(url);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
+    for (const t of AREAS) await expect(toggleOf(page, t)).toBeInViewport();
+    // No bills and no empty results.
+    await expect(results(page)).toHaveCount(0);
+    await expect(discover(page)).toHaveAttribute("data-stage", "choose");
+    await page.goBack();
+    await expect(cta).toBeVisible();
+    await expect(discover(page)).toBeHidden();
+    await page.goForward();
+    await expect(page.locator("#your-edition-heading")).toBeVisible();
   });
 
   test("with reduced motion, the action moves to the categories without animating", async ({ page }) => {
@@ -143,25 +161,31 @@ test.describe("discovery", () => {
     expect(await page.locator("#your-edition-heading").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
   });
 
-  test("on a phone, ticking shows the bills under the categories, with no scroll and no jump", async ({ page }) => {
+  test("on a phone, ticking shows nothing until the category closes; then the bills appear under the categories", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await ready(page);
     await page.getByRole("link", { name: "Find bills for you" }).click();
+    await openArea(page, AREAS[0]);
     const rent = discover(page).getByRole("checkbox", { name: RENT, exact: true });
     await expect(rent).toBeInViewport({ ratio: 1 });
     const y = await page.evaluate(() => scrollY);
     const at = (await rent.locator("xpath=..").boundingBox())!;
-    await expect(results(page)).toHaveCount(0);
     await rent.check();
-    await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
-    await expect(results(page)).toContainText(`For: ${RENT}`);
-    // The list begins in the first screen, and nothing moved: the page, the box and focus stay where they were.
-    await expect(results(page).locator("h3")).toBeInViewport();
+    // Stage 2 still: the box and the page stay put, the category says what it holds, and no bills yet.
+    await expect(toggleOf(page, AREAS[0])).toContainText("1 chosen");
+    await expect(results(page)).toHaveCount(0);
     expect(await page.evaluate(() => scrollY)).toBe(y);
     expect((await rent.locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
     await expect(rent).toBeFocused();
+    // Closing it is stage 3: the bills, in the first screen, with focus left on the category's button.
+    await toggleOf(page, AREAS[0]).click();
+    await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
+    await expect(results(page)).toContainText(`For: ${RENT}`);
+    await expect(results(page).locator("h3")).toBeInViewport();
+    await expect(toggleOf(page, AREAS[0])).toBeFocused();
+    await expect(page.locator("#your-edition [role=status]").last()).toHaveText(/^\d[\d,]* bills? for what you chose\.$/);
     // The bills sit under the last category, before Remember and the privacy line.
     const last = (await toggleOf(page, AREAS[3]).boundingBox())!;
     const list = (await results(page).boundingBox())!;
@@ -171,13 +195,17 @@ test.describe("discovery", () => {
   });
 
   test("changing the choices updates the bills at once, says what produced them, and announces it", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, RENT)).check();
+    await expect(results(page)).toHaveCount(0);
+    await closeAll(page);
     await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
     const one = await countOf(page);
     await expect(page.locator("#your-edition [role=status]").last()).toHaveText(new RegExp(`^${one} bills? for what you chose\\.$`));
+    // Reopened, a category changes the bills at once, while it is open.
     await (await choice(page, CHILDREN)).check();
+    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
     await expect.poll(() => countOf(page)).toBeGreaterThan(one);
     await expect(results(page)).toContainText(`For: ${RENT} · ${CHILDREN}`);
     await expect(page.locator("#your-edition [role=status]").last()).toContainText("for what you chose.");
@@ -185,14 +213,17 @@ test.describe("discovery", () => {
     for (const p of await previews(page).all()) await expect(p.locator(".preview__for")).toHaveText(/^As someone who (rents|is without stable housing|is raising children|is expecting or a new parent):$/);
     await (await choice(page, CHILDREN)).uncheck();
     await expect.poll(() => countOf(page)).toBe(one);
-    // Unticking the last choice takes the bills away again.
+    // Unticking the last choice takes the bills away again: back to stage 2, where a new choice waits for a close.
     await (await choice(page, RENT)).uncheck();
     await expect(results(page)).toHaveCount(0);
     await expect(page.locator("#your-edition [role=status]").last()).toHaveText("Nothing chosen. No bills shown.");
+    await expect(discover(page)).toHaveAttribute("data-stage", "choose");
+    await (await choice(page, RENT)).check();
+    await expect(results(page)).toHaveCount(0);
   });
 
   test("opening a category never closes another; choices persist when one closes; the bills are everything chosen", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, RENT)).check();
     await (await choice(page, "I have Medicare")).check();
@@ -200,20 +231,26 @@ test.describe("discovery", () => {
     await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
     await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
     await expect(toggleOf(page, "Health & wellbeing")).toContainText("1 chosen");
-    await expect(results(page)).toHaveCount(1);
-    await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
+    // While a category is open, stage 2: no bills.
+    await expect(results(page)).toHaveCount(0);
+    await toggleOf(page, "Home & family").click();
+    await expect(results(page)).toHaveCount(0);
     await closeAll(page);
     await expect(results(page)).toHaveAttribute("data-results", "all");
     await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
+    // Closed, each category still says what it holds; the others don't.
+    await expect(toggleOf(page, "Money & everyday life")).not.toContainText("chosen");
     await openArea(page, "Home & family");
     await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
+    await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
   });
 
   test("Show more reveals six more in place and moves focus to the first new bill", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, RENT)).check();
+    await closeAll(page);
     await expect(previews(page)).toHaveCount(4);
     const y = await page.evaluate(() => scrollY);
     await results(page).getByRole("button", { name: /^Show 6 more/ }).click();
@@ -225,9 +262,10 @@ test.describe("discovery", () => {
   });
 
   test("a preview is the bill's headline, one reason and its standing, and all of it opens the bill", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, RENT)).check();
+    await closeAll(page);
     const p = previews(page).first();
     await expect(p.locator("h4")).not.toHaveText(/^Relating to/);
     await expect(p.locator(".preview__why")).toContainText(/^As someone who \w/);
@@ -241,11 +279,12 @@ test.describe("discovery", () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 
-  test("Back from a bill restores the open category, the choices, the bills shown, the place on the page and focus", async ({ page }) => {
+  test("Back from a bill restores the stage, the choices, the bills shown, the place on the page and focus", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, CHILDREN)).check();
+    await closeAll(page);
     await results(page).getByRole("button", { name: /^Show 6 more/ }).click();
     const target = previews(page).nth(4);
     const bill = await target.getAttribute("data-bill");
@@ -257,14 +296,16 @@ test.describe("discovery", () => {
     await expect(previews(page)).toHaveCount(10);
     await expect(page.locator(`[data-bill="${bill}"] .preview__link`)).toBeFocused();
     expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(2);
-    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
-    await expect(discover(page).getByRole("checkbox", { name: CHILDREN, exact: true })).toBeChecked();
+    await expect(page).toHaveURL(/\/#your-edition$/);
+    await expect(page.locator(".front-intro")).toBeHidden();
+    await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
+    await expect(await choice(page, CHILDREN)).toBeChecked();
   });
 
   test("choosing updates the page without a reload, a form or a change of address, and nothing chosen is sent", async ({ page }) => {
     const requests: Request[] = [];
     page.on("request", (r) => requests.push(r));
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     const url = page.url();
     await (await choice(page, RENT)).check();
@@ -285,7 +326,7 @@ test.describe("discovery", () => {
   });
 
   test("ticking Remember keeps the choices on this device and restores them on the next visit", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await (await choice(page, RENT)).check();
     await page.getByLabel("Remember on this device").check();
@@ -293,6 +334,8 @@ test.describe("discovery", () => {
     expect(stored.remember).toBe(true);
     expect([...stored.choices].sort()).toEqual(["renter", "unhoused"]);
     await page.reload();
+    await ready(page);
+    await expect(results(page)).toContainText(`For: ${RENT}`);
     await expect(await choice(page, RENT)).toBeChecked();
     await expect(page.getByLabel("Remember on this device")).toBeChecked();
     await expect(results(page)).toContainText(`For: ${RENT}`);
@@ -300,7 +343,7 @@ test.describe("discovery", () => {
 
   test("overlapping choices list each bill once", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["homeowner", "older", "taxes"], remember: true })), KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await closeAll(page);
     const more = results(page).getByRole("button", { name: /^Show 6 more/ });
@@ -310,10 +353,12 @@ test.describe("discovery", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  test("a returning visitor sees every category closed, the count of what is chosen, and its bills", async ({ page }) => {
+  test("a returning visitor goes from the action straight to its bills, every category closed and marked", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["healthcare.nurse"], remember: true })), KEY);
     await page.goto("/");
     await ready(page);
+    await expect(results(page)).toBeHidden();
+    await page.getByRole("link", { name: "Find bills for you" }).click();
     await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
     await expect(toggleOf(page, "Work & business")).toContainText("1 chosen");
     await expect(results(page)).toContainText("For: I work in health care (nurse)");
@@ -324,10 +369,11 @@ test.describe("discovery", () => {
 
   test("every circumstance either finds bills with a reason and a standing, or says plainly nothing is analyzed yet", async ({ page }) => {
     test.setTimeout(180_000);
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     for (const o of BROAD) {
       await (await choice(page, o.label)).check();
+      await closeAll(page);
       await expect(results(page), o.label).toContainText(`For: ${o.label}`);
       const n = await countOf(page);
       if (n === 0) {
@@ -346,7 +392,7 @@ test.describe("discovery", () => {
 
   test("possibly related bills are one disclosure away, apart from the matches, and never described as affecting anyone", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["driver"], remember: true })), KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await page.getByText("About these results").click();
     await page.getByRole("button", { name: "Related bills not yet analyzed" }).click();
@@ -371,7 +417,7 @@ test("all 23 categories have a choice, and each finds at least three bills with 
   expect(categories).toHaveLength(23);
   for (const { lens, ids } of categories) {
     expect(ids.length, lens.label).toBeGreaterThan(0);
-    await page.goto("/");
+    await page.goto(STAGES);
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ choices: ids, remember: true })]);
     await page.reload();
     await ready(page);
@@ -395,7 +441,8 @@ test.describe("returning visitor", () => {
       },
       KEY,
     );
-    await page.goto("/");
+    await page.goto(STAGES);
+    await ready(page);
     await expect(await choice(page, "My child is in K–12 school")).toBeChecked();
     await expect(await choice(page, CHILDREN)).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
@@ -403,6 +450,7 @@ test.describe("returning visitor", () => {
     const stored = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!);
     expect(stored.lastVisit).not.toBe("2026-11-01");
     await page.reload();
+    await ready(page);
     await expect(page.locator("#since-last-visit")).toContainText("Nov 1, 2026");
     await (await choice(page, CHILDREN)).uncheck();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
@@ -416,7 +464,8 @@ test.describe("returning visitor", () => {
         sessionStorage.setItem("seeded", "1");
       }
     }, KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
+    await ready(page);
     await expect(page.getByLabel("Remember on this device")).toBeChecked();
     await page.getByLabel("Remember on this device").uncheck();
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
@@ -433,7 +482,8 @@ test.describe("returning visitor", () => {
       sessionStorage.setItem("seeded", "1");
       localStorage.setItem(k, JSON.stringify({ choices: ["renter", "<script>", 7], remember: true }));
     }, KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
+    await ready(page);
     await expect(await choice(page, RENT)).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (1)" })).toBeVisible();
     await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: "x" })), KEY);
@@ -447,7 +497,7 @@ test("loading and network failure: a status line, then an error with Try again; 
   let fail = true;
   await page.route("**/api/edition", (route) => (fail ? route.abort() : route.continue()));
   await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
-  await page.goto("/");
+  await page.goto(STAGES);
   await expect(results(page).getByRole("alert")).toContainText("The bills couldn’t be loaded. Your choices are still here.");
   await expect(await choice(page, RENT)).toBeChecked();
   await expect(page.locator("#texas article").first()).toBeVisible();
@@ -457,7 +507,7 @@ test("loading and network failure: a status line, then an error with Try again; 
 });
 
 test("keyboard: a category is a button, Tab moves from box to box, Space ticks, and nothing moves", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(STAGES);
   await ready(page);
   await toggleOf(page, "Home & family").focus();
   await page.keyboard.press("Enter");
@@ -483,7 +533,7 @@ test("keyboard: a category is a button, Tab moves from box to box, Space ticks, 
 });
 
 test("a chosen circumstance is marked by its tick, a fill and its weight, not colour alone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(STAGES);
   await ready(page);
   const label = (await choice(page, RENT)).locator("xpath=..");
   const other = discover(page).getByRole("checkbox", { name: "I own a home", exact: true }).locator("xpath=..");
@@ -493,6 +543,25 @@ test("a chosen circumstance is marked by its tick, a fill and its weight, not co
   const [w2, bg2] = await style(other);
   expect(Number(w1)).toBeGreaterThan(Number(w2));
   expect(bg1).not.toBe(bg2);
+  // Its category says so too, by a filled count and its title's weight.
+  const title = (t: string) => toggleOf(page, t).locator(".discover__cat-title").evaluate((e) => Number(getComputedStyle(e).fontWeight));
+  expect(await title("Home & family")).toBeGreaterThan(await title("Health & wellbeing"));
+  const count = toggleOf(page, "Home & family").locator(".discover__count");
+  await expect(count).toHaveText("1 chosen");
+  expect(await count.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+});
+
+test("an open category's header stays under the masthead while its circumstances scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(STAGES);
+  await ready(page);
+  await openArea(page, "Work & business");
+  await discover(page).locator(".discover__panel:not([hidden]) .discover__option").last().scrollIntoViewIfNeeded();
+  const head = (await toggleOf(page, "Work & business").boundingBox())!;
+  const mast = (await page.locator(".masthead").boundingBox())!;
+  expect(Math.abs(head.y - (mast.y + mast.height))).toBeLessThanOrEqual(2);
+  await toggleOf(page, "Work & business").click();
+  await expect(toggleOf(page, "Work & business")).toHaveAttribute("aria-expanded", "false");
 });
 
 test.describe("layout", () => {
@@ -500,7 +569,7 @@ test.describe("layout", () => {
     test(`at ${width}×${height} the circumstances and their bills are side by side, as one component, in one page scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
-      await page.goto("/");
+      await page.goto(STAGES);
       await expect(previews(page).first()).toBeVisible();
       const head = (await discover(page).locator(".discover__cat-head").first().boundingBox())!;
       const body = (await discover(page).locator(".discover__body").boundingBox())!;
@@ -531,9 +600,23 @@ test.describe("layout", () => {
     });
   }
 
+  for (const [width, height] of [[1024, 768], [1440, 900], [3440, 1440]] as const) {
+    test(`at ${width}×${height} the categories alone, before any bills, are one column centred in the page`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(STAGES);
+      await ready(page);
+      const box = (await discover(page).boundingBox())!;
+      expect(Math.abs(box.x - (width - box.x - box.width))).toBeLessThanOrEqual(2);
+      expect(box.width).toBeLessThanOrEqual(756);
+      const head = (await discover(page).locator(".discover__cat-head").first().boundingBox())!;
+      expect(Math.round(head.width)).toBe(Math.round(box.width));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
   test("on a phone every circumstance is a full-width row at least 44px tall, with no box around it", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await openArea(page, AREAS[0]);
     const rows = discover(page).locator(".discover__panel:not([hidden]) .discover__options > ul > li > label.discover__option");
@@ -546,7 +629,7 @@ test.describe("layout", () => {
   });
 
   test("a field's jobs and the regions appear under their ticked circumstance, not in a second accordion", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await expect(discover(page).locator(".discover__panel details")).toHaveCount(0);
     const field = await choice(page, "I work in health care");
@@ -566,7 +649,7 @@ test.describe("layout", () => {
 test.describe("status accuracy", () => {
   test("proposals are never presented as law", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["homeowner", "k12", "small_business"], remember: true })), KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
     await ready(page);
     await closeAll(page);
     const more = results(page).getByRole("button", { name: /^Show 6 more/ });
@@ -586,7 +669,7 @@ for (const width of [390, 768, 1440, 2560, 3440]) {
   test(`For you at ${width}px: no overflow, no axe violations`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter", "healthcare"], remember: true })), KEY);
-    await page.goto("/");
+    await page.goto(STAGES);
     await expect(previews(page).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await axeViolations(page)).toEqual([]);

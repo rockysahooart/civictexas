@@ -392,7 +392,9 @@ export default async function TransparencyPage() {
             quote. Software checks each quote against the official text and rejects the draft if any quote doesn&apos;t
             match, if it cites a section the bill doesn&apos;t have, if it presents a proposal as law, or if it takes a
             side. It also rejects a draft that says a bill applies to people by income, sex, gender, sexual orientation,
-            race or immigration status unless a quoted passage of the bill names that.
+            race or immigration status unless a quoted passage of the bill names that. Wording that labels people by a
+            circumstance, such as &ldquo;the homeless&rdquo; or &ldquo;inmates&rdquo;, is rejected or marked for the
+            reviewer.
           </li>
           <li>
             Approval: Drafts that fail any check are never shown. Drafts that pass are published only
@@ -424,6 +426,13 @@ export default async function TransparencyPage() {
           <li>
             Summaries exist only for some recently filed bills, and none are written automatically on a schedule. A bill
             without one shows its caption and official text instead.
+          </li>
+          <li>
+            Summaries put people first: &ldquo;people experiencing homelessness&rdquo;, &ldquo;people with
+            disabilities&rdquo;, &ldquo;people in prison&rdquo;. Quotes keep the law&apos;s own words, even where a
+            statute uses older terms, and contested terms such as &ldquo;unborn child&rdquo; appear only in quotes. On
+            December 10, 2026, 31 published summaries were reworded to this standard without changing their quotes,
+            citations or the groups they name.
           </li>
           <li>If a summary is wrong, please report it from the bill page.</li>
         </ul>

@@ -32,6 +32,7 @@ Only `approved` summaries are visible to the public, enforced by RLS. A summary 
 | `presented_as_law` | "is now law", "now requires" and similar wording when the status isn't enacted |
 | `not_neutral` | Advocacy ("you should support"), loaded labels ("common-sense bill") and motive language |
 | `fiscal_without_source` (warning) | Fiscal claims when no official fiscal note exists |
+| `language` | Labels that define people by a circumstance ("the homeless", "inmates", "disabled veterans") in our own sentences; errors for terms with no acceptable plain use, warnings for statutory categories. Quotes are never checked ([editorial guidelines](editorial-guidelines.md#people-first)) |
 
 Passing validation does **not** mean a summary is accurate. These checks catch mechanical failures: every quote is in the bill, but not every statement is a fair reading of it.
 
@@ -78,6 +79,7 @@ python -m civictexas_summarize generate-page --page 1 --budget 10
 python -m civictexas_summarize spent                          # total recorded spending
 python -m civictexas_summarize export --out .local/review.md   # pending summaries with their quotes, for review
 python -m civictexas_summarize revalidate <id>                # re-check a rejected summary after a validator fix; no API call
+python -m civictexas_summarize revise <file.json> --notes "…"  # wording-only revisions of approved summaries; no API call
 python -m civictexas_summarize pending | show <id> | review <id> --approve|--reject --notes "..."
 ```
 
@@ -111,6 +113,27 @@ A summary is generated only from the Legislature's own text of the version (`pip
   version stamp, the filed-form header) so quotes that cross a page still match. The prompt says the source is the PDF,
   every quote is still checked against that text, and the summary carries a `source_pdf` warning so the reviewer
   compares added and removed wording with the PDF before approving.
+
+## Language revision, Dec. 10, 2026
+
+A people-first standard ([editorial guidelines](editorial-guidelines.md#people-first)) was applied to every approved
+summary. No model was called and nothing was spent.
+
+- **Scan:** 583 approved summaries; 199 matches in 36 of them, in our own sentences (quotes are never scanned).
+- **Revised:** 211 strings in 31 summaries, written as a phrase list per term and per bill
+  (people experiencing homelessness, people with disabilities, veterans with disabilities or with a disability rating,
+  people in prison or jail, people convicted of these crimes, older adults). Defined terms that decide eligibility
+  ("homeless individual", "qualified disabled veteran", "partially disabled veteran") and offense names ("injury to a
+  child, elderly individual, or disabled individual") were put in quotes; "unborn child" and "preborn" (HB 126,
+  HB 575, HB 1268) appear only in quotes. Each changed sentence was compared with the original by hand.
+- **Kept:** "children with special needs" in HB 243, SB 90 and SB 151 (the bills' own category, broader than
+  disability); official names (Texas Interagency Council for the Homeless, the state schools for the deaf and blind,
+  the Systematic Alien Verification for Entitlements program).
+- **Pipeline:** `revise` stored each as a new row after checking that quotes, citations, populations, applicability and
+  pathways were identical and that it passed validation (31 of 31). The owner authorized approval without item-by-item
+  sign-off; approving superseded the 31 originals, which stay in the table. Ten bill-page headlines changed, and their
+  reviewed keywords (`web/src/lib/headline-keywords.json`) were updated.
+- **Future drafts:** prompt `v3.3-2026-12-10` adds rules 15-1 to 15-3; the `language` check runs on every draft.
 
 ## Coverage run, Dec. 7, 2026
 

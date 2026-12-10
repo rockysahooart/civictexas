@@ -56,6 +56,42 @@ doesn't.
     (`#summaries`). Never describe a summary as written by a person or as professionally or legally reviewed.
     Citations and stated uncertainty stay with every summary.
 
+## People first
+
+Applies to everything we write: summaries (overview, provisions, changes, conditions, groups, impact explanations,
+uncertainties), headlines and previews drawn from them, personalization labels, Help Mode and page copy. The checks are in
+`summarization/civictexas_summarize/language.py`; the drafting rules are 15-1 to 15-3 of the summary prompt.
+
+1. **A circumstance is something people have or experience, not who they are.** "People experiencing homelessness",
+   "students experiencing homelessness", "people with disabilities", "veterans with disabilities", "people in prison",
+   "people in jail", "people with a substance use disorder", "older adults" or "people 65 or older", "people convicted
+   of an offense". Never "the homeless", "the disabled", "the elderly", "illegal immigrants", "addicts", "offenders",
+   "inmates", "wheelchair-bound", "suffers from" or "committed suicide" in our own sentences.
+2. **Quotes are the law's words.** A cited excerpt is copied exactly, including an older or harsher statutory term.
+   When eligibility turns on a term the bill defines ("homeless individual", "disabled veteran", "qualified disabled
+   veteran", "elderly individual"), name it once, in quotes, and write people-first around it: 'People experiencing
+   homelessness, as the bill defines a "homeless individual"'.
+3. **Official names stay as written.** Agencies, programs, offenses and code sections keep their names: the Texas
+   Interagency Council for the Homeless, the disabled veteran exemption, the offense of "injury to a child, elderly
+   individual, or disabled individual" (quoted).
+4. **Accuracy wins over preference.** Don't swap a statutory category for a near-synonym that changes who is covered.
+   "Children with special needs" stays where the bill uses that category (it is broader than disability); "a veteran
+   with a disability rating of 100 percent" is exact where "a 100 percent disabled veteran" was a label.
+5. **Contested terms are attributed, not adopted.** "Unborn child", "preborn", "pro-life" and "pro-choice" appear only
+   in quotes or as "what the bill calls"; our sentences say what the bill does.
+
+| Do | Don't |
+| --- | --- |
+| "Depression screenings for people in prison who are pregnant" | "Depression screenings for pregnant inmates" |
+| 'Each "unborn child," as the bill calls it' | "Unborn children" |
+| "Veterans with a partial disability rating" | "Partially disabled veterans" |
+
+The validator reports a term with no acceptable plain use (for example "the homeless") as an error, so the draft is
+never published, and a context-dependent one (a statutory category such as "inmate") as a warning for the reviewer.
+Existing summaries are corrected as wording-only revisions (`python -m civictexas_summarize revise`): quotes,
+citations and classifications must be identical, the revision is validated, and approving it supersedes the original.
+No model is called. The first pass, on Dec. 10, 2026, is recorded in [summarization.md](summarization.md).
+
 ## Mechanics
 
 - Sentence case for headings, buttons and labels.

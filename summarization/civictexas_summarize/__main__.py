@@ -12,6 +12,7 @@
     python -m civictexas_summarize export --out review.md                    # pending summaries as a review document
     python -m civictexas_summarize pending
     python -m civictexas_summarize show <summary-id>
+    python -m civictexas_summarize revise <file.json> --notes "..."             # wording-only revisions; no API call
     python -m civictexas_summarize review <summary-id> --approve|--reject --notes "..." [--reviewer <profile-uuid>]
 
 Generation needs SUMMARY_PROVIDER=anthropic and SUMMARY_API_KEY (see providers.py). generate-page never
@@ -20,6 +21,7 @@ that could take total recorded spending past --budget.
 """
 import argparse
 import json
+from pathlib import Path
 import os
 import sys
 
@@ -66,6 +68,9 @@ def main(argv=None) -> int:
     sub.add_parser("pending")
     s = sub.add_parser("show")
     s.add_argument("summary_id")
+    rv2 = sub.add_parser("revise")
+    rv2.add_argument("file", help="JSON list of {id, content}: wording-only revisions of approved summaries")
+    rv2.add_argument("--notes", required=True, help="what changed and why, stored with each revision")
     r = sub.add_parser("review")
     r.add_argument("summary_id")
     decision = r.add_mutually_exclusive_group(required=True)
@@ -141,6 +146,13 @@ def main(argv=None) -> int:
                 print("not found", file=sys.stderr)
                 return 1
             print(json.dumps({"review_status": row[2], "validation": row[1], "content": row[0]}, indent=2))
+        elif args.command == "revise":
+            from .pipeline import revise_summary
+            for item in json.loads(Path(args.file).read_text()):
+                result = revise_summary(conn, item["id"], item["content"], args.notes)
+                issues = [i.code for i in result.validation.issues if i.severity == "error"]
+                print(f"{item['id']}: {result.review_status}"
+                      + (f", new summary {result.summary_id}" if result.summary_id else f" {issues}"))
         elif args.command == "review":
             record_review(conn, args.summary_id, "approved" if args.approve else "rejected", args.reviewer, args.notes)
             print("recorded")

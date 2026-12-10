@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Dict, Iterable, List, Tuple
 
 from .impact import INCOME_EVIDENCE, income_ids, sensitive_ids
+from .language import findings as language_findings, plain_strings
 from .schema import AffectedGroup, Citation, Statement, Summary
 from .sections import canonical_section, normalize, split_sections, views
 
@@ -219,4 +220,11 @@ def validate_summary(summary: Summary, source_text: str, bill_status: str,
         if _ADVOCACY.search(text):
             result.issues.append(Issue("not_neutral", f"advocacy or motive language: {_ADVOCACY.search(text).group(0)!r}",
                                        where))
+
+    # People-first, respectful wording in our own sentences (docs/editorial-guidelines.md, "People first"). Quoted
+    # bill text is never checked. Context-dependent terms (a statutory category, a program's name) are warnings for
+    # the reviewer; terms with no acceptable plain-language use are errors.
+    for f in language_findings(plain_strings(summary.to_json())):
+        result.issues.append(Issue("language", f"{f['match']!r}: prefer {f['preferred']}", f["path"],
+                                   "warning" if f["review"] else "error"))
     return result

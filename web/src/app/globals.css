@@ -1434,14 +1434,11 @@ body { container: page / inline-size; }
 
 /* ---- For you: open a category, tick what applies, read what it finds ---------------------------------------------
    One component (components/edition/discovery.tsx). All four categories are closed on arrival and any number may be
-   open; bills appear only from stage 2's action, "View 12 relevant bills" (stage 3), and reopening a category
-   returns to stage 2 (the owner's choices, Dec 9, 2026). Phones and tablets: the categories stacked, each open one's
-   circumstances under it, then the bills of everything chosen. Desktop and wider, stage 2: the heading and the
-   categories in one column as wide as the introduction's text, centred in the page. Stage 3: a split, the categories
-   and circumstances in columns 1-4, the bills in 5-12, top-aligned with the first category. The category wrappers
-   become display: contents there, so their parts sit on one grid (four headings, up to four lists of circumstances
-   and the foot: nine rows); the bills span every row, and a last 1fr row takes their extra height so the rows on the
-   left keep their own heights. */
+   open; bills appear only from stage 2's action, "View 12 relevant bills" (stage 3), which shows the bills alone, and
+   "Change what you chose" returns to the categories (the owner's choices, Dec 9, 2026). Phones and tablets: the
+   categories stacked, each open one's circumstances under it. Desktop and wider, stage 2: the heading and the
+   categories in one column as wide as the introduction's text, centred in the page; stage 3: the bills across the
+   page, two to a row. */
 .discover { display: grid; row-gap: 1.5rem; }
 .discover__head { display: grid; row-gap: 0.5rem; }
 /* The introduction's button brings the heading to 24px under the masthead: the page's scroll padding (masthead plus
@@ -1601,19 +1598,19 @@ div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
 .discover__about > div { margin-top: 0.75rem; }
 .prefs__coverage { max-width: var(--measure); text-wrap: pretty; }
 
+/* Stage 3: the bills alone, at every width (the owner's choice, Dec 9, 2026). The page begins with "46 bills" and what
+   produced them; the categories are out of sight, and "Change what you chose" returns to them (stage 2). The section's
+   heading stays for screen readers, so the bills' heading keeps its place in the outline. Clear all, Remember, the
+   privacy line and "About these results" follow the bills. */
+.discover[data-stage="bills"] .discover__cat { display: none; }
+.discover[data-stage="bills"] .discover__head {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.discover[data-stage="bills"] { row-gap: 0; }
+.discover[data-stage="bills"] .discover__results { border-top: 0; padding-top: 0; }
+.discover__change { margin-top: 0.75rem; }
 @media (min-width: 64rem) {
   .discover[data-stage="choose"] { width: 100%; max-width: 39.375rem; justify-self: center; margin-inline: auto; }
-  .discover[data-stage="bills"] .discover__body {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: repeat(9, auto) 1fr;
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-  .discover[data-stage="bills"] :is(.discover__cat, .discover__panel:not([hidden])) { display: contents; }
-  .discover[data-stage="bills"] :is(.discover__cat-head, .discover__options, .discover__foot) { grid-column: 1 / span var(--aside-span); min-width: 0; }
-  .discover[data-stage="bills"] .discover__cat-head { border-top: 1px solid var(--rule); }
-  .discover[data-stage="bills"] .discover__foot { margin-top: 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-  .discover__results { grid-column: var(--main-start) / -1; grid-row: 1 / -1; border-top: 0; padding-top: 0.75rem; }
   .discover__option { min-height: 2.5rem; padding-block: 0.5rem; }
   .discover__toggle { min-height: 3.5rem; }
   /* Two columns of bills in the reading area, as everywhere on the front page from desktop up. */

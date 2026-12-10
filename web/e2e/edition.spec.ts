@@ -33,6 +33,8 @@ const previews = (page: Page) => results(page).locator(".preview");
 const countOf = async (page: Page) => Number((await results(page).locator("h3, h4").first().innerText()).replace(/\D/g, ""));
 
 async function openArea(page: Page, title: string) {
+  // From stage 3 the categories are out of sight: "Change what you chose" brings them back first.
+  if ((await discover(page).getAttribute("data-stage")) === "bills") await changeChoices(page);
   const t = toggleOf(page, title);
   if ((await t.getAttribute("aria-expanded")) !== "true") await t.click();
   await expect(t).toHaveAttribute("aria-expanded", "true");
@@ -53,6 +55,13 @@ async function viewBills(page: Page) {
   await action(page).click();
   await expect(discover(page)).toHaveAttribute("data-stage", "bills");
   // The move to stage 3 cross-fades; clicks reach the page once it ends.
+  await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+}
+
+/** Back from stage 3 to the categories. */
+async function changeChoices(page: Page) {
+  await results(page).getByRole("button", { name: "Change what you chose" }).click();
+  await expect(discover(page)).toHaveAttribute("data-stage", "choose");
   await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
 }
 
@@ -210,12 +219,25 @@ test.describe("discovery", () => {
     await expect(results(page)).toContainText(`For: ${RENT}`);
     await expect(action(page)).toHaveCount(0);
     await expect(page.locator("#your-edition [role=status][aria-live]")).toHaveText(new RegExp(`^${n} bills? for what you chose\\.$`));
-    // The bills sit under the last category, before Remember and the privacy line.
-    const last = (await toggleOf(page, AREAS[3]).boundingBox())!;
+    // The bills alone: the page begins with their heading, the categories are out of sight, and Remember and the
+    // privacy line follow the list.
+    await expect(discover(page).locator(".discover__cat:visible")).toHaveCount(0);
+    await expect(page.locator("#your-edition-heading")).not.toBeInViewport();
+    const head = (await results(page).locator("h3").boundingBox())!;
+    const bar = (await page.locator("header.masthead").boundingBox())!;
+    expect(head.y - (bar.y + bar.height)).toBeLessThan(120);
     const list = (await results(page).boundingBox())!;
     const foot = (await discover(page).locator(".discover__foot").boundingBox())!;
-    expect(list.y).toBeGreaterThanOrEqual(last.y + last.height - 1);
     expect(foot.y).toBeGreaterThanOrEqual(list.y + list.height - 1);
+    // "Change what you chose" returns to the categories, all closed, with the counted action; focus on their heading.
+    await changeChoices(page);
+    await expect(results(page)).toHaveCount(0);
+    await expect(discover(page).locator(".discover__cat:visible")).toHaveCount(4);
+    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
+    await expect(toggleOf(page, AREAS[0])).toContainText("1 chosen");
+    await expect(page.locator("#your-edition-heading")).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(action(page)).toHaveText(`View ${n} relevant ${n === 1 ? "bill" : "bills"}`);
   });
 
   for (const [width, height] of [[390, 664], [390, 844], [768, 1024]] as const) {
@@ -279,7 +301,7 @@ test.describe("discovery", () => {
     await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
     const one = await countOf(page);
     await expect(page.locator("#your-edition [role=status]").last()).toHaveText(new RegExp(`^${one} bills? for what you chose\\.$`));
-    // Reopening a category returns to stage 2: no bills, and the action counts the new choices at once.
+    // "Change what you chose" returns to stage 2: no bills, and the action counts the new choices at once.
     await (await choice(page, CHILDREN)).check();
     await expect(discover(page)).toHaveAttribute("data-stage", "choose");
     await expect(results(page)).toHaveCount(0);
@@ -317,8 +339,10 @@ test.describe("discovery", () => {
     await viewBills(page);
     await expect(results(page)).toHaveAttribute("data-results", "all");
     await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
-    // Closed, each category still says what it holds; the others don't.
+    // Back in stage 2, closed, each category still says what it holds; the others don't.
+    await changeChoices(page);
     await expect(toggleOf(page, "Money & everyday life")).not.toContainText("chosen");
+    await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
     await openArea(page, "Home & family");
     await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
     await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
@@ -377,6 +401,8 @@ test.describe("discovery", () => {
     expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(2);
     await expect(page).toHaveURL(/\/#your-edition$/);
     await expect(page.locator(".front-intro")).toBeHidden();
+    await expect(discover(page)).toHaveAttribute("data-stage", "bills");
+    await changeChoices(page);
     await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
     await expect(await choice(page, CHILDREN)).toBeChecked();
   });
@@ -656,42 +682,23 @@ test("an open category's header stays under the masthead while its circumstances
 });
 
 test.describe("layout", () => {
-  for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const) {
-    test(`at ${width}×${height} the circumstances and their bills are side by side, as one component, in one page scroll`, async ({ page }) => {
+  for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080], [3440, 1440]] as const) {
+    test(`at ${width}×${height} stage 3 is the bills alone, across the page, two to a row`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
       await page.goto(STAGES);
       await ready(page);
       await viewBills(page);
-      await expect(previews(page).first()).toBeVisible();
-      const head = (await discover(page).locator(".discover__cat-head").first().boundingBox())!;
-      const body = (await discover(page).locator(".discover__body").boundingBox())!;
+      await expect(previews(page).nth(1)).toBeVisible();
+      await expect(discover(page).locator(".discover__cat:visible")).toHaveCount(0);
       const list = (await results(page).boundingBox())!;
-      expect(Math.round(head.x)).toBe(Math.round(body.x));
-      expect(list.x).toBeGreaterThan(head.x + head.width);
-      expect(Math.round(list.x + list.width)).toBe(Math.round(body.x + body.width));
-      expect(Math.abs(list.y - head.y)).toBeLessThanOrEqual(1);
-      const ratio = (list.width + 1) / (head.width + 1);
-      expect(ratio).toBeGreaterThan(1.8);
-      expect(ratio).toBeLessThan(2.3);
-      // The categories below the open one keep their own spacing, however tall the bills beside them.
-      const heads = await discover(page).locator(".discover__cat-head").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-      for (const h of heads) expect(h).toBeLessThan(80);
-      for (const sel of ["#your-edition", ".discover__body", "[data-results]"]) {
-        expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).overflowY), sel).toBe("visible");
-      }
-      // Reopening a category returns to stage 2; ticking there moves nothing.
-      const own = await choice(page, "I own a home");
-      await expect(discover(page)).toHaveAttribute("data-stage", "choose");
-      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
-      await own.scrollIntoViewIfNeeded();
-      const at = (await own.locator("xpath=..").boundingBox())!;
-      const y = await page.evaluate(() => scrollY);
-      await own.check();
-      await expect(page.getByRole("button", { name: "Clear all (2)" })).toBeVisible();
-      expect((await own.locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
-      await expect(own).toBeFocused();
-      expect(await page.evaluate(() => scrollY)).toBe(y);
+      const texas = (await page.locator("#texas-heading").boundingBox())!;
+      expect(Math.round(list.x)).toBe(Math.round(texas.x));
+      const [a, b] = [(await previews(page).nth(0).boundingBox())!, (await previews(page).nth(1).boundingBox())!];
+      expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+      expect(b.x).toBeGreaterThan(a.x + a.width);
+      await expect(results(page).locator("h3")).toBeInViewport();
+      await expect(results(page).getByRole("button", { name: "Change what you chose" })).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }

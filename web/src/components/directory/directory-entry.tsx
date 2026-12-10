@@ -76,11 +76,11 @@ export function DirectoryEntry({
           </span>
         )}
       </div>
-      {headline && <p className="text-body font-medium">{keepLastWordsTogether(headline)}</p>}
+      {headline && <p className="bill-entry__title text-body">{keepLastWordsTogether(headline)}</p>}
       <p className={cn("type-official lg:line-clamp-3", headline && "text-body text-ink-muted lg:line-clamp-2")}>
         {keepLastWordsTogether(bill.caption ?? "")}
       </p>
-      <p className="flex flex-wrap items-center gap-x-2 text-body text-ink-muted">
+      <p className="bill-entry__meta flex flex-wrap items-center gap-x-2 text-body text-ink-muted">
         {bill.status !== "filed" && (
           <>
             <StatusStamp status={bill.status} />

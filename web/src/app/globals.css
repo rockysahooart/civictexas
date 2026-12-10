@@ -140,6 +140,10 @@
   --font-size-body: 1rem; /*       16: everything else: reading text, metadata, buttons, navigation, controls */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  /* Bill listings only (the owner's choice, Dec 9, 2026): a bill's title semibold, its description and record light,
+     so one bill reads apart from the next. */
+  --font-weight-light: 300;
+  --font-weight-semibold: 600;
   /* Page titles only: Helvetica Bold (the owner's choice, Dec 8, 2026). */
   --font-weight-title: 700;
   /* Every line height is a whole number of the 4px baseline unit (--baseline): exactly 64 (76 at 72), 32 and 24px at a 16px
@@ -1083,21 +1087,35 @@ body { container: page / inline-size; }
    Headlines are plain-language summaries, so they are set in the sans; the serif stays reserved for the
    Legislature's own words (official captions). Column width, position and whitespace do the work rules and boxes
    would: the lead and secondary headlines at heading size, briefs at reading size. No cards, no fills, no badges. */
-/* Every bill card's headline, at every width and in every card: heading size, medium weight, so each bill's title
-   stands clear of the regular reason and description under it and a list scans bill by bill (the owner's choice,
-   Dec 9, 2026). Featured, standard and compact cards differ by span, sectioning and space, never by type. Section
+/* Every bill card's headline, at every width and in every card: heading size, semibold (600), so each bill's title
+   stands clear of the light (300) reason and description under it and a list scans bill by bill (the owner's
+   choice, Dec 9, 2026). Featured, standard and compact cards differ by span, sectioning and space, never by type. Section
    titles above them are the same size and weight; their place, the space under them and their wording tell a section
    from a bill. In By topic, where each bill is a title alone under its topic's medium 16px name, the titles stay
    regular so the topic heads its list. */
 .type-headline {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
+/* A bill in a listing (story cards, For you previews, All bills): the title semibold (above, and .bill-entry__title at
+   reading size), the description under it light, "As someone who…", "What this means for you" and who it is
+   relevant to included, and the record (number, standing, dates) light in secondary ink, so it sits below both.
+   Labels inside them ("Relevant to", "Also relevant to you") and actions keep their own weights. Serif captions stay
+   at their one weight. Sizes, faces and colours are unchanged. */
+.bill-entry__title { font-weight: var(--font-weight-semibold); }
+.preview__why,
+.preview__status,
+.story__deck,
+.story__who,
+.why-for-you,
+.story__status,
+.bill-entry__meta { font-weight: var(--font-weight-light); }
+
 /* KeepTogether's last two words: one piece that moves to the next line whole, and wraps inside itself only when it is
    wider than the column (a long pair in a narrow card), so it never runs past the edge. */
 .keep-together { display: inline-block; text-decoration: inherit; text-indent: 0; }
@@ -1119,7 +1137,7 @@ body { container: page / inline-size; }
 /* "For you": the one line that says why a story is in the reader's edition, labelled in words in secondary ink,
    so it never depends on color. */
 .for-you__label {
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-light);
   color: var(--kraft);
 }
 
@@ -1570,9 +1588,9 @@ div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
 .preview__link::after { border-radius: 0.5rem; }
 .preview:hover .preview__link { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 .preview__why { text-wrap: pretty; }
-/* "As someone who rents:" opens the description and reads as part of it: regular, like the reason, in the heading
-   ink. Only the bill's title is medium. */
-.preview__for { color: var(--ink-heading); font-weight: var(--font-weight-regular); }
+/* "As someone who rents:" opens the description and reads as part of it: light, like the reason, in the heading
+   ink. Only the bill's title is heavy. */
+.preview__for { color: var(--ink-heading); font-weight: var(--font-weight-light); }
 
 /* Clear all, Remember, the privacy line and "About these results", under the categories. */
 .discover__foot { display: grid; row-gap: 0.75rem; align-content: start; min-width: 0; margin-top: 1.5rem; }

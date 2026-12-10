@@ -62,19 +62,32 @@ describe("typography", () => {
     }
   });
 
-  // Two weights: regular (400) for reading, medium (500) for labels and emphasis, both tokens. One exception, the
-  // owner's: page titles in Helvetica Bold (700), through their own token, on the display role and nowhere else.
-  it("uses weights 400 and 500 only, through the weight tokens, and 700 only for page titles", () => {
+  // Two weights: regular (400) for reading, medium (500) for labels and emphasis, both tokens. Two exceptions, the
+  // owner's: page titles in Helvetica Bold (700), through their own token, on the display role and nowhere else; and
+  // bill listings (Dec 9, 2026), titles semibold (600) and descriptions and records light (300), through their own
+  // tokens and only on those parts.
+  it("uses weights 400 and 500, 300 and 600 only in bill listings, and 700 only for page titles", () => {
     const css = readFileSync(join(SRC, "app/globals.css"), "utf8");
     expect(css).toContain("--font-weight-regular: 400;");
     expect(css).toContain("--font-weight-medium: 500;");
+    expect(css).toContain("--font-weight-light: 300;");
+    expect(css).toContain("--font-weight-semibold: 600;");
     expect(css).toContain("--font-weight-title: 700;");
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectorsWith = (token: string) =>
+      [...bare.matchAll(new RegExp(`([^{}]+)\\{[^}]*font-weight:\\s*var\\(--font-weight-${token}\\)`, "g"))].map((m) => m[1].trim().replace(/\s+/g, " "));
+    expect(selectorsWith("semibold").sort()).toEqual([".bill-entry__title", ".type-headline"]);
+    expect(selectorsWith("light").sort()).toEqual([
+      ".for-you__label",
+      ".preview__for",
+      ".preview__why, .preview__status, .story__deck, .story__who, .why-for-you, .story__status, .bill-entry__meta",
+    ]);
     expect([...css.matchAll(/var\(--font-weight-title\)/g)]).toHaveLength(1);
     expect(css).toMatch(/\.type-display,\s*\.type-title \{[^}]*font-family: var\(--font-title\);[^}]*font-weight: var\(--font-weight-title\)/);
     expect([...css.matchAll(/var\(--font-title\)/g)]).toHaveLength(1);
     for (const { path, text } of sources) {
       expect(text, path).not.toMatch(/\bfont-(thin|extralight|light|semibold|bold|extrabold|black)\b/);
-      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|title)\)$/);
+      for (const m of text.matchAll(/font-weight:\s*([^;]+);/g)) expect(m[1], path).toMatch(/^var\(--font-weight-(regular|medium|light|semibold|title)\)$/);
       for (const m of text.matchAll(/fontWeight:\s*(\d+)/g)) expect([400, 500], path).toContain(Number(m[1]));
     }
   });

@@ -125,7 +125,7 @@ export function TakingEffectSection({
           <ul className="space-y-3">
             {laws.map((l) => (
               <li key={`${l.session_id}-${l.identifier}`} className="grid gap-x-6 sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[var(--span-2)_minmax(0,1fr)] lg:gap-x-[var(--grid-gap)]">
-                <span className="font-medium tabular-nums">{formatDate(l.date)}</span>
+                <span className="tabular-nums">{formatDate(l.date)}</span>
                 <span>
                   <Link href={billHref(l)} className="toc-link font-medium">
                     {l.identifier}

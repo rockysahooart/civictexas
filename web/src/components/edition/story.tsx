@@ -74,7 +74,7 @@ export function StoryStatus({ bill }: { bill: EligibleBill }) {
   );
   return (
     <p className="story__status meta text-ink-muted">
-      <span className="story__id font-medium whitespace-nowrap text-ink">{bill.identifier}</span>
+      <span className="story__id whitespace-nowrap text-ink">{bill.identifier}</span>
       {sep}
       <span className="text-ink">{STANDING_LABELS[standing]}</span>
       {facts.map((f, i) => (
@@ -175,7 +175,7 @@ export function Story({
                     <ul className="space-y-2">
                       {groups.map((g, i) => (
                         <li key={`${g.group}-${i}`}>
-                          <span className="font-medium">{g.group}:</span> <KeepTogether text={g.effect} />
+                          <span>{g.group}:</span> <KeepTogether text={g.effect} />
                         </li>
                       ))}
                     </ul>
@@ -210,7 +210,7 @@ export function WhyForYou({ evidence, compact = false, more = false }: { evidenc
           return (
             <li key={e.choice.id}>
               {!more && <span className="for-you__label">What this means for you{shown.length > 1 || evidence.length > 1 ? `, as someone who ${e.choice.phrase}` : ""}: </span>}
-              {more && <span className="font-medium">As someone who {e.choice.phrase}: </span>}
+              {more && <span>As someone who {e.choice.phrase}: </span>}
               <KeepTogether text={r.text} />
               {r.condition && <span className="block text-body text-ink-muted">Only if {lowerFirst(r.condition)}</span>}
               {r.source === "named" && (

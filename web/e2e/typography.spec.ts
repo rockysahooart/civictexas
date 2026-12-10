@@ -155,6 +155,9 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/bills/90R/HB1372", "/legi
           .filter((h) => h.getClientRects().length && !h.closest("nextjs-portal"))
           .map((h) => ({
             level: Number(h.tagName[1]),
+            // A bill's title is an entry in a list, not a section: medium under any heading (the owner's choice, Dec 9,
+            // 2026), told from a section heading by its place and wording.
+            entry: h.classList.contains("type-headline"),
             weight: getComputedStyle(firstText(h)).fontWeight,
             text: h.textContent!.trim().replace(/\s+/g, " ").slice(0, 40),
           }));
@@ -163,15 +166,18 @@ for (const path of ["/", "/bills", "/bills/89R/HB2", "/bills/90R/HB1372", "/legi
       expect(headings.length, at).toBeGreaterThan(1);
       for (const h of headings.filter((h) => h.level === 2)) expect(h.weight, `${at}: "${h.text}" is a primary section heading`).toBe("500");
       headings.forEach((h, i) => {
-        const parent = headings.slice(0, i).findLast((p) => p.level < h.level);
+        if (h.entry) return expect(h.weight, `${at}: the bill title "${h.text}"`).toBe("500");
+        const parent = headings.slice(0, i).findLast((p) => p.level < h.level && !p.entry);
         if (parent) expect(h.weight, `${at}: "${h.text}" (h${h.level}) under "${parent.text}" (h${parent.level})`).not.toBe(parent.weight);
       });
     }
   });
 }
 
-// Every bill card sets its headline, summary, relevance, record and actions alike: 24/32 regular headlines, 16/24 for
-// the rest, whether the card is featured, standard or compact. Cards differ by span and sections, never by type.
+// Every bill card sets its headline, summary, relevance, record and actions alike: 24/32 medium headlines, 16/24 for
+// the rest, whether the card is featured, standard or compact. Cards differ by span and sections, never by type. The
+// title is the only medium text in the description and the record: the reason, "As someone who…" and the bill's
+// number are regular (the owner's choice, Dec 9, 2026).
 for (const width of [390, 1024, 1440, 1920, 2560]) {
   test(`${width}px: every bill card uses the same type for the same part`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -200,8 +206,31 @@ for (const width of [390, 1024, 1440, 1920, 2560]) {
       const values = new Set(parts.map((p) => p[key]).filter(Boolean));
       expect([...values], key).toHaveLength(1);
     }
-    expect(parts[0].headline).toMatch(/ 24px\/32px 400$/);
+    expect(parts[0].headline).toMatch(/ 24px\/32px 500$/);
+    expect(parts[0].id).toMatch(/ 16px\/24px 400$/);
     expect(parts[0].read).toMatch(/ 16px\/24px 500$/);
+  });
+}
+
+// For you's previews: a medium title over a regular reason, its "As someone who…" included, and a regular record line
+// in secondary ink; the same at every width.
+for (const width of [390, 1440, 3440]) {
+  test(`${width}px: a For you preview's title is the one medium line`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
+    await page.goto("/#your-edition");
+    // Where the bills wait behind an action, take it.
+    const view = page.getByRole("button", { name: /^View \d[\d,]* relevant bills?$/ });
+    if (await view.isVisible().catch(() => false)) await view.click();
+    const preview = page.locator(".discover__results .preview").first();
+    await expect(preview).toBeVisible();
+    const w = (sel: string) => preview.locator(sel).first().evaluate((el) => getComputedStyle(el).fontWeight);
+    expect(await w("h4")).toBe("500");
+    expect(await w(".preview__why")).toBe("400");
+    expect(await w(".preview__for")).toBe("400");
+    expect(await w(".preview__status")).toBe("400");
+    const ink = (sel: string) => preview.locator(sel).first().evaluate((el) => getComputedStyle(el).color);
+    expect(await ink(".preview__status")).not.toBe(await ink("h4"));
   });
 }
 

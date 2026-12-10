@@ -1,0 +1,2345 @@
+{
+ "legislature": 90,
+ "source": {
+  "label": "Texas Secretary of State, November 3, 2026 general election returns",
+  "url": "https://electionresults.sos.state.tx.us/results.html",
+  "updated": "11/04/2026 04:59 PM",
+  "sha256": "031c29bf9be6932694ef69f7c3b23390932a79563ea86bcdd31373cf1112132c"
+ },
+ "closeMargin": 0.01,
+ "takesOffice": "2027-01-12",
+ "seats": [
+  {
+   "chamber": "house",
+   "district": "1",
+   "previous": {
+    "name": "Gary VanDeaver",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Chris Spencer",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "2",
+   "previous": {
+    "name": "Brent Money",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Brent Money",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "3",
+   "previous": {
+    "name": "Cecil Bell",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Kristen Plaisance",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "4",
+   "previous": {
+    "name": "Keith Bell",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Keith Bell",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "5",
+   "previous": {
+    "name": "Cole Hefner",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Cole Hefner",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "6",
+   "previous": {
+    "name": "Daniel Alders",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Daniel Alders",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "7",
+   "previous": {
+    "name": "Jay Dean",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Jay Dean",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "8",
+   "previous": {
+    "name": "Cody Harris",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Cody Harris",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "9",
+   "previous": {
+    "name": "Trent Ashby",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Rocky Thigpen",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "10",
+   "previous": null,
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Brian Harrison",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "11",
+   "previous": {
+    "name": "Joanne Shofner",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Joanne Shofner",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "12",
+   "previous": {
+    "name": "Trey Wharton",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Trey Wharton",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "13",
+   "previous": {
+    "name": "Angelia Orr",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Angelia Orr",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "14",
+   "previous": {
+    "name": "Paul Dyson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "close"
+  },
+  {
+   "chamber": "house",
+   "district": "15",
+   "previous": {
+    "name": "Steve Toth",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Brad Bailey",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "16",
+   "previous": {
+    "name": "Will Metcalf",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Will Metcalf",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "17",
+   "previous": {
+    "name": "Stan Gerdes",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Stan Gerdes",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "18",
+   "previous": {
+    "name": "Janis Holt",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Janis Holt",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "19",
+   "previous": {
+    "name": "Ellen Troxclair",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ellen Troxclair",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "20",
+   "previous": {
+    "name": "Terry Wilson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Terry Wilson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "21",
+   "previous": {
+    "name": "Dade Phelan",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Ray Callas",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "22",
+   "previous": {
+    "name": "Christian Manuel",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Christian Manuel",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "23",
+   "previous": {
+    "name": "Terri Leo-Wilson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Terri Leo-Wilson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "24",
+   "previous": {
+    "name": "Greg Bonnen",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Greg Bonnen",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "25",
+   "previous": {
+    "name": "Cody Vasut",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Cody Vasut",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "26",
+   "previous": {
+    "name": "Matt Morgan",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "close"
+  },
+  {
+   "chamber": "house",
+   "district": "27",
+   "previous": {
+    "name": "Ron Reynolds",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ron Reynolds",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "28",
+   "previous": {
+    "name": "Gary Gates",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Sandy Ibanez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "29",
+   "previous": {
+    "name": "Jeff Barry",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Jeff Barry",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "30",
+   "previous": {
+    "name": "A.J. Louderback",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "A.J. Louderback",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "31",
+   "previous": {
+    "name": "Ryan Guillen",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ryan Guillen",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "32",
+   "previous": {
+    "name": "Todd Hunter",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Todd Hunter",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "33",
+   "previous": {
+    "name": "Katrina Pierson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Katrina Pierson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "34",
+   "previous": {
+    "name": "Denise Villalobos",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Stephanie Guerrero Saenz",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "35",
+   "previous": {
+    "name": "Oscar Longoria",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Oscar Longoria",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "36",
+   "previous": {
+    "name": "Sergio Muñoz",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Sergio Muñoz",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "37",
+   "previous": {
+    "name": "Janie Lopez",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Oziel 'Ozzie' Ochoa, Jr",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "38",
+   "previous": {
+    "name": "Erin Gámez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Erin Gámez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "39",
+   "previous": {
+    "name": "Mando Martinez",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Armando Mando Martinez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "40",
+   "previous": {
+    "name": "Terry Canales",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Terry Canales",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "41",
+   "previous": {
+    "name": "Bobby Guerra",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Julio Salinas",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "42",
+   "previous": {
+    "name": "Richard Raymond",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Richard Raymond",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "43",
+   "previous": {
+    "name": "J.M. Lozano",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "J.M. Lozano",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "44",
+   "previous": {
+    "name": "Alan Schoolcraft",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Alan Schoolcraft",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "45",
+   "previous": {
+    "name": "Erin Zwiener",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Erin Zwiener",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "46",
+   "previous": {
+    "name": "Sheryl Cole",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Sheryl Cole",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "47",
+   "previous": {
+    "name": "Vikki Goodwin",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Pooja Sethi",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "48",
+   "previous": {
+    "name": "Donna Howard",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Donna Howard",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "49",
+   "previous": {
+    "name": "Gina Hinojosa",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Montserrat Garibay",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "50",
+   "previous": {
+    "name": "James Talarico",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Samantha Lopez-Resendez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "51",
+   "previous": {
+    "name": "Lulu Flores",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Maria Luisa 'Lulu' Flores",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "52",
+   "previous": {
+    "name": "Caroline Harris Davila",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Chris Jimenez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "53",
+   "previous": {
+    "name": "Wes Virdell",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Wes Virdell",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "54",
+   "previous": {
+    "name": "Brad Buckley",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Brad Buckley",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "55",
+   "previous": {
+    "name": "Hillary Hickland",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "close"
+  },
+  {
+   "chamber": "house",
+   "district": "56",
+   "previous": {
+    "name": "Pat Curry",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Pat Curry",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "57",
+   "previous": {
+    "name": "Richard Hayes",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Richard Hayes",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "58",
+   "previous": {
+    "name": "Helen Kerwin",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Helen Kerwin",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "59",
+   "previous": {
+    "name": "Shelby Slawson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Shelby Slawson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "60",
+   "previous": {
+    "name": "Mike Olcott",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mike Olcott",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "61",
+   "previous": {
+    "name": "Keresa Richardson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "recount",
+   "note_source": "https://communityimpact.com/mckinney/election/recount-underway-in-collin-county-for-texas-house-district-61-race-decided-by-7-votes/"
+  },
+  {
+   "chamber": "house",
+   "district": "62",
+   "previous": {
+    "name": "Shelley Luther",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Shelley Luther",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "63",
+   "previous": {
+    "name": "Ben Bumgarner",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Denise Wooten",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "64",
+   "previous": {
+    "name": "Andy Hopper",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Andy Hopper",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "65",
+   "previous": {
+    "name": "Mitch Little",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mitch Little",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "66",
+   "previous": {
+    "name": "Matt Shaheen",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Matt Shaheen",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "67",
+   "previous": {
+    "name": "Jeff Leach",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "close"
+  },
+  {
+   "chamber": "house",
+   "district": "68",
+   "previous": {
+    "name": "David Spiller",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "David Spiller",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "69",
+   "previous": {
+    "name": "James Frank",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "James Frank",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "70",
+   "previous": {
+    "name": "Mihaela Pleșa",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mihaela Pleșa",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "71",
+   "previous": {
+    "name": "Stan Lambert",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Jay Hardaway",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "72",
+   "previous": {
+    "name": "Drew Darby",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Drew Darby",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "73",
+   "previous": {
+    "name": "Carrie Isaac",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Carrie Isaac",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "74",
+   "previous": {
+    "name": "Eddie Morales",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Eddie Morales",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "75",
+   "previous": {
+    "name": "Mary González",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mary González",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "76",
+   "previous": {
+    "name": "Suleman Lalani",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Suleman Lalani",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "77",
+   "previous": {
+    "name": "Vince Perez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Vince Perez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "78",
+   "previous": {
+    "name": "Joe Moody",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Joe Moody",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "79",
+   "previous": {
+    "name": "Claudia Ordaz",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Claudia Ordaz",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "80",
+   "previous": {
+    "name": "Don McLaughlin",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Cecilia Castellano",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "81",
+   "previous": {
+    "name": "Brooks Landgraf",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Brooks Landgraf",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "82",
+   "previous": {
+    "name": "Tom Craddick",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Tom Craddick",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "83",
+   "previous": null,
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Dustin Burrows",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "84",
+   "previous": {
+    "name": "Carl Tepper",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Carl Tepper",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "85",
+   "previous": {
+    "name": "Stan Kitzman",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Dennis 'Goose' Geesaman",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "86",
+   "previous": {
+    "name": "John Smithee",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Holly Jeffreys",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "87",
+   "previous": {
+    "name": "Caroline Dunmoyer",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Caroline Fairly",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "88",
+   "previous": {
+    "name": "Ken King",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ken King",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "89",
+   "previous": {
+    "name": "Candy Noble",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Angie Carraway",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "90",
+   "previous": {
+    "name": "Ramon Romero",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ramon Romero",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "91",
+   "previous": {
+    "name": "David Lowe",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "David Lowe",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "92",
+   "previous": {
+    "name": "Salman Bhojani",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Salman Bhojani",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "93",
+   "previous": {
+    "name": "Nate Schatzline",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Ericka Lomick",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "94",
+   "previous": {
+    "name": "Tony Tinderholt",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Katie O'Brien Duzan",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "95",
+   "previous": {
+    "name": "Nicole Collier",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Nicole Collier",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "96",
+   "previous": {
+    "name": "David Cook",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Ebony M. Turner",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "97",
+   "previous": {
+    "name": "John McQueeney",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Beth Llewellyn McLaughlin",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "98",
+   "previous": {
+    "name": "Giovanni Capriglione",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Armin Mizani",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "99",
+   "previous": {
+    "name": "Charlie Geren",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Charlie Geren",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "100",
+   "previous": {
+    "name": "Venton Jones",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Venton Jones",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "101",
+   "previous": {
+    "name": "Chris Turner",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Junior Ezeonu",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "102",
+   "previous": {
+    "name": "Ana-Maria Rodriguez Ramos",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ana-Maria Rodriguez Ramos",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "103",
+   "previous": {
+    "name": "Rafael Anchía",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Rafael Anchía",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "104",
+   "previous": {
+    "name": "Jessica González",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Jessica González",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "105",
+   "previous": {
+    "name": "Terry Meza",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Terry Meza",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "106",
+   "previous": {
+    "name": "Jared Patterson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Jared Patterson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "107",
+   "previous": {
+    "name": "Linda Garcia",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Linda Garcia",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "108",
+   "previous": {
+    "name": "Morgan Meyer",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Morgan Meyer",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "109",
+   "previous": {
+    "name": "Aicha Davis",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Aicha Davis",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "110",
+   "previous": {
+    "name": "Toni Rose",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Toni Rose",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "111",
+   "previous": {
+    "name": "Yvonne Davis",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Yvonne Davis",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "112",
+   "previous": {
+    "name": "Angie Button",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Zach Herbert",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "113",
+   "previous": {
+    "name": "Rhetta Bowers",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Rhetta Bowers",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "114",
+   "previous": {
+    "name": "John Bryant",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "John Bryant",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "115",
+   "previous": {
+    "name": "Cas Garcia Hernandez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Cas Garcia Hernandez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "116",
+   "previous": {
+    "name": "Trey Martinez Fischer",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Trey Martinez Fischer",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "117",
+   "previous": {
+    "name": "Philip Cortez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Philip Cortez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "118",
+   "previous": {
+    "name": "John Lujan",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Kristian Carranza",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "119",
+   "previous": {
+    "name": "Liz Campos",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Elizabeth 'Liz' Campos",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "120",
+   "previous": {
+    "name": "Barbara Gervin-Hawkins",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Barbara Gervin-Hawkins",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "121",
+   "previous": {
+    "name": "Marc LaHood",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Zack Dunn",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "122",
+   "previous": {
+    "name": "Mark Dorazio",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mark Dorazio",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "123",
+   "previous": {
+    "name": "Diego Bernal",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Diego Bernal",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "124",
+   "previous": {
+    "name": "Josey Garcia",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Josey Garcia",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "125",
+   "previous": {
+    "name": "Ray Lopez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Adrian Reyna",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "126",
+   "previous": {
+    "name": "Sam Harless",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "unconfirmed",
+   "reason": "close"
+  },
+  {
+   "chamber": "house",
+   "district": "127",
+   "previous": {
+    "name": "Charles Cunningham",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Michelle Williams",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "128",
+   "previous": {
+    "name": "Briscoe Cain",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Tom Butler",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "129",
+   "previous": {
+    "name": "Dennis Paul",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Scott Bowen",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "130",
+   "previous": {
+    "name": "Tom Oliverson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Tom Oliverson",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "131",
+   "previous": {
+    "name": "Alma Allen",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Staci Childs",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "132",
+   "previous": {
+    "name": "Mike Schofield",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Sara McGee",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "133",
+   "previous": {
+    "name": "Mano DeAyala",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mano DeAyala",
+   "party": "Republican"
+  },
+  {
+   "chamber": "house",
+   "district": "134",
+   "previous": {
+    "name": "Ann Johnson",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ann Johnson",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "135",
+   "previous": {
+    "name": "Jon Rosenthal",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Odus E. Evbagharu",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "136",
+   "previous": {
+    "name": "John Bucy",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "John Bucy",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "137",
+   "previous": {
+    "name": "Gene Wu",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Gene Wu",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "138",
+   "previous": {
+    "name": "Lacey Hull",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Tyler Smith",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "139",
+   "previous": {
+    "name": "Charlene Ward Johnson",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Charlene Ward Johnson",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "140",
+   "previous": {
+    "name": "Armando Walle",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Armando Walle",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "141",
+   "previous": {
+    "name": "Senfronia Thompson",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Senfronia Thompson",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "142",
+   "previous": {
+    "name": "Harold Dutton",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Harold Dutton",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "143",
+   "previous": {
+    "name": "Ana Hernandez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Ana Hernandez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "144",
+   "previous": {
+    "name": "Mary Ann Perez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Mary Ann Perez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "145",
+   "previous": {
+    "name": "Christina Morales",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Christina Morales",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "146",
+   "previous": {
+    "name": "Lauren Simmons",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Lauren Simmons",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "147",
+   "previous": {
+    "name": "Jo Jones",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Jo Jones",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "148",
+   "previous": {
+    "name": "Penny Morales Shaw",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Penny Morales Shaw",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "149",
+   "previous": {
+    "name": "Hubert Vo",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Darlene Breaux",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "house",
+   "district": "150",
+   "previous": {
+    "name": "Valoree Swanson",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "A'Yonna Kellum",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "1",
+   "previous": {
+    "name": "Bryan Hughes",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Bryan Hughes",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "2",
+   "previous": {
+    "name": "Bob Hall",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Bob Hall",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "3",
+   "previous": {
+    "name": "Robert Nichols",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Trent Ashby",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "4",
+   "previous": {
+    "name": "Brandon Creighton",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Brett W. Ligon",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "5",
+   "previous": {
+    "name": "Charles Schwertner",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Charles Schwertner",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "6",
+   "previous": {
+    "name": "Carol Alvarado",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Carol Alvarado",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "7",
+   "previous": {
+    "name": "Paul Bettencourt",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Paul Bettencourt",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "8",
+   "previous": {
+    "name": "Angela Paxton",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Angela Paxton",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "9",
+   "previous": {
+    "name": "Kelly Hancock",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "seatedMidTerm": {
+    "name": "Taylor Rehmet",
+    "party": "Democratic",
+    "source": "https://www.texastribune.org/2026/01/30/texas-senate-district-9-runoff-rehmet-wambsganss-special-election/"
+   },
+   "status": "returning",
+   "name": "Taylor Rehmet",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "10",
+   "previous": {
+    "name": "Phil King",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Phil King",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "11",
+   "previous": {
+    "name": "Mayes Middleton",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "Dennis Paul",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "12",
+   "previous": {
+    "name": "Tan Parker",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Tan Parker",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "13",
+   "previous": {
+    "name": "Borris Miles",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Borris Miles",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "14",
+   "previous": {
+    "name": "Sarah Eckhardt",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "opening",
+   "reason": "statewide",
+   "office": "Comptroller Of Public Accounts"
+  },
+  {
+   "chamber": "senate",
+   "district": "15",
+   "previous": {
+    "name": "Molly Cook",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Molly Cook",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "16",
+   "previous": {
+    "name": "Nathan Johnson",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "opening",
+   "reason": "statewide",
+   "office": "Attorney General"
+  },
+  {
+   "chamber": "senate",
+   "district": "17",
+   "previous": {
+    "name": "Joan Huffman",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Joan Huffman",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "18",
+   "previous": {
+    "name": "Lois Kolkhorst",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Lois Kolkhorst",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "19",
+   "previous": {
+    "name": "Roland Gutierrez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Roland Gutierrez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "20",
+   "previous": {
+    "name": "Chuy Hinojosa",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Chuy Hinojosa",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "21",
+   "previous": {
+    "name": "Judith Zaffirini",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Judith Zaffirini",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "22",
+   "previous": {
+    "name": "Brian Birdwell",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "member_elect",
+   "name": "David Cook",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "23",
+   "previous": {
+    "name": "Royce West",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Royce West",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "24",
+   "previous": {
+    "name": "Pete Flores",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Pete Flores",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "25",
+   "previous": {
+    "name": "Donna Campbell",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Donna Campbell",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "26",
+   "previous": {
+    "name": "José Menéndez",
+    "party": "Democratic"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "José Menéndez",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "27",
+   "previous": {
+    "name": "Adam Hinojosa",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Adam Hinojosa",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "28",
+   "previous": {
+    "name": "Charles Perry",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Charles Perry",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "29",
+   "previous": {
+    "name": "César Blanco",
+    "party": "Democratic"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "César Blanco",
+   "party": "Democratic"
+  },
+  {
+   "chamber": "senate",
+   "district": "30",
+   "previous": {
+    "name": "Brent Hagenbuch",
+    "party": "Republican"
+   },
+   "contested": false,
+   "status": "continuing",
+   "name": "Brent Hagenbuch",
+   "party": "Republican"
+  },
+  {
+   "chamber": "senate",
+   "district": "31",
+   "previous": {
+    "name": "Kevin Sparks",
+    "party": "Republican"
+   },
+   "contested": true,
+   "reporting": "100%",
+   "status": "returning",
+   "name": "Kevin Sparks",
+   "party": "Republican"
+  }
+ ]
+}

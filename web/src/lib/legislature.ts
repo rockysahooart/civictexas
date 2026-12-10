@@ -178,7 +178,20 @@ export type Seat = {
   choice?: string;
   /** False for a placeholder where we have no member record (never called vacant without verification). */
   hasRecord: boolean;
+  /**
+   * Preview of an incoming Legislature only (lib/legislature-preview.ts): where the seat stands before members take
+   * office. "unconfirmed" and "opening" seats carry no name or party, so nothing is guessed.
+   */
+  status?: SeatStatus;
+  /** One sentence on this seat's standing in a preview ("Recount underway."). */
+  note?: string;
+  /** Who held the seat in the previous Legislature, by that Legislature's records. */
+  previous?: { name: string; party: string | null } | null;
 };
+
+export type SeatStatus = "continuing" | "returning" | "member_elect" | "unconfirmed" | "opening";
+/** A preview seat whose next holder isn't known: drawn as "Not yet known", never with a party. */
+export const isPending = (s: Seat) => s.status === "unconfirmed" || s.status === "opening";
 
 export const PARTY_ORDER = ["Democratic", "Republican"];
 
@@ -319,8 +332,9 @@ export function chartWidthPercent(box: Box, layout: "hemi" | "grid"): number {
 export type Fill = "solid" | "hatch" | "dots" | "outline" | "dashed" | "slash";
 export type Category = { key: string; label: string; color: string; fill: Fill; description: string };
 
-export type SeatMode = "vote" | "party" | "participation" | "district";
+export type SeatMode = "vote" | "party" | "participation" | "district" | "status";
 export const SEAT_MODE_LABELS: Record<SeatMode, string> = {
+  status: "Status",
   vote: "Recorded vote",
   party: "Party",
   participation: "Participation",
@@ -381,14 +395,43 @@ export const DISTRICT_CATEGORIES: Category[] = [
   },
 ];
 
+/** Seats in a preview of an incoming Legislature, by where each stands before members take office. */
+export const STATUS_CATEGORIES: Category[] = [
+  {
+    key: "returning",
+    label: "Returning",
+    color: "var(--viz-neutral)",
+    fill: "solid",
+    description: "A sitting member who was re-elected, or a senator whose term continues.",
+  },
+  { key: "member_elect", label: "Member-elect", color: "var(--ink)", fill: "hatch", description: "Elected to a seat they don't hold now." },
+];
+
+const PENDING: Category = {
+  key: "pending",
+  label: "Not yet known",
+  color: "var(--viz-none)",
+  fill: "slash",
+  description: "The result isn't confirmed here, or the seat is expected to open. No name or party is shown.",
+};
+
 export function categoriesFor(mode: SeatMode): Category[] {
-  const base = { vote: VOTE_CATEGORIES, party: PARTY_CATEGORIES, participation: PARTICIPATION_CATEGORIES, district: DISTRICT_CATEGORIES }[mode];
-  return [...base, NO_RECORD];
+  const base = {
+    vote: VOTE_CATEGORIES,
+    party: PARTY_CATEGORIES,
+    participation: PARTICIPATION_CATEGORIES,
+    district: DISTRICT_CATEGORIES,
+    status: STATUS_CATEGORIES,
+  }[mode];
+  return [...base, PENDING, NO_RECORD];
 }
 
 export function seatCategory(seat: Seat, mode: SeatMode): string {
   if (!seat.hasRecord) return "no_record";
+  if (isPending(seat) && mode !== "district") return "pending";
   switch (mode) {
+    case "status":
+      return seat.status === "member_elect" ? "member_elect" : "returning";
     case "vote":
       return VOTE_CATEGORIES.some((c) => c.key === seat.choice) ? seat.choice! : "other";
     case "party":

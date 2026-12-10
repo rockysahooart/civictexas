@@ -10,7 +10,9 @@ import {
   SEAT_MODE_LABELS,
   categoriesFor,
   type Box,
+  isPending,
   SEAT,
+  type SeatStatus,
   chartWidthPercent,
   gridColumns,
   gridLayout,
@@ -22,6 +24,15 @@ import {
 import { Legend, Mark, MarkDefs } from "./marks";
 
 type Source = { label: string; url: string };
+
+/** How a preview seat's standing reads in its label and details. */
+export const STATUS_TEXT: Record<SeatStatus, string> = {
+  continuing: "Continuing (term runs to 2029)",
+  returning: "Re-elected",
+  member_elect: "Member-elect",
+  unconfirmed: "Result not confirmed",
+  opening: "Expected to open",
+};
 
 /**
  * Seats as marks in a conceptual semicircle (wider screens) or a compact grid
@@ -39,6 +50,7 @@ export function SeatChart({
   label,
   voteSource,
   memberSource,
+  partySource = "Open States",
 }: {
   seats: Seat[];
   chamber: Chamber;
@@ -50,6 +62,8 @@ export function SeatChart({
   /** Where each recorded vote comes from (vote figures only). */
   voteSource?: Source;
   memberSource: Source;
+  /** Named after party and district in a seat's details; omitted (null) in a preview, where sources vary by seat. */
+  partySource?: string | null;
 }) {
   const seats = useMemo(() => orderSeats(input), [input]);
   const prefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -72,13 +86,15 @@ export function SeatChart({
 
   function seatLabel(s: Seat): string {
     if (!s.hasRecord) return "Seat with no member record";
+    if (isPending(s)) return `District ${s.district}, ${STATUS_TEXT[s.status!].toLowerCase()}`;
     const parts = [
       s.name,
       s.party ?? "party not matched",
       s.district ? `District ${s.district}` : "district not matched",
     ];
     const vote = s.choice ? `: ${CHOICE_LABELS[s.choice] ?? s.choice}` : "";
-    return parts.join(", ") + vote;
+    const status = s.status ? `, ${STATUS_TEXT[s.status].toLowerCase()}` : "";
+    return parts.join(", ") + status + vote;
   }
 
   /**
@@ -252,21 +268,49 @@ export function SeatChart({
         {current ? (
           <div className="space-y-1">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-medium">{current.hasRecord ? current.name : "Seat with no member record"}</p>
+              <p className="font-medium">
+                {!current.hasRecord ? "Seat with no member record" : isPending(current) ? `District ${current.district}: not yet known` : current.name}
+              </p>
               <button type="button" onClick={() => setSelected(null)} className="button button-secondary min-h-11 px-3 text-body">
                 Close<span className="sr-only"> seat details</span>
               </button>
             </div>
             {current.hasRecord ? (
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-body">
-                <dt className="text-ink-muted">Party</dt>
-                <dd>{current.party ? `${current.party} (Open States)` : "Not matched"}</dd>
+                {current.status && (
+                  <>
+                    <dt className="text-ink-muted">Status</dt>
+                    <dd className="font-medium">{STATUS_TEXT[current.status]}</dd>
+                  </>
+                )}
+                {!isPending(current) && (
+                  <>
+                    <dt className="text-ink-muted">Party</dt>
+                    <dd>{current.party ? `${current.party}${partySource ? ` (${partySource})` : ""}` : "Not matched"}</dd>
+                  </>
+                )}
                 <dt className="text-ink-muted">District</dt>
-                <dd>{current.district ? `District ${current.district} (Open States)` : "Not matched"}</dd>
+                <dd>{current.district ? `District ${current.district}${partySource ? ` (${partySource})` : ""}` : "Not matched"}</dd>
                 <dt className="text-ink-muted">Chamber</dt>
                 <dd>{CHAMBER_NAMES[chamber]}</dd>
                 <dt className="text-ink-muted">Session</dt>
                 <dd>{sessionLabel}</dd>
+                {current.previous !== undefined && (
+                  <>
+                    <dt className="text-ink-muted">Held now by</dt>
+                    <dd>
+                      {current.previous
+                        ? `${current.previous.name}${current.previous.party ? ` (${current.previous.party})` : ""}`
+                        : "No record in our data"}
+                    </dd>
+                  </>
+                )}
+                {current.note && (
+                  <>
+                    <dt className="text-ink-muted">Note</dt>
+                    <dd>{current.note}</dd>
+                  </>
+                )}
                 {current.choice && (
                   <>
                     <dt className="text-ink-muted">Recorded vote</dt>

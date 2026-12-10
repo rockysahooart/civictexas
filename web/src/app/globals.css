@@ -1955,7 +1955,7 @@ div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
 @media (min-width: 64rem) {
   .calx { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--grid-gap); }
   .calx__next { grid-column: 1 / span 8; grid-row: 1; }
-  .calx__filters { grid-column: 9 / -1; grid-row: 1; }
+  .calx__filters-host { grid-column: 9 / -1; grid-row: 1; }
   .calx__month { grid-column: 1 / span 8; grid-row: 2; }
   .calx__agenda { grid-column: 9 / -1; grid-row: 2 / span 2; }
   .calx__key { grid-column: 1 / span 8; grid-row: 3; }
@@ -2112,3 +2112,132 @@ div.discover__none { display: grid; row-gap: 0.75rem; justify-items: start; }
 @media (max-width: 47.99rem) { .grid-overlay__column:nth-child(n + 5) { display: none; } }
 @media (min-width: 48rem) and (max-width: 63.99rem) { .grid-overlay__column:nth-child(n + 9) { display: none; } }
 
+
+/* ---- Phones and tablets: less scrolling (December 2026) -------------------------------------------------------------
+   docs/design-system.md, "Phones: less scrolling". Below 1024px a group of controls is one row that opens a bottom
+   sheet (components/sheet.tsx), so expanding them never pushes the page down. With script, before it runs, the row is
+   already in place of the controls; without script the controls stay in the page. */
+.sheet-trigger { display: none; }
+@media (max-width: 63.999rem) and (scripting: enabled) {
+  .sheet-trigger { display: flex; width: 100%; cursor: pointer; text-align: left; }
+  .sheet-host > .sheet-inline { display: none; }
+}
+/* The sheet: across the bottom of the screen, square like the record's other boxes, as tall as its controls up to
+   most of the screen, clear of the home indicator. Its head stays while the controls scroll under it. */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(85dvh, calc(100dvh - 3rem));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.sheet::backdrop { background: rgb(36 46 59 / 0.45); }
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+  min-height: 4rem;
+  padding: 0.5rem var(--page-inline);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.sheet__title { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); }
+.sheet__done { min-height: 2.75rem; padding-inline: 1.25rem; }
+.sheet__body { padding: 1rem var(--page-inline) max(1.5rem, calc(1rem + env(safe-area-inset-bottom))); }
+/* The page behind an open sheet stays where it is. */
+html:has(dialog.sheet[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: sheet-in 200ms cubic-bezier(0.2, 0, 0, 1); }
+  @keyframes sheet-in { from { transform: translateY(1.5rem); opacity: 0; } }
+}
+
+/* Calendar, phones and tablets: what is shown is one row ("Show every type · Change") opening the filters in a sheet;
+   and in the upcoming view the next date stands alone, because the agenda right under it begins with the dates
+   "After that" listed. */
+.cal-filter-row {
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+  border-block: 1px solid var(--rule);
+}
+@media (max-width: 63.999rem) {
+  .calx[data-view="upcoming"] .cal-next__after { display: none; }
+}
+
+/* Legislature, phones and tablets: House or Senate, one at a time, on a two-tab switch in the seat figure's
+   segmented style (components/chamber-switch.tsx). From 1024px, and without script, both chambers are shown. */
+.chamber-tabs { display: none; }
+.chamber-tabs + .chamber-panel { margin-top: 0; }
+.chamber-tabs__tab {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--control-border);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.chamber-tabs__tab + .chamber-tabs__tab { border-left: 0; }
+.chamber-tabs__tab[aria-selected="true"] { border-color: var(--select); background: var(--select); color: var(--ink-inverse); }
+.chamber-tabs__tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 63.999rem) and (scripting: enabled) {
+  .chamber-tabs { display: flex; max-width: 24rem; }
+  .chamber-tabs + .chamber-panel { margin-top: var(--space-section); }
+  [data-chamber-switch][data-pending] > .chamber-panel + .chamber-panel { display: none; }
+  [data-chamber-switch][data-pending] .chamber-tabs__tab:first-child { border-color: var(--select); background: var(--select); color: var(--ink-inverse); }
+}
+@media (forced-colors: active) {
+  .chamber-tabs__tab[aria-selected="true"] { border-width: 3px; }
+}
+
+/* Front page, phones and tablets (components/edition/story.tsx):
+   - Stage 2 is the choosing alone: the shared edition and "Find a bill" wait under the introduction and the bills.
+   - A story's "Relevant to" names its first group and how many more, all of them under More details. */
+.story__and--narrow { display: none; }
+@media (max-width: 63.999rem) {
+  .story__who li + li { display: none; }
+  .story__and--wide { display: none; }
+  .story__and--narrow { display: inline; }
+}
+@media (max-width: 63.999rem) and (scripting: enabled) {
+  .doc-flow--edition:has(> .front-stages[data-stage="choose"]) > :not(.front-stages) { display: none; }
+}
+/* The agenda on phones and tablets: its first three months, then "Show n later dates", which shows the rest in place
+   and moves focus to the first of them. From 1024px every month is listed. */
+.cal-agenda-more { display: none; }
+@media (max-width: 63.999rem) {
+  .cal-agenda-months:not([data-all]) > .cal-agenda-month--later { display: none; }
+  .cal-agenda-more { display: block; margin-top: 1.5rem; }
+}
+.cal-agenda-month__name:focus { outline: none; }
+.cal-agenda-month__name:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Sources and transparency, phones and tablets: "On this page" stays under the masthead as one row and opens the
+   contents in a bottom sheet; choosing a section closes it and goes there. */
+.contents-row {
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+  border-block: 1px solid var(--rule);
+  background: var(--paper);
+}
+@media (max-width: 63.999rem) and (scripting: enabled) {
+  .transparency-contents { position: sticky; top: 0; z-index: 5; background: var(--paper); }
+}
+@container page (min-width: 20rem) {
+  .transparency-contents { top: var(--masthead-h); }
+}

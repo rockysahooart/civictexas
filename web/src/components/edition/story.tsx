@@ -35,9 +35,11 @@ function RelevantTo({ groups, max }: { groups: { group: string }[]; max: number 
           </li>
         ))}
       </ul>
-      {more > 0 && (
+      {/* Phones and tablets show the first group only; the count says how many more there are under More details. */}
+      {(more > 0 || groups.length > 1) && (
         <p className="text-ink-muted">
-          And {more} more
+          {more > 0 && <span className="story__and story__and--wide">And {more} more</span>}
+          {groups.length > 1 && <span className="story__and story__and--narrow">And {groups.length - 1} more</span>}
         </p>
       )}
     </div>

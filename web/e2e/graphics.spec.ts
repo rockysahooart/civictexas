@@ -34,6 +34,12 @@ async function exerciseSeats(page: Page) {
   }
 }
 
+/** Below 1024px the Legislature shows one chamber at a time (components/chamber-switch.tsx): show this one. */
+async function showChamber(page: Page, id: "house" | "senate") {
+  const tab = page.getByRole("tab", { name: id === "house" ? "House" : "Senate" });
+  if (await tab.isVisible()) await tab.click();
+}
+
 for (const width of ALL_WIDTHS) {
   test(`/legislature at ${width}px: seat diagrams fit, both modes, selected and focused`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -41,9 +47,12 @@ for (const width of ALL_WIDTHS) {
     await openEverything(page);
     expect(await graphicProblems(page)).toEqual([]);
     for (const mode of ["District", "Party"]) {
-      for (const id of ["house", "senate"]) await page.locator(`#${id}`).getByRole("button", { name: mode, exact: true }).click();
-      expect(await graphicProblems(page)).toEqual([]);
-      await exerciseSeats(page);
+      for (const id of ["house", "senate"] as const) {
+        await showChamber(page, id);
+        await page.locator(`#${id}`).getByRole("button", { name: mode, exact: true }).click();
+        expect(await graphicProblems(page)).toEqual([]);
+        await exerciseSeats(page);
+      }
     }
   });
 
@@ -73,8 +82,12 @@ test("House and Senate seats are drawn at the same size", async ({ page }) => {
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/legislature", { waitUntil: "networkidle" });
-    const size = (id: string) => page.locator(`#${id} svg:visible .seat-mark circle`).first().boundingBox();
-    const [h, s] = [await size("house"), await size("senate")];
+    const size = async (id: "house" | "senate") => {
+      await showChamber(page, id);
+      return page.locator(`#${id} svg:visible .seat-mark circle`).first().boundingBox();
+    };
+    const h = await size("house");
+    const s = await size("senate");
     expect(Math.abs(h!.width - s!.width)).toBeLessThan(0.5);
     expect(h!.width).toBeGreaterThanOrEqual(18); // readable, never shrunk to fit
   }

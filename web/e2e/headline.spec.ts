@@ -47,7 +47,8 @@ for (const width of [390, 768, 1440, 3440]) {
     await open(page, width);
     const box = async () => {
       const h = (await page.locator("#front").boundingBox())!;
-      const next = (await page.locator("#your-edition-heading").boundingBox())!;
+      // What follows the introduction in stage 1: the shared edition.
+      const next = (await page.locator("#texas-heading").boundingBox())!;
       return `${h.x},${h.y},${h.width},${h.height}|${next.y}`;
     };
     const first = await box();

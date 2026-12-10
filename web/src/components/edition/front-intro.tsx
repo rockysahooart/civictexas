@@ -1,17 +1,18 @@
 "use client";
 // The front page's introduction, and nothing else in the first screen, as one composition (Dec 9, 2026): the date,
 // the filing cabinet (filing-cabinet.tsx), the headline typed one sentence at a time (typewriter-headline.tsx), one
-// sentence under it and one action. The action opens the first category of the discovery component below
-// (discovery.tsx), brings it into view and moves focus to its heading; without script it is a plain link to the same
-// place.
+// sentence under it and one action. The action is stage 1's way to stage 2 (front-stage.tsx): the choices replace the
+// introduction in the same place, every category closed, the address becomes /#your-edition so Back returns here,
+// and focus moves to the choices' heading. Without script it is a plain link to the same place.
 // The headline loops for longer than 5 s, so the reader can pause it (WCAG 2.2.2): a small icon button at the end of
 // the date line, before the headline in reading and tab order, named for what it does ("Pause the animation", "Play
 // the animation"). It holds the cabinet's looping take too. With reduced motion or without script
 // nothing moves, so the control is not shown.
 import { useState } from "react";
 import { keepLastWordsTogether } from "@/lib/typography";
-import { DISCOVER_HEADING, openDiscovery } from "./discovery";
+import { DISCOVER_HEADING } from "./discovery";
 import { FilingCabinet } from "./filing-cabinet";
+import { STAGE_HASH, changeStage, setEntered } from "./front-stage";
 import { TypewriterHeadline } from "./typewriter-headline";
 
 /** Two bars or a triangle, drawn in the text colour on a 16px square. */
@@ -40,13 +41,14 @@ export function FrontIntro({
     const target = document.getElementById(DISCOVER_HEADING);
     if (!target) return; // the plain link still works
     e.preventDefault();
-    openDiscovery();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // After the category has opened, so the page doesn't grow under the scroll.
-    requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      target.focus({ preventScroll: true });
-    });
+    window.history.pushState(null, "", STAGE_HASH);
+    changeStage(
+      () => setEntered(true),
+      () => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.getElementById(DISCOVER_HEADING)?.focus({ preventScroll: true });
+      },
+    );
   };
   const label = paused ? "Play the animation" : "Pause the animation";
   return (

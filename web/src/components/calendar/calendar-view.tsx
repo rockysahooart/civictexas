@@ -6,7 +6,9 @@
 // "For you" uses what the visitor chose on the front page, matched in this browser against the same published data
 // (lib/calendar-personal.ts); nothing is sent. Dates that apply to everyone stay when the calendar is narrowed.
 import Link from "next/link";
+import { SheetDisclosure } from "@/components/sheet";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import {
   EVENT_TYPES,
   STATUS_LABELS,
@@ -36,6 +38,8 @@ const day = (iso: string, opts: Intl.DateTimeFormatOptions) =>
 const longDay = (iso: string) => day(iso, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
+/** Months of the agenda shown on phones and tablets before "Show n later dates". */
+const FIRST_MONTHS = 3;
 /** Bills listed under an event before "Show all". */
 const SHOWN = 8;
 /** Events in a day of the month before "+N more" (that button takes the last of these lines). */
@@ -78,6 +82,9 @@ export function CalendarView({
   /* ---- Filters: event types, and only what's relevant to you -------------------------------------------------- */
   const [hidden, setHidden] = useState<ReadonlySet<EventKind>>(new Set());
   const [mine, setMine] = useState(false);
+  // Phones and tablets: the agenda's first three months, then "Show n later dates" (all of them from 1024px).
+  const [allMonths, setAllMonths] = useState(false);
+  const laterRef = useRef<HTMLHeadingElement>(null);
   const narrowing = mine && choices.length > 0;
   const visible = useCallback(
     (e: CalendarEvent) => !hidden.has(e.kind) && (!narrowing || appliesToEveryone(e) || personal.has(e.id)),
@@ -149,7 +156,7 @@ export function CalendarView({
 
   const total = agenda.length;
   return (
-    <div className="calx" data-peek={peekOff ? "off" : undefined}>
+    <div className="calx" data-view={view} data-peek={peekOff ? "off" : undefined}>
       <section className="calx__next" aria-labelledby="cal-next">
         <h2 id="cal-next" className="type-label text-ink-muted">
           {narrowing ? "Next for you" : "Next on the calendar"}
@@ -165,7 +172,28 @@ export function CalendarView({
         )}
       </section>
 
-      <div className="calx__filters">
+      {/* Phones and tablets: one row saying what is shown, opening the filters in a bottom sheet; from 1024px, in the
+          sidebar as before (components/sheet.tsx). */}
+      <SheetDisclosure
+        wide="plain"
+        title="What the calendar shows"
+        className="calx__filters-host"
+        triggerClassName="cal-filter-row"
+        bodyClassName="calx__filters"
+        testId="calendar-filters"
+        trigger={
+          <>
+            <span>
+              <span className="font-medium">Show</span>{" "}
+              <span className="text-ink-muted">
+                {hidden.size === 0 ? "every type" : `${EVENT_TYPES.length - hidden.size} of ${EVENT_TYPES.length} types`}
+                {mine ? ", only what’s relevant to you" : ""}
+              </span>
+            </span>
+            <span className="link" aria-hidden="true">Change</span>
+          </>
+        }
+      >
         <fieldset className="cal-key">
           <legend className="type-subsection font-medium">Show</legend>
           <ul>
@@ -221,7 +249,7 @@ export function CalendarView({
           {`${plural(total, "date", "dates")} ${view === "past" ? "before today" : "from today"}`}
           {narrowing ? ", relevant to you" : ""}
         </p>
-      </div>
+      </SheetDisclosure>
 
       <section className="calx__month" aria-labelledby="cal-month">
         <MonthGrid month={month} events={shown.filter((e) => monthOf(e.date) === month.month)} today={today} personal={personal} onOpen={show} next={next[0]} />
@@ -250,9 +278,20 @@ export function CalendarView({
         {agenda.length === 0 ? (
           <p>{view === "past" ? "No earlier dates match these filters." : "No dates ahead match these filters."}</p>
         ) : (
-          groupByMonth(agenda).map((g) => (
-            <div key={g.month} className="cal-agenda-month">
-              <h3 className="cal-agenda-month__name type-subsection">{monthName(g.month)}</h3>
+          (() => {
+            const groups = groupByMonth(agenda);
+            const later = groups.slice(FIRST_MONTHS).reduce((n, g) => n + g.events.length, 0);
+            return (
+              <div className="cal-agenda-months" data-all={allMonths || later === 0 ? "" : undefined}>
+                {groups.map((g, i) => (
+            <div key={g.month} className={i >= FIRST_MONTHS ? "cal-agenda-month cal-agenda-month--later" : "cal-agenda-month"}>
+              <h3
+                ref={i === FIRST_MONTHS ? laterRef : undefined}
+                tabIndex={i === FIRST_MONTHS ? -1 : undefined}
+                className="cal-agenda-month__name type-subsection"
+              >
+                {monthName(g.month)}
+              </h3>
               <ol className="cal-agenda">
                 {g.events.map((e) => (
                   <li key={e.id}>
@@ -261,7 +300,24 @@ export function CalendarView({
                 ))}
               </ol>
             </div>
-          ))
+                ))}
+                {later > 0 && !allMonths && (
+                  <p className="cal-agenda-more">
+                    <button
+                      type="button"
+                      className="button button-secondary"
+                      onClick={() => {
+                        flushSync(() => setAllMonths(true));
+                        laterRef.current?.focus();
+                      }}
+                    >
+                      Show {plural(later, "later date", "later dates")}
+                    </button>
+                  </p>
+                )}
+              </div>
+            );
+          })()
         )}
       </section>
 

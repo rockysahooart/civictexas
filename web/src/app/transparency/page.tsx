@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SheetDisclosure } from "@/components/sheet";
 import { BRAND, OFFICIAL_SITE, TRANSPARENCY } from "@/config/brand";
 import { COVERAGE } from "@/config/coverage";
 import { formatDateTime, staleAfterHours } from "@/lib/format";
@@ -138,12 +139,25 @@ export default async function TransparencyPage() {
       />
 
       <div className="grid-page gap-y-12">
-      {/* Phones and tablets: the contents are one step away, so the first section starts in the first screen.
-          Desktop: the contents stay beside the sections, sticky. */}
-      <nav aria-label="On this page" className="col-span-full border-t border-rule lg:hidden">
-        <More label={`On this page (${SECTIONS.length} sections)`} less="Hide the contents">
+      {/* Phones and tablets: the contents are one step away, so the first section starts in the first screen: a row
+          that stays under the masthead and opens them in a bottom sheet, from anywhere on the page (without script,
+          a disclosure). Desktop: the contents stay beside the sections, sticky. */}
+      <nav aria-label="On this page" className="transparency-contents col-span-full lg:hidden">
+        <SheetDisclosure
+          title="On this page"
+          closeLabel="Close"
+          triggerClassName="contents-row"
+          detailsClassName="disclosure"
+          testId="transparency-contents"
+          trigger={
+            <>
+              <span>On this page <span className="text-ink-muted">({SECTIONS.length} sections)</span></span>
+              <span className="link" aria-hidden="true">Contents</span>
+            </>
+          }
+        >
           <Contents />
-        </More>
+        </SheetDisclosure>
       </nav>
       <nav aria-labelledby="contents" className="hidden border-t border-rule pt-3 lg:col-span-3 lg:block lg:self-start lg:sticky lg:top-[calc(var(--masthead-h)+1.5rem)]">
         <h2 id="contents" className="text-body text-ink-muted">

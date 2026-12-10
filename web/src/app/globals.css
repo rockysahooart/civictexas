@@ -1083,13 +1083,16 @@ body { container: page / inline-size; }
    Headlines are plain-language summaries, so they are set in the sans; the serif stays reserved for the
    Legislature's own words (official captions). Column width, position and whitespace do the work rules and boxes
    would: the lead and secondary headlines at heading size, briefs at reading size. No cards, no fills, no badges. */
-/* Every bill card's headline, at every width and in every card: heading size, regular weight. Featured, standard
-   and compact cards differ by span, sectioning and space, never by type. Section titles above them are the same size
-   in medium, so the weight and the place, not a size, tell a heading from a headline. */
+/* Every bill card's headline, at every width and in every card: heading size, medium weight, so each bill's title
+   stands clear of the regular reason and description under it and a list scans bill by bill (the owner's choice,
+   Dec 9, 2026). Featured, standard and compact cards differ by span, sectioning and space, never by type. Section
+   titles above them are the same size and weight; their place, the space under them and their wording tell a section
+   from a bill. In By topic, where each bill is a title alone under its topic's medium 16px name, the titles stay
+   regular so the topic heads its list. */
 .type-headline {
   font-family: var(--font-sans);
   font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-medium);
   line-height: var(--line-height-heading);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
@@ -1116,7 +1119,7 @@ body { container: page / inline-size; }
 /* "For you": the one line that says why a story is in the reader's edition, labelled in words in secondary ink,
    so it never depends on color. */
 .for-you__label {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   color: var(--kraft);
 }
 
@@ -1530,7 +1533,9 @@ body { container: page / inline-size; }
 .preview__link::after { border-radius: 0.5rem; }
 .preview:hover .preview__link { color: var(--link-hover); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 .preview__why { text-wrap: pretty; }
-.preview__for { color: var(--ink-heading); font-weight: var(--font-weight-medium); }
+/* "As someone who rents:" opens the description and reads as part of it: regular, like the reason, in the heading
+   ink. Only the bill's title is medium. */
+.preview__for { color: var(--ink-heading); font-weight: var(--font-weight-regular); }
 
 /* Clear all, Remember, the privacy line and "About these results", under the categories. */
 .discover__foot { display: grid; row-gap: 0.75rem; align-content: start; min-width: 0; margin-top: 1.5rem; }

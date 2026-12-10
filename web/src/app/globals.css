@@ -1311,6 +1311,14 @@ body { container: page / inline-size; }
 @media (min-width: 180rem) { .front-intro__title { max-width: var(--span-4); } }
 .front-intro__caption { margin-top: var(--intro-s3); }
 .front-intro__cta { margin-top: var(--intro-s4); min-height: 3rem; padding-inline: 1.75rem; }
+/* Phones (the owner's choice, Dec 10, 2026): the action sits flush with the column's right edge, under the sentence it
+   follows, set the same 16px below it as the sentence is below the headline (8-16-16-16), so the sentence leads to it.
+   Headline and sentence start on the left edge, the cabinet sits centred, and the action ends on the right edge. Size,
+   shape, colour and label are unchanged. Tablets and wider keep it on the left, under the text. */
+@media (max-width: 47.99rem) {
+  .front-intro { --intro-s4: 1rem; }
+  .front-intro__cta { margin-inline-start: auto; }
+}
 /* Phones. By height: the introduction's other parts, its padding and the masthead take about 532px, and the cabinet
    312px at scale 1, so the scale is a little under (height - 532) / 312, stepped every 2rem (59px tall at 600, 131
    at 664, 234 at 768, 331 at 864). By width (the cube at rest is 265px wide at scale 1), at most 0.9 below 360px,

@@ -82,6 +82,30 @@ for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900], [1920, 108
   });
 }
 
+// Phones: the action flush with the column's right edge, 16px under the sentence, its size unchanged, clear of the
+// fold; tablets keep it on the left (the owner's choice, Dec 10, 2026).
+for (const [width, height] of [[320, 568], [375, 667], [390, 664], [390, 844], [430, 932], [768, 1024]] as const) {
+  test(`at ${width}×${height} the action ends on the column's ${width < 768 ? "right" : "left"} edge, tied to the sentence`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const m = await page.evaluate(() => {
+      const q = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const inner = q(".front-intro__inner"), caption = q(".front-intro__caption"), cta = q(".front-intro__cta");
+      return { inner: { left: inner.left, right: inner.right }, captionBottom: caption.bottom, cta: { left: cta.left, right: cta.right, top: cta.top, bottom: cta.bottom, height: cta.height } };
+    });
+    if (width < 768) {
+      expect(Math.abs(m.cta.right - m.inner.right)).toBeLessThanOrEqual(1);
+      expect(m.cta.left).toBeGreaterThan(m.inner.left + 1);
+      expect(Math.round(m.cta.top - m.captionBottom)).toBe(16);
+    } else {
+      expect(Math.abs(m.cta.left - m.inner.left)).toBeLessThanOrEqual(1);
+    }
+    // A comfortable target: 48px tall, its label on one line.
+    expect(Math.round(m.cta.height)).toBe(48);
+    if (height > 600) expect(height - m.cta.bottom).toBeGreaterThanOrEqual(47.5);
+  });
+}
+
 test("decoration: hidden from assistive technology, no text, nothing that takes focus", async ({ page }) => {
   await page.goto("/");
   const cabinet = page.locator(CABINET);

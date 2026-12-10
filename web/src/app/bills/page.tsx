@@ -5,6 +5,7 @@ import { COVERAGE } from "@/config/coverage";
 import { PageHeader } from "@/components/admin/page-header";
 import { DirectoryEntry } from "@/components/directory/directory-entry";
 import { ImpactDirectory } from "@/components/directory/impact-directory";
+import { SheetDisclosure } from "@/components/sheet";
 import { PreviewLinks } from "@/components/directory/preview-links";
 import { RecordPreview } from "@/components/directory/record-preview";
 import { SystemNotice } from "@/components/admin/system-notice";
@@ -200,13 +201,18 @@ export default async function BillsPage({
                 </button>
               </div>
             </div>
-            <details
-              open={
-                active.length > 0 || filters.sort !== defaultSort(filters.q)
-              }
-              className="group border-t border-rule"
-            >
-              <summary className="flex min-h-11 items-center justify-between gap-2 font-medium">
+            {/* Phones and tablets: one row that opens the filters in a bottom sheet, so the results stay where they
+                are; from 1024px a disclosure, open while a filter or sort is in use (components/sheet.tsx). */}
+            <SheetDisclosure
+              title="Filter and sort"
+              closeLabel="Close"
+              open={active.length > 0 || filters.sort !== defaultSort(filters.q)}
+              className="border-t border-rule"
+              triggerClassName="flex min-h-11 items-center justify-between gap-2 font-medium"
+              bodyClassName="space-y-[var(--space-stack)] pt-[var(--space-line)]"
+              testId="bill-filters"
+              trigger={
+                <>
                 <span>
                   Filter and sort
                   {active.length > 0 && (
@@ -218,8 +224,9 @@ export default async function BillsPage({
                 <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 shrink-0 group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.6">
                   <path d="M3.5 5.5 7 9l3.5-3.5" />
                 </svg>
-              </summary>
-              <div className="space-y-[var(--space-stack)] pt-[var(--space-line)]">
+                </>
+              }
+            >
             <HelpNote id="search.filters" />
                 <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <legend className="sr-only">Filters</legend>
@@ -330,8 +337,7 @@ export default async function BillsPage({
                     </Link>
                   )}
                 </div>
-              </div>
-            </details>
+            </SheetDisclosure>
           </form>
         </div>
         <div className="col-span-full space-y-[var(--space-stack)] lg:col-span-4 lg:pl-[var(--rail-offset)] help-only">

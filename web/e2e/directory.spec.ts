@@ -63,8 +63,15 @@ test.describe("Bill index", () => {
     await expect(page.getByRole("link", { name: /Back to your results/ })).toHaveAttribute("href", "/bills?session=89R&sort=number");
   });
 
-  test("filters fold away on mobile and open when active", async ({ page }) => {
+  test("filters fold away on mobile, in a sheet even when active; open in the page from desktop when active", async ({ page }) => {
+    // Phones and tablets: one row that opens the filters in a bottom sheet (components/sheet.tsx), so an active filter
+    // never pushes the results down; its count is on the row and its chips are over the results.
     await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/bills?status=signed");
+    await expect(page.getByTestId("bill-filters").locator(".sheet-trigger")).toBeVisible();
+    await expect(page.getByTestId("bill-filters").locator(".sheet-trigger")).toContainText("(1 active)");
+    await expect(page.getByLabel("Status")).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/bills");
     await expect(page.locator("details").filter({ hasText: "Filter and sort" })).not.toHaveAttribute("open", "");
     await page.goto("/bills?status=signed");

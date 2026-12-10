@@ -41,7 +41,8 @@ test("directory at 1440 follows the Figma frame", async ({ page, baseURL }) => {
 test("directory: the search request is open, with no box; its two disclosures are hairline rows; bills are cards", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bills");
-  const details = page.locator("details").filter({ hasText: "Filter and sort" });
+  // The hairline is on the filters' row as a whole: a disclosure from desktop, a sheet's row on phones (sheet.tsx).
+  const details = page.getByTestId("bill-filters");
   expect(await details.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
   const form = await page.locator('form[role="search"]').evaluate((el) => {
     const cs = getComputedStyle(el);

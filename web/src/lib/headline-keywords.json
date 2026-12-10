@@ -100,7 +100,7 @@
   "keywords": ["treatment", "court"]
  },
  "90R/HB158": {
-  "headline": "This bill would require the Commission on Jail Standards to set minimum standards for how county jails treat pregnant and postpartum prisoners",
+  "headline": "This bill would require the Commission on Jail Standards to set minimum standards for how county jails treat people who are pregnant or postpartum",
   "keywords": ["pregnant", "postpartum"]
  },
  "90R/HB170": {
@@ -640,8 +640,8 @@
   "keywords": ["restroom"]
  },
  "90R/HB575": {
-  "headline": "This bill would apply the criminal laws in Chapters 19 and 22 of the Penal Code equally to unborn children and to people born alive",
-  "keywords": ["unborn", "children"]
+  "headline": "This bill would apply the criminal laws in Chapters 19 and 22 of the Penal Code equally to \"unborn children\" and to people born alive",
+  "keywords": ["criminal"]
  },
  "90R/HB580": {
   "headline": "This bill would add a new rule for private schools that want to join the education savings account program",
@@ -736,7 +736,7 @@
   "keywords": ["perimenopause", "menopause"]
  },
  "90R/HB656": {
-  "headline": "This bill would let homeless individuals get a certified copy of their birth record for free",
+  "headline": "This bill would let people experiencing homelessness get a certified copy of their birth record for free",
   "keywords": ["birth", "record"]
  },
  "90R/HB662": {
@@ -840,8 +840,8 @@
   "keywords": ["cap", "extracurricular"]
  },
  "90R/HB753": {
-  "headline": "This bill would create a new property tax break for some disabled veterans who own their home",
-  "keywords": ["disabled", "veterans"]
+  "headline": "This bill would create a new property tax break for some veterans with disabilities who own their home",
+  "keywords": ["veterans", "disabilities"]
  },
  "90R/HB754": {
   "headline": "This bill would add a new rule to the Education Code about the compensatory education allotment",
@@ -940,8 +940,8 @@
   "keywords": ["single-family", "homes"]
  },
  "90R/HB884": {
-  "headline": "This bill would let a homeowner who is the parent or guardian of a disabled person living with them get the same homestead tax breaks now given to people who are disabled or 65 and older",
-  "keywords": ["disabled", "homestead"]
+  "headline": "This bill would let a homeowner who is the parent or guardian of a person with a disability living with them get the same homestead tax breaks now given to people who are disabled or 65 and older",
+  "keywords": ["disability", "homestead"]
  },
  "90R/HB885": {
   "headline": "This bill would change how real property is valued for property taxes, which the bill calls ad valorem taxes",
@@ -1056,7 +1056,7 @@
   "keywords": ["eviction-related"]
  },
  "90R/HB970": {
-  "headline": "This bill would require depression screenings for inmates who are pregnant or who gave birth in the past year",
+  "headline": "This bill would require depression screenings for people in prison who are pregnant or who gave birth in the past year",
   "keywords": ["depression", "screenings"]
  },
  "90R/HB974": {
@@ -1064,7 +1064,7 @@
   "keywords": ["grocery", "store"]
  },
  "90R/HB979": {
-  "headline": "This bill would rewrite the Texas crime called exploitation of a child, elderly individual, or disabled individual",
+  "headline": "This bill would rewrite the Texas crime called \"exploitation of a child, elderly individual, or disabled individual\"",
   "keywords": ["exploitation"]
  },
  "90R/HB981": {
@@ -1348,7 +1348,7 @@
   "keywords": ["tenant", "legal"]
  },
  "90R/HB1162": {
-  "headline": "This bill would let a homeless individual get a certified copy of their birth record for free",
+  "headline": "This bill would let a person experiencing homelessness get a certified copy of their birth record for free",
   "keywords": ["birth", "record"]
  },
  "90R/HB1165": {
@@ -1896,7 +1896,7 @@
   "keywords": ["vote", "mail"]
  },
  "90R/SB105": {
-  "headline": "This bill would let a homeless individual get a certified copy of their own birth record for free",
+  "headline": "This bill would let a person experiencing homelessness get a certified copy of their own birth record for free",
   "keywords": ["birth", "record"]
  },
  "90R/SB107": {
@@ -2080,8 +2080,8 @@
   "keywords": ["algorithmic", "rent"]
  },
  "90R/SB256": {
-  "headline": "This bill would change who can get special vehicle registration for disabled veterans under Transportation Code Section 504.202",
-  "keywords": ["disabled", "veterans"]
+  "headline": "This bill would change who can get special vehicle registration for veterans with disabilities under Transportation Code Section 504.202",
+  "keywords": ["veterans", "disabilities"]
  },
  "90R/SB257": {
   "headline": "SB 257, called \"Elliott's Law,\" would require emergency medical services (EMS) providers to give their crews visual communication equipment",

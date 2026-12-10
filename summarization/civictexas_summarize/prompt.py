@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from .impact import prompt_population_list
 from .schema import JSON_SCHEMA
 
-PROMPT_VERSION = "v3.2-2026-12-07"
+PROMPT_VERSION = "v3.3-2026-12-10"
 
 _SYSTEM_TEMPLATE = """You explain Texas legislation in plain language for the general public: people with no legal training who want to know what a bill would do and whether it could touch their lives.
 
@@ -29,6 +29,9 @@ Accuracy
 People who could be affected
 14. affected_groups describes who the bill could matter to, not legal advice. Write "could" or "would", never "you must". Use basis "stated" only when the bill text itself names the group and the effect, and cite it; every sentence of a "stated" effect must be in the text. Put any further, likely effect in a separate "inferred" entry, phrased cautiously, citing the provision the inference rests on.
 15. Describe groups by role or circumstance (for example "public school districts", "people who sell liquor", "state employees") and with the bill's own terms where it uses one. Never by political affiliation, ideology, religion, race or ethnicity unless the bill text itself does so.
+15-1. In your own sentences, put people first and describe a circumstance as something people have or experience, not as who they are: "people experiencing homelessness", "people with disabilities", "veterans with disabilities", "people in prison" or "people in jail", "people with a substance use disorder", "older adults" or "people 65 or older", "people convicted of an offense". Never use "the homeless", "the disabled", "the elderly", "illegal immigrants", "addicts", "offenders", "inmates", "wheelchair-bound" or "suffers from" outside a quote.
+15-2. Quotes are the law's own words: copy them exactly, even when the statute uses an older or harsher term. When eligibility turns on a term the bill defines (for example "homeless individual", "disabled veteran", "inmate"), you may name that term once, in quotes, and use people-first words around it. Keep official names of agencies, programs, offenses and code sections exactly as written (rule 5).
+15-3. Where a term is contested (for example "unborn child", "preborn", "pro-life"), use it only inside quotes or attributed to the bill ("what the bill calls"), and describe what the bill does in neutral words. Do not adopt either side's labels.
 
 Who the bill applies to (population_impacts)
 15a. population_impacts classifies the bill for groups from this fixed list, using only the ids below. Include a group only when the bill text supports it, and cite the provision with an exact quote. Most bills fit one to five groups; leave out any group the text does not reach.

@@ -282,3 +282,61 @@ def revalidate_summary(conn: psycopg.Connection, summary_id: str) -> GenerationR
          f"Revalidated after a validator fix; generated as {summary_id}")).fetchone()[0]
     conn.commit()
     return GenerationResult(str(new_id), "pending_review", validation)
+
+
+def _skeleton(content):
+    """The summary with every plain-language string blanked: what a wording revision may not change."""
+    from .language import plain_strings
+    paths = {p for p, _ in plain_strings(content)}
+
+    def walk(x, path):
+        if isinstance(x, dict):
+            return {k: walk(v, f"{path}.{k}" if path else k) for k, v in x.items()}
+        if isinstance(x, list):
+            return [walk(v, f"{path}[{i}]") for i, v in enumerate(x)]
+        return "" if path in paths else x
+    return walk(content, "")
+
+
+def revise_summary(conn: psycopg.Connection, summary_id: str, revised: dict, notes: str) -> GenerationResult:
+    """Store a wording-only revision of an approved summary for review, without calling the model.
+
+    Used to apply an editorial standard retroactively (docs/editorial-guidelines.md). Only plain-language strings may
+    differ: every quote, section, citation, population, applicability and pathway must be identical, so the facts and
+    their sources are unchanged. The revision is validated like any summary and enters review as pending; approving
+    it supersedes the original (record_review). It records no new spending.
+    """
+    row = conn.execute(
+        "select bill_version_id, content, provider, model_id, prompt_version, review_status from ai_summaries "
+        "where id = %s", (summary_id,)).fetchone()
+    if not row:
+        raise LookupError("summary not found")
+    bill_version_id, content, provider_name, model_id, prompt_version, status = row
+    if status != "approved":
+        raise ValueError(f"summary is {status}; only approved summaries are revised")
+    if _skeleton(content) != _skeleton(revised):
+        raise ValueError("the revision changes more than wording: quotes, citations and classifications must match")
+    (bill_id, _, _, status_code, _, doc_id, content_hash, text, _, has_fiscal,
+     from_pdf) = _load_source(conn, str(bill_version_id))
+    summary = parse_summary(revised)
+    validation = validate_summary(summary, text, status_code, has_fiscal_note=has_fiscal)
+    if from_pdf:
+        validation.issues.append(Issue("source_pdf", "the official text was read from the PDF; check amendment markers "
+                                       "(added and removed wording) against the PDF before approving", "source",
+                                       "warning"))
+    validation_json = validation.to_json()
+    validation_json["revised_from"] = str(summary_id)
+    if not validation.passed:
+        return GenerationResult(None, "rejected", validation)
+    new_id = conn.execute(
+        """
+        insert into ai_summaries (bill_id, bill_version_id, source_document_id, source_content_hash, provider,
+                                  model_id, prompt_version, content, validation, review_status, review_notes)
+        values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, 'pending_review', %s)
+        returning id
+        """,
+        (bill_id, bill_version_id, doc_id, content_hash, provider_name, model_id, prompt_version,
+         json.dumps(summary.to_json()), json.dumps(validation_json),
+         f"Wording revision of {summary_id}: {notes}")).fetchone()[0]
+    conn.commit()
+    return GenerationResult(str(new_id), "pending_review", validation)

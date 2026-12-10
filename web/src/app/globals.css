@@ -1413,8 +1413,8 @@ body { container: page / inline-size; }
 
 /* ---- For you: open a category, tick what applies, read what it finds ---------------------------------------------
    One component (components/edition/discovery.tsx). All four categories are closed on arrival and any number may be
-   open; bills appear only once something is chosen and every category is closed again (stage 3), and stay while one
-   is reopened (the owner's choices, Dec 9, 2026). Phones and tablets: the categories stacked, each open one's
+   open; bills appear only from stage 2's action, "View 12 relevant bills" (stage 3), and reopening a category
+   returns to stage 2 (the owner's choices, Dec 9, 2026). Phones and tablets: the categories stacked, each open one's
    circumstances under it, then the bills of everything chosen. Desktop and wider, stage 2: the heading and the
    categories in one column as wide as the introduction's text, centred in the page. Stage 3: a split, the categories
    and circumstances in columns 1-4, the bills in 5-12, top-aligned with the first category. The category wrappers

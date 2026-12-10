@@ -21,10 +21,11 @@ export function Figure({
   className?: string;
 }) {
   return (
-    <figure className={`min-w-0 max-w-3xl border-t border-ink lg:max-w-none ${className ?? ""}`}>
-      <p className="pt-2 pb-4 font-medium">{title}</p>
+    <figure className={`min-w-0 max-w-3xl lg:max-w-none ${className ?? ""}`}>
+      {/* No rules: the title, its space and the caption's secondary ink frame the figure (five dividers a page at most). */}
+      <p className="pb-4 font-medium">{title}</p>
       <div className="space-y-4">{children}</div>
-      <figcaption className="mt-4 space-y-1 border-t border-rule pt-2 text-body">
+      <figcaption className="mt-6 space-y-1 text-body">
         {caption && <div>{caption}</div>}
         <p className="text-ink-muted">
           Source:{" "}

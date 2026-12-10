@@ -2,6 +2,7 @@ import { AWAITING_REASONS, assessEligibility, type SummaryImpactContent } from "
 import { INDUSTRIES, evidenceFor, reasonText } from "@/lib/impact/choices";
 import { keepLastWordsTogether } from "@/lib/typography";
 import { WhyInYourEdition } from "./why-in-briefing";
+import { More } from "@/components/more";
 
 /**
  * On a bill page, under the same eligibility rule as the front page. "Why this is in your edition" compares the
@@ -43,11 +44,9 @@ export function BillRelevance({
     <>
       {personal && <WhyInYourEdition analysis={e.eligible ? e.analysis : null} awaiting={awaiting?.label ?? null} />}
       {fields.length > 0 && (
-        <section aria-labelledby="professional-relevance" className="measure space-y-2">
-          <h3 id="professional-relevance" className="type-subsection">
-            Fields of work it names
-          </h3>
-          <ul className="space-y-2">
+        // Secondary to the groups above: the same findings, sorted by field of work, one step away.
+        <More label={`Fields of work it names (${fields.length})`} className="measure">
+          <ul aria-label="Fields of work it names" className="space-y-2">
             {fields.map((f) => {
               const r = reasonText(f);
               return (
@@ -60,7 +59,7 @@ export function BillRelevance({
               );
             })}
           </ul>
-        </section>
+        </More>
       )}
     </>
   );

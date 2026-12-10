@@ -8,6 +8,7 @@ import {
 import type { Summary } from "@/lib/bills";
 import { LEVEL_BY_ID, POPULATION_BY_ID, subjectEvidence } from "@/lib/impact";
 import { keepLastWordsTogether } from "@/lib/typography";
+import { More } from "@/components/more";
 import type { Citation } from "@/lib/explanations";
 
 type Statement = { text: string; citations: Citation[] };
@@ -58,11 +59,14 @@ function Statements({ items }: { items: Statement[] }) {
   );
 }
 
+/** Items a list shows before "Show N more": three statements are as much as a reader takes in at once. */
+const FIRST = 3;
+
 /** A titled list. Long lists show the first few, with the rest one click away; `folded` keeps it all behind one. */
 function StatementList({
   title,
   items,
-  first = 5,
+  first = FIRST,
   folded = false,
 }: {
   title: string;
@@ -89,12 +93,9 @@ function StatementList({
       <h3 className="type-subsection">{title}</h3>
       <Statements items={head} />
       {rest.length > 0 && (
-        <details className="disclosure">
-          <summary>Show {rest.length} more</summary>
-          <div className="pt-2">
-            <Statements items={rest} />
-          </div>
-        </details>
+        <More label={`Show ${rest.length} more`} less="Show fewer">
+          <Statements items={rest} />
+        </More>
       )}
     </section>
   );
@@ -177,28 +178,39 @@ export function SummaryView({
 export function AffectedGroupsView({ summary }: { summary: Summary }) {
   const c = summary.content as SummaryContent;
   if (!c.affected_groups?.length) return null;
+  // The first three groups, then the rest as a continuation of the same list.
+  const head = c.affected_groups.slice(0, FIRST);
+  const rest = c.affected_groups.slice(FIRST);
   return (
-    <div className="space-y-4">
-      <ul className="space-y-5">
-        {c.affected_groups.map((g, i) => (
-          <li
-            key={i}
-            className="grid max-w-[var(--measure-wide)] gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
-          >
-            <p className="font-medium">
-              {keepLastWordsTogether(g.group)}
-              {g.basis === "inferred" && (
-                <span className="mt-0.5 block text-body font-normal text-ink-muted">Our reading; not named in the bill</span>
-              )}
-            </p>
-            <p>
-              {g.effect}
-              <Cites citations={g.citations} />
-            </p>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-4" style={{ "--more-gap": "1.25rem" } as React.CSSProperties}>
+      <GroupList groups={head} />
+      {rest.length > 0 && (
+        <More label={`Show ${rest.length} more ${rest.length === 1 ? "group" : "groups"}`} less="Show fewer groups">
+          <GroupList groups={rest} />
+        </More>
+      )}
     </div>
+  );
+}
+
+function GroupList({ groups }: { groups: Affected[] }) {
+  return (
+    <ul className="space-y-5">
+      {groups.map((g, i) => (
+        <li key={i} className="grid max-w-[var(--measure-wide)] gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+          <p className="font-medium">
+            {keepLastWordsTogether(g.group)}
+            {g.basis === "inferred" && (
+              <span className="mt-0.5 block text-body font-normal text-ink-muted">Our reading; not named in the bill</span>
+            )}
+          </p>
+          <p>
+            {g.effect}
+            <Cites citations={g.citations} />
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 

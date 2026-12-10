@@ -5,7 +5,8 @@ import { useEffect } from "react";
 /**
  * Opens any <details> that contains the element named in the address hash, so
  * links like "#votes" or "#text" land on visible content even when the panel
- * starts closed. Runs on load and on every hash change.
+ * starts closed; a link to a section heading also opens that section's "Read
+ * more". Runs on load and on every hash change.
  */
 export function OpenOnHash() {
   useEffect(() => {
@@ -21,6 +22,14 @@ export function OpenOnHash() {
           opened = true;
         }
       }
+      // A link to a section's heading reads the whole section: open its "Read more" (components/more.tsx).
+      if (/^H[1-6]$/.test(target.tagName))
+        target.closest("section")?.querySelectorAll<HTMLDetailsElement>(":scope > details.more").forEach((d) => {
+          if (!d.open) {
+            d.open = true;
+            opened = true;
+          }
+        });
       if (opened) requestAnimationFrame(() => target.scrollIntoView());
     }
     reveal();

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChamberSwitch } from "@/components/chamber-switch";
 import { TRANSPARENCY } from "@/config/brand";
 import { FolderSection } from "@/components/admin/folder-section";
 import { PageHeader } from "@/components/admin/page-header";
@@ -133,15 +134,20 @@ export default async function LegislaturePage({
             </nav>
           )}
 
-          <div className="parallel space-y-12 sm:space-y-16 3xl:space-y-0">
-          {CHAMBERS.map((chamber, i) => {
+          {/* Phones and tablets: one chamber at a time, House or Senate (components/chamber-switch.tsx). */}
+          <ChamberSwitch
+            className="parallel space-y-12 sm:space-y-16 3xl:space-y-0"
+            chambers={CHAMBERS.map((chamber, i) => {
             const { seats, recorded } = seatsFor(current, chamber);
             const { parties, unmatched } = partyCounts(current, chamber);
             const total = CHAMBER_SEATS[chamber];
             const majority = Math.floor(total / 2) + 1;
             const members = current.members.filter((m) => m.chamber === chamber);
-            return (
-              <FolderSection key={chamber} id={chamber} title={CHAMBER_NAMES[chamber]}>
+            return {
+              id: chamber,
+              label: chamber === "house" ? "House" : "Senate",
+              content: (
+              <FolderSection id={chamber} title={CHAMBER_NAMES[chamber]}>
                 {recorded === 0 ? (
                   <SystemNotice title={`No member records for the ${current.name} ${chamber === "house" ? "House" : "Senate"}`}>
                     <p>Members are added after they take office.</p>
@@ -242,9 +248,10 @@ export default async function LegislaturePage({
                   </>
                 )}
               </FolderSection>
-            );
+              ),
+            };
           })}
-          </div>
+          />
 
           {comps.length > 1 && (
           <FolderSection id="history" title="Composition over time">

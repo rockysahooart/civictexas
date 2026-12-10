@@ -101,7 +101,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
     setShownState(next);
   };
 
-  // Stage 3: entered only by the action, left by reopening a category or clearing every choice.
+  // Stage 3: entered only by the action, left by "Change what you chose" or by clearing every choice.
   const [revealed, setRevealed] = useState(view.revealed);
   if (hydrated && revealed && chosen.length === 0) setRevealed(false);
   useEffect(() => {
@@ -119,6 +119,16 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
       setOpen(id, true);
     });
   };
+
+  /** Back from the bills to the categories (stage 2), all closed, the counted action ready again. */
+  const changeChoices = () =>
+    changeStage(
+      () => setRevealed(false),
+      () => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.getElementById(DISCOVER_HEADING)?.focus({ preventScroll: true });
+      },
+    );
 
   /** The action: every category closed, and the bills in their place, their heading focused at the top. */
   const viewBills = () =>
@@ -266,6 +276,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
             shown={shown[ALL] ?? FIRST}
             onMore={() => showMore(ALL)}
             onOpen={remember}
+            onChange={changeChoices}
           />
         )}
 
@@ -363,6 +374,7 @@ function Results({
   shown,
   onMore,
   onOpen,
+  onChange,
 }: {
   scope: string;
   chosen: ReadonlySet<string>;
@@ -372,6 +384,7 @@ function Results({
   shown: number;
   onMore: () => void;
   onOpen: (bill: string) => void;
+  onChange: () => void;
 }) {
   const list = useRef<HTMLUListElement>(null);
   const before = useRef<number | null>(null);
@@ -456,6 +469,11 @@ function Results({
           {count ?? "Your bills"}
         </h3>
         <p className="text-ink-muted">{sources.length > 0 && <KeepTogether text={`For: ${sources.join(" · ")}`} />}</p>
+        <p className="discover__change">
+          <button type="button" className="button button-secondary" onClick={onChange}>
+            Change what you chose
+          </button>
+        </p>
       </div>
       {body}
     </section>

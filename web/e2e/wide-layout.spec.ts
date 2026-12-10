@@ -56,8 +56,11 @@ for (const [width, left] of FRAMES) {
 
 test("ultrawide compositions: choices beside the bills, the featured story over two columns, parallel chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
+  // Bills appear only once something is chosen.
+  await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
   await page.goto("/");
   await expect(page.locator("#texas article").first()).toBeVisible();
+  await expect(page.locator(".discover__results .preview").first()).toBeVisible();
   const side = (await page.locator(".discover__cat-head").first().boundingBox())!;
   const results = (await page.locator(".discover__results").boundingBox())!;
   expect(results.x).toBeGreaterThan(side.x + side.width);

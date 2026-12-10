@@ -5,9 +5,11 @@ import prefs from "../src/lib/impact/preferences.json";
 import taxonomy from "../src/lib/impact/taxonomy.json";
 
 // The front page's For you, as one component (components/edition/discovery.tsx): an introduction with one action,
-// then four categories, one open at a time; tick what applies and the bills it finds appear under the circumstances in
-// the same panel (beside them from desktop up). No submit, no separate results section, no jump. Read-only against
-// the public record: choices live in the browser, and the only data request (/api/edition) carries no parameters.
+// then four categories, all closed on arrival, each opened and closed only by the reader (opening one never closes
+// another); tick what applies and one list of what everything chosen finds appears under the categories (beside them
+// from desktop up). Nothing chosen, no bills (the owner's choices, Dec 9, 2026). No submit, no separate results
+// section, no jump. Read-only against the public record: choices live in the browser, and the only data request
+// (/api/edition) carries no parameters.
 const KEY = "texcivic.edition.v2";
 const RETIRED = "texcivic.edition.v1";
 
@@ -20,7 +22,7 @@ const discover = (page: Page) => page.locator("#your-edition");
 const toggleOf = (page: Page, title: string) => discover(page).getByRole("button", { name: new RegExp(`^${title.replace("&", "\\&")}`) });
 /** The choice boxes only, not "Remember on this device". */
 const boxes = (page: Page) => discover(page).locator(".discover__options").getByRole("checkbox");
-/** The bills on show: the open category's, or with none open, everything chosen together. */
+/** The bills on show: what everything chosen finds together. Absent while nothing is chosen. */
 const results = (page: Page) => discover(page).locator("[data-results]");
 const previews = (page: Page) => results(page).locator(".preview");
 const countOf = async (page: Page) => Number((await results(page).locator("h3, h4").first().innerText()).replace(/\D/g, ""));
@@ -47,9 +49,13 @@ async function choice(page: Page, label: string) {
   return discover(page).getByRole("checkbox", { name: label, exact: true });
 }
 
+/** Every choice box, in open and closed categories alike (a role query skips the hidden ones). */
+const allBoxes = (page: Page) => discover(page).locator(".discover__options input[type=checkbox]");
+
+/** The choices are restored and the bills loaded. */
 async function ready(page: Page) {
-  await expect(boxes(page).first()).toBeAttached();
-  await expect(results(page).locator("h3, h4").first()).not.toHaveText("Your bills");
+  await expect(allBoxes(page).first()).toBeAttached();
+  await expect(discover(page)).toHaveAttribute("data-state", "ready");
 }
 
 test.describe("first visit", () => {
@@ -63,7 +69,7 @@ test.describe("first visit", () => {
       await expect(page.locator(".front-intro__caption")).toBeInViewport();
       // Nothing competes with it: no category, circumstance, statistic or story in the first screen.
       await expect(page.locator("#your-edition-heading")).not.toBeInViewport();
-      await expect(boxes(page).first()).not.toBeInViewport();
+      await expect(allBoxes(page).first()).not.toBeInViewport();
       await expect(page.locator("#texas")).not.toBeInViewport();
       await expect(page.getByText(/analyzed so\sfar/)).not.toBeInViewport();
       // At most one action in the introduction, besides pausing the animation; the privacy line is in the caption.
@@ -73,29 +79,29 @@ test.describe("first visit", () => {
     });
   }
 
-  test("four categories, the first open, all 28 circumstances, nothing chosen, nothing to submit", async ({ page }) => {
+  test("four categories, all closed, 28 circumstances, nothing chosen, no bills, nothing to submit", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     await expect(discover(page).locator(".discover__toggle")).toHaveCount(4);
     await expect(discover(page).locator(".discover__cat-title")).toHaveText(AREAS);
-    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(1);
-    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "true");
+    // Every category is closed on arrival.
+    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
+    await expect(allBoxes(page).first()).toBeHidden();
     expect(BROAD).toHaveLength(28);
-    for (const a of AREA_DEFS) {
+    for (const [i, a] of AREA_DEFS.entries()) {
       await openArea(page, a.title);
       for (const o of a.options) await expect(discover(page).getByRole("checkbox", { name: o.label, exact: true }), o.label).toBeVisible();
-      // One category open at a time.
-      await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(1);
+      // Opening a category never closes another.
+      await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(i + 1);
     }
     await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
     await expect(page.getByLabel("Remember on this device")).not.toBeChecked();
     await expect(page.getByRole("button", { name: /Done|Save|Apply|Show results|View \d/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /relevant bills/ })).toHaveCount(0);
     await expect(page.locator("#new-proposals, #since-last-visit")).toHaveCount(0);
-    // With nothing chosen, the open category shows its bills in general, and says so.
-    await expect(results(page).locator("h4")).toHaveText(/^Bills on work & business$/);
-    await expect(results(page)).toContainText("Choose what applies to narrow these.");
-    await expect(previews(page)).toHaveCount(4);
+    // With nothing chosen, no bills: they appear only once something is chosen.
+    await expect(results(page)).toHaveCount(0);
+    await expect(discover(page).locator(".preview")).toHaveCount(0);
     // Coverage is one disclosure away, and stated once.
     await page.getByText("About these results").click();
     await expect(page.locator(".prefs__coverage")).toContainText(/[\d,]+ of [\d,]+ bills are analyzed so\sfar\./);
@@ -118,7 +124,7 @@ test.describe("discovery", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await ready(page);
-    await toggleOf(page, AREAS[0]).click(); // closed
+    await expect(toggleOf(page, AREAS[0])).toHaveAttribute("aria-expanded", "false");
     await page.evaluate(() => scrollTo(0, 0));
     const url = page.url();
     await page.getByRole("link", { name: "Find bills for you" }).click();
@@ -137,7 +143,7 @@ test.describe("discovery", () => {
     expect(await page.locator("#your-edition-heading").evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
   });
 
-  test("on a phone, ticking shows the first relevant bill under the circumstances, with no scroll and no jump", async ({ page }) => {
+  test("on a phone, ticking shows the bills under the categories, with no scroll and no jump", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -147,47 +153,55 @@ test.describe("discovery", () => {
     await expect(rent).toBeInViewport({ ratio: 1 });
     const y = await page.evaluate(() => scrollY);
     const at = (await rent.locator("xpath=..").boundingBox())!;
+    await expect(results(page)).toHaveCount(0);
     await rent.check();
-    await expect(results(page).locator("h4")).toHaveText(/^\d[\d,]* bills?$/);
+    await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
     await expect(results(page)).toContainText(`For: ${RENT}`);
-    // The first bill is on screen, and nothing moved: the page, the box and focus stay where they were.
-    await expect(previews(page).first().locator(".preview__link")).toBeInViewport();
+    // The list begins in the first screen, and nothing moved: the page, the box and focus stay where they were.
+    await expect(results(page).locator("h3")).toBeInViewport();
     expect(await page.evaluate(() => scrollY)).toBe(y);
     expect((await rent.locator("xpath=..").boundingBox())!.y).toBeCloseTo(at.y, 0);
     await expect(rent).toBeFocused();
-    // The bills sit in the same panel, between the circumstances and the next category.
-    const lastOption = (await discover(page).locator(".discover__panel:not([hidden]) .discover__option").last().boundingBox())!;
+    // The bills sit under the last category, before Remember and the privacy line.
+    const last = (await toggleOf(page, AREAS[3]).boundingBox())!;
     const list = (await results(page).boundingBox())!;
-    const next = (await toggleOf(page, AREAS[1]).boundingBox())!;
-    expect(list.y).toBeGreaterThanOrEqual(lastOption.y + lastOption.height - 1);
-    expect(next.y).toBeGreaterThanOrEqual(list.y + list.height - 1);
+    const foot = (await discover(page).locator(".discover__foot").boundingBox())!;
+    expect(list.y).toBeGreaterThanOrEqual(last.y + last.height - 1);
+    expect(foot.y).toBeGreaterThanOrEqual(list.y + list.height - 1);
   });
 
   test("changing the choices updates the bills at once, says what produced them, and announces it", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     await (await choice(page, RENT)).check();
-    await expect(results(page).locator("h4")).toHaveText(/^\d[\d,]* bills?$/);
+    await expect(results(page).locator("h3")).toHaveText(/^\d[\d,]* bills?$/);
     const one = await countOf(page);
-    await expect(page.locator("#your-edition [role=status]").last()).toHaveText(new RegExp(`^${one} bills? for what you chose in Home and family\\.$`));
+    await expect(page.locator("#your-edition [role=status]").last()).toHaveText(new RegExp(`^${one} bills? for what you chose\\.$`));
     await (await choice(page, CHILDREN)).check();
     await expect.poll(() => countOf(page)).toBeGreaterThan(one);
     await expect(results(page)).toContainText(`For: ${RENT} · ${CHILDREN}`);
-    await expect(page.locator("#your-edition [role=status]").last()).toContainText("for what you chose in Home and family.");
+    await expect(page.locator("#your-edition [role=status]").last()).toContainText("for what you chose.");
     // Each bill says which circumstance put it there.
     for (const p of await previews(page).all()) await expect(p.locator(".preview__for")).toHaveText(/^As someone who (rents|is without stable housing|is raising children|is expecting or a new parent):$/);
     await (await choice(page, CHILDREN)).uncheck();
     await expect.poll(() => countOf(page)).toBe(one);
+    // Unticking the last choice takes the bills away again.
+    await (await choice(page, RENT)).uncheck();
+    await expect(results(page)).toHaveCount(0);
+    await expect(page.locator("#your-edition [role=status]").last()).toHaveText("Nothing chosen. No bills shown.");
   });
 
-  test("choices persist when a category closes; with every category closed, everything chosen is listed together", async ({ page }) => {
+  test("opening a category never closes another; choices persist when one closes; the bills are everything chosen", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     await (await choice(page, RENT)).check();
     await (await choice(page, "I have Medicare")).check();
-    // Opening Health & wellbeing closed Home & family, which still says what was chosen there.
-    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "false");
+    // Opening Health & wellbeing left Home & family open; both say what was chosen in them.
+    await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
     await expect(toggleOf(page, "Home & family")).toContainText("1 chosen");
+    await expect(toggleOf(page, "Health & wellbeing")).toContainText("1 chosen");
+    await expect(results(page)).toHaveCount(1);
+    await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
     await closeAll(page);
     await expect(results(page)).toHaveAttribute("data-results", "all");
     await expect(results(page)).toContainText(`For: ${RENT} · I have Medicare`);
@@ -215,7 +229,7 @@ test.describe("discovery", () => {
     await ready(page);
     await (await choice(page, RENT)).check();
     const p = previews(page).first();
-    await expect(p.locator("h5")).not.toHaveText(/^Relating to/);
+    await expect(p.locator("h4")).not.toHaveText(/^Relating to/);
     await expect(p.locator(".preview__why")).toContainText(/^As someone who \w/);
     await expect(p.locator(".preview__status")).toHaveText(/^(HB|SB|HJR|SJR|HCR|SCR) \d+ · (Proposed, not law|Passed the Legislature, not law yet|Became law|Did not become law|Needs voter approval to take effect|Resolution adopted, not a law|Status not known)$/);
     await expect(p.getByRole("link")).toHaveCount(1);
@@ -296,15 +310,16 @@ test.describe("discovery", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  test("a returning visitor's job opens Work & business, with the field and the job ticked", async ({ page }) => {
+  test("a returning visitor sees every category closed, the count of what is chosen, and its bills", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["healthcare.nurse"], remember: true })), KEY);
     await page.goto("/");
-    await expect(toggleOf(page, "Work & business")).toHaveAttribute("aria-expanded", "true");
+    await ready(page);
+    await expect(discover(page).locator('.discover__toggle[aria-expanded="true"]')).toHaveCount(0);
     await expect(toggleOf(page, "Work & business")).toContainText("1 chosen");
-    await expect(discover(page).getByRole("checkbox", { name: "I work in health care", exact: true })).toBeChecked();
-    await expect(discover(page).getByRole("checkbox", { name: "Nurse", exact: true })).toBeChecked();
     await expect(results(page)).toContainText("For: I work in health care (nurse)");
     await expect(previews(page).first().locator(".preview__for")).toHaveText(/^As someone who (is a nurse|works in health care):$/);
+    await expect(await choice(page, "I work in health care")).toBeChecked();
+    await expect(discover(page).getByRole("checkbox", { name: "Nurse", exact: true })).toBeChecked();
   });
 
   test("every circumstance either finds bills with a reason and a standing, or says plainly nothing is analyzed yet", async ({ page }) => {
@@ -407,8 +422,8 @@ test.describe("returning visitor", () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
     await expect(await choice(page, RENT)).toBeChecked();
     await page.getByRole("button", { name: /^Clear all/ }).click();
-    await expect(boxes(page).and(page.locator(":checked"))).toHaveCount(0);
-    await expect(results(page).locator("h4")).toHaveText(/^Bills on /);
+    await expect(allBoxes(page).and(page.locator(":checked"))).toHaveCount(0);
+    await expect(results(page)).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 
@@ -434,7 +449,7 @@ test("loading and network failure: a status line, then an error with Try again; 
   await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ choices: ["renter"], remember: true })), KEY);
   await page.goto("/");
   await expect(results(page).getByRole("alert")).toContainText("The bills couldn’t be loaded. Your choices are still here.");
-  await expect(discover(page).getByRole("checkbox", { name: RENT, exact: true })).toBeChecked();
+  await expect(await choice(page, RENT)).toBeChecked();
   await expect(page.locator("#texas article").first()).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
@@ -445,6 +460,8 @@ test("keyboard: a category is a button, Tab moves from box to box, Space ticks, 
   await page.goto("/");
   await ready(page);
   await toggleOf(page, "Home & family").focus();
+  await page.keyboard.press("Enter");
+  await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Enter");
   await expect(toggleOf(page, "Home & family")).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("Enter");
@@ -518,6 +535,7 @@ test.describe("layout", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await ready(page);
+    await openArea(page, AREAS[0]);
     const rows = discover(page).locator(".discover__panel:not([hidden]) .discover__options > ul > li > label.discover__option");
     const sizes = await rows.evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().width), e.getBoundingClientRect().height]));
     expect(new Set(sizes.map((s) => s[0])).size).toBe(1);

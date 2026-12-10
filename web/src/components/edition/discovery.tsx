@@ -1,23 +1,24 @@
 "use client";
-// For you, as one component: open a category, tick what applies, and the bills it finds appear under the choices in
-// the same panel (beside them from desktop up). No submit step, no separate results section, no jump.
+// For you, as one component: open a category, tick what applies, and the bills it finds appear under the categories
+// (beside them from desktop up). No submit step, no separate results section, no jump.
 //
-//   - Four categories (lib/impact/areas.ts), one open at a time. Choices persist when a category closes.
+//   - Four categories (lib/impact/areas.ts), all closed on arrival. Each opens and closes only when the reader says so:
+//     opening one never closes another (the owner's choice, Dec 9, 2026). Choices persist when a category closes.
 //   - Ticking updates the bills at once. A circumstance shows as chosen by its ticked box, a light-blue fill and a
 //     medium-weight label, never by colour alone. A field's jobs and the regions appear under their circumstance once
 //     it is ticked: a refinement, not a second accordion.
-//   - The bills under a category are the ones its ticked circumstances find, and the heading names those
-//     circumstances. With nothing ticked there, the category's bills in general, labelled as such. With every category
-//     closed, everything chosen together.
+//   - Bills appear only once something is chosen (the owner's choice, Dec 9, 2026): one list of what everything
+//     chosen finds, in every category together, and the heading names those circumstances. Nothing is chosen, no
+//     bills.
 //   - Four bills first; "Show more" adds six in place and moves focus to the first new one.
 //   - Choices are kept in this browser only (edition-preferences.ts) and matched here; nothing about them is sent.
-//     The view (which category is open, how many bills are shown, where the reader was) is kept in this module's
+//     The view (which categories are open, how many bills are shown, where the reader was) is kept in this module's
 //     memory for the tab, never in storage or the address, so Back from a bill returns to the same place.
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { KeepTogether } from "@/components/keep-together";
 import { STANDING_LABELS, legalStanding } from "@/lib/help/status-guidance";
-import { AREAS, areaIds, isOn, shownCount, toggleShown, type Area, type AreaOption } from "@/lib/impact/areas";
+import { AREAS, isOn, shownCount, toggleShown, type AreaOption } from "@/lib/impact/areas";
 import { reasonText } from "@/lib/impact/choices";
 import { matchChoices, type EditionMatch } from "@/lib/impact/edition";
 import { useEdition } from "@/lib/impact/use-edition";
@@ -29,19 +30,17 @@ import { billHref } from "./story";
 /** Bills shown at first, and how many more each "Show more" adds: even, so the two columns from desktop up fill. */
 const FIRST = 4;
 const MORE = 6;
-/** The results of every choice together, shown when no category is open. */
+/** The one list: what every choice finds together. */
 const ALL = "all";
 
 /* ---- The view, kept for the tab --------------------------------------------------------------------------------- */
 
 type Back = { y: number; bill: string };
-const view: { open: string | null; shown: Record<string, number>; back: Back | null; touched: boolean } = {
-  open: AREAS[0].id,
+const view: { open: string[]; shown: Record<string, number>; back: Back | null } = {
+  // Every category is closed on arrival; the reader's own opening and closing is kept for the tab.
+  open: [],
   shown: {},
   back: null,
-  // Whether the reader has opened or closed a category in this tab; until then the first category with a remembered
-  // choice opens, so a returning visitor sees their bills first.
-  touched: false,
 };
 /** Keep part of the view for the tab. */
 const keep = (patch: Partial<typeof view>) => Object.assign(view, patch);
@@ -53,7 +52,8 @@ if (typeof window !== "undefined") window.addEventListener("popstate", () => (po
 /** The id of the discovery section's heading, where the introduction's button takes the reader. */
 export const DISCOVER_HEADING = "your-edition-heading";
 
-/** Open the first category if none is open; used by the introduction's button before it moves to the section. */
+/** Open the first category if none is open: the introduction's button, pressed by the reader, before it moves to the
+ *  section. */
 export function openDiscovery() {
   window.dispatchEvent(new Event("texcivic:discover"));
 }
@@ -76,18 +76,16 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
   const data = state.status === "ready" ? state.data : null;
   const uid = useId();
 
-  // Until the reader opens or closes a category in this tab, a returning visitor's first category with a remembered
-  // choice is open, so their bills come first; it sits below the introduction, so nothing in the first screen moves.
-  const [picked, setPicked] = useState<{ open: string | null } | null>(view.touched ? { open: view.open } : null);
-  const remembered = AREAS.find((a) => areaIds(a).some((id) => set.has(id)))?.id;
-  const open = picked ? picked.open : (remembered ?? AREAS[0].id);
-  const openRef = useRef(open);
-  useEffect(() => {
-    openRef.current = open;
-  });
-  const setOpen = useCallback((id: string | null) => {
-    keep({ open: id, touched: true });
-    setPicked({ open: id });
+  // Which categories are open: none on arrival, then only what the reader opens and closes.
+  const [open, setOpenState] = useState<ReadonlySet<string>>(() => new Set(view.open));
+  const setOpen = useCallback((id: string, on: boolean) => {
+    setOpenState((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      keep({ open: [...next] });
+      return next;
+    });
   }, []);
 
   const [shown, setShownState] = useState<Record<string, number>>(view.shown);
@@ -98,36 +96,25 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
   };
 
   // The introduction's button: open the first category if none is.
+  const anyOpen = open.size > 0;
   useEffect(() => {
-    const onDiscover = () => setOpen(openRef.current ?? AREAS[0].id);
+    const onDiscover = () => {
+      if (!anyOpen) setOpen(AREAS[0].id, true);
+    };
     window.addEventListener("texcivic:discover", onDiscover);
     return () => window.removeEventListener("texcivic:discover", onDiscover);
-  }, [setOpen]);
+  }, [anyOpen, setOpen]);
 
-  // What each scope finds: a category's ticked circumstances, or with none ticked its bills in general; and, for no
-  // open category, every choice together.
-  const results = useMemo(() => {
-    const out = new Map<string, { matches: EditionMatch[]; personal: boolean }>();
-    if (!data) return out;
-    for (const area of AREAS) {
-      const mine = areaIds(area).filter((id) => set.has(id));
-      out.set(area.id, mine.length > 0 ? { matches: matchChoices(data.bills, mine), personal: true } : { matches: matchChoices(data.bills, areaIds(area)), personal: false });
-    }
-    out.set(ALL, { matches: matchChoices(data.bills, chosen), personal: true });
-    return out;
-  }, [data, set, chosen]);
+  // What everything chosen finds; nothing chosen, nothing found.
+  const found = useMemo(() => (data && chosen.length > 0 ? matchChoices(data.bills, chosen) : null), [data, chosen]);
 
   // Announce what the choices found when the reader changes them, never on arrival.
   const [changed, setChanged] = useState(false);
   const announcement = (() => {
-    const r = results.get(open ?? ALL);
-    if (!changed || !r) return "";
-    const n = r.matches.length;
-    const area = AREAS.find((a) => a.id === open);
-    const where = area ? ` in ${area.title.replace("&", "and")}` : "";
-    return r.personal
-      ? `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"} for what you chose${where}.`
-      : `Nothing chosen${where}. Showing its bills in general.`;
+    if (!changed || !data) return "";
+    if (!found) return "Nothing chosen. No bills shown.";
+    const n = found.length;
+    return `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"} for what you chose.`;
   })();
   const onSet = (ids: string[]) => {
     setChanged(true);
@@ -152,24 +139,9 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
   }, [data]);
   const remember = (bill: string) => keep({ back: { y: window.scrollY, bill } });
 
-  const resultsFor = (scope: string, area: Area | null, level: 3 | 4) => (
-    <Results
-      key={scope}
-      scope={scope}
-      area={area}
-      level={level}
-      chosen={set}
-      state={state.status}
-      retry={retry}
-      found={results.get(scope) ?? null}
-      shown={shown[scope] ?? FIRST}
-      onMore={() => showMore(scope)}
-      onOpen={remember}
-    />
-  );
 
   return (
-    <section aria-labelledby={DISCOVER_HEADING} id="your-edition" className="discover">
+    <section aria-labelledby={DISCOVER_HEADING} id="your-edition" className="discover" data-state={hydrated ? state.status : "loading"}>
       <div className="discover__head">
         <h2 id={DISCOVER_HEADING} tabIndex={-1} className="type-pillar">
           What applies to you?
@@ -179,7 +151,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
 
       <div className="discover__body">
         {AREAS.map((area) => {
-          const isOpen = open === area.id;
+          const isOpen = open.has(area.id);
           const n = shownCount(area, set);
           const panel = `${uid}-${area.id}-panel`;
           return (
@@ -190,7 +162,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
                   className="discover__toggle"
                   aria-expanded={isOpen}
                   aria-controls={panel}
-                  onClick={() => setOpen(isOpen ? null : area.id)}
+                  onClick={() => setOpen(area.id, !isOpen)}
                 >
                   <span className="discover__cat-title">{area.title}</span>
                   {n > 0 && <span className="discover__count">{n} chosen</span>}
@@ -204,13 +176,23 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
                     ))}
                   </ul>
                 </div>
-                {isOpen && resultsFor(area.id, area, 4)}
               </div>
             </div>
           );
         })}
 
-        {open === null && chosen.length > 0 && resultsFor(ALL, null, 3)}
+        {chosen.length > 0 && (
+          <Results
+            scope={ALL}
+            chosen={set}
+            state={state.status}
+            retry={retry}
+            found={found}
+            shown={shown[ALL] ?? FIRST}
+            onMore={() => showMore(ALL)}
+            onOpen={remember}
+          />
+        )}
 
         <div className="discover__foot">
           <div className="discover__controls">
@@ -299,8 +281,6 @@ function Circumstance({
 
 function Results({
   scope,
-  area,
-  level,
   chosen,
   state,
   retry,
@@ -310,18 +290,14 @@ function Results({
   onOpen,
 }: {
   scope: string;
-  area: Area | null;
-  level: 3 | 4;
   chosen: ReadonlySet<string>;
   state: "loading" | "error" | "ready";
   retry: () => void;
-  found: { matches: EditionMatch[]; personal: boolean } | null;
+  found: EditionMatch[] | null;
   shown: number;
   onMore: () => void;
   onOpen: (bill: string) => void;
 }) {
-  const H = `h${level}` as "h3" | "h4";
-  const Item = `h${level + 1}` as "h4" | "h5";
   const list = useRef<HTMLUListElement>(null);
   const before = useRef<number | null>(null);
   const headingId = `results-${scope}`;
@@ -335,7 +311,7 @@ function Results({
   }, [shown]);
 
   // The circumstances that produced these bills, as the reader ticked them.
-  const sources = (area ? [area] : AREAS).flatMap((a) =>
+  const sources = AREAS.flatMap((a) =>
     a.options.filter((o) => isOn(o, chosen)).map((o) => {
       const jobs = o.refinements.filter((r) => chosen.has(r.id) && !o.ids.includes(r.id));
       return jobs.length > 0 ? `${o.label} (${jobs.map((j) => j.label.toLowerCase()).join(", ")})` : o.label;
@@ -358,7 +334,7 @@ function Results({
         Finding bills…
       </p>
     );
-  } else if (found.matches.length === 0) {
+  } else if (found.length === 0) {
     body = (
       <p className="measure">
         {keepLastWordsTogether("We haven’t analyzed a bill on this yet.")}{" "}
@@ -368,13 +344,13 @@ function Results({
       </p>
     );
   } else {
-    const items = found.matches.slice(0, shown);
-    const left = found.matches.length - items.length;
+    const items = found.slice(0, shown);
+    const left = found.length - items.length;
     body = (
       <>
         <ul ref={list} className="discover__list">
           {items.map((m) => (
-            <Preview key={keyOf(m)} match={m} personal={found.personal} heading={Item} onOpen={onOpen} />
+            <Preview key={keyOf(m)} match={m} onOpen={onOpen} />
           ))}
         </ul>
         {left > 0 && (
@@ -396,21 +372,15 @@ function Results({
     );
   }
 
-  const n = found?.matches.length ?? null;
+  const n = found?.length ?? null;
   const count = n === null ? null : `${n.toLocaleString("en-US")} ${n === 1 ? "bill" : "bills"}`;
   return (
     <section aria-labelledby={headingId} className="discover__results" data-results={scope}>
       <div className="discover__results-head">
-        <H id={headingId} className="type-section">
-          {found && !found.personal && area ? `Bills on ${area.title.toLowerCase()}` : (count ?? "Your bills")}
-        </H>
-        <p className="text-ink-muted">
-          {found && !found.personal ? (
-            <KeepTogether text={`${count}. Choose what applies to narrow these.`} />
-          ) : sources.length > 0 ? (
-            <KeepTogether text={`For: ${sources.join(" · ")}`} />
-          ) : null}
-        </p>
+        <h3 id={headingId} className="type-section">
+          {count ?? "Your bills"}
+        </h3>
+        <p className="text-ink-muted">{sources.length > 0 && <KeepTogether text={`For: ${sources.join(" · ")}`} />}</p>
       </div>
       {body}
     </section>
@@ -418,17 +388,7 @@ function Results({
 }
 
 /** One bill: what it would do, why it is here, and where it stands. The whole preview opens the bill's page. */
-function Preview({
-  match,
-  personal,
-  heading: H,
-  onOpen,
-}: {
-  match: EditionMatch;
-  personal: boolean;
-  heading: "h4" | "h5";
-  onOpen: (bill: string) => void;
-}) {
+function Preview({ match, onOpen }: { match: EditionMatch; onOpen: (bill: string) => void }) {
   const { bill } = match;
   const key = keyOf(match);
   const e = match.evidence[0];
@@ -437,14 +397,14 @@ function Preview({
   const standing = STANDING_LABELS[legalStanding(bill.status, bill.bill_type)];
   return (
     <li className="preview" data-bill={key}>
-      <H className="type-headline">
+      <h4 className="type-headline">
         <Link href={billHref(bill)} className="preview__link entry-link" onClick={() => onOpen(key)}>
           <KeepTogether text={bill.analysis.headline} />
         </Link>
-      </H>
+      </h4>
       <p className="preview__why">
         <span className="preview__for">
-          {personal ? "As" : "For"} someone who {e.choice.phrase}:
+          As someone who {e.choice.phrase}:
         </span>{" "}
         <KeepTogether text={r.source === "named" ? `${r.label}: ${reason}` : reason} />
         {r.condition && <span className="text-ink-muted"> Only in some cases.</span>}

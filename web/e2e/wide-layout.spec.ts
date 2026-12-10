@@ -54,7 +54,7 @@ for (const [width, left] of FRAMES) {
   });
 }
 
-test("ultrawide compositions: choices beside the bills, the featured story over two columns, parallel chambers, asymmetric questions", async ({ page }) => {
+test("ultrawide compositions: the bills two to a row, the featured story over two columns, parallel chambers, asymmetric questions", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   // Bills appear only once something is chosen.
   await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
@@ -62,9 +62,9 @@ test("ultrawide compositions: choices beside the bills, the featured story over 
   await expect(page.locator("#texas article").first()).toBeVisible();
   await page.locator("#your-edition").getByRole("button", { name: /^View \d[\d,]* relevant bills?$/ }).click();
   await expect(page.locator(".discover__results .preview").first()).toBeVisible();
-  const side = (await page.locator(".discover__cat-head").first().boundingBox())!;
-  const results = (await page.locator(".discover__results").boundingBox())!;
-  expect(results.x).toBeGreaterThan(side.x + side.width);
+  const first = (await page.locator(".discover__results .preview").nth(0).boundingBox())!;
+  const second = (await page.locator(".discover__results .preview").nth(1).boundingBox())!;
+  expect(second.x).toBeGreaterThan(first.x + first.width);
   const lead = (await page.locator("#texas .edition__lead").first().boundingBox())!;
   const brief = (await page.locator("#texas .edition__briefs .edition__brief").first().boundingBox())!;
   expect(brief.y, "the stories sit under the featured story").toBeGreaterThan(lead.y + lead.height - 1);

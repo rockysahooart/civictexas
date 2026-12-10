@@ -298,13 +298,39 @@ def _skeleton(content):
     return walk(content, "")
 
 
-def revise_summary(conn: psycopg.Connection, summary_id: str, revised: dict, notes: str) -> GenerationResult:
+def _identity_additions(original: dict, revised: dict) -> List[dict]:
+    """New identity classifications appended to a summary's population_impacts, or ValueError if anything else changed.
+
+    The existing entries must stay exactly as they were, and every added entry must classify a sensitive (identity)
+    group the summary doesn't already classify. Their citations are verified by validation like any other: each quote
+    must be in the bill, and a quote must name the characteristic.
+    """
+    from .impact import sensitive_ids
+    before = original.get("population_impacts") or []
+    after = revised.get("population_impacts") or []
+    if after[: len(before)] != before:
+        raise ValueError("existing classifications may not change")
+    added = after[len(before):]
+    have = {p["population"] for p in before}
+    for p in added:
+        if p.get("population") not in sensitive_ids() or p["population"] in have:
+            raise ValueError(f"only new identity classifications may be added, not {p.get('population')!r}")
+        have.add(p["population"])
+    return added
+
+
+def revise_summary(conn: psycopg.Connection, summary_id: str, revised: dict, notes: str,
+                   add_identity: bool = False) -> GenerationResult:
     """Store a wording-only revision of an approved summary for review, without calling the model.
 
     Used to apply an editorial standard retroactively (docs/editorial-guidelines.md). Only plain-language strings may
     differ: every quote, section, citation, population, applicability and pathway must be identical, so the facts and
     their sources are unchanged. The revision is validated like any summary and enters review as pending; approving
     it supersedes the original (record_review). It records no new spending.
+
+    With add_identity, the revision may also append classifications for identity groups (race and ethnicity, sex,
+    gender identity, religion), each citing bill text that names the characteristic: the one reprocessing the front
+    page's Identity & community category needs, done without a model call.
     """
     row = conn.execute(
         "select bill_version_id, content, provider, model_id, prompt_version, review_status from ai_summaries "
@@ -314,7 +340,15 @@ def revise_summary(conn: psycopg.Connection, summary_id: str, revised: dict, not
     bill_version_id, content, provider_name, model_id, prompt_version, status = row
     if status != "approved":
         raise ValueError(f"summary is {status}; only approved summaries are revised")
-    if _skeleton(content) != _skeleton(revised):
+    compare = revised
+    if add_identity:
+        # Identity classifications cited from the bill text may be added; nothing else about the analysis changes.
+        if not _identity_additions(content, revised):
+            raise ValueError("no identity classification was added")
+        compare = {k: v for k, v in revised.items() if k != "population_impacts"}
+        if "population_impacts" in content:
+            compare["population_impacts"] = content["population_impacts"]
+    if _skeleton(content) != _skeleton(compare):
         raise ValueError("the revision changes more than wording: quotes, citations and classifications must match")
     (bill_id, _, _, status_code, _, doc_id, content_hash, text, _, has_fiscal,
      from_pdf) = _load_source(conn, str(bill_version_id))

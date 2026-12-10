@@ -80,6 +80,7 @@ python -m civictexas_summarize spent                          # total recorded s
 python -m civictexas_summarize export --out .local/review.md   # pending summaries with their quotes, for review
 python -m civictexas_summarize revalidate <id>                # re-check a rejected summary after a validator fix; no API call
 python -m civictexas_summarize revise <file.json> --notes "…"  # wording-only revisions of approved summaries; no API call
+python -m civictexas_summarize revise <file.json> --add-identity --notes "…"  # also append cited identity classifications
 python -m civictexas_summarize pending | show <id> | review <id> --approve|--reject --notes "..."
 ```
 

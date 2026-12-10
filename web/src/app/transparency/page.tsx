@@ -529,6 +529,14 @@ export default async function TransparencyPage() {
             only. They aren&apos;t sent to us, put in the page address, a cookie, analytics or a log. The bills they are compared with are the same for every visitor, fetched with no
             parameters.
           </li>
+          <li>
+            Identity &amp; community lists laws that address race and ethnicity, sex, gender identity, and religion or
+            belief. It doesn&apos;t ask which is yours, and &ldquo;Prefer not to say&rdquo; chooses nothing. A bill
+            appears there only when its reviewed summary classifies an impact on that group and quotes the bill
+            naming it, never from a keyword, an official subject or an assumption about who you are. These choices are
+            kept in this browser only if you also tick &ldquo;Remember these too&rdquo;; otherwise they end with the
+            page, even when your other choices are remembered.
+          </li>
         </ul>
       </>}>
         <p>

@@ -46,7 +46,7 @@ export default async function Home() {
   return (
     <div className="doc-flow doc-flow--edition">
       {/* Three stages in one place (front-stage.tsx): the introduction (date, filing cabinet, headline, caption and
-          action), then the four categories, then the bills of what was chosen beside or under them. */}
+          action), then the five categories, then the bills of what was chosen beside or under them. */}
       <FrontStages>
         <FrontIntro
           dateline={texasDateline()}

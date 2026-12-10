@@ -688,6 +688,56 @@
           "exclude": []
         }
       ]
+    },
+    {
+      "id": "identity",
+      "label": "Identity & community",
+      "options": [
+        {
+          "id": "race_ethnicity",
+          "label": "Race and ethnicity",
+          "phrase": "race and ethnicity",
+          "lens": null,
+          "populations": [
+            "race_ethnicity"
+          ],
+          "named": [],
+          "exclude": []
+        },
+        {
+          "id": "sex",
+          "label": "Sex",
+          "phrase": "sex",
+          "lens": null,
+          "populations": [
+            "women"
+          ],
+          "named": [],
+          "exclude": []
+        },
+        {
+          "id": "gender_identity",
+          "label": "Gender identity",
+          "phrase": "gender identity",
+          "lens": null,
+          "populations": [
+            "gender_identity"
+          ],
+          "named": [],
+          "exclude": []
+        },
+        {
+          "id": "religion",
+          "label": "Religion or belief",
+          "phrase": "religion or belief",
+          "lens": null,
+          "populations": [
+            "religion"
+          ],
+          "named": [],
+          "exclude": []
+        }
+      ]
     }
   ],
   "industries": [

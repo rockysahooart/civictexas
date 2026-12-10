@@ -45,6 +45,7 @@ _IDENTITY_EVIDENCE = {
     "gender_identity": re.compile(r"\b(gender|biological sex|sex|transgender|nonbinary|LGBTQ?\w*)\b", re.I),
     "sexual_orientation": re.compile(r"\b(sexual orientation|lesbian|gay|bisexual|queer|LGBTQ?\w*)\b", re.I),
     "race_ethnicity": re.compile(r"\b(race|racial\w*|ethnic\w*|color|national origin|minority)\b", re.I),
+    "religion": re.compile(r"\b(religio\w*|worship\w*|church\w*|clergy|faith-based|sincerely held)\b", re.I),
     "immigrants": re.compile(r"\b(alien\w*|citizen\w*|immigra\w*|lawful(?:ly)? present|noncitizen\w*|visa|"
                              r"federal immigration|undocumented)\b", re.I),
 }

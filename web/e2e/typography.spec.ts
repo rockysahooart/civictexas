@@ -222,9 +222,8 @@ for (const width of [390, 1440, 3440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("texcivic.edition.v2", JSON.stringify({ choices: ["renter"], remember: true })));
     await page.goto("/#your-edition");
-    // Where the bills wait behind an action, take it.
-    const view = page.getByRole("button", { name: /^View \d[\d,]* relevant bills?$/ });
-    if (await view.isVisible().catch(() => false)) await view.click();
+    // The bills wait behind the counted action.
+    await page.getByRole("button", { name: /^View \d[\d,]* relevant bills?$/ }).click();
     const preview = page.locator(".discover__results .preview").first();
     await expect(preview).toBeVisible();
     const w = (sel: string) => preview.locator(sel).first().evaluate((el) => getComputedStyle(el).fontWeight);

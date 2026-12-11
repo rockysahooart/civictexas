@@ -66,7 +66,7 @@ export function DirectoryEntry({
               </span>
             )}
           </Link>
-          <span aria-hidden="true" className="meta text-ink-muted">
+          <span aria-hidden="true" className="bill-entry__tag meta text-ink-muted">
             {bill.session_id}
           </span>
         </h3>
@@ -88,6 +88,15 @@ export function DirectoryEntry({
           </>
         )}
         {bill.filed_date && <span>Filed {formatDate(bill.filed_date)}</span>}
+        {/* Phones: the session sits here, in the record line, rather than as a small tag beside the number. */}
+        {bill.filed_date && (
+          <span aria-hidden="true" className="bill-entry__session">
+            ·
+          </span>
+        )}
+        <span aria-hidden="true" className="bill-entry__session">
+          {bill.session_id}
+        </span>
       </p>
     </li>
   );

@@ -43,7 +43,7 @@ export function StageTimeline({
               </svg>
               <span className={cn(reached ? "text-ink" : "text-ink-muted", isCurrent && "font-medium")}>{s.label}</span>
               {isCurrent ? (
-                <span className={cn("text-body", stopped ? "text-stamp-stopped" : "text-ink-muted")}>({state})</span>
+                <span className={cn("text-body", stopped ? "text-stamp-stopped" : "caption-aside text-ink-muted")}>({state})</span>
               ) : (
                 <span className="sr-only">({state})</span>
               )}

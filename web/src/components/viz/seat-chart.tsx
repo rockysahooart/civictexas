@@ -341,7 +341,7 @@ export function SeatChart({
             </p>
           </div>
         ) : (
-          <p className="text-body text-ink-muted">Select a seat to see the member{voteSource ? " and their recorded vote" : ""}.</p>
+          <p className="caption-aside text-body text-ink-muted">Select a seat to see the member{voteSource ? " and their recorded vote" : ""}.</p>
         )}
       </div>
     </div>

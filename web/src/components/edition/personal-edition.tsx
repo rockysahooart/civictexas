@@ -118,7 +118,7 @@ export function PersonalLater() {
           <h2 id="new-proposals-heading" className="section-head type-section">
             New bills for you
           </h2>
-          <p className="measure text-ink-muted">Filed in the last 14 days.</p>
+          <p className="caption-aside measure text-ink-muted">Filed in the last 14 days.</p>
         </div>
         <div className="split__main">
           {fresh.length === 0 ? (

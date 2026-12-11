@@ -456,7 +456,7 @@ export default async function BillsPage({
             </SystemNotice>
           ) : (
             <>
-              <p className="meta text-ink-muted">
+              <p className="caption-aside meta text-ink-muted">
                 Showing {first}–{last} of{" "}
                 {results.total.toLocaleString("en-US")} ·{" "}
                 {SORT_DESCRIPTIONS[filters.sort]}

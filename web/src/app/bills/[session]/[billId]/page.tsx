@@ -248,7 +248,8 @@ export default async function BillDetailPage({
       <header className="doc-section bill-header !mt-4">
         <div className="bill-header__title space-y-5">
           <p className="text-body text-ink-muted">
-            <span className="font-medium text-ink">{bill.identifier}</span> · {measure} · {bill.session_name}
+            <span className="font-medium text-ink">{bill.identifier}</span>
+            <span className="caption-aside"> · {measure}</span> · {bill.session_name}
           </p>
           {lead ? (
             <h1 className="type-display bill-header__headline">
@@ -461,7 +462,7 @@ export default async function BillDetailPage({
             <p className="type-section">
               {STANDING_LABELS[guidance.standing]}
               {bill.status_date && (
-                <span className="font-normal text-ink-muted"> · as of {formatDate(bill.status_date)}</span>
+                <span className="caption-aside font-normal text-ink-muted"> · as of {formatDate(bill.status_date)}</span>
               )}
             </p>
             {/* "Proposed, not law" is the heading already; other standings explain themselves here. */}

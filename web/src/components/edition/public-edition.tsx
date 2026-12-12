@@ -25,7 +25,7 @@ export function PublicEdition({ bills }: { bills: EligibleBill[] }) {
         <h2 id="texas-heading" className="section-head type-pillar">
           What’s happening in Texas
         </h2>
-        <p className="measure text-ink-muted">
+        <p className="caption-aside measure text-ink-muted">
           {keepLastWordsTogether("Analyzed bills relevant to the most people.")}
         </p>
       </div>
@@ -111,7 +111,7 @@ export function TakingEffectSection({
         <h2 id="taking-effect-heading" className="section-head type-section">
           Dates ahead
         </h2>
-        <p className="text-ink-muted">
+        <p className="caption-aside text-ink-muted">
           {keepLastWordsTogether("A bill’s date applies only if it passes.")}
         </p>
         <p>

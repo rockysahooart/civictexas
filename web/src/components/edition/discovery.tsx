@@ -217,7 +217,7 @@ export function Discovery({ held, analyzed }: { held: number; analyzed: number }
         <h2 id={DISCOVER_HEADING} tabIndex={-1} className="type-pillar">
           What applies to you?
         </h2>
-        <p className="text-ink-muted">
+        <p className="caption-aside text-ink-muted">
           {keepLastWordsTogether(billsShown ? "Open a category to change what you chose." : "Open a category and tick what applies.")}
         </p>
       </div>

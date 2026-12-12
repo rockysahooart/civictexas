@@ -805,12 +805,15 @@ test("a chosen circumstance is marked by its tick, a fill and its weight, not co
   const [w2, bg2] = await style(other);
   expect(Number(w1)).toBeGreaterThan(Number(w2));
   expect(bg1).not.toBe(bg2);
-  // Its category says so too, by a filled count and its title's weight.
+  // Its category says so too, by a count and its title's weight: a filled count from tablets, plain cobalt text on
+  // phones (no chips there).
   const title = (t: string) => toggleOf(page, t).locator(".discover__cat-title").evaluate((e) => Number(getComputedStyle(e).fontWeight));
   expect(await title("Home & family")).toBeGreaterThan(await title("Health & wellbeing"));
   const count = toggleOf(page, "Home & family").locator(".discover__count");
   await expect(count).toHaveText("1 chosen");
-  expect(await count.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+  const bg = await count.evaluate((e) => getComputedStyle(e).backgroundColor);
+  if (page.viewportSize()!.width < 768) expect(bg).toBe("rgba(0, 0, 0, 0)");
+  else expect(bg).not.toBe(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
 });
 
 test("an open category's header stays under the masthead while its circumstances scroll", async ({ page }) => {

@@ -2264,3 +2264,30 @@ html:has(dialog.sheet[open]) { overflow: hidden; }
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-body);
 }
+
+/* Phones: fewer, plainer details (the owner's choice, Dec 11, 2026). Under 768px only; tablets and wider are as above.
+   - A short secondary line set beside larger type (`.caption-aside`: the line under a section heading that restates it
+     or tells the reader what to do, "Showing 1–10 of …", "· as of" after a standing, "House bill" in a bill's
+     identifier line, "(current stage)" in the stage list) is left out; what it said is on the page already, in the
+     heading, the list, the record or the controls.
+   - No chips. A category's count is plain cobalt text ("1 chosen"), without a fill or a dot; "Preview" beside the
+     90th Legislature is plain text after a middle dot, without a box.
+   - All bills: the session moves from a small tag beside the number into the record line ("Filed Dec 10, 2026 · 90R").
+   - One label style: every 16px label over a list or a field ("Relevant to", "Search by bill number or words", "Filter
+     and sort") and every bill title in a list is set in the heading ink, so a label reads as a label and not as a
+     greyed caption; reading text keeps the body grey and the record the muted grey.
+   - Lists of people and groups start every line on the same edge (no hanging indent). */
+.bill-entry__session { display: none; }
+@media (max-width: 47.99rem) {
+  .caption-aside { display: none; }
+  .discover__count { padding: 0; border-radius: 0; background: none; color: var(--link); }
+  .discover__count::before { content: none; }
+  .preview-tag { border: 0; padding: 0; font-weight: var(--font-weight-regular); }
+  a > .preview-tag::before { content: "·"; margin-inline-end: 0.5rem; }
+  .bill-entry__tag { display: none; }
+  .bill-entry__session { display: inline; }
+  .bill-entry__title,
+  .story__label,
+  .filing-label { color: var(--ink-heading); }
+  .story__who li { padding-left: 0; text-indent: 0; }
+}
